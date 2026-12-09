@@ -141,7 +141,7 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 
 ## Java to C# migration plan · December 9, 2026
 
-**Status** — C01 and C02 complete. C03 is next.
+**Status** — C01–C03 complete. C04 is next.
 
 The [detailed C# migration plan](architecture/csharp-migration-plan.md) records the proposed solution structure, libraries and rationale, API and data compatibility checks, implementation checkpoints, an ordered C01–C18 work queue, existing-solution preservation checks, validation gates, and rollback approach. Include the review fixes through `22bb371` in the migration baseline.
 
@@ -177,6 +177,33 @@ Reviewed the staged C01/C02 documents, README commands, and C# scaffold against 
 | Security review | The only endpoint is liveness on loopback by default. No credentials or external package references are added. SDK and installed runtime servicing require review before deployment; no advisory scan or production-readiness claim is made. |
 
 Reused C01 native baseline and C02 build and headed coexistence results because the relevant implementation is unchanged. Application behavior beyond the scaffold remains assigned to later chunks. Local editor configuration and generated artifacts are ignored by existing rules.
+
+## C03 C# foundation services · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`. C04 is next.
+
+Added typed `ApiOptions` with startup validation for the document title, JSON console logging, centralized Problem Details handling, Development-only OpenAPI, and an xUnit v3 test project using `WebApplicationFactory`. Added User Secrets support and central version pins for the introduced packages.
+
+The authorized native .NET run passed all eight integration cases with no failures or skips and a clean compile. Cases cover liveness in Development and Production, the configured OpenAPI title, production documentation exclusion, sanitized exception responses, and missing, empty, or whitespace-only required settings. TRX evidence is local at `/private/tmp/todo-c03-results/c03.trx`.
+
+The initial latest `xunit.v3` package selected Microsoft Testing Platform and rejected the VSTest invocation. The delivered dependency pins xUnit 3.2.2 with the Visual Studio adapter and Microsoft.NET.Test.Sdk; restore, discovery, and execution passed together. The NuGet transitive advisory check reported no vulnerable packages from the configured nuget.org source on this run.
+
+C# default empty errors and unexpected exceptions now use Problem Details. Legacy feature endpoints have not been ported; their approved wire contracts will be reconciled in the relevant chunks. C03 validates settings used today. Database, JWT, and VAPID settings belong to their feature chunks. Java, React, existing launchers, and CI are unchanged. The C01 native baseline was reused for those unchanged paths. Coverage collection and hosted CI execution were outside this check.
+
+## C03 commit review · December 9, 2026
+
+Reviewed the staged foundation changes, package pins, eight integration cases, README, and migration status updates against `c778711`.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No blocking defects identified in options binding, startup validation, middleware order, document generation, or test-host registration. The failure controller is added only by the test host. |
+| Test review | Each case owns its factory and HTTP client. Responses are disposed and asynchronous requests accept cancellation. Assertions check status, body, configuration, and exception redaction. |
+| Coverage review | The eight passing cases cover both liveness environments, document exposure and title override, production error sanitization, and three invalid required-setting inputs. Measured coverage, the maximum-title boundary, and automated JSON log assertions are unavailable. |
+| Documentation review | Startup and test commands, environment switch, configuration names, and C01–C18 status were checked against the implementation. |
+| Test modernization | Retain the proven xUnit 3.2.2 and VSTest combination for this checkpoint. The latest xUnit package requires a different runner configuration, so adopting it is a separate compatibility change. [xUnit runner guidance](https://xunit.net/docs/getting-started/v3/cmdline) |
+| Security review | Production OpenAPI exclusion and exception redaction have integration evidence. No secrets were added. Reused the C03 nuget.org transitive advisory result, which reported no vulnerable packages. No deployment security assessment was performed. |
+
+Reused the successful C03 native test run against the same implementation and package files. The TRX records eight executed and passed, with zero failures and skips. No suites were rerun for this commit review. Hosted CI and provider-specific database behavior remain outside C03.
 
 ## Finding details
 

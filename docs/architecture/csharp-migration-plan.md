@@ -1,7 +1,7 @@
 # Java to C# backend migration plan
 
 **Prepared** — December 9, 2026
-**Status** — C01 and C02 complete. C03–C18 planned. Library choices remain subject to their adoption checks.
+**Status** — C01–C03 complete. C04–C18 planned. Library choices remain subject to their adoption checks.
 **Repository** — `todo-solution`
 **Baseline** — Include the review and CI fixes through `22bb371` before implementation.
 
@@ -106,7 +106,7 @@ Record method, route, authentication, request and response schema, content type,
 
 Work through these chunks in order. Each chunk is a separate implementation and verification checkpoint that can be reviewed and committed independently. Record its outcome in the review ledger before starting the next dependent chunk.
 
-**Current position** — C01 and C02 complete. The [baseline and contract inventory](csharp-migration-contracts.md) records the Java reference. The C# solution builds and exposes liveness on port 8082. C03 is next.
+**Current position** — C01–C03 complete. The [baseline and contract inventory](csharp-migration-contracts.md) records the Java reference. The C# foundation includes validated options, JSON logging, Problem Details, Development OpenAPI, and eight passing integration tests. C04 is next.
 
 ### Existing-solution preservation
 
@@ -122,28 +122,35 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 
 ### Chunks and completion checks
 
-C01 and C02 are **Complete**. C03–C18 are **Planned**. The dependency column names the preceding deliverables required to start the work.
+**Last updated** — December 9, 2026
+**Progress** — 3 of 18 chunks complete. C04 is next.
 
-| Chunk | Scope and deliverable | Depends on | Completion and existing-solution check |
-|---|---|---|---|
-| C01 | Establish the migration branch and baseline. Inventory API routes, consumers, status codes, JSON, authentication, and current data mappings. | Planning | A contract matrix and baseline results identify current behavior, known defects, and missing evidence. No runtime behavior changes. |
-| C02 | Add the .NET solution, API project, SDK pin, and basic liveness endpoint. | C01 | Restore, build, and explicit startup on 8082 pass. Existing Java startup still works on 8081. |
-| C03 | Add typed configuration, logging, exception handling, OpenAPI, and the C# test project. | C02 | Invalid required settings fail with useful diagnostics. A basic HTTP integration check passes. Public contract differences are recorded. |
-| C04 | Implement EF mappings and local SQLite persistence for users, todos, tags, joins, and subscriptions. | C03 | Relational round trips preserve IDs, nulls, enums, dates, and relationships in disposable storage. Java data is untouched. |
-| C05 | Implement and verify BCrypt and JWT compatibility. | C03 | Synthetic Java fixtures prove password verification and signing-key interpretation. Claim mapping, expiry, and the session-continuity decision are recorded. |
-| C06 | Implement registration and login with account-state rules and local-only demo seeding. | C04, C05 | Approved login, rejected credentials, pending accounts, duplicate users, and React claim consumption pass. R3 handling is documented. |
-| C07 | Implement Admin user lists, both approval routes, and role enforcement. | C06 | Anonymous and regular-user calls are denied. Admin lists omit passwords and approval persists. Compare against R2 acceptance criteria. |
-| C08 | Implement owner-scoped Todo CRUD and field serialization. | C06 | Create, read, update, delete, rejected inputs, and cross-user access pass. React CRUD works with explicit C# configuration. |
-| C09 | Implement tag suggestions and Todo tag associations. | C08 | Matching, ordering, association updates, and applicable user scoping match the approved contracts. Existing tag UI scenarios pass. |
-| C10 | Implement reordering and validate frontend undo/redo. Resolve R5 through an explicit ordering contract. | C08, C09 | Atomic reorders, legacy ordering, page-two behavior, reload persistence, and undo/redo pass. Any React fix also passes against Java or is activated with the C# rollout. |
-| C11 | Implement secure recovery, including the delivery-channel decision, token storage, and coordinated React changes. | C06 | Invalid, expired, and reused tokens cannot change credentials. Successful recovery preserves approval status. Shared release remains gated until R1 acceptance passes. |
-| C12 | Complete the WebPush spike and migrate subscription endpoints. | C06 | VAPID and payload compatibility, ownership, subscribe, unsubscribe, and expired-endpoint handling pass with disposable subscriptions. Java delivery remains active for normal use. |
-| C13 | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
-| C14 | Map the existing SQL Server schema, establish migration baselines, and rehearse data compatibility. | C04, C10, C11, C13 | A restored copy passes mapping, migration, row and relationship reconciliation, identity, timestamp, and query checks. Provider differences are recorded. |
-| C15 | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | C07–C14 | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
-| C16 | Rehearse cutover and rollback with the final candidate and a database copy. | C15 | Backup, restore, writer handover, reminder handover, and Java rollback are exercised. Post-backup writes and schema compatibility are accounted for. |
-| C17 | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
-| C18 | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
+Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
+
+The dependency column names the preceding deliverables required to start the work.
+
+| Chunk | Status | Scope and deliverable | Depends on | Completion and existing-solution check |
+|---|---|---|---|---|
+| C01 | [Complete](../REVIEW.md#c01-migration-baseline--december-9-2026) | Establish the migration branch and baseline. Inventory API routes, consumers, status codes, JSON, authentication, and current data mappings. | Planning | A contract matrix and baseline results identify current behavior, known defects, and missing evidence. No runtime behavior changes. |
+| C02 | [Complete](../REVIEW.md#c02-c-foundation--december-9-2026) | Add the .NET solution, API project, SDK pin, and basic liveness endpoint. | C01 | Restore, build, and explicit startup on 8082 pass. Existing Java startup still works on 8081. |
+| C03 | [Complete](../REVIEW.md#c03-c-foundation-services--december-9-2026) | Add typed configuration, logging, exception handling, OpenAPI, and the C# test project. | C02 | Invalid required settings fail with useful diagnostics. A basic HTTP integration check passes. Public contract differences are recorded. |
+| C04 | Planned — next | Implement EF mappings and local SQLite persistence for users, todos, tags, joins, and subscriptions. | C03 | Relational round trips preserve IDs, nulls, enums, dates, and relationships in disposable storage. Java data is untouched. |
+| C05 | Planned | Implement and verify BCrypt and JWT compatibility. | C03 | Synthetic Java fixtures prove password verification and signing-key interpretation. Claim mapping, expiry, and the session-continuity decision are recorded. |
+| C06 | Planned | Implement registration and login with account-state rules and local-only demo seeding. | C04, C05 | Approved login, rejected credentials, pending accounts, duplicate users, and React claim consumption pass. R3 handling is documented. |
+| C07 | Planned | Implement Admin user lists, both approval routes, and role enforcement. | C06 | Anonymous and regular-user calls are denied. Admin lists omit passwords and approval persists. Compare against R2 acceptance criteria. |
+| C08 | Planned | Implement owner-scoped Todo CRUD and field serialization. | C06 | Create, read, update, delete, rejected inputs, and cross-user access pass. React CRUD works with explicit C# configuration. |
+| C09 | Planned | Implement tag suggestions and Todo tag associations. | C08 | Matching, ordering, association updates, and applicable user scoping match the approved contracts. Existing tag UI scenarios pass. |
+| C10 | Planned | Implement reordering and validate frontend undo/redo. Resolve R5 through an explicit ordering contract. | C08, C09 | Atomic reorders, legacy ordering, page-two behavior, reload persistence, and undo/redo pass. Any React fix also passes against Java or is activated with the C# rollout. |
+| C11 | Planned | Implement secure recovery, including the delivery-channel decision, token storage, and coordinated React changes. | C06 | Invalid, expired, and reused tokens cannot change credentials. Successful recovery preserves approval status. Shared release remains gated until R1 acceptance passes. |
+| C12 | Planned | Complete the WebPush spike and migrate subscription endpoints. | C06 | VAPID and payload compatibility, ownership, subscribe, unsubscribe, and expired-endpoint handling pass with disposable subscriptions. Java delivery remains active for normal use. |
+| C13 | Planned | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
+| C14 | Planned | Map the existing SQL Server schema, establish migration baselines, and rehearse data compatibility. | C04, C10, C11, C13 | A restored copy passes mapping, migration, row and relationship reconciliation, identity, timestamp, and query checks. Provider differences are recorded. |
+| C15 | Planned | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | C07–C14 | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
+| C16 | Planned | Rehearse cutover and rollback with the final candidate and a database copy. | C15 | Backup, restore, writer handover, reminder handover, and Java rollback are exercised. Post-backup writes and schema compatibility are accounted for. |
+| C17 | Planned | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
+| C18 | Planned | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
+
+C01 and C02 were completed on December 9, 2026 and committed in `c778711`. C01 records the API and data inventory with 114 passing backend tests and 184 passing frontend tests, one skip per suite. C02 records a clean .NET build and headed verification of the C# liveness response alongside the Java database health response.
 
 C05 can follow C03 while persistence is being developed. C11 and C12 can be scheduled after C06 when their prerequisites are available. Keep a single active implementation chunk by default so each change remains easy to review.
 
@@ -226,7 +233,7 @@ If a chunk introduces a regression in the existing solution, correct or revert t
 | Browser | Headed Playwright verifies approval, login, CRUD, tags, ordering, undo/redo, and push where supported. |
 | Recovery | Database restore, backend selection rollback, reminder handover, and post-cutover writes have a rehearsed procedure. |
 
-Use existing test evidence only when the code, assertions, and relevant environment still match. Headed Playwright remains the browser execution method. The user authorized Maven and Jest execution through the shell runner in this session. Native .NET test execution needs an explicit exception to the headed-only instruction when that stage is reached; builds and static checks can proceed independently.
+Use existing test evidence only when the code, assertions, and relevant environment still match. Headed Playwright remains the browser execution method. The user authorized Maven and Jest execution through the shell runner in this session. The user also authorized native .NET test execution for the migration during C03. Browser checks continue to use headed Playwright CLI.
 
 For each checkpoint, record the files changed, contracts affected, checks executed, pending environment checks, and rollback implications. Follow the repository's required review skills before commits and update the review ledger with the outcomes.
 

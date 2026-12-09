@@ -405,5 +405,25 @@ dotnet build TodoBackend.slnx
 dotnet run --no-build --project src/TodoBackend.Api
 ```
 
-The C# host currently exposes liveness only. Java remains the default backend for the React application.
+The C# host exposes liveness and, in Development, OpenAPI. Java remains the default backend for the React application.
 Follow the [migration plan](docs/architecture/csharp-migration-plan.md) for subsequent chunks.
+
+### C# foundation configuration and tests
+
+The required setting `Api:Title` supplies the OpenAPI document title.
+It defaults to `Todo Backend API`; override it with `Api__Title` in the environment.
+Missing, blank, or overlong values prevent startup. Application settings and local
+User Secrets are loaded through the standard ASP.NET Core configuration providers.
+
+Run from `todo-backend-dotnet`.
+
+```sh
+dotnet test TodoBackend.slnx
+dotnet run --project src/TodoBackend.Api -- --environment Development
+```
+
+Development exposes http://localhost:8082/openapi/v1.json. The host emits JSON
+console logs and returns Problem Details for unhandled errors and empty error
+responses. These C# defaults will be reconciled with each legacy API contract as
+its feature is migrated. Signing keys, database settings, and push configuration
+will be added with their respective features.
