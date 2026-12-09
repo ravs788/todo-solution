@@ -2,6 +2,8 @@
 
 [← Project README](../README.md)
 
+**Current repository state:** C17/C18 select C# and retire Java. Java-specific findings below are closed for the active source, with historical evidence retained at `archive/java-backend`. This does not assert remediation of any external Java deployment. C11 remains deferred and disabled.
+
 The December 9, 2026 review identified three release blockers for shared deployments involving account recovery, admin authorization, and seeded credentials.
 
 **Maintaining this ledger**
@@ -15,20 +17,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>11 open items</summary>
+<summary>4 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R1 | P1 | Open | — | [Password recovery allows account takeover](#r1) | Security / authentication |
-| R3 | P1 | Open | — | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
-| R16 | P2 | Open for Java backend | — | [Push responses serialize user credentials](#r16) | Security / serialization |
-| R5 | P2 | Open for Java backend | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
-| R8 | P2 | Open | — | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
-| R11 | P2 | Open | — | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
-| R12 | P2 | Open | — | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
+| R25 | P2 | Open | — | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R9 | P3 | Open | — | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
-| R10 | P3 | Open | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 
 </details>
@@ -36,12 +31,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Blocked or verification pending
 
 <details open>
-<summary>3 items pending verification</summary>
+<summary>2 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R4 | P2 | Implemented (verification pending) | — | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
-| R6 | P2 | Implemented (verification pending) | — | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R10 | P3 | Implemented (verification pending) | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 
 </details>
@@ -49,20 +43,29 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>10 closed items</summary>
+<summary>19 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R24 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
-| R23 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
-| R22 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
+| R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
+| R23 | P3 | Closed locally | 2026-12-09 · `68646e4` | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
+| R22 | P2 | Closed locally | 2026-12-09 · `68646e4` | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
 | R21 | P2 | Closed locally | 2026-12-09 · `9da9aa4` | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
 | R20 | P3 | Closed locally | 2026-12-09 · `c0248a4` | [C# preview README describes implemented features as future work](#r20) | Documentation |
 | R19 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
 | R18 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
 | R17 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [C# lacks the legacy database-health route](#r17) | API / compatibility |
+| R16 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Push responses serialize user credentials](#r16) | Security / serialization |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
+| R12 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
+| R11 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
+| R8 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
+| R6 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R5 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
+| R4 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
+| R3 | P1 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
 | R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
+| R1 | P1 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Password recovery allows account takeover](#r1) | Security / authentication |
 
 </details>
 
@@ -461,7 +464,7 @@ The temporary port-8083 backend and all test-owned browser processes were stoppe
 ### R1. Password recovery allows account takeover
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — Both recovery handlers change passwords without verifying account ownership. One marks the account `ACTIVE`, bypassing approval. [AuthController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java#L105) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Evidence** — Both recovery handlers change passwords without verifying account ownership. One marks the account `ACTIVE`, bypassing approval. AuthController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java#L105` at `68646e4`) · SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`)
 - **Action** — Require a short-lived, single-use token delivered through a verified recovery channel. Preserve account status and update the README’s recovery description. [OWASP recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [README](../README.md#L26)
 - **Acceptance** — Invalid, expired and reused recovery tokens leave credentials and status intact. Successful recovery changes the password and preserves pending approval.
 
@@ -469,16 +472,16 @@ The temporary port-8083 backend and all test-owned browser processes were stoppe
 ### R2. Admin routes expose privileged operations and password hashes
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — The filter chain protects the separate auth approval route and permits unmatched routes. The admin controller relies on method authorization without enabling it. User-list responses serialize the password field through the entity getter. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java#L13) · [User.java](../todo-backend/src/main/java/com/example/todobackend/model/User.java#L35)
+- **Evidence** — The filter chain protects the separate auth approval route and permits unmatched routes. The admin controller relies on method authorization without enabling it. User-list responses serialize the password field through the entity getter. SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`) · AdminController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java#L13` at `68646e4`) · User.java (archived `todo-backend/src/main/java/com/example/todobackend/model/User.java#L35` at `68646e4`)
 - **Action** — Enforce the admin role on all admin routes and return response DTOs containing only the fields the admin UI needs. [Spring Security method authorization](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html)
 - **Acceptance** — Anonymous and regular-user requests are denied. Admins can list and approve users, and responses omit password hashes.
-- **Implementation** — The HTTP filter chain requires an admin role on both admin route groups and denies those routes if JWT security is explicitly disabled. User-list responses use a password-free DTO. A backend integration case covers the role and response contracts. The acceptance criteria passed locally in headed Chrome. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java) · [TodoIntegrationTest.java](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java)
+- **Implementation** — The HTTP filter chain requires an admin role on both admin route groups and denies those routes if JWT security is explicitly disabled. User-list responses use a password-free DTO. A backend integration case covers the role and response contracts. The acceptance criteria passed locally in headed Chrome. SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`) · AdminController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java` at `68646e4`) · TodoIntegrationTest.java (archived `todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java` at `68646e4`)
 
 <a id="r3"></a>
 ### R3. Startup reinstates a hard-coded admin password
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — The unscoped startup hook overwrites the seeded admin password on every restart. Base configuration also contains literal database, JWT and VAPID credential material. [DefaultUserConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/DefaultUserConfig.java#L21) · [application.properties](../todo-backend/src/main/resources/application.properties#L5)
+- **Evidence** — The unscoped startup hook overwrites the seeded admin password on every restart. Base configuration also contains literal database, JWT and VAPID credential material. DefaultUserConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/DefaultUserConfig.java#L21` at `68646e4`) · application.properties (archived `todo-backend/src/main/resources/application.properties#L5` at `68646e4`)
 - **Action** — Use an explicit local/test profile for demo users. Provision shared-environment admins separately, load secrets from environment-specific configuration, and rotate any deployed copies of committed credentials.
 - **Acceptance** — Starting or restarting outside the local/test profile neither creates demo users nor resets existing passwords. Shared environments use independently provisioned credentials.
 
@@ -486,10 +489,10 @@ The temporary port-8083 backend and all test-owned browser processes were stoppe
 ### R4. The SQL Server setup disables JWT processing
 
 - **Priority and kind** — P2 implementation and setup defect.
-- **Evidence** — The README’s SQL Server path uses the base configuration, which disables the JWT filter. Login can issue a token, but authenticated todo requests lose the user’s identity. CI uses H2 with security enabled. [README](../README.md#L250) · [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [H2 properties](../todo-backend/src/main/resources/application-h2.properties#L20) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Evidence** — The README’s SQL Server path uses the base configuration, which disables the JWT filter. Login can issue a token, but authenticated todo requests lose the user’s identity. CI uses H2 with security enabled. [README](../README.md#L250) · Base properties (archived `todo-backend/src/main/resources/application.properties#L23` at `68646e4`) · H2 properties (archived `todo-backend/src/main/resources/application-h2.properties#L20` at `68646e4`) · SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`)
 - **Action** — Default both database paths to authentication enabled and document any explicit local-only override.
 - **Acceptance** — Login followed by an authenticated todo create and list works against both database configurations.
-- **Implementation** — The base configuration enables JWT authentication, matching H2. The SQL Server setup instructions now state the default. Local JWT checks passed with H2 under both configuration paths. SQL Server verification is pending. [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [README](../README.md#L250)
+- **Implementation** — The base configuration enables JWT authentication, matching H2. The SQL Server setup instructions now state the default. Local JWT checks passed with H2 under both configuration paths. SQL Server verification is pending. Base properties (archived `todo-backend/src/main/resources/application.properties#L23` at `68646e4`) · [README](../README.md#L250)
 
 <a id="r5"></a>
 ### R5. Reordering resets pagination and can create tied positions
@@ -497,7 +500,7 @@ The temporary port-8083 backend and all test-owned browser processes were stoppe
 C10 resolves the C# ordering contract and the shared React page reset. The Java backend retains its previous reorder semantics during coexistence, so the original backend item remains open for Java.
 
 - **Priority and kind** — P2 correctness defect.
-- **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · [TodoService.java](../todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99) · [TodoRepository.java](../todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16)
+- **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · TodoService.java (archived `todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99` at `68646e4`) · TodoRepository.java (archived `todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16` at `68646e4`)
 - **Action** — Preserve the active page on reorder, define and validate the request’s ordering contract, and add a stable tie-breaker for existing rows.
 - **Acceptance** — Dragging on page two keeps that page selected and the order persists after reload. Backend cases verify deterministic order for legacy null positions and well-defined handling of partial requests.
 
@@ -514,7 +517,7 @@ C10 resolves the C# ordering contract and the shared React page reset. The Java 
 ### R7. The documented drag-and-drop browser spec contains no tests
 
 - **Priority and kind** — P3 documentation defect and browser coverage gap.
-- **Evidence** — The README advertises a named headed scenario. The spec contains imports and a paging helper only. React tests exercise the request and rollback, and the backend integration test checks persistence for three todos. [README](../README.md#L330) · [Playwright spec](../tests-e2e/ui-tests/todo-drag-drop.spec.ts#L1) · [React tests](../todo-frontend/src/test/TodoList.dnd-filter.test.js#L96) · [Backend integration test](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java#L405)
+- **Evidence** — The README advertises a named headed scenario. The spec contains imports and a paging helper only. React tests exercise the request and rollback, and the backend integration test checks persistence for three todos. [README](../README.md#L330) · [Playwright spec](../tests-e2e/ui-tests/todo-drag-drop.spec.ts#L1) · [React tests](../todo-frontend/src/test/TodoList.dnd-filter.test.js#L96) · Backend integration test (archived `todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java#L405` at `68646e4`)
 - **Action** — Implement the documented browser scenario and confirm the README command selects it.
 - **Acceptance** — The scenario performs a real drag and confirms the resulting order after reload in headed mode.
 
@@ -531,7 +534,7 @@ C10 resolves the C# ordering contract and the shared React page reset. The Java 
 ### R9. CI lacks current line and branch coverage reports
 
 - **Priority and kind** — P3 verification gap.
-- **Evidence** — CI runs Maven through `test`, while JaCoCo generates reports at `verify`. The checked-in Jest XML records three cases and two failures from a historical run. It is a test result, and no current line or branch coverage report was available. [CI workflow](../.github/workflows/reusable-test-template.yml#L26) · [JaCoCo configuration](../todo-backend/pom.xml#L211) · [Historical Jest result](https://github.com/ravs788/todo-solution/blob/6807be4/todo-frontend/test-results/junit.xml#L2)
+- **Evidence** — CI runs Maven through `test`, while JaCoCo generates reports at `verify`. The checked-in Jest XML records three cases and two failures from a historical run. It is a test result, and no current line or branch coverage report was available. [CI workflow](../.github/workflows/reusable-test-template.yml#L26) · JaCoCo configuration (archived `todo-backend/pom.xml#L211` at `68646e4`) · [Historical Jest result](https://github.com/ravs788/todo-solution/blob/6807be4/todo-frontend/test-results/junit.xml#L2)
 - **Action** — Publish separate JaCoCo and Jest coverage artifacts associated with the reviewed commit.
 - **Acceptance** — A fresh run publishes suite-scoped line and branch measures for both components.
 
@@ -562,7 +565,7 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 ### R12. Spring Boot 3.3 is outside open-source support
 
 - **Priority and kind** — P2 support gap.
-- **Evidence** — The application pins Spring Boot 3.3.0. Spring announced the end of open-source support for the 3.3 line with 3.3.13. [Backend POM](../todo-backend/pom.xml#L13) · [Spring Boot support announcement](https://spring.io/blog/2025/06/19/spring-boot-3-3-13-available-now/)
+- **Evidence** — The application pins Spring Boot 3.3.0. Spring announced the end of open-source support for the 3.3 line with 3.3.13. Backend POM (archived `todo-backend/pom.xml#L13` at `68646e4`) · [Spring Boot support announcement](https://spring.io/blog/2025/06/19/spring-boot-3-3-13-available-now/)
 - **Action** — Evaluate a supported Boot release in a separate branch. Verify springdoc and Allure compatibility alongside the database integrations. [Spring Boot migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
 - **Acceptance** — The backend builds, authenticated endpoints work against H2 and SQL Server, and OpenAPI and Allure reports still generate.
 
@@ -763,3 +766,37 @@ Official references: [GitHub .NET CI](https://docs.github.com/en/actions/tutoria
 - **Acceptance** — Root CLI arguments reach Playwright, including `--list`, project and reporter selection.
 
 C17 final primary acceptance passed **37 cases with four C11 deferrals** (`/private/tmp/todo-c17-playwright.log`). The separately started default-launcher health check passed, and its temporary 8083 host was stopped. The unintended root-dispatch run is excluded from acceptance evidence. Both root dispatch and default runner syntax were rechecked after R24. Local default cutover is complete; shared/hosted acceptance is not claimed. The frontend remains on saved C# defaults and the existing C# host/data remain running.
+
+
+## C18 Java retirement and final local acceptance · December 9, 2026
+
+The user explicitly requested C17/C18 completion while keeping email recovery deferred. C18 retires active Java source/tests, Maven, Java/SQL Server launchers, its Java Azure template, coexistence rehearsal code and duplicate preview CI. The current .NET solution, frontend, C# fixture provenance, existing PR/merge entry points, and their C# job remain. Local IDE recommendations/settings (ignored by Git) were updated to C# Dev Kit and the .NET solution. Source rollback is the local `archive/java-backend` tag at `68646e4`; source/tag commits have not been pushed. Existing Java logs/build/test reports were preserved at `/private/tmp/todo-java-retired-artifacts-20261209`. No shared system or database was changed.
+
+Java-specific findings R1/R3/R4/R5/R12/R16 are closed for the active repository because that implementation/configuration was removed; this does not claim credential rotation, fixes to archived code, or changes to an external deployment. R6 is closed by replacing the old workflow with the fail-fast C# runner and a single quoted tag branch. R8 active approval fixtures are independent and its legacy password lifecycle is explicitly deferred. R11's Node 20 job is replaced by Node 24. R10 is implemented with npm ci but awaits a real fresh hosted run; R14 still awaits hosted browser-install verification. R7/R9/R13 remain separate open improvements.
+
+Native final verification passed **100 .NET tests**, including two RecoveryBoundaryTests proving the retired recovery endpoints return 404 and leave hashes/approval/roles unchanged. Jest passed **185 cases with one skip** across 27 suites. Logs: `/private/tmp/todo-c18-final-native.log` and `/private/tmp/todo-c18-native-jest.log`. The complete headed API/four-viewport run is being collected in `/private/tmp/todo-c18-playwright.log`; final totals and cleanup are recorded below before commit.
+
+| Required skill | Outcome for staged C18 scope |
+| --- | --- |
+| Code review | Checked deletion callers, C#-only argument validation, default script dispatch, API/proxy consistency, retained CI entry points, archived Git restoration and preservation of ignored artifacts. No active Java/Maven/8081 references remain in launch/test/CI configuration. |
+| Test review | Retained the mapped C# unit/HTTP/lifetime and UI suites. Removed only Java-dependent coexistence tests with provenance preserved. C11 fixme annotations remain explicit; new negative HTTP checks prove recovery cannot bypass approval. |
+| Coverage review | Full native suite and Jest pass; final four-viewport/API execution is recorded separately. C14/C16/C13 evidence is reused only for unchanged lifetime/reminder behavior. R7 browser drag automation and R9 measured coverage remain open. No invented coverage percentage. |
+| Documentation review | Replaced active README with .NET startup/test/limits/rollback instructions, labeled Java/Azure proposals historical, and converted retired source links to archived Git paths. Recovery/shared-release limits and loss of memory data are explicit. Local IDE changes are not represented as tracked repository configuration. |
+| Test modernization | Retain pinned .NET/xUnit/Playwright and reproducible CI setup. Added a bounded Playwright global timeout below CI job timeout. Retiring Maven/Node20 jobs removes their active support gaps; hosted execution remains unverified. Official .NET/Playwright guidance was checked in C17. |
+| Security review | No SMTP code or secret added; unsafe Java recovery and hash-serializing controllers are removed from active source, while C# DTO and boundary tests remain. No new dependencies; reused unchanged NuGet advisory evidence. Historical Git material is not claimed sanitized or remotely rotated. CI retains read-only permission and bounded artifacts. |
+
+This completes local repository cutover/retirement, not hosted CI, Windows execution or a shared/production release. C11 remains the only deferred migration implementation milestone.
+
+
+<a id="r25"></a>
+### R25. Local Playwright worker stalls between viewport projects
+
+- **Priority/evidence** — P2 infrastructure reliability. C18's headed 104-case matrix completed API/ui/mobile/tablet (75 passes) then stalled before desktop. The Node worker remained alive without a corresponding owned Chrome process. Local stack: Node 26.13.1, installed Chrome 158, Playwright 1.55.0. No assertion failure was recorded; root cause is unconfirmed.
+- **Impact** — A combined local viewport command may fail to finish and must not be reported green based solely on its completed cases.
+- **Action/status** — Open. Interrupted only the owned supervisor, which exited 130 and finalized results. Preserved XML at `/private/tmp/todo-c18-partial-results.xml`; resumed only desktop in a fresh headed runner. Investigate teardown/reproducibility on the pinned CI stack before extending multi-viewport CI gating. No speculative dependency upgrade or retry was used.
+- **Acceptance** — The full multi-project command terminates cleanly with accurate results on its supported/pinned environment. A resumed pass does not close this finding.
+
+
+C18 final browser verification completed as **95 passed, zero assertion failures, nine skipped/deferred** across 104 unique cases. Seven skips are C11 recovery cases; two are the existing mobile/tablet registration exclusions. This is resumed evidence: the original supervisor was interrupted (exit 130) after 75 passes because of R25, then the fresh desktop run passed 20 cases with one C11 skip. Original and resumed logs are `/private/tmp/todo-c18-playwright.log` and `/private/tmp/todo-c18-desktop.log`. The original XML is `/private/tmp/todo-c18-partial-results.xml`; latest desktop XML is `tests-e2e/test-results/csharp/results.xml`. The explicitly labeled non-overlapping aggregation is `/private/tmp/todo-c18-combined-results.xml` (also in ignored `tests-e2e/test-results/csharp/combined-results.xml`), with desktop suites replaced rather than added twice. No clean single-command matrix pass is claimed, and R25 remains open.
+
+All test-owned browser processes and temporary verification hosts are closed. The task-owned frontend (saved C# defaults) and original C# host remain running, with its in-memory data preserved. Archive objects were verified present in Git; C17-only explicit Java wrappers also remain in commit `7fc7193`. Active README/migration-contract/test-map links were checked locally, all active workflow YAML parsed, and Bash/JavaScript syntax plus CRLF-aware diff checks passed. No hosted CI, Windows test run, production deployment, push, or email delivery occurred. The exact staged C18 scope includes the removals and replacements described above plus RecoveryBoundaryTests and the review/status record.

@@ -9,9 +9,8 @@ if (( $# )); then
   [[ "$1" == '--e2e' && "$#" == 1 ]] || { echo 'Expected --e2e' >&2; exit 2; }
 fi
 case "$backend" in
-  java) bash sh-scripts/run_java_tests.sh ;;
   csharp) bash sh-scripts/run_csharp_tests.sh ;;
-  *) echo 'Usage: run_all_tests.sh [java|csharp] [--e2e]' >&2; exit 2 ;;
+  *) echo 'Usage: run_all_tests.sh [csharp] [--e2e]; Java is retired (archive/java-backend)' >&2; exit 2 ;;
 esac
 bash sh-scripts/run_frontend_tests.sh
 if (( $# )); then

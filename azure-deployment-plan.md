@@ -1,3 +1,5 @@
+> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](README.md) for the active C# application. No Azure deployment has been performed.
+
 # Azure Deployment Plan for Todo Solution
 
 This deployment plan is tailored for your project structure:

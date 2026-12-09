@@ -4,11 +4,13 @@
 **Source revision** — `22bb371aad00f8edf2876595c44dbf4ccb4a2bb3` on `review-fixes-r2-r4-r6`
 **Evidence boundary** — Contracts below come from source inspection. Runtime coverage and remaining checks are recorded separately.
 
+**C18 archive note** — This is the original Java contract baseline, not the current setup guide. Java paths below are available through `git show archive/java-backend:<path>` at revision `68646e4`. The active C# API is on 8082; email recovery is disabled/deferred and its two legacy endpoints return 404 without changing credentials or approval status. See README for current operation.
+
 ## HTTP contract inventory
 
 Paths are relative to the backend base URL. Java normally listens on port 8081. Capture framework-generated error bodies and exact response headers during each feature's compatibility checks.
 
-Authentication rules are taken from [SecurityConfig](../../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java). With security enabled, Todo routes require authentication, both approval route groups require ADMIN, and unmatched routes are permitted by the filter chain. Push controllers independently require a current database user. The existing runtime verification in the review ledger observed `403` for anonymous protected requests. ASP.NET Core's normal `401` response needs explicit compatibility treatment.
+Authentication rules are taken from SecurityConfig (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java` at `68646e4`). With security enabled, Todo routes require authentication, both approval route groups require ADMIN, and unmatched routes are permitted by the filter chain. Push controllers independently require a current database user. The existing runtime verification in the review ledger observed `403` for anonymous protected requests. ASP.NET Core's normal `401` response needs explicit compatibility treatment.
 
 | Method and path | Input | Successful response and effects | Rejected or boundary behavior |
 |---|---|---|---|
@@ -34,7 +36,7 @@ Authentication rules are taken from [SecurityConfig](../../todo-backend/src/main
 | GET /api/push/status | Bearer token | 200 JSON with boolean hasActiveSubscription | Missing user 401 JSON error. |
 | GET /api/db-health | No authentication requirement | 200 text with database connection outcome | Connection failures are also returned as text with 200; internal exception text must be reviewed before release. |
 
-Source controllers are [Auth](../../todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java), [Admin](../../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java), [Todos](../../todo-backend/src/main/java/com/example/todobackend/controller/TodoController.java), [Tags](../../todo-backend/src/main/java/com/example/todobackend/controller/TagController.java), [Push](../../todo-backend/src/main/java/com/example/todobackend/controller/PushNotificationController.java), and [database health](../../todo-backend/src/main/java/com/example/todobackend/controller/DbHealthController.java).
+Source controllers are Auth (archived `todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java` at `68646e4`), Admin (archived `todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java` at `68646e4`), Todos (archived `todo-backend/src/main/java/com/example/todobackend/controller/TodoController.java` at `68646e4`), Tags (archived `todo-backend/src/main/java/com/example/todobackend/controller/TagController.java` at `68646e4`), Push (archived `todo-backend/src/main/java/com/example/todobackend/controller/PushNotificationController.java` at `68646e4`), and database health (archived `todo-backend/src/main/java/com/example/todobackend/controller/DbHealthController.java` at `68646e4`).
 
 ## Payloads and field semantics
 
@@ -48,7 +50,7 @@ Source controllers are [Auth](../../todo-backend/src/main/java/com/example/todob
 - A transition to completed sets endDate to the server's local time unless an explicit endDate is supplied. Dates use Java LocalDateTime, with no timezone in the model. Capture actual JSON precision and deployment timezone before implementing conversions.
 - Lists sort only by sortIndex. Existing nulls and tied values have provider-dependent ordering. Reorder is implemented through a fetch, in-memory index assignment, and saveAll without a service-level transaction.
 
-Field evidence is in [TodoRequest](../../todo-backend/src/main/java/com/example/todobackend/dto/TodoRequest.java), [Todo](../../todo-backend/src/main/java/com/example/todobackend/model/Todo.java), and [TodoService](../../todo-backend/src/main/java/com/example/todobackend/service/TodoService.java).
+Field evidence is in TodoRequest (archived `todo-backend/src/main/java/com/example/todobackend/dto/TodoRequest.java` at `68646e4`), Todo (archived `todo-backend/src/main/java/com/example/todobackend/model/Todo.java` at `68646e4`), and TodoService (archived `todo-backend/src/main/java/com/example/todobackend/service/TodoService.java` at `68646e4`).
 
 ## Authentication compatibility
 
@@ -59,7 +61,7 @@ Field evidence is in [TodoRequest](../../todo-backend/src/main/java/com/example/
 - React reads `sub`, `role`, and `status` from the token and stores it under `jwtToken`. Preserve those names and the raw login response unless a coordinated contract change is recorded.
 - Both configured database paths now enable JWT. Disabling security denies the Admin and auth approval groups.
 
-See [JwtTokenProvider](../../todo-backend/src/main/java/com/example/todobackend/security/JwtTokenProvider.java), [JWT filter](../../todo-backend/src/main/java/com/example/todobackend/security/JwtAuthenticationFilter.java), [user reload](../../todo-backend/src/main/java/com/example/todobackend/security/CustomUserDetailsService.java), and [React AuthContext](../../todo-frontend/src/context/AuthContext.js).
+See JwtTokenProvider (archived `todo-backend/src/main/java/com/example/todobackend/security/JwtTokenProvider.java` at `68646e4`), JWT filter (archived `todo-backend/src/main/java/com/example/todobackend/security/JwtAuthenticationFilter.java` at `68646e4`), user reload (archived `todo-backend/src/main/java/com/example/todobackend/security/CustomUserDetailsService.java` at `68646e4`), and [React AuthContext](../../todo-frontend/src/context/AuthContext.js).
 
 ## Source-level database mapping
 
@@ -75,7 +77,7 @@ These mappings describe Java annotations. They require reconciliation with an ac
 | Todo tags | todo_tags with todo_id and tag_id join columns | Join keys, constraints, delete behavior, duplicate associations |
 | Push subscription | push_subscription; long identity ID; required user_id relation; endpoint, p256dhKey, authKey | Actual column lengths, endpoint uniqueness, sensitive fields, foreign keys |
 
-H2 is in-memory with create-drop. The base SQL Server configuration uses Hibernate update. Capture schema and migration history from the target environment before introducing EF migrations. Source model files live in [model](../../todo-backend/src/main/java/com/example/todobackend/model).
+H2 is in-memory with create-drop. The base SQL Server configuration uses Hibernate update. Capture schema and migration history from the target environment before introducing EF migrations. Source model files live in model (archived `todo-backend/src/main/java/com/example/todobackend/model` at `68646e4`).
 
 ## Frontend and automation consumers
 
