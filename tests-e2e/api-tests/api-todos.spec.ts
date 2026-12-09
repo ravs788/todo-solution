@@ -1,113 +1,69 @@
-import { test, expect } from '@playwright/test';
+import { randomUUID } from 'crypto';
+import { test, expect, APIRequestContext } from '@playwright/test';
 import todoData from '../api-test-data/api-todos.json';
 import { apiConfig as config } from '../backend-config';
 
 for (const userData of todoData) {
   test.describe(`Todo API tests for ${userData.username}`, () => {
-    let authToken: string;
-    let createdTodoId: number;
-
+    let headers: { Authorization: string };
+    let ownedIds: number[];
     test.beforeEach(async ({ request }) => {
-      // Login and get token
-      const loginResponse = await request.post(`${config.apiBaseUrl}/auth/login`, {
-        data: {
-          username: userData.username,
-          password: userData.password
-        }
+      ownedIds = [];
+      const login = await request.post(`${config.apiBaseUrl}/auth/login`, {
+        data: { username: userData.username, password: userData.password }
       });
-      expect(loginResponse.ok()).toBeTruthy();
-      authToken = await loginResponse.text();
+      expect(login.ok()).toBeTruthy();
+      headers = { Authorization: `Bearer ${await login.text()}` };
     });
-
+    test.afterEach(async ({ request }) => {
+      for (const id of ownedIds) {
+        const removed = await request.delete(`${config.apiBaseUrl}/todos/${id}`, { headers });
+        expect([204, 404]).toContain(removed.status());
+      }
+    });
+    async function createOwnedTodo(request: APIRequestContext) {
+      const title = `${userData.todos[0].title} [${randomUUID()}]`;
+      const response = await request.post(`${config.apiBaseUrl}/todos`, { headers, data: { title } });
+      expect(response.ok()).toBeTruthy();
+      const saved = await response.json();
+      expect(saved.id).toBeGreaterThan(0);
+      ownedIds.push(saved.id);
+      return { ...saved, expectedTitle: title };
+    }
     test('should create a new todo', { tag: '@regression' }, async ({ request }) => {
-      const todoToCreate = userData.todos[0];
-      const response = await request.post(`${config.apiBaseUrl}/todos`, {
-        data: {
-          title: todoToCreate.title
-        },
-        headers: {
-          'Authorization': `Bearer ${authToken}`,
-          'Content-Type': 'application/json'
-        }
-      });
-
-      expect(response.ok()).toBeTruthy();
-      const responseBody = await response.json();
-      expect(responseBody).toHaveProperty('id');
-      const baseTitle = todoToCreate.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      expect(responseBody.title).toMatch(new RegExp('^' + baseTitle));
-      expect(responseBody.completed).toBe(false); // default value
-      createdTodoId = responseBody.id;
+      const saved = await createOwnedTodo(request);
+      expect(saved.title).toBe(saved.expectedTitle);
+      expect(saved.completed).toBe(false);
     });
-
     test('should get all todos', { tag: '@regression' }, async ({ request }) => {
-      const response = await request.get(`${config.apiBaseUrl}/todos`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
-
+      const saved = await createOwnedTodo(request);
+      const response = await request.get(`${config.apiBaseUrl}/todos`, { headers });
       expect(response.ok()).toBeTruthy();
-      const todos = await response.json();
-      expect(Array.isArray(todos)).toBeTruthy();
-      // Should contain at least the todo we created
-      expect(todos.length).toBeGreaterThanOrEqual(1);
+      expect(await response.json()).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: saved.id, title: saved.expectedTitle })
+      ]));
     });
-
     test('should get todo by id', { tag: '@regression' }, async ({ request }) => {
-      const response = await request.get(`${config.apiBaseUrl}/todos/${createdTodoId}`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
-
+      const saved = await createOwnedTodo(request);
+      const response = await request.get(`${config.apiBaseUrl}/todos/${saved.id}`, { headers });
       expect(response.ok()).toBeTruthy();
-      const todo = await response.json();
-      expect(todo.id).toBe(createdTodoId);
-      {
-        const baseTitle2 = userData.todos[0].title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        expect(todo.title).toMatch(new RegExp('^' + baseTitle2));
-      }
+      expect(await response.json()).toMatchObject({ id: saved.id, title: saved.expectedTitle });
     });
-
     test('should update todo', { tag: '@regression' }, async ({ request }) => {
-      const updatedTitle = 'Updated ' + userData.todos[0].title;
-      const response = await request.put(`${config.apiBaseUrl}/todos/${createdTodoId}`, {
-        data: {
-          title: updatedTitle,
-          completed: true
-        },
-        headers: {
-          'Authorization': `Bearer ${authToken}`,
-          'Content-Type': 'application/json'
-        }
+      const saved = await createOwnedTodo(request);
+      const title = `Reviewed ${saved.expectedTitle}`;
+      const response = await request.put(`${config.apiBaseUrl}/todos/${saved.id}`, {
+        headers, data: { title, completed: true }
       });
-
       expect(response.ok()).toBeTruthy();
-      const updatedTodo = await response.json();
-      {
-        const baseUpdated = updatedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        expect(updatedTodo.title).toMatch(new RegExp('^' + baseUpdated));
-      }
-      expect(updatedTodo.completed).toBeTruthy();
+      expect(await response.json()).toMatchObject({ id: saved.id, title, completed: true });
     });
-
     test('should delete todo', { tag: '@regression' }, async ({ request }) => {
-      const response = await request.delete(`${config.apiBaseUrl}/todos/${createdTodoId}`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
-
-      expect(response.status()).toBe(204); // No Content
-
-      // Verify it's deleted by trying to get it
-      const getResponse = await request.get(`${config.apiBaseUrl}/todos/${createdTodoId}`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
-      });
-      expect(getResponse.status()).toBe(404);
+      const saved = await createOwnedTodo(request);
+      const response = await request.delete(`${config.apiBaseUrl}/todos/${saved.id}`, { headers });
+      expect(response.status()).toBe(204);
+      const missing = await request.get(`${config.apiBaseUrl}/todos/${saved.id}`, { headers });
+      expect(missing.status()).toBe(404);
     });
   });
 }

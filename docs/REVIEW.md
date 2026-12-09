@@ -17,12 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>4 open items</summary>
+<summary>2 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R29 | P2 | Open | — | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
-| R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
@@ -41,11 +39,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>26 closed items</summary>
+<summary>28 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
+| R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
 | R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
@@ -59,6 +58,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 | R16 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Push responses serialize user credentials](#r16) | Security / serialization |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
 | R14 | P2 | Closed locally | `fix/open-review-items` (this change) | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
+| R13 | P3 | Closed locally | `fix/open-review-items` (this change) | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R12 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
 | R11 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
 | R10 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
@@ -954,3 +954,23 @@ Verification: `/private/tmp/todo-r30-approval-final.log` records **2 passed** (`
 | documentation-review | Ledger matches final focused logs and explicitly records the retained-route correction, cleanup behavior and test boundaries. |
 | test-modernization-skill | December 9 official Playwright retry guidance favors isolated setup; retained installed 1.55 and used existing locator/response assertions. No runner or dependency migration. |
 | security-review | Public local fixture admin credentials unchanged. Cleanup matches only unique test-owned applicant names; no token logging or new dependency. Generated artifacts remain ignored; no broad security assurance inferred. |
+
+
+## R13 and R29 isolated API tests and flaky-gate pilot · December 9, 2026
+
+Scope: Todo API scenarios, main Playwright JSON reporter, opt-in flaky-gate configuration and runner-check spec, README and this ledger. Each Todo scenario now creates its own uniquely titled record, asserts the exact owned ID/title and cleans up only created IDs. The delete case tolerates its own already-deleted record during cleanup. There is no dependency on another test's `createdTodoId`.
+
+Verification on December 9, 2026, Node 24 / Playwright 1.55.0, headed runner: `/private/tmp/todo-r29-all-todos-final.log` records **5 passed**, no retries. `/private/tmp/todo-r29-isolated-id.log` records **1 passed** for get-by-ID alone. Normal JSON now records attempts/status for future retry incidence; the five-case sample had zero flaky cases, which does not establish a long-term flake rate.
+
+The isolated runner-check deliberately fails attempt zero and passes retry one. The enforced pilot exited **1** (`/private/tmp/todo-r13-enforced-final.log`), and the otherwise identical disabled control exited **0** (`/private/tmp/todo-r13-control-final.log`). Both JSON reports were parsed: exactly one flaky test, attempts `failed` then `passed`, no unexpected failures. The gate remains opt-in while normal retry incidence is gathered; default CI continues its existing zero-retry acceptance command. These were local pilot runs, not a new hosted CI execution. The intentional fault is excluded by every normal API/UI project's testDir. No full UI matrix was repeated.
+
+Upstream research (December 9, 2026): [failOnFlakyTests](https://playwright.dev/docs/api/class-testconfig#test-config-fail-on-flaky-tests), [retry isolation](https://playwright.dev/docs/test-retries) and [JSON reporting](https://playwright.dev/docs/test-reporters#json-reporter). The installed CLI exposes the gate and the local pilot demonstrates its behavior; no upgrade or new reporter dependency was needed. The built-in reporter is retained instead of adding another reporting service. Wider gate enforcement is intentionally deferred until retry data supports that decision.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged fixtures/configuration and wrapper forwarding. Separate artifact directories prevent pilot/control collisions; production acceptance remains unchanged. No new unresolved finding. |
+| test-review | Exact owned IDs/titles replace prefix/list-length assertions. Five independent cases and an isolated lookup passed. Positive/negative gate controls distinguish retry rejection from an ordinary failing test. |
+| coverage-review | Executed create/list/get/update/delete and single-case isolation, plus both gate branches. These are scenario results, not new application line/branch measurements; prior R9 measurements are not recalculated. |
+| documentation-review | Verified root-CWD commands, expected exit codes, report paths, required running API for application tests and app-free pilot. Explicitly distinguishes local evidence, hosted CI and opt-in enforcement. |
+| test-modernization-skill | Current primary guidance above checked against installed 1.55 and CLI help. Minimal isolation/JSON/pilot changes adopted; broad gate enforcement deferred pending measured retry incidence. |
+| security-review | No dependency or application auth change. Tokens remain in request headers without explicit output. Owned-ID cleanup preserves unrelated Todos; local generated JSON is ignored and existing CI artifact retention applies. No new vulnerability claim or advisory scan. |

@@ -13,6 +13,7 @@ export default defineConfig({
   outputDir: path.join(__dirname, 'test-results', backend),
   reporter: [
     ['list'],
+    ['json', { outputFile: path.join(__dirname, 'test-results', backend, 'results.json') }],
     [
       'html',
       { outputFolder: path.join(__dirname, 'pw-html-report', backend), open: 'never' }

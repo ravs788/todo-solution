@@ -154,3 +154,28 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-d
 ```
 
 The headed scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.
+
+### Flaky-test gate pilot
+
+The normal Playwright run also writes `tests-e2e/test-results/csharp/results.json`; inspect each test's `status` and `results` attempts to track retry incidence. CI currently uses `--retries=0`. The stricter retry gate remains an opt-in pilot while normal-run evidence is collected.
+
+From the repository root with Node 24 and the matching Chromium installed:
+
+```bash
+# Expected exit 1: the deliberately failing first attempt passes on retry,
+# but failOnFlakyTests rejects the flaky result. No running app is needed.
+bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+
+# Expected exit 0: the identical control is flaky but the gate is disabled.
+PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+```
+
+Both runs open headed Chromium and write JSON under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json`. Each report must contain exactly one flaky case with a failed attempt followed by a passed attempt, and no unexpected failure. The intentional fault is in `runner-checks`, outside every normal API/UI project, so it is never part of the application acceptance suite.
+
+To check Todo API isolation while the seeded C# backend is running:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos.spec.ts --grep 'should get todo by id' --workers=1 --retries=0
+```
+
+Every Todo API case creates and deletes its own uniquely named Todo; the single-case command does not rely on the creation test running first.
