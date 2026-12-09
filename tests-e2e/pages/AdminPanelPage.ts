@@ -2,7 +2,7 @@ import { Page, Locator, expect } from '@playwright/test';
 
 /**
  * Page Object for the Admin Panel page (all users listing).
- * Auto-generated to align with the most recent design.
+ * Searches pending and active users across the rendered pagination.
  */
 export class AdminPanelPage {
   readonly page: Page;
@@ -28,18 +28,22 @@ export class AdminPanelPage {
   }
 
   async goto() {
-    await this.page.goto(this.baseUrl + '/admin');
-    await this.page.waitForLoadState('networkidle');
-    await this.header.waitFor({ state: 'visible', timeout: 5000 });
+    const [response] = await Promise.all([
+      this.page.waitForResponse(response => new URL(response.url()).pathname === '/api/admin/all-users' && response.request().method() === 'GET'),
+      this.page.goto(this.baseUrl + '/admin')
+    ]);
+    expect(response.ok()).toBeTruthy();
+    await expect(this.header).toBeVisible();
+    await expect(this.page.getByText('Loading...', { exact: true })).toBeHidden();
   }
 
   async setView(viewValue: "ACTIVE" | "PENDING") {
-    // Wait for view select to be present
-    await this.viewSelect.waitFor({ state: 'visible', timeout: 5000 });
+    const changed = await this.viewSelect.inputValue() !== viewValue;
     await this.viewSelect.selectOption(viewValue);
     await expect(this.viewSelect).toHaveValue(viewValue);
-    // Give UI a moment to re-render table for the new view
-    await this.page.waitForTimeout(1000);
+    await expect(this.page.getByText('Loading...', { exact: true })).toBeHidden();
+    const pager = this.page.getByText(/^Page \d+ of \d+$/);
+    if (changed && await pager.count()) await expect(pager).toHaveText(/^Page 1 of \d+$/);
   }
 
   async getUserRows() {
@@ -54,119 +58,40 @@ export class AdminPanelPage {
     return { username, status, action };
   }
 
-  /**
-   * Finds a row by username across paginated results in the current view.
-   * Returns the Locator for the row if found, otherwise null.
-   */
+  /** Searches the current view from its first page, using exact usernames. */
   async findRowByUsernameAcrossPages(username: string): Promise<Locator | null> {
-    // Build a safe and flexible pattern for the username
-    const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const namePattern = new RegExp(`\\b${escaped}\\b`, 'i');
-
-    // Always start from the first page for deterministic search
-    const hasPrev = await this.prevButton.count();
-    if (hasPrev > 0) {
-      for (let i = 0; i < 30; i++) {
-        if (await this.prevButton.isDisabled()) break;
-        await this.prevButton.click();
-        await this.page.waitForTimeout(150);
-      }
+    const pager = this.page.getByText(/^Page \d+ of \d+$/);
+    const move = async (button: Locator) => {
+      const previous = await pager.innerText();
+      await button.click();
+      await expect(pager).not.toHaveText(previous);
+    };
+    while (await this.prevButton.count() && await this.prevButton.isEnabled()) {
+      await move(this.prevButton);
     }
-
-    // Search current page first
-    let row = this.usersTable.locator('tbody tr').filter({
-      has: this.page.locator('td').first().filter({ hasText: namePattern })
-    }).first();
-    if (await row.count()) {
-      return row;
+    const row = this.tableRows.filter({ has: this.page.getByRole('cell', { name: username, exact: true }) });
+    while (true) {
+      if (await row.count()) return row;
+      if (!await this.nextButton.count() || await this.nextButton.isDisabled()) return null;
+      await move(this.nextButton);
     }
-
-    // Then paginate forward up to a reasonable limit
-    const hasNext = await this.nextButton.count();
-    if (hasNext > 0) {
-      for (let i = 0; i < 30; i++) {
-        if (await this.nextButton.isDisabled()) break;
-        await this.nextButton.click();
-        await this.page.waitForTimeout(250);
-
-        row = this.usersTable.locator('tbody tr').filter({
-          has: this.page.locator('td').first().filter({ hasText: namePattern })
-        }).first();
-        if (await row.count()) {
-          return row;
-        }
-      }
-    }
-
-    return null;
   }
 
-  /**
-   * Approves a user in the PENDING view, checks their status in ACTIVE view.
-   * Throws if user not found or not pending.
-   */
+  /** Approves the exact pending account and verifies its active row across pages. */
   async approveUser(username: string): Promise<void> {
     await this.setView('PENDING');
-    const userRows = await this.getUserRows();
-    const rowCount = await userRows.count();
-    let approved = false;
-    for (let i = 0; i < rowCount; ++i) {
-      const info = await this.getUserInfoAt(i);
-      if (info.username === username) {
-        if (/approve/i.test(info.action)) {
-          const row = userRows.nth(i);
-          await row.locator('button, [role="button"], [type="button"]', { hasText: /approve/i }).click();
-          // Wait for status message to confirm UI processed approval (best-effort)
-          try {
-            await expect(this.page.getByText(/user approved/i)).toBeVisible({ timeout: 3000 });
-          } catch {}
-          // Switch to ACTIVE and re-query the row by username to avoid stale locator
-          await this.setView('ACTIVE');
-          // Retry a few times to allow pagination/table to refresh
-          let activeRow: Locator | null = null;
-          for (let attempt = 0; attempt < 12; attempt++) {
-            activeRow = await this.findRowByUsernameAcrossPages(username);
-            if (activeRow && (await activeRow.count())) break;
-            await this.page.waitForTimeout(800);
-          }
-          if (!activeRow || !(await activeRow.count())) {
-            // Fallback: hard refresh Admin Panel to reload users from backend, then retry
-            await this.page.reload();
-            await this.header.waitFor({ state: 'visible', timeout: 5000 });
-            await this.setView('ACTIVE');
-            for (let attempt = 0; attempt < 12; attempt++) {
-              activeRow = await this.findRowByUsernameAcrossPages(username);
-              if (activeRow && (await activeRow.count())) break;
-              await this.page.waitForTimeout(800);
-            }
-            if (!activeRow || !(await activeRow.count())) {
-              throw new Error(`Approved user "${username}" not found in ACTIVE list across pages`);
-            }
-          }
-          await expect(activeRow.locator('td').nth(1)).toHaveText(/ACTIVE/i, { timeout: 5000 });
-          approved = true;
-          break;
-        }
-      }
-    }
-    if (!approved) {
-      throw new Error(`User "${username}" not found in pending list or no approve action available`);
-    }
-    // Always switch dropdown to "Active Users" after approval
+    const pending = await this.findRowByUsernameAcrossPages(username);
+    if (!pending) throw new Error(`User "${username}" not found across pending pages`);
+    await expect(pending.getByRole('cell', { name: 'PENDING', exact: true })).toBeVisible();
+    const [response] = await Promise.all([
+      this.page.waitForResponse(response => /\/api\/admin\/approve-user\/\d+$/.test(new URL(response.url()).pathname) && response.request().method() === 'POST'),
+      pending.getByRole('button', { name: 'Approve', exact: true }).click()
+    ]);
+    expect(response.ok()).toBeTruthy();
+    await expect(this.page.getByText('User approved', { exact: true })).toBeVisible();
     await this.setView('ACTIVE');
-    const activeRows = await this.getUserRows();
-    const activeRowCount = await activeRows.count();
-    let foundActive = false;
-    for (let j = 0; j < activeRowCount; ++j) {
-      const activeInfo = await this.getUserInfoAt(j);
-      if (activeInfo.username === username) {
-        expect(/active/i.test(activeInfo.status)).toBe(true);
-        foundActive = true;
-        break;
-      }
-    }
-    if (!foundActive) {
-      throw new Error(`Approved user "${username}" not found in ACTIVE list`);
-    }
+    const active = await this.findRowByUsernameAcrossPages(username);
+    if (!active) throw new Error(`Approved user "${username}" not found across active pages`);
+    await expect(active.getByRole('cell', { name: 'ACTIVE', exact: true })).toBeVisible();
   }
 }

@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 
 /**
  * Page Object for user registration ("Sign up"/"Register" page).
@@ -35,11 +35,12 @@ export class RegisterUserPage {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
     await this.confirmPasswordInput.fill(confirmPassword);
-    await Promise.all([
-      this.registerButton.click(),
-      // Wait for Back to login button as indication of registration completion/success
-      this.backToLoginButton.waitFor({ state: 'visible', timeout: 5000 })
+    const [response] = await Promise.all([
+      this.page.waitForResponse(response => new URL(response.url()).pathname === '/api/auth/register' && response.request().method() === 'POST'),
+      this.registerButton.click()
     ]);
+    expect(response.status()).toBe(201);
+    await expect(this.page.locator('#login-username')).toBeVisible();
   }
 
   async clickBackToLogin() {

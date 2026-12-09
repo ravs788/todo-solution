@@ -17,12 +17,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>5 open items</summary>
+<summary>4 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R29 | P2 | Open | — | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
-| R30 | P2 | Open | — | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
@@ -42,10 +41,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>25 closed items</summary>
+<summary>26 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
 | R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
@@ -936,3 +936,21 @@ Current upstream check (December 9, 2026): [Playwright drag actions](https://pla
 | documentation-review | Root-CWD command matches wrapper and project/spec paths; prerequisites and retained ephemeral account are explicit. |
 | test-modernization-skill | Verified current official drag guidance against installed 1.55 capabilities. Retained runner and actual input gesture; no synthetic DOM event workaround. |
 | security-review | No new dependency or production trust boundary; local public development identity only, no token output, cleanup restricted to created IDs. No new advisory scan warranted for this test-only scope. |
+
+
+## R30 paginated approval regression · December 9, 2026
+
+Scope: AdminPanelPage, RegisterUserPage, the registration/approval browser scenario and this ledger. Pending and active lookup now searches every rendered page with exact username cells and waits for pagination to change, without arbitrary page caps, fixed sleeps, swallowed approval failures or refresh retries. Registration waits for its actual POST response and the login form; the previous Back to login button was already visible before submission.
+
+The scenario creates six uniquely named queued applicants before registering the target through the UI. It asserts the target is absent from the first pending page, approves through the page object, checks ACTIVE status and authenticates the approved user. Cleanup approves only this test's still-pending applicants so they do not pollute later pending searches; accounts remain until the in-memory host stops, as there is no delete-account API. No existing account is approved by cleanup.
+
+Verification: `/private/tmp/todo-r30-approval-final.log` records **2 passed** (`ui`, `ui-desktop`), headed bundled Chromium, Node 24, one worker, no retries. The first focused attempt completed approval/login but missed the required navigation from the retained `/admin` route to the Todo list; that navigation is restored. No application change was required. Existing four-viewport run failures remain recorded under R25; the unrelated UI cases were not repeated.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced GET all-users, POST approval and React pagination/reset behavior. Waits are response/state based; exact usernames avoid substring collisions. No new unresolved defect in this staged scope. |
+| test-review | Deterministically exercises later-page lookup even on a fresh host; observes registration completion and login. Removes swallowed failures and redundant first-page-only verification. |
+| coverage-review | Executed pending pagination, approval, active lookup and login on two desktop projects. Smaller viewports remain explicitly skipped; no new line/branch instrumentation claimed. |
+| documentation-review | Ledger matches final focused logs and explicitly records the retained-route correction, cleanup behavior and test boundaries. |
+| test-modernization-skill | December 9 official Playwright retry guidance favors isolated setup; retained installed 1.55 and used existing locator/response assertions. No runner or dependency migration. |
+| security-review | Public local fixture admin credentials unchanged. Cleanup matches only unique test-owned applicant names; no token logging or new dependency. Generated artifacts remain ignored; no broad security assurance inferred. |
