@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 import { LoginPage } from '../pages/LoginPage';
 import { CreateTodoPage } from '../pages/CreateTodoPage';
 /* Removed import: DeleteTodoPage */

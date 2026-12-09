@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import config from '../config.json';
+import { apiConfig as config } from '../backend-config';
 
 const API_BASE_URL = config.apiBaseUrl;
 

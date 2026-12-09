@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import authData from '../api-test-data/api-auth-full.json';
-import config from '../config.json';
+import { apiConfig as config } from '../backend-config';
 
 const API_BASE_URL = config.apiBaseUrl;
 
@@ -36,7 +36,7 @@ for (const testData of authData) {
       expect(token.length).toBeGreaterThan(0);
     });
 
-    test('should reset password for existing user', { tag: '@regression' }, async ({ request }) => {
+    test('should reset password for existing user', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
       const response = await request.post(`${API_BASE_URL}/auth/reset-password`, {
         data: {
           username: testData.login.username,
@@ -49,7 +49,7 @@ for (const testData of authData) {
       expect(responseText).toContain('Password has been reset');
     });
 
-    test('should login with new password after reset', { tag: '@regression' }, async ({ request }) => {
+    test('should login with new password after reset', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
       const response = await request.post(`${API_BASE_URL}/auth/login`, {
         data: {
           username: testData.login.username,
@@ -63,7 +63,7 @@ for (const testData of authData) {
       expect(token.length).toBeGreaterThan(0);
     });
 
-    test('should reset password back to original', { tag: '@regression' }, async ({ request }) => {
+    test('should reset password back to original', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
       const response = await request.post(`${API_BASE_URL}/auth/reset-password`, {
         data: {
           username: testData.login.username,

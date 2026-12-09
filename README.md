@@ -495,3 +495,43 @@ accounts and preserves existing passwords, roles, and status. It is disabled
 by default and ignored outside Development. Java seeds users only, so this
 option creates no Todo rows. Both accounts and later Todos disappear when
 the C# host stops.
+
+### Select a backend for tests (C15)
+
+Java remains the saved default. Install dependencies separately with `npm ci` in
+`todo-frontend` and `tests-e2e`, then install a Playwright browser with
+`npx playwright install chromium` from `tests-e2e`. Do not run installers for
+every test invocation. Put Maven on PATH for Java tests and install the pinned
+.NET SDK for C# tests.
+
+```sh
+bash sh-scripts/run_all_tests.sh java       # Maven/H2 and Jest
+bash sh-scripts/run_all_tests.sh csharp     # xUnit and Jest
+bash sh-scripts/run_csharp_tests.sh         # xUnit only
+# Against already running frontend/C# backend; recovery remains deferred:
+E2E_ACTIVE_ONLY=true PW_BROWSER_CHANNEL=chrome \
+  bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+# Against a frontend explicitly targeting Java:
+bash sh-scripts/run_playwright_tests.sh java --project=api --project=ui
+```
+
+Omit `PW_BROWSER_CHANNEL=chrome` to use installed Playwright Chromium. All browser
+entry points run headed. Add `--e2e` to the all-tests Bash command to run browser
+checks too; the applications must already be ready and the frontend must target
+the selected backend. `E2E_ACTIVE_ONLY=true` explicitly excludes `@recovery` for
+the C# preview; it is not a full release pass. Omitting it retains recovery cases.
+`E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs without editing JSON.
+
+Windows equivalents are `bat-scripts\run_csharp_backend.bat`,
+`bat-scripts\run_csharp_tests.bat`, and `bat-scripts\run_all_tests.bat csharp`.
+For the standalone browser batch file, set `E2E_BACKEND=csharp` and
+`E2E_ACTIVE_ONLY=true` before invoking it. The Windows all-tests command retains
+its existing behavior of including E2E. Batch files have been inspected, not run
+on Windows in this migration session.
+
+C# native TRX is in `todo-backend-dotnet/test-results/`. Playwright XML and HTML
+are in `tests-e2e/test-results/<backend>/` and
+`tests-e2e/pw-html-report/<backend>/`. The additive C# preview workflow runs native
+and frontend tests plus explicit active-feature acceptance on Ubuntu 24.04,
+using a headed virtual display. Existing Java CI remains active. Hosted CI must
+still pass before cutover; local execution does not prove hosted behavior.

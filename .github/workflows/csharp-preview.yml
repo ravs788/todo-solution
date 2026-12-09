@@ -1,0 +1,64 @@
+name: CSharp migration preview
+on:
+  pull_request:
+  push:
+    branches: [main, feat/csharp-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  csharp-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend-dotnet/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Native CSharp tests
+        run: bash sh-scripts/run_csharp_tests.sh --configuration Release
+      - name: Install frontend dependencies
+        run: npm ci --prefix todo-frontend
+      - name: Frontend tests
+        run: bash sh-scripts/run_frontend_tests.sh
+      - name: Install E2E dependencies and Chromium
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Start preview apps
+        env:
+          REACT_APP_API_BASE_URL: http://localhost:8082
+          BROWSER: none
+          Reminders__Enabled: 'false'
+        run: |
+          setsid bash sh-scripts/run_csharp_backend.sh --DevelopmentData:Enabled=true > /tmp/csharp-preview.log 2>&1 &
+          echo $! > /tmp/csharp-preview.pid
+          setsid bash sh-scripts/run_frontend.sh > /tmp/frontend-preview.log 2>&1 &
+          echo $! > /tmp/frontend-preview.pid
+          node sh-scripts/wait_for_apps.mjs http://localhost:8082/api/db-health http://localhost:3000
+      - name: Headed preview acceptance (C11 explicitly deferred)
+        env:
+          E2E_BACKEND: csharp
+          E2E_ACTIVE_ONLY: 'true'
+        run: xvfb-run --auto-servernum bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+      - name: Stop owned preview processes
+        if: always()
+        run: |
+          for file in /tmp/csharp-preview.pid /tmp/frontend-preview.pid; do
+            if [ -f "$file" ]; then kill -- "-$(cat "$file")" 2>/dev/null || true; fi
+          done
+      - name: Publish preview reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csharp-preview-results
+          path: |
+            todo-backend-dotnet/test-results/
+            todo-frontend/test-results/
+            tests-e2e/test-results/csharp/
+            tests-e2e/pw-html-report/csharp/
+          retention-days: 7

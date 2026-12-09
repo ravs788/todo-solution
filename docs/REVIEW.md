@@ -49,10 +49,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>6 closed items</summary>
+<summary>7 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R21 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
 | R20 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [C# preview README describes implemented features as future work](#r20) | Documentation |
 | R19 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
 | R18 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
@@ -654,3 +655,35 @@ All 98 native tests pass (`/private/tmp/todo-c14-results/c14.trx`). The new life
 | Security review | Public fixtures require explicit Development opt-in and preserve existing credentials. Health errors omit private SQL details. NuGet direct/transitive advisory query returned no reported vulnerabilities (`/private/tmp/todo-c14-advisories.json`); npm versions unchanged and not rescanned. Existing R1/R3/R16 Java risks remain tracked. |
 
 Primary references checked: [EF SQLite lifetime](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory), [Playwright CI](https://playwright.dev/docs/ci-intro), [GitHub .NET CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/net), and [OWASP recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). These support the chosen lifetime/tests and retained recovery gate, not a claim of release readiness. Hosted CI and Windows execution remain unverified.
+
+
+<a id="r21"></a>
+### R21. Test launchers mask earlier failures
+
+- **Priority/evidence** — P2. Bash run_all_tests continued after failed backend tests and ended with a successful echo. The Windows backend launcher changed directory after Maven without capturing its result. Browser launchers defaulted to headless and reinstalled dependencies on every invocation.
+- **Impact** — Broken prerequisites or failed suites could appear successful, and browser execution violated the requested mode.
+- **Action/status** — Fail-fast shared Bash runner, captured Windows exits, correct H2 test profile, explicit Java/C# selection, headed browser entry points, and separate setup. Closed locally in C15; Windows runtime verification remains unavailable.
+- **Acceptance** — Failures propagate, Java remains the default, C# selection is explicit, and browser checks are headed. The first Java attempt stopped at missing Maven with exit 127; the corrected PATH completed successfully.
+
+## C15 selectable scripts and additive CI · December 9, 2026
+
+C15 implementation and local verification are complete. Staged scope: Bash/Windows launch and test scripts, bounded HTTP readiness, tests-e2e backend configuration/imports/report paths/recovery tags/npm scripts, independent admin approval fixture, additive `.github/workflows/csharp-preview.yml`, README, milestone/test migration docs, and this ledger. Java source and saved frontend default are unchanged.
+
+| Check | Evidence/result |
+| --- | --- |
+| Shared Java runner + Jest | `/private/tmp/todo-c15-java-jest.log`: 114 Java passes, one skip; 185 Jest passes, one skip across 27 suites |
+| Dedicated C# runner | 98 passes; `todo-backend-dotnet/test-results/dotnet.trx` |
+| Headed C# preview via selector | 37 passes: 17 API and 20 UI; `tests-e2e/test-results/csharp/results.xml`. C11 cases explicitly excluded using the documented active-only switch |
+| Java discovery | All 20 API cases still discovered using the unchanged default backend |
+| Installation/configuration | Both npm lockfile `ci --dry-run --ignore-scripts` checks passed in isolated directories; no actual clean install claimed. Bash and readiness JavaScript syntax passed; workflow YAML parsed locally |
+
+| Required skill | Outcome on staged C15 scope |
+| --- | --- |
+| Code review | Checked argument/default handling, environment precedence, report isolation, failure propagation, and CI process ownership. R21 fixed; no additional issue found. |
+| Test review | Changed admin approval creates and approves its own fixture and verifies login. Recovery tags preserve original assertions/full-suite behavior; active-only is explicit. Other legacy R8 recovery coupling remains deferred. |
+| Coverage review | Both native suites and Jest exercised; complete API plus primary UI active C# project passed. Reused earlier viewport checks. No coverage percentage, hosted-CI, or Windows execution claim. |
+| Documentation review | Commands, prerequisites, output paths, Windows execution limits, recovery exclusion, and unchanged Java default are documented. |
+| Test modernization | Retain pinned Playwright/xUnit, use CI `npm ci`, isolated reports and state waits; official Playwright and GitHub setup-dotnet guidance from C14 applies. New job uses Node 24 and supported Ubuntu 24.04; existing Java workflow modernization findings remain open. |
+| Security review | Workflow has read-only contents permission, bounded execution, owned-process cleanup and seven-day report retention. Fixtures are public local credentials. Package versions unchanged; reused C14 NuGet advisory result. Hosted policy enforcement and fresh npm advisory scanning not claimed. |
+
+The test-owned Chrome processes closed after execution. The user's frontend and C# host remain running. Hosted CI cannot be verified until this branch is pushed and the workflow executes; this remains a cutover gate. Windows scripts are statically reviewed only. C11 remains deferred until email, and C17/C18 are not released.

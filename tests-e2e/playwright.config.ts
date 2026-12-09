@@ -1,21 +1,25 @@
 import { defineConfig } from '@playwright/test';
 import path from 'path';
+import { backend, activeOnly } from './backend-config';
 
 export default defineConfig({
+  metadata: { backend, recovery: activeOnly ? 'deferred C11, excluded explicitly' : 'included' },
+  grepInvert: activeOnly ? /@recovery/ : undefined,
+  use: { channel: process.env.PW_BROWSER_CHANNEL || undefined },
   // Suppress Node-side console.* during E2E by default (set PW_SUPPRESS_CONSOLE=false to allow logs)
   globalSetup: path.join(__dirname, 'global-setup.ts'),
   workers: process.env.CI ? 1 : 3,
   testDir: path.join(__dirname, 'tests'),
-  outputDir: path.join(__dirname, 'test-results'),
+  outputDir: path.join(__dirname, 'test-results', backend),
   reporter: [
     ['list'],
     [
       'html',
-      { outputFolder: path.join(__dirname, 'pw-html-report'), open: 'never' }
+      { outputFolder: path.join(__dirname, 'pw-html-report', backend), open: 'never' }
     ],
     [
       'junit',
-      { outputFile: path.join(__dirname, 'test-results', 'results.xml') }
+      { outputFile: path.join(__dirname, 'test-results', backend, 'results.xml') }
     ]
   ],
   retries: 2,

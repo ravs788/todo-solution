@@ -5,7 +5,7 @@ import { HomePage } from '../pages/HomePage';
 import { UpdateTodoPage } from '../pages/UpdateTodoPage';
 import { DeleteTodoPage } from '../pages/DeleteTodoPage';
 import { CreateTodoPage } from '../pages/CreateTodoPage';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 // Helper to add a todo using page object model matching the new UI
 async function addTodo(

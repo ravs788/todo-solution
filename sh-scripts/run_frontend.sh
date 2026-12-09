@@ -4,4 +4,4 @@
 cd "$(dirname "$0")" || exit 1
 cd .. || exit 1
 cd todo-frontend || exit 1
-npm start
+exec npm start

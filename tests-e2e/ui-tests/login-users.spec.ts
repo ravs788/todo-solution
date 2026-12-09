@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 // Valid login test
 test('should login successfully with valid credentials', async ({ page }) => {

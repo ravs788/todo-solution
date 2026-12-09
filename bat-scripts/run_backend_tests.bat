@@ -1,10 +1,7 @@
 @echo off
-REM Change to the parent directory of this script (project root)
-cd /d "%~dp0.."
-echo Cleaning backend test results...
-rmdir /s /q "todo-backend\allure-results"
-rmdir /s /q "todo-backend\target"
-echo Running backend tests...
-cd todo-backend
-mvn clean test
-cd ..
+setlocal
+pushd "%~dp0..\todo-backend" || exit /b 1
+call mvn clean test -Dspring.profiles.active=h2
+set "result=%errorlevel%"
+popd
+exit /b %result%

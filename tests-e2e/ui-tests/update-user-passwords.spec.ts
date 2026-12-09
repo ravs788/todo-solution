@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 import usersData from '../test-data/users-todo-actions.json';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { LoginPage } from '../pages/LoginPage';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 for (const user of usersData) {
-  test(`should reset password operation`, async ({ page }) => {
+  test(`should reset password operation`, { tag: '@recovery' }, async ({ page }) => {
     const resetPage = new ResetPasswordPage(page, config.baseUrl);
     await resetPage.goto();
     await page.getByPlaceholder('Enter your username').waitFor({ state: 'visible', timeout: 5000 });
