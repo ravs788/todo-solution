@@ -4,6 +4,8 @@
 
 React 19 application using React Router, react-app-rewired and React Testing Library/Jest. Components provide login/registration, Todo editing/list/filters, admin approval, settings and push interaction. Hooks implement command history/undo/redo and notification behavior; `src/test` and colocated hook/service tests cover client behavior.
 
+The UI modernization is incremental: [pastel foundations and login pilot](../docs/plans/ui-modernization-foundations.md) document shared controls under `src/components/ui`, scoped tokens in `src/css/ui.css`, verification and remaining screen work.
+
 ## Run, build and test
 
 Use Node 24. From `todo-frontend`:

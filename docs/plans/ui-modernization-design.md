@@ -22,7 +22,7 @@ These are design inputs, not copied branding/assets or an authenticated external
 
 | Foundation | Decision and rationale |
 | --- | --- |
-| Color | Light canvas `#f5f7fb`, white surfaces, text `#172033`, secondary text `#56657a`; a single indigo action accent `#4338ca`. Dark canvas `#0d1422`, surface `#151f30`, text `#eef2fa`, secondary `#adbbcf`; dark-theme action surface `#b4b0ff` with dark text `#191347`. Measure rendered contrast during implementation. |
+| Color | Updated to the user’s softer pastel preference: warm lavender canvas `#faf8fc`, warm-white surfaces `#fffefd`, deep text `#302e3e`; pastel-lavender actions `#ddd6f3` with dark text `#382b58`. Dark theme uses muted plum surfaces `#1b1923` / `#25222f` and dusty-lavender actions `#cfc2e8`. Sage and blush identify positive/error states with readable darker/lighter foregrounds. Link/focus/control-border tokens remain distinct from pastel fills. |
 | Type | Existing system font stack, 16px body, 14px supporting labels and compact 26–30px page titles. Keep task titles readable rather than forcing dates/title into letter-width columns. |
 | Spacing | Reuse existing 4/8/12/16/24/32px scale. New shared control styles use the same values and a small semantic token set; migrate consumers incrementally. |
 | Shape | 8–10px controls, 14px panels, subtle borders/shadows. Remove decorative gradients from migrated surfaces. |
@@ -34,7 +34,7 @@ These are design inputs, not copied branding/assets or an authenticated external
 
 ## Incremental rollout
 
-U03 implements scoped tokens, a minimal shared Button/Feedback and a login-screen styling pilot. It retains actual login fields/routes/behavior and the unavailable recovery state. U04 moves the authenticated shell onto the same foundations. U05–U08 migrate remaining views; U06/U07 resolve the observed task layout/load/mutation findings. Avoid global Bootstrap replacements or selectors that restyle unmigrated screens accidentally.
+U03 implements the user-refined pastel tokens, a minimal shared Button/Feedback and a login-screen styling pilot. It retains actual login fields/routes/behavior and the unavailable recovery state. U04 moves the authenticated shell onto the same foundations. U05–U08 migrate remaining views; U06/U07 resolve the observed task layout/load/mutation findings. Avoid global Bootstrap replacements or selectors that restyle unmigrated screens accidentally.
 
 The prototype demonstrates composition and key states; it intentionally omits live search/filtering, complete CRUD/history/reorder, role enforcement, notification delivery and data persistence. Those remain application responsibilities. Do not treat a pretty preview or a mocked error as their acceptance evidence.
 

@@ -47,3 +47,6 @@ Thumbs.db
 # Ignore generated .NET build output in all projects
 **/bin/
 **/obj/
+
+# Local Playwright CLI snapshots and browser diagnostics
+.playwright-cli/

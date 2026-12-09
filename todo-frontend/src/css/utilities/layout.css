@@ -1,4 +1,5 @@
 /* layout.css - mobile-first utility classes */
+/* Media query conditions require literals; keep these aligned with index.css breakpoint tokens. */
 
 .container {
   width: 100%;
@@ -6,9 +7,9 @@
   padding-inline: var(--space-4);
   max-width: var(--container-sm);
 }
-@media (min-width: var(--bp-md)) { .container { max-width: var(--container-md); } }
-@media (min-width: var(--bp-lg)) { .container { max-width: var(--container-lg); } }
-@media (min-width: var(--bp-xl)) { .container { max-width: var(--container-xl); } }
+@media (min-width: 768px) { .container { max-width: var(--container-md); } }
+@media (min-width: 1024px) { .container { max-width: var(--container-lg); } }
+@media (min-width: 1440px) { .container { max-width: var(--container-xl); } }
 
 /* Stack: vertical rhythm */
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -42,11 +43,11 @@ input, select, textarea {
 
 /* Responsive visibility */
 .hide-sm { display: none !important; }
-@media (min-width: var(--bp-md)) { .hide-sm { display: initial !important; } }
+@media (min-width: 768px) { .hide-sm { display: initial !important; } }
 .hide-md { display: initial !important; }
-@media (min-width: var(--bp-md)) { .hide-md { display: none !important; } }
+@media (min-width: 768px) { .hide-md { display: none !important; } }
 .hide-lg { display: initial !important; }
-@media (min-width: var(--bp-lg)) { .hide-lg { display: none !important; } }
+@media (min-width: 1024px) { .hide-lg { display: none !important; } }
 
 /* Spacing utilities */
 .mt-4 { margin-top: var(--space-4); }

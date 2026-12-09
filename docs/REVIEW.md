@@ -1056,8 +1056,8 @@ Documentation-only exception applied: documentation-review checked the exact sta
 - **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
 - **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
 - **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
-- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. Implementation has not started; R31 remains open.
-- **Implementation boundary** — Planning/documentation only. No application styling, behavior, dependencies or external integrations change in this update.
+- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U03 are complete, including the user-refined pastel login pilot; U04 is next and R31 remains open.
+- **Implementation boundary** — Incremental implementation is in progress on `feat/ui-modernization-implementation`; remaining screen and robustness work is tracked by the plan and R33–R36. No recovery, external integration or backend persistence scope added.
 
 ## R31 tracking review · December 9, 2026
 
@@ -1108,6 +1108,7 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 - **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Use supported breakpoint conditions, a useful desktop content width and a task layout/pager that remains readable and operable on narrow screens.
 - **Acceptance** — Verify long-title rows, all actions and paging at all three widths in both themes; a desktop-only width change is insufficient.
+- **Progress** — U03 corrects the invalid media query conditions; headed checks verify 720/960px task containers at 768/1280px. Narrow task/paging layout is still pending, so this finding remains open.
 - **Planned milestone** — U03/U06; findings remain open until the corresponding behavior is verified.
 
 
@@ -1150,3 +1151,19 @@ Headed Playwright CLI/Chrome 158 rendered **30 combinations** across 1280/768/37
 | documentation-review | Design decisions, candidate references, mockup limitations and milestone dependency/status match source and validation. |
 | test-modernization-skill | Reused December 9 primary product/Primer/Carbon/WCAG/MDN references from planning and U01; retained existing React/testing stack. No framework adoption inferred from a pattern reference. |
 | security-review | No external requests, persistence, tokens, third-party scripts/assets or dependencies. Fixed preview state changes use no HTML injection; fixtures are synthetic display content. |
+
+
+## U03 pastel foundations milestone review · December 9, 2026
+
+Exact scope: scoped UI CSS, Button/Feedback primitives and busy-button test, original public SVG task mark, Login presentation/error assertion, literal shared breakpoints, focused UI-foundation spec, updated pastel design preview/direction, frontend guide, plan/status/foundations evidence, generated CLI ignore rule and this ledger. U03 is complete; user requests for soft pastel colors, one branch, milestone commits and temporarily headed checks are reflected. No dependency, backend contract, login callback or default test-mode change.
+
+Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed UI **21 passed / 1 recovery skip**, zero retries; final pastel foundation check **4 projects passed**, both themes, with rendered contrast/focus/width assertions. Production build passes: gzip 95.28 kB JS and 37.30 kB CSS. [U03 evidence](plans/ui-modernization-foundations.md) distinguishes pre-refinement functional evidence from final pastel checks and records the source/log/report paths. Native backend, hosted CI and full accessibility/physical-device checks were not run. R34 is partially addressed by supported breakpoints, not closed; R31 and R33–R36 remain open.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed staged control props, native button type/disabled/busy composition, feedback semantics, preserved login side effects and stylesheet scope. Literal queries align with existing breakpoint values; no untracked diagnostics staged. No new unresolved finding. |
+| test-review | Existing login failure now asserts an announced alert. Busy-control test checks form submission/blocked activation rather than CSS classes. UI checks use rendered opaque colors, reduced motion, explicit theme waits and real login; no fixed sleeps or retries added. |
+| coverage-review | Busy/ready native button semantics, login success/failure and existing workflows exercised; final color/focus/width checks cover four projects. No new line/branch percentage or full contrast/a11y certification claimed. |
+| documentation-review | Updated plan and component guide match the actual pastel scope, temporary headed preference and U04 next step. Build deltas/evidence provenance and unresolved consumer behavior remain explicit. |
+| test-modernization-skill | Reused December 9 primary design/WCAG/Playwright references and the directly checked [MDN media-query limitation](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties). Retained React/Bootstrap/Jest/Playwright and adopted native controls/scoped tokens; no package/tool migration. |
+| security-review | No new dependency/network destination, HTML injection, token handling or permission changes. SVG is static original markup. Generated CLI snapshots are ignored, not redacted or published; auth/owner/recovery boundaries remain unchanged. |

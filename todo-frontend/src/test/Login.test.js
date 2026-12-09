@@ -62,7 +62,7 @@ it("shows error with invalid credentials", async () => {
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "badpass" } });
     fireEvent.click(screen.getByRole("button", { name: /login/i }));
 
-    expect(await screen.findByText(/invalid username or password/i)).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/invalid username or password/i);
     global.fetch.mockRestore();
   });
 });

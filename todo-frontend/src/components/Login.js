@@ -1,7 +1,9 @@
 import React, { useState, useContext } from "react";
 import AuthContext from "../context/AuthContext";
 import { useEffect } from "react";
-import "../css/components/AppCard.css";
+import "../css/ui.css";
+import Button from "./ui/Button";
+import Feedback from "./ui/Feedback";
 import ThemeToggle from "./ThemeToggle";
 
 const Login = ({ message, onLogin, switchToRegister, switchToForgot, onRender }) => {
@@ -47,73 +49,44 @@ const Login = ({ message, onLogin, switchToRegister, switchToForgot, onRender })
   };
 
   return (
-    <div className="app-gradient-bg">
-      <div className="container">
-        <div className="app-card">
-        <div className="app-card-actions">
-          <ThemeToggle colorVar="--text-primary" />
+    <main className="ui-auth-page" aria-labelledby="login-heading">
+      <section className="ui-auth-card">
+        <div className="ui-auth-tools">
+          <div className="ui-auth-brand">
+            <img src="/todo-mark.svg" alt="Logo" className="ui-auth-logo" />
+            <span>Todo List App</span>
+          </div>
+          <ThemeToggle colorVar="--ui-text" />
         </div>
-        <img src="/logo192.png" alt="Logo" className="app-card-logo" />
-        <h2 className="app-card-title">Welcome Back!</h2>
-        <div className="app-card-subtitle">Sign in to your account</div>
-        <form onSubmit={handleSubmit} className="app-form">
-          <div>
-            <label htmlFor="login-username" className="app-label">
-              Username
-            </label>
-            <input
-              id="login-username"
-              type="text"
-              value={username}
-              autoFocus
-              maxLength={100}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-              className="app-input"
-              placeholder="e.g. johndoe"
-            />
+        <h2 id="login-heading">Welcome Back!</h2>
+        <p className="ui-auth-intro">Sign in to your account</p>
+        <form onSubmit={handleSubmit}>
+          <div className="ui-auth-field">
+            <label htmlFor="login-username">Username</label>
+            <input id="login-username" type="text" value={username} autoFocus
+              autoComplete="username" maxLength={100} required className="ui-input"
+              onChange={(e) => setUsername(e.target.value)} placeholder="e.g. johndoe" />
           </div>
-          <div>
-            <label htmlFor="login-password" className="app-label">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              value={password}
-              maxLength={100}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="app-input"
-              placeholder="Enter your password"
-            />
+          <div className="ui-auth-field">
+            <label htmlFor="login-password">Password</label>
+            <input id="login-password" type="password" value={password}
+              autoComplete="current-password" maxLength={100} required className="ui-input"
+              onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" />
           </div>
-          <button type="submit" className="app-button-primary">
-            Login
-          </button>
+          <Button type="submit" className="ui-auth-submit">Login</Button>
         </form>
-
-        {message && (
-          <div className="app-message-container">
-            <span className="app-message" tabIndex={-1}>
-              {message}
-            </span>
-          </div>
-        )}
-
-        {error && <div className="alert alert-error">{error}</div>}
-
-        <div className="app-links-container">
-          <button type="button" onClick={switchToRegister} className="text-link-button">
+        {message && <Feedback>{message}</Feedback>}
+        {error && <Feedback tone="danger">{error}</Feedback>}
+        <div className="ui-auth-links">
+          <button type="button" onClick={switchToRegister} className="ui-text-button">
             Need an account? <span className="text-underline">Register</span> here
           </button>
-          <button type="button" disabled title="Password recovery is currently unavailable" className="text-link-button">
-            Forgot password?
-          </button>
+          <button type="button" disabled title="Password recovery is currently unavailable"
+            aria-describedby="recovery-note" className="ui-text-button">Forgot password?</button>
+          <p id="recovery-note" className="ui-auth-note">Password recovery is currently unavailable.</p>
         </div>
-        </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 
