@@ -1,3 +1,5 @@
+using WebPush;
+using TodoBackend.Api.Features.Push;
 using TodoBackend.Api.Features.Todos;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
@@ -35,6 +37,15 @@ builder.Services.AddSingleton(services =>
 builder.Services.AddDbContext<TodoDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
 
+builder.Services.AddSingleton(services =>
+{
+    var identity = VapidHelper.GenerateVapidKeys();
+    identity.Subject = "mailto:developer@example.invalid";
+    return identity;
+});
+builder.Services.AddScoped<SubscriptionService>();
+builder.Services.AddHttpClient<IPushSender, WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TodoService>();
 builder.Services.AddSingleton<PasswordService>();

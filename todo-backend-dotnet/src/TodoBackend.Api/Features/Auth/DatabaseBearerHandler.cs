@@ -54,7 +54,9 @@ public sealed class DatabaseBearerHandler(
 
     protected override Task HandleChallengeAsync(AuthenticationProperties properties)
     {
-        Response.StatusCode = StatusCodes.Status403Forbidden;
+        Response.StatusCode = Request.Path.StartsWithSegments("/api/push")
+            ? StatusCodes.Status401Unauthorized
+            : StatusCodes.Status403Forbidden;
         return Task.CompletedTask;
     }
 }

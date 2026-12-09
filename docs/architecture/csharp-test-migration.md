@@ -17,8 +17,8 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | TagControllerTest | TagHttpTests | C09 | Migrated blank/missing search, aliases, matching, sorting, and limits |
 | TodoIntegrationTest | Cross-feature HTTP and browser tests | C06–C10, C15 | Pending; C04 relational behavior is separately verified |
 | TodoUpdateTagsIntegrationTest | TagHttpTests association lifecycle | C09 | Migrated replace/reuse/repeat/omit/clear behavior and join persistence |
-| PushNotificationControllerTest | Push HTTP integration tests | C12 | Pending |
-| PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | Push sender and subscription tests | C12, C13 | Pending |
+| PushNotificationControllerTest | PushTests | C12 | Migrated owned lifecycle, validation, redaction, and anonymous responses |
+| PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | PushTests and reminder tests | C12, C13 | Subscription and transport scenarios migrated; reminder worker pending |
 | DbHealthControllerTest | Database readiness integration tests | C15 | Pending; liveness is already covered in FoundationTests |
 | TestConfig and test-data resources | Per-test host/database factories and fixtures | All chunks | In progress; isolated WebApplicationFactory and SQLite fixtures are established |
 | Jest and Playwright | Existing suites against explicitly selected Java or C# host | Feature chunks / C15 | Retained; record candidate results per backend |

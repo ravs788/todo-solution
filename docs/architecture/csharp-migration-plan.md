@@ -104,7 +104,7 @@ Record method, route, authentication, request and response schema, content type,
 
 Work through these chunks in order. Each chunk is a separate implementation and verification checkpoint that can be reviewed and committed independently. Record its outcome in the review ledger before starting the next dependent chunk.
 
-**Current position** — C01–C10 complete. C11 is next. Java and C# coexist; C17 and C18 are deferred by user.
+**Current position** — C01–C10 and C12 complete. C11 awaits the recovery-delivery choice; C13 is next. Java and C# coexist; C17 and C18 are deferred by user.
 
 ### Existing-solution preservation
 
@@ -121,7 +121,7 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 ### Chunks and completion checks
 
 **Last updated** — December 9, 2026
-**Progress** — 10 of 18 chunks complete. C11 is next; C17 and C18 are deferred.
+**Progress** — 11 of 18 chunks complete. C13 is next; C17 and C18 are deferred.
 
 Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
 
@@ -139,9 +139,9 @@ The dependency column names the preceding deliverables required to start the wor
 | C08 | Complete | Implement owner-scoped Todo CRUD and field serialization. | C06 | Create, read, update, delete, rejected inputs, and cross-user access pass. React CRUD works with explicit C# configuration. |
 | C09 | Complete | Implement tag suggestions and Todo tag associations. | C08 | Matching, ordering, association updates, and applicable user scoping match the approved contracts. Existing tag UI scenarios pass. |
 | C10 | Complete | Implement reordering and validate frontend undo/redo. Resolve R5 through an explicit ordering contract. | C08, C09 | Atomic reorders, legacy ordering, page-two behavior, reload persistence, and undo/redo pass. Any React fix also passes against Java or is activated with the C# rollout. |
-| C11 | Planned — next | Implement secure recovery, including the delivery-channel decision, token storage, and coordinated React changes. | C06 | Invalid, expired, and reused tokens cannot change credentials. Successful recovery preserves approval status. Shared release remains gated until R1 acceptance passes. |
-| C12 | Planned | Complete the WebPush spike and migrate subscription endpoints. | C06 | VAPID and payload compatibility, ownership, subscribe, unsubscribe, and expired-endpoint handling pass with disposable subscriptions. Java delivery remains active for normal use. |
-| C13 | Planned | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
+| C11 | Awaiting delivery choice | Implement secure recovery, including the delivery-channel decision, token storage, and coordinated React changes. | C06 | Invalid, expired, and reused tokens cannot change credentials. Successful recovery preserves approval status. Shared release remains gated until R1 acceptance passes. |
+| C12 | Complete | Complete the WebPush spike and migrate subscription endpoints. | C06 | VAPID and payload compatibility, ownership, subscribe, unsubscribe, and expired-endpoint handling pass with disposable subscriptions. Java delivery remains active for normal use. |
+| C13 | Planned — next | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
 | C14 | Planned | Verify in-memory reset, isolation, and data lifetime through the final feature set. | C04, C10, C11, C13 | Restart and host-isolation scenarios pass. User-facing data-loss behavior is documented. |
 | C15 | Planned | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | C07–C14 | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
 | C16 | Planned | Rehearse cutover and rollback with the final candidate and a database copy. | C15 | Backend and reminder handover and Java fallback are exercised. Memory-only data loss is explicitly accepted. |

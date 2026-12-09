@@ -66,6 +66,7 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
         subscription.HasKey(entity => entity.Id);
         subscription.Property(entity => entity.Id).HasColumnName("id").ValueGeneratedOnAdd();
         subscription.Property(entity => entity.UserId).HasColumnName("user_id");
+        subscription.HasIndex(entity => new { entity.UserId, entity.Endpoint }).IsUnique();
         subscription.Property(entity => entity.Endpoint).HasColumnName("endpoint");
         subscription.Property(entity => entity.P256dhKey).HasColumnName("p256dh_key");
         subscription.Property(entity => entity.AuthKey).HasColumnName("auth_key");

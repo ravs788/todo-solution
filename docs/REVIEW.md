@@ -15,12 +15,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>10 open items</summary>
+<summary>11 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R1 | P1 | Open | — | [Password recovery allows account takeover](#r1) | Security / authentication |
 | R3 | P1 | Open | — | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
+| R16 | P2 | Open for Java backend | — | [Push responses serialize user credentials](#r16) | Security / serialization |
 | R5 | P2 | Open for Java backend | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
 | R8 | P2 | Open | — | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
 | R11 | P2 | Open | — | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
@@ -358,6 +359,23 @@ The native suite passed 67 cases. All 27 Jest suites passed with 185 passing tes
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C12 push subscriptions and transport compatibility · December 9, 2026
+
+**Status** — Complete. C13 is next.
+
+Added owned subscription lifecycle, safe summaries, a per-host VAPID identity/public-key endpoint, and the WebPush 1.0.13 transport. Subscription keys are validated as P-256/auth data, destinations are restricted to known HTTPS push providers, and redirects are disabled. Anonymous subscription calls preserve HTTP 401. The C# response intentionally excludes nested user credentials and encryption secrets.
+
+The final native suite passed 81 cases, zero failures or skips. Fourteen new cases migrate subscription controller/service paths and exercise real package encryption against a capturing HTTP handler with success, expiration, and retry statuses. NuGet reported no vulnerable direct or transitive packages from nuget.org. Live provider receipt remains the C13 verification gate; no live delivery is claimed. Evidence is local at /private/tmp/todo-c12-results/c12.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated subscription registration, duplicates, owned removal, remove-all, status/list, invalid payload, and anonymous scenarios. Transport cases replace mocked Java provider sends with the real C# encryption library and a deterministic HTTP boundary. Worker outcomes remain C13. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>
@@ -491,3 +509,12 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 - **Action** — Keep a host-specific named memory database alive with an anchor and give each scoped context its own connection.
 - **Status** — Closed in the scope adjustment. The regression case verifies separate connection instances and the same host-specific connection string.
 - **Acceptance** — Scopes share persisted rows through independent connections, hosts remain isolated, and a new host starts empty.
+
+<a id="r16"></a>
+### R16. Push responses serialize user credentials
+
+- **Priority and evidence** — P2. Java PushNotificationController returns PushSubscription entities. Their User relationship serializes a user whose public getters include password.
+- **Impact** — Authenticated subscription-list responses expose the account password hash and encryption key fields.
+- **Action** — Return an explicit safe summary and verify JSON redaction.
+- **Status** — Fixed for C# in C12 and covered by PushTests. Remains open for the unchanged Java backend during coexistence.
+- **Acceptance** — Both backends return subscription metadata without user credential material.
