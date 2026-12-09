@@ -35,12 +35,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Blocked or verification pending
 
 <details open>
-<summary>2 items pending verification</summary>
+<summary>3 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R4 | P2 | Implemented (verification pending) | — | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
 | R6 | P2 | Implemented (verification pending) | — | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 
 </details>
 
@@ -122,6 +123,21 @@ Reviewed the removal of `todo-frontend/test-results/junit.xml` from Git tracking
 | Security review | The staged changes add no test data, dependencies, credentials or artifact access changes. No advisory scan was needed for this scope. |
 
 Git confirmed that the local file is ignored and no longer staged as content. No suites were rerun because report generation and test execution are unaffected.
+
+## Ubuntu runner commit review · December 9, 2026
+
+Reviewed the shared workflow runner change against `bd2f5a3`. Both the pull-request smoke workflow and the merge regression workflow call the shared job.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The runner pin applies before the browser dependency install and keeps both callers on the same OS. See [R14](#r14). |
+| Test review | Suite selection, test definitions and assertions are unchanged. Parsed the workflow YAML and verified both caller paths. |
+| Coverage review | The suites are unchanged. A GitHub Actions run is needed to verify browser installation and that Playwright reaches execution. |
+| Documentation review | The workflow comment matches the locked Playwright version and its Ubuntu 24.04 support. |
+| Test modernization | Use the supported Ubuntu 24.04 image for the current lockfile. [GitHub runner labels](https://github.com/actions/runner-images#available-images) · [Playwright 1.55 dependencies](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/nativeDeps.ts) |
+| Security review | The job continues to use a GitHub-hosted runner. No dependencies, permissions or secret handling changed. No dependency scan was run. |
+
+Verification was static. Browser installation and suite execution on GitHub Actions remain pending.
 
 ## Finding details
 
@@ -238,3 +254,11 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 - **Evidence** — Playwright retries failures twice. Shared authentication state can make retries change the outcome. [Playwright configuration](../tests-e2e/playwright.config.ts#L21) · [R8](#r8)
 - **Action** — After fixing [R8](#r8), pilot `failOnFlakyTests` in the installed Playwright 1.55 release. [Playwright configuration reference](https://playwright.dev/docs/api/class-testconfig#test-config-fail-on-flaky-tests)
 - **Acceptance** — A test that fails on its first attempt and passes on retry is reported as flaky and fails the pilot job. Track retry incidence before applying the gate more broadly.
+
+<a id="r14"></a>
+### R14. The Playwright CI runner moved to an unsupported Ubuntu release
+
+- **Priority and kind** — P2 CI compatibility defect.
+- **Evidence** — GitHub moved `ubuntu-latest` to Ubuntu 26.04. The job log shows Playwright 1.55.0 exiting during browser installation because the platform is unsupported. [GitHub runner releases](https://github.com/actions/runner-images/releases) · [Playwright lockfile](../tests-e2e/package-lock.json)
+- **Implementation** — Pin the shared GitHub Actions runner to Ubuntu 24.04, which Playwright 1.55.0 supports. [Reusable workflow](../.github/workflows/reusable-test-template.yml#L15) · [Playwright 1.55 browser registry](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/index.ts)
+- **Acceptance** — The GitHub Actions job selects Ubuntu 24.04, completes browser installation, and starts the selected Playwright suite.
