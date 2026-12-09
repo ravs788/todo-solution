@@ -22,11 +22,25 @@ jobs:
         with:
           node-version: '24'
       - name: Native CSharp tests
-        run: bash sh-scripts/run_csharp_tests.sh --configuration Release
+        run: bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
       - name: Install frontend dependencies
         run: npm ci --prefix todo-frontend
       - name: Frontend tests
-        run: bash sh-scripts/run_frontend_tests.sh
+        run: bash sh-scripts/run_frontend_tests.sh --coverage
+      - name: Verify line and branch coverage outputs
+        run: |
+          python3 - <<'PYCODE'
+          import glob, json, xml.etree.ElementTree as ET
+          reports = glob.glob('todo-backend-dotnet/test-results/**/coverage.cobertura.xml', recursive=True)
+          assert reports, 'Missing backend coverage report'
+          for report in reports:
+              root = ET.parse(report).getroot()
+              assert int(root.attrib['lines-valid']) > 0 and int(root.attrib['branches-valid']) > 0
+              print('Backend line/branch rates:', root.attrib['line-rate'], root.attrib['branch-rate'])
+          summary = json.load(open('todo-frontend/coverage/coverage-summary.json'))['total']
+          assert summary['lines']['total'] > 0 and summary['branches']['total'] > 0
+          print('Frontend line/branch percentages:', summary['lines']['pct'], summary['branches']['pct'])
+          PYCODE
       - name: Install E2E dependencies and Chromium
         working-directory: tests-e2e
         run: |
@@ -69,4 +83,14 @@ jobs:
             todo-frontend/test-results/
             tests-e2e/test-results/csharp/
             tests-e2e/pw-html-report/csharp/
+          retention-days: 7
+      - name: Publish coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage
+          path: |
+            todo-backend-dotnet/test-results/**/coverage.cobertura.xml
+            todo-frontend/coverage/
+          if-no-files-found: error
           retention-days: 7

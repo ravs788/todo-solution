@@ -13,6 +13,8 @@ module.exports = {
     };
   },
   jest: function (config) {
+    config.collectCoverageFrom = ["src/**/*.{js,jsx}", "!src/test/**", "!src/setupTests.js"];
+    config.coverageReporters = ["text", "lcov", "cobertura", "json-summary"];
     config.reporters = [
       "default",
       [

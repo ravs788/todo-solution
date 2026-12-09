@@ -100,6 +100,23 @@ Open the repository with C# Dev Kit, Jest and Playwright extensions for test
 discovery. The backend test project is
 `todo-backend-dotnet/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
 
+### Coverage
+
+CI collects .NET and Jest coverage and publishes the `code-coverage` artifact.
+Run the same collection locally from the repository root:
+
+```sh
+bash sh-scripts/run_backend_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
+bash sh-scripts/run_frontend_tests.sh --coverage
+```
+
+The backend collector uses VSTest and includes the API assembly. Frontend coverage
+includes runtime JS/JSX sources, excluding test files and test setup. Reports are
+`todo-backend-dotnet/test-results/**/coverage.cobertura.xml` and
+`todo-frontend/coverage/` (LCOV, Cobertura and JSON summary). CI verifies that line
+and branch denominators are nonzero. The measured baseline and its limits are in
+the review ledger; no arbitrary coverage threshold is imposed.
+
 ## Diagnostics and rollback history
 
 `GET /health/live` reports liveness. `GET /api/db-health` executes a database
