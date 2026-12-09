@@ -428,25 +428,12 @@ responses. These C# defaults will be reconciled with each legacy API contract as
 its feature is migrated. Signing keys, database settings, and push configuration
 will be added with their respective features.
 
-### C# local SQLite persistence
+### C# in-memory persistence
 
-C04 registers a scoped EF Core context for users, todos, tags, tag associations,
-and push subscriptions. `Database:ConnectionString` defaults to
-`Data Source=todo-development.db`. Relative SQLite paths resolve from the process
-working directory. Use an absolute path for a predictable location.
+The C# host uses a private SQLite in-memory database. It creates the schema at
+startup and keeps the connection open for the host lifetime. Data is shared
+across request scopes and erased when the host stops. Each host has its own
+database. SQL Server and file persistence are outside the migration scope.
 
-Schema creation requires both Development and explicit opt-in. Run from
-`todo-backend-dotnet` against a new local development database.
-
-```sh
-dotnet run --project src/TodoBackend.Api -- --environment Development --Database:InitializeSchema=true
-```
-
-The default startup leaves schema creation disabled. Development initialization
-uses `EnsureCreated` for fresh, disposable databases. These databases have no EF
-migration history. Before adopting migrations in C14, preserve any needed local
-data and explicitly plan database recreation or export/import. SQL Server mappings and existing-data adoption
-will be validated there. SQLite files under `todo-backend-dotnet` are ignored by Git.
-
-The host currently exposes foundation endpoints. Feature APIs will be added in
-subsequent chunks. The persistence suite runs through the existing C# test command.
+Run the existing C# startup command to initialize an empty database. Feature
+APIs will be added in subsequent chunks.

@@ -9,6 +9,8 @@
 
 Replace the Spring Boot backend with an ASP.NET Core backend that supports the existing React application. Migrate authentication, registration and approval, Todo CRUD and ordering, tag suggestions, push subscriptions, reminders, and database health. Verify the API and data contracts at each checkpoint.
 
+**Database decision, December 9, 2026** — The user selected SQLite in-memory only and removed SQL Server migration from scope. Every application restart creates an empty database. Existing Java data is outside the C# cutover. This decision supersedes the original existing-data migration assumptions.
+
 The proposed deployment is one ASP.NET Core application with feature folders. The current Java backend already serves these features together. Keeping one application makes API comparison, transactions, startup, and rollback manageable during the language migration. Service extraction can be assessed after the replacement passes its acceptance checks.
 
 ## Proposed runtime and solution structure
@@ -34,8 +36,6 @@ todo-solution/
 │   │   │   ├── TodoDbContext.cs
 │   │   │   ├── Entities/
 │   │   │   └── Migrations/
-│   │   │       ├── SqlServer/
-│   │   │       └── Sqlite/
 │   │   ├── BackgroundServices/
 │   │   └── appsettings.json
 │   └── tests/TodoBackend.Tests/
@@ -53,9 +53,7 @@ Feature controllers own HTTP mapping and response DTOs. Feature services own bus
 | Concern | Proposed solution or library | Rationale and adoption check |
 |---|---|---|
 | HTTP application | ASP.NET Core 10 controllers in `Microsoft.AspNetCore.App` | Closely maps the existing Spring controllers and supports explicit routes, validation, authentication, and response handling. Verify each endpoint against the contract inventory. |
-| Persistence | `Microsoft.EntityFrameworkCore.SqlServer` 10.x | Microsoft-maintained provider for the existing SQL Server database. Explicit mappings allow preservation of Hibernate-created tables, keys, and relationships. Inspect the actual schema before creating a migration. |
-| Local database | `Microsoft.EntityFrameworkCore.Sqlite` 10.x | Supplies relational local development and integration tests without a SQL Server installation. H2 is a Java database and requires a replacement. SQLite SQL and migration behavior differ, so SQL Server acceptance remains a separate gate. |
-| Schema tools | `Microsoft.EntityFrameworkCore.Design` and local `dotnet-ef` 10.x | Generate and review provider-specific migrations. Keep tooling private to development and align its version with EF Core. |
+| Persistence | `Microsoft.EntityFrameworkCore.Sqlite` 10.x | Provides relational constraints in the user-selected in-memory runtime. One named database per host with a lifetime anchor and separate scoped connections. |
 | JWT validation | `Microsoft.AspNetCore.Authentication.JwtBearer` 10.x | Provides token validation and authorization integration. Configure claim mapping explicitly because React expects `sub`, `role`, and `status`. |
 | JWT issuance | `System.IdentityModel.Tokens.Jwt` | Supports the existing HS512 token format. Confirm the Java library's treatment of the configured signing secret with synthetic cross-language fixtures before deciding session compatibility. |
 | Password compatibility | `BCrypt.Net-Next`, candidate | Existing passwords use Spring's `BCryptPasswordEncoder`. Evaluate BCrypt verification for the actual stored prefixes, cost factors, Unicode inputs, and length boundaries. Select a pinned version only after the fixture checks pass. |
@@ -91,16 +89,14 @@ Record method, route, authentication, request and response schema, content type,
 | Database health | `/api/db-health` | Preserve the existing consumer-facing response and inspect readiness independently. |
 | Frontend history | React command and history hooks | Exercise undo and redo through the migrated CRUD operations. Inventory which effects live in React before assigning backend work. |
 
-## Data and authentication migration
+## Data lifetime and authentication compatibility
 
-1. Inspect a sanitized SQL Server schema export. Record identity columns, string lengths, indexes, collations, constraints, nullability, enum storage, and Hibernate naming. The current model uses a long user ID and integer Todo ID; preserve their ranges and relationships.
-2. Map `app_user`, `todo`, tags, `todo_tags`, and push subscriptions explicitly in EF Core. Check database names against the deployed schema rather than deriving them only from Java annotations.
-3. Establish an EF baseline against a restored database copy. Review generated SQL so the baseline recognizes existing objects without recreating or deleting user data. Maintain distinct SQL Server and SQLite migration sets.
-4. Verify existing password hashes with synthetic Java-generated fixtures. Exercise correct and incorrect passwords, supported hash prefixes and costs, Unicode, and BCrypt length boundaries. Keep account IDs and hashes during cutover.
-5. Verify JWT algorithm, key bytes, expiry and clock skew, and raw response content. Configure `MapInboundClaims`, role claim type, and subject access explicitly. Decide whether Java-issued sessions survive cutover or require documented sign-in renewal based on the fixture results.
-6. Define how existing local timestamps map to C# and database values. Capture the deployment timezone before conversion. Round-trip reminder and due dates, null values, and enum strings without silently reinterpreting stored timestamps.
-7. Reconcile row counts, representative values, join rows, identity progression, ownership, and ordering after migration. Validate SQL Server behavior on SQL Server.
-8. Back up and rehearse restore before cutover. Allow one backend to own writes at a time and pause reminder delivery during the handover.
+1. Each C# host owns a named SQLite in-memory database. A singleton anchor connection holds its lifetime; each scoped DbContext opens a separate connection to that host's database.
+2. Create the schema at startup with EnsureCreated. Closing the host removes all users, todos, tags, subscriptions, and reminder state. File persistence and SQL Server migration are outside scope.
+3. Preserve source-level field types and relationships for API compatibility. Existing Java data remains in Java's database and is not imported during C# cutover.
+4. Verify Java BCrypt and JWT behavior with synthetic fixtures. Preserve claim names, role enforcement, and approval rules. With fresh in-memory accounts, old sessions require sign-in and accounts must be recreated.
+5. Round-trip local dates, nullable fields, enum strings, identifiers, and join rows. Exercise constraints and transactions on SQLite.
+6. Rehearse backend selection and reminder handover. Returning to Java restores access to its own data. Writes made only to C# memory cannot be recovered after that host stops.
 
 ## Incremental work queue
 
@@ -112,13 +108,13 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 
 - Keep the current Java backend and React application usable throughout development. Existing startup commands select Java until the explicit cutover.
 - Add C# under its own directory and launch it explicitly on port 8082. Keep the existing Java port 8081 available for normal use.
-- Give C# development and comparison runs their own SQLite database or SQL Server database copy. Apply schema changes only to those isolated databases during development.
+- Give each C# host its own SQLite in-memory database and use disposable fixtures. Java continues to use its existing database.
 - Add C# CI checks alongside existing checks. Verify that the current workflow callers, scripts, and report publication continue to work when touching shared configuration.
 - Run React against the C# candidate through an explicit test configuration. Update both the direct API URL and development proxy for that test process.
 - Keep Java as the behavior reference. Record deliberate fixes to known defects with their affected contracts, callers, and acceptance checks.
-- Advance a chunk when its checks pass. Record environmental blockers against the affected checks and continue independent work where possible. SQL Server verification and recovery-channel decisions become release gates for their affected features.
+- Advance a chunk when its checks pass. Record environmental blockers against the affected checks and continue independent work where possible. The recovery-channel decision remains a release gate for recovery. SQL Server verification is outside scope.
 - Preserve user data, local changes, and existing reports during verification. Use disposable fixtures and close only test-owned browser sessions.
-- Default-backend changes, shared-database migrations, and Java removal are separate steps after regression and rollback rehearsal. Confirm the target environment and migration window before applying changes to shared data.
+- Default-backend changes and Java removal are separate steps after regression and rollback rehearsal. Confirm the target environment and migration window before applying changes to shared data.
 
 ### Chunks and completion checks
 
@@ -144,9 +140,9 @@ The dependency column names the preceding deliverables required to start the wor
 | C11 | Planned | Implement secure recovery, including the delivery-channel decision, token storage, and coordinated React changes. | C06 | Invalid, expired, and reused tokens cannot change credentials. Successful recovery preserves approval status. Shared release remains gated until R1 acceptance passes. |
 | C12 | Planned | Complete the WebPush spike and migrate subscription endpoints. | C06 | VAPID and payload compatibility, ownership, subscribe, unsubscribe, and expired-endpoint handling pass with disposable subscriptions. Java delivery remains active for normal use. |
 | C13 | Planned | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
-| C14 | Planned | Map the existing SQL Server schema, establish migration baselines, and rehearse data compatibility. | C04, C10, C11, C13 | A restored copy passes mapping, migration, row and relationship reconciliation, identity, timestamp, and query checks. Provider differences are recorded. |
+| C14 | Planned | Verify in-memory reset, isolation, and data lifetime through the final feature set. | C04, C10, C11, C13 | Restart and host-isolation scenarios pass. User-facing data-loss behavior is documented. |
 | C15 | Planned | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | C07–C14 | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
-| C16 | Planned | Rehearse cutover and rollback with the final candidate and a database copy. | C15 | Backup, restore, writer handover, reminder handover, and Java rollback are exercised. Post-backup writes and schema compatibility are accounted for. |
+| C16 | Planned | Rehearse cutover and rollback with the final candidate and a database copy. | C15 | Backend and reminder handover and Java fallback are exercised. Memory-only data loss is explicitly accepted. |
 | C17 | Planned | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
 | C18 | Planned | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
 
@@ -175,14 +171,14 @@ If a chunk introduces a regression in the existing solution, correct or revert t
 - Create a dedicated migration branch that includes the reviewed fixes through `22bb371`.
 - Inventory the source, schema, React consumers, API tests, and open review findings. Record the contract matrix and intentional behavior changes.
 - Capture baseline suite results with revision and environment. The earlier 114 backend and 184 frontend passes are historical reference evidence and require revalidation when the relevant baseline changes.
-- Complete when every route has a contract and the SQL Server validation and recovery-delivery dependencies are recorded with their required gates.
+- Complete when every route has a contract and the recovery-delivery dependency is recorded with its required gate.
 
 ### 2. C# foundation and persistence
 
 - Create the proposed solution, API project, test project, SDK pin, package pins, and reproducible restore setup.
 - Add typed configuration, database selection, explicit mappings, health checks, exception handling, logging, OpenAPI, and development settings.
 - Run Java on 8081 and the C# candidate on 8082 during comparison, each against isolated data. Configure React's direct API URL and its development proxy together when switching a test run.
-- Complete when restore, build, startup, health, and basic persistence pass for local storage, with SQL Server connectivity demonstrated in its validation environment.
+- Complete when restore, build, startup, health, and basic persistence pass for local storage, with host isolation and restart reset demonstrated.
 
 ### 3. Authentication and administration
 
@@ -194,7 +190,7 @@ If a chunk introduces a regression in the existing solution, correct or revert t
 ### 4. Todos, tags, ordering, and history
 
 - Port CRUD and tag queries with owner-scoped database operations and explicit request and response DTOs.
-- Port date, priority, completion, and reminder fields. Validate changes under both providers.
+- Port date, priority, completion, and reminder fields. Validate changes against SQLite in-memory.
 - Address R5 with a documented reorder contract, atomic updates, deterministic ordering for legacy rows, and page-preserving React behavior.
 - Complete when API comparisons and headed browser scenarios cover CRUD, cross-user isolation, tags, reordering, reload persistence, and undo/redo.
 
@@ -205,19 +201,19 @@ If a chunk introduces a regression in the existing solution, correct or revert t
 - Document the delivery guarantee. Database state and external push delivery cannot share one transaction, so a crash can cause retries and duplicate notifications. Use a stable reminder identifier for client deduplication where required.
 - Keep one active reminder processor during migration. Complete when due, future, failed, restarted, and competing-worker cases have verified outcomes and a real browser receives a test notification.
 
-### 6. Existing-data rehearsal
+### 6. In-memory lifecycle verification
 
-- Rehearse migrations on a restored SQL Server copy, perform compatibility checks, and reconcile data.
-- Rehearse backup restore and Java rollback using the candidate schema. Record which schema changes remain compatible with Java.
-- Complete when the data checks pass and rollback steps have been exercised with a known recovery point.
+- Rehearse restart and independent-host behavior with the final entities and feature flows.
+- Confirm all data resets and no SQLite files are created. Verify the documentation states this behavior.
+- Complete when lifecycle checks pass through the final candidate and returning to Java uses Java's independent data.
 
 ### 7. Scripts, CI, cutover, and retirement
 
 - Add selectable backend launchers and test commands to the existing shell and Windows scripts during transition. Ensure each runner propagates failures and distinguishes skipped prerequisites from passes.
 - Add .NET SDK setup, restore, build, native tests, and report publication to CI. Keep Java checks active while it remains the fallback. Verify the runner and package versions together, including the Ubuntu 24.04 Playwright pin.
 - Update all relevant API URLs, proxy targets, readiness checks, README instructions, ignore rules, and artifact paths. Restore the chosen default backend to port 8081 at cutover.
-- Back up data, stop writes, pause reminders, apply reviewed schema changes, switch the backend, and run acceptance checks. Resume reminders under the chosen processor.
-- Roll back on failed login, ownership or role checks, data reconciliation, or critical CRUD behavior. Use a schema-compatible Java fallback or the rehearsed restore procedure, accounting for any writes after the backup.
+- Stop writes, pause Java reminders, switch the backend to a fresh C# memory database, recreate the necessary accounts through the agreed flow, and run acceptance checks. Resume reminders under the chosen processor.
+- Roll back on failed login, ownership or role checks, data reconciliation, or critical CRUD behavior. Switch back to Java and its existing database. Record that C# memory-only writes disappear when the C# host stops.
 - Complete when acceptance passes in CI and the target environment. Retire the Java code and Maven setup after the rollback window is explicitly closed.
 
 ## Verification and execution
@@ -227,11 +223,11 @@ If a chunk introduces a regression in the existing solution, correct or revert t
 | Build and restore | Pinned SDK and package restore succeed on developer and CI platforms. |
 | Unit | Business rules, hashing fixtures, token handling, mapping, validation, ordering, and reminder decisions. |
 | HTTP integration | Real middleware, serialization, role enforcement, ownership, and database operations through `WebApplicationFactory`. |
-| Database | SQL Server migrations and queries pass against SQL Server; local SQLite checks pass independently. |
+| Database | Constraint, lifecycle, query, and transaction checks execute against SQLite in-memory. |
 | Contract comparison | Successful and rejected requests preserve approved status, content type, payload, and side effects. |
 | React | Jest suite passes and frontend actions use the expected claims, URLs, and response formats. |
 | Browser | Headed Playwright verifies approval, login, CRUD, tags, ordering, undo/redo, and push where supported. |
-| Recovery | Database restore, backend selection rollback, reminder handover, and post-cutover writes have a rehearsed procedure. |
+| Recovery | Backend selection rollback, reminder handover, and loss of memory-only writes have a rehearsed procedure. |
 
 Use existing test evidence only when the code, assertions, and relevant environment still match. Headed Playwright remains the browser execution method. The user authorized Maven and Jest execution through the shell runner in this session. The user also authorized native .NET test execution for the migration during C03. Browser checks continue to use headed Playwright CLI.
 
@@ -243,8 +239,8 @@ For each checkpoint, record the files changed, contracts affected, checks execut
 |---|---|---|
 | Deployment architecture | One ASP.NET Core application with feature folders | Confirm in the foundation checkpoint before creating project boundaries. |
 | Runtime | .NET 10 LTS | Verify installed SDK and compatible package versions during restore. |
-| Local storage | SQLite | Demonstrate required relational queries and date handling in checkpoint 2. |
-| SQL Server access | Existing schema on a restored copy with deployment-provided credentials | Supply the validation environment before existing-data acceptance. |
+| Local storage | SQLite in-memory only, user selected | No disk persistence or SQL Server adoption in the migration. |
+| Database runtime | SQLite in-memory only, user selected | Host lifetime, restart reset, and independent request connections verified before feature rollout. |
 | Session continuity | Preserve Java-issued tokens if signing compatibility is demonstrated | Resolve using synthetic fixtures before authentication cutover. |
 | Recovery delivery | A verified user channel with short-lived single-use tokens | Select a channel and required user-data changes before releasing recovery. |
 | Push library | WebPush candidate | Pass the VAPID and browser delivery spike before adoption. |

@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TodoBackend.Api.Data;
@@ -13,20 +14,22 @@ builder.Services.AddOptions<ApiOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
-builder.Services.AddOptions<DatabaseOptions>()
-    .BindConfiguration(DatabaseOptions.SectionName)
-    .ValidateDataAnnotations()
-    .ValidateOnStart();
-
-builder.Services.AddDbContext<TodoDbContext>((services, options) =>
+builder.Services.AddSingleton(services =>
 {
-    var settings = services.GetRequiredService<IOptions<DatabaseOptions>>().Value;
-    var connection = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder(settings.ConnectionString)
+    var settings = new SqliteConnectionStringBuilder
     {
-        ForeignKeys = true
+        DataSource = $"todo-{Guid.NewGuid():N}",
+        Mode = SqliteOpenMode.Memory,
+        Cache = SqliteCacheMode.Shared,
+        ForeignKeys = true,
+        Pooling = false
     };
-    options.UseSqlite(connection.ConnectionString);
+    var connection = new SqliteConnection(settings.ConnectionString);
+    connection.Open();
+    return connection;
 });
+builder.Services.AddDbContext<TodoDbContext>((services, options) =>
+    options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
 
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
@@ -43,10 +46,8 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment() &&
-    app.Services.GetRequiredService<IOptions<DatabaseOptions>>().Value.InitializeSchema)
+await using (var scope = app.Services.CreateAsyncScope())
 {
-    await using var scope = app.Services.CreateAsyncScope();
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
     await database.Database.EnsureCreatedAsync();
 }

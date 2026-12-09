@@ -48,10 +48,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>1 closed item</summary>
+<summary>2 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
 | R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
 
 </details>
@@ -240,6 +241,21 @@ Reviewed the staged SQLite provider, configuration, EF entities and mappings, st
 
 No actionable finding was identified in this staged scope. Reused the C04 build, 21-test run, and advisory evidence because the implementation, package pins, and tests match. The commit also includes the requested AGENTS.md instruction to log actionable findings. No application source changed during commit review.
 
+## C04 runtime scope adjustment · December 9, 2026
+
+The user selected SQLite in-memory only and removed SQL Server migration from scope. The host now creates its schema at startup. Each host has a unique memory database held by an anchor connection; request scopes own separate connections. All data disappears when the host stops. Database connection configuration and file initialization were removed.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Connection lifetime and scoped context ownership were checked. Added a regression case for separate scoped connections. |
+| Test review | Lifecycle cases verify cross-scope persistence, independent hosts, new-host reset, and connection ownership. Existing relational and foundation cases remain active. |
+| Coverage review | Lifecycle and relational assertions execute on SQLite. No measured coverage is claimed. |
+| Documentation review | Updated README and the plan for memory-only storage and removed the SQL Server release gate. C14 now verifies final-feature memory lifecycle. |
+| Test modernization | Use real relational SQLite memory tests and an anchor connection as documented by Microsoft. [SQLite test lifecycle](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory) |
+| Security review | Databases are isolated per host and foreign keys remain enabled. No stored credentials or third-party packages were added in this adjustment. |
+
+The previous C04 file-database results describe the earlier implementation. The replacement suite has 19 passing cases, zero failures or skips, recorded in `/private/tmp/todo-inmemory-results/inmemory.trx`.
+
 ## Finding details
 
 <a id="r1"></a>
@@ -363,3 +379,11 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 - **Evidence** — GitHub moved `ubuntu-latest` to Ubuntu 26.04. The job log shows Playwright 1.55.0 exiting during browser installation because the platform is unsupported. [GitHub runner releases](https://github.com/actions/runner-images/releases) · [Playwright lockfile](../tests-e2e/package-lock.json)
 - **Implementation** — Pin the shared GitHub Actions runner to Ubuntu 24.04, which Playwright 1.55.0 supports. [Reusable workflow](../.github/workflows/reusable-test-template.yml#L15) · [Playwright 1.55 browser registry](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/index.ts)
 - **Acceptance** — The GitHub Actions job selects Ubuntu 24.04, completes browser installation, and starts the selected Playwright suite.
+
+<a id="r15"></a>
+### R15. Shared SQLite connection across requests
+
+- **Priority and evidence** — P2. The initial in-memory adjustment handed one open SqliteConnection to every DbContext. Concurrent request scopes would share a connection whose instance operations are not thread-safe.
+- **Action** — Keep a host-specific named memory database alive with an anchor and give each scoped context its own connection.
+- **Status** — Closed in the scope adjustment. The regression case verifies separate connection instances and the same host-specific connection string.
+- **Acceptance** — Scopes share persisted rows through independent connections, hosts remain isolated, and a new host starts empty.
