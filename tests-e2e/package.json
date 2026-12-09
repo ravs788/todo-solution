@@ -5,7 +5,7 @@
   "description": "Playwright E2E tests for the todo application",
   "scripts": {
     "test": "node run-playwright.mjs",
-    "test:headed": "node run-playwright.mjs",
+    "test:headed": "node run-playwright.mjs --headed",
     "test:api": "node run-playwright.mjs --project=api",
     "test:ui": "node run-playwright.mjs --project=ui",
     "test:chromium": "node run-playwright.mjs --project=ui"

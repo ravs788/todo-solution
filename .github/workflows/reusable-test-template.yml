@@ -57,15 +57,15 @@ jobs:
           setsid bash sh-scripts/run_frontend.sh > /tmp/frontend-preview.log 2>&1 &
           echo $! > /tmp/frontend-preview.pid
           node sh-scripts/wait_for_apps.mjs http://localhost:8082/api/db-health http://localhost:3000
-      - name: Headed acceptance (C11 explicitly deferred)
+      - name: Headless acceptance (C11 explicitly deferred)
         env:
           E2E_BACKEND: csharp
           E2E_TAG: ${{ inputs.e2e_tag }}
         run: |
           if [ -n "$E2E_TAG" ]; then
-            xvfb-run --auto-servernum bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --grep "$E2E_TAG"
+            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --grep "$E2E_TAG"
           else
-            xvfb-run --auto-servernum bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
           fi
       - name: Stop owned preview processes
         if: always()

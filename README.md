@@ -87,7 +87,7 @@ bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project
 ```
 
 `PW_BROWSER_CHANNEL=chrome` is an optional system-browser override; the reproducible baseline uses the bundled revision. Browser entry points
-run headed. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
+run headless by default; add `--headed` (or `--debug`) for local debugging. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
 `E2E_ACTIVE_ONLY=true` excludes deferred recovery cases instead of reporting them
 as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
 to the all-tests Bash command to include browser checks. The Windows all-tests
@@ -96,7 +96,7 @@ batch file includes E2E by default, preserving its original behavior.
 Reports: native TRX in `todo-backend/test-results/`, Jest XML in
 `todo-frontend/test-results/`, Playwright XML/HTML in
 `tests-e2e/test-results/csharp/` and `tests-e2e/pw-html-report/csharp/`.
-CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headed Chromium under Xvfb.
+CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headless Chromium.
 PR jobs filter smoke cases; main-branch jobs run primary API/UI acceptance.
 Hosted PR smoke CI passed on Ubuntu 24.04 (see the review ledger). Windows execution remains deferred; full viewport CI coverage is not claimed.
 
@@ -157,7 +157,7 @@ With Node 24, the seeded C# API and frontend running, run from the repository ro
 bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
 ```
 
-The headed scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.
+The scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.
 
 ### Flaky-test gate pilot
 
@@ -174,7 +174,7 @@ bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.co
 PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
 ```
 
-Both runs open headed Chromium and write JSON under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json`. Each report must contain exactly one flaky case with a failed attempt followed by a passed attempt, and no unexpected failure. The intentional fault is in `runner-checks`, outside every normal API/UI project, so it is never part of the application acceptance suite.
+Both runs use headless Chromium by default and write JSON under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json`. Each report must contain exactly one flaky case with a failed attempt followed by a passed attempt, and no unexpected failure. The intentional fault is in `runner-checks`, outside every normal API/UI project, so it is never part of the application acceptance suite.
 
 To check Todo API isolation while the seeded C# backend is running:
 

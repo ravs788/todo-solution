@@ -1010,3 +1010,19 @@ Static checks found no old generic account names or `Test Todo` titles in active
 | documentation-review | Root credentials table and fixture-source links match the single JSON definition. Distinguishes fresh seeding, existing in-memory accounts and the explicit local provision step. |
 | test-modernization-skill | December 9 current primary guidance checked: [MSBuild resource logical names](https://learn.microsoft.com/en-us/dotnet/core/resources/manifest-file-names#logicalname-metadata) and [Playwright isolation](https://playwright.dev/docs/best-practices#make-tests-as-isolated-as-possible). Retained existing toolchain; a shared resource removes drift without a configuration service or package upgrade. |
 | security-review | Fixture secrets were already public local development data; shared embedding does not enable seeding in Production. No token output or dependency changes. Preserved existing users/credentials, immutable signed fixtures and ignored diagnostics. No new advisory scan claimed. |
+
+
+## Headless UI default requested by user · December 9, 2026
+
+Scope: shared Playwright runner/configuration, npm debug alias, Bash status text, reusable CI acceptance command and README. The user replaced the earlier headed-only preference with headless runs by default, reserving headed mode for local debugging. Removed the wrapper's forced `--headed`, set headless in the base config and made `npm run test:headed` explicitly forward the debug flag. CI now calls the same headless runner without Xvfb. `--headed` and `--debug` continue to pass through to the installed CLI. No dependency, test assertion, backend or frontend runtime source changed.
+
+Verification: primary UI suite through the normal default entry point, Node 24 / bundled Chromium, one worker / zero retries: **21 passed, 1 recovery case skipped, 0 flaky, 0 failed**, in 2.3 minutes (`/private/tmp/todo-headless-default-ui.log`). Parsed the JSON stats to confirm these totals. This run also verifies the final R27 fixtures across the whole primary UI project. Bash and wrapper syntax checks passed; Ruby Psych parsed workflow YAML. Hosted workflow and additional viewport projects were not executed. Headed override was inspected against the CLI help/passthrough rather than opening another debug window.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged defaults, wrapper forwarding, npm alias and both CI tag branches checked; ordinary commands no longer force a visible window. No new unresolved finding. |
+| test-review | Same assertions/data and zero retries used for all 22 primary UI cases; deferred recovery remains skipped rather than counted as a pass. |
+| coverage-review | Full primary UI behavior passed under the new headless default. No claim of extra viewport coverage or changed line/branch percentages. |
+| documentation-review | README/status/debug alias match the new default and explicit debugging flags. Prior headed execution records remain historical evidence. |
+| test-modernization-skill | Current [Playwright CLI guidance](https://playwright.dev/docs/test-cli) and installed 1.55 CLI help support explicit headed/debug overrides. Retained Chromium/toolchain and removed only unnecessary display wrapping from CI. |
+| security-review | No new dependency, permission, credential, network target or artifact scope. Headless mode does not change application authorization or report sensitivity; existing retention/ignore rules remain. |

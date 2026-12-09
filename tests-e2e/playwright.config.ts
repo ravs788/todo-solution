@@ -5,7 +5,7 @@ import { backend, activeOnly } from './backend-config';
 export default defineConfig({
   metadata: { backend, recovery: activeOnly ? 'deferred C11, excluded explicitly' : 'deferred C11, reported as fixme' },
   grepInvert: activeOnly ? /@recovery/ : undefined,
-  use: { browserName: 'chromium', headless: false, channel: process.env.PW_BROWSER_CHANNEL || undefined },
+  use: { browserName: 'chromium', headless: true, channel: process.env.PW_BROWSER_CHANNEL || undefined },
   // Suppress Node-side console.* during E2E by default (set PW_SUPPRESS_CONSOLE=false to allow logs)
   globalSetup: path.join(__dirname, 'global-setup.ts'),
   workers: process.env.CI ? 1 : 3,

@@ -7,7 +7,7 @@ if (Number(process.versions.node.split('.')[0]) !== 24) {
 }
 const child = spawn(process.execPath, [
   fileURLToPath(new URL('./node_modules/@playwright/test/cli.js', import.meta.url)),
-  'test', '--headed', ...process.argv.slice(2)
+  'test', ...process.argv.slice(2)
 ], { stdio: 'inherit', cwd: fileURLToPath(new URL('.', import.meta.url)), env: process.env });
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => child.kill(signal));
 child.on('error', error => { console.error(error.message); process.exitCode = 2; });
