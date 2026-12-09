@@ -17,16 +17,30 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: todo-backend-dotnet/global.json
+          global-json-file: todo-backend/global.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: Native CSharp tests
-        run: bash sh-scripts/run_csharp_tests.sh --configuration Release
+        run: bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
       - name: Install frontend dependencies
         run: npm ci --prefix todo-frontend
       - name: Frontend tests
-        run: bash sh-scripts/run_frontend_tests.sh
+        run: bash sh-scripts/run_frontend_tests.sh --coverage
+      - name: Verify line and branch coverage outputs
+        run: |
+          python3 - <<'PYCODE'
+          import glob, json, xml.etree.ElementTree as ET
+          reports = glob.glob('todo-backend/test-results/**/coverage.cobertura.xml', recursive=True)
+          assert reports, 'Missing backend coverage report'
+          for report in reports:
+              root = ET.parse(report).getroot()
+              assert int(root.attrib['lines-valid']) > 0 and int(root.attrib['branches-valid']) > 0
+              print('Backend line/branch rates:', root.attrib['line-rate'], root.attrib['branch-rate'])
+          summary = json.load(open('todo-frontend/coverage/coverage-summary.json'))['total']
+          assert summary['lines']['total'] > 0 and summary['branches']['total'] > 0
+          print('Frontend line/branch percentages:', summary['lines']['pct'], summary['branches']['pct'])
+          PYCODE
       - name: Install E2E dependencies and Chromium
         working-directory: tests-e2e
         run: |
@@ -43,15 +57,15 @@ jobs:
           setsid bash sh-scripts/run_frontend.sh > /tmp/frontend-preview.log 2>&1 &
           echo $! > /tmp/frontend-preview.pid
           node sh-scripts/wait_for_apps.mjs http://localhost:8082/api/db-health http://localhost:3000
-      - name: Headed acceptance (C11 explicitly deferred)
+      - name: Headless acceptance (C11 explicitly deferred)
         env:
           E2E_BACKEND: csharp
           E2E_TAG: ${{ inputs.e2e_tag }}
         run: |
           if [ -n "$E2E_TAG" ]; then
-            xvfb-run --auto-servernum bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --grep "$E2E_TAG"
+            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --grep "$E2E_TAG"
           else
-            xvfb-run --auto-servernum bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
           fi
       - name: Stop owned preview processes
         if: always()
@@ -65,8 +79,18 @@ jobs:
         with:
           name: csharp-preview-results
           path: |
-            todo-backend-dotnet/test-results/
+            todo-backend/test-results/
             todo-frontend/test-results/
             tests-e2e/test-results/csharp/
             tests-e2e/pw-html-report/csharp/
+          retention-days: 7
+      - name: Publish coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage
+          path: |
+            todo-backend/test-results/**/coverage.cobertura.xml
+            todo-frontend/coverage/
+          if-no-files-found: error
           retention-days: 7

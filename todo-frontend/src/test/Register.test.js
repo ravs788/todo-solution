@@ -55,14 +55,14 @@ describe("Register Component", () => {
 
     renderWithProviders(<Register onRegistered={onRegistered} />);
 
-    fillAndSubmit({ username: "newuser", password: "secret", confirm: "secret" });
+    fillAndSubmit({ username: "registration-applicant", password: "secret", confirm: "secret" });
 
     expect(fetchSpy).toHaveBeenCalledWith(
       "http://api.example.com/api/auth/register",
       expect.objectContaining({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: "newuser", password: "secret" })
+        body: JSON.stringify({ username: "registration-applicant", password: "secret" })
       })
     );
 

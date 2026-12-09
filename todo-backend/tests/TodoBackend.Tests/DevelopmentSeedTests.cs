@@ -41,7 +41,7 @@ public sealed class DevelopmentSeedTests
             Assert.Equal("ADMIN", users[0].Role);
             Assert.Equal("ACTIVE", users[0].Status);
             Assert.True(passwords.Verify("password", users[0].Password!));
-            Assert.Equal("testuser262501", users[1].Username);
+            Assert.Equal("active-task-owner", users[1].Username);
             Assert.Equal("USER", users[1].Role);
             Assert.Equal("ACTIVE", users[1].Status);
             Assert.True(passwords.Verify("password123", users[1].Password!));

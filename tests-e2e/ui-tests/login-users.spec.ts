@@ -1,3 +1,4 @@
+import { taskOwner } from '../fixtures/accounts';
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { uiConfig as config } from '../backend-config';
@@ -6,7 +7,7 @@ import { uiConfig as config } from '../backend-config';
 test('should login successfully with valid credentials', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
   await expect(page.locator('h2.todo-list-title', { hasText: 'Todo List' })).toBeVisible();
 });
@@ -16,7 +17,7 @@ test('should fail login for invalid password', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
 
-  const loginSuccess = await loginPage.login('testuser262501', 'wrongpassword');
+  const loginSuccess = await loginPage.login(taskOwner.username, 'wrongpassword');
   expect(loginSuccess).toBe(false);
 
   // Should still be on login page
@@ -28,7 +29,7 @@ test('should fail login for non-existent user', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
 
-  const loginSuccess = await loginPage.login('nonexistentuser', 'password123');
+  const loginSuccess = await loginPage.login('unregistered-applicant', taskOwner.password);
   expect(loginSuccess).toBe(false);
 
   // Should still be on login page
@@ -40,7 +41,7 @@ test('should fail login for empty username', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
 
-  const loginSuccess = await loginPage.login('', 'password123');
+  const loginSuccess = await loginPage.login('', taskOwner.password);
   expect(loginSuccess).toBe(false);
 
   // Should still be on login page
@@ -52,7 +53,7 @@ test('should fail login for empty password', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
 
-  const loginSuccess = await loginPage.login('testuser262501', '');
+  const loginSuccess = await loginPage.login(taskOwner.username, '');
   expect(loginSuccess).toBe(false);
 
   // The app may redirect to home page on failure, so check if we're not on the success page

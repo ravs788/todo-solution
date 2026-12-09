@@ -17,39 +17,36 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>6 open items</summary>
+<summary>0 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R25 | P2 | Open | — | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
-| R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
-| R9 | P3 | Open | — | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
-| R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
-| R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
-| R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
 </details>
 
 ## Blocked or verification pending
 
 <details open>
-<summary>2 items pending verification</summary>
+<summary>0 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R10 | P3 | Implemented (verification pending) | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
-| R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>20 closed items</summary>
+<summary>30 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
+| R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
+| R28 | P3 | Closed locally | `fix/open-review-items` (this change) | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
+| R27 | P3 | Closed locally | `fix/open-review-items` (this change) | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
+| R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
 | R23 | P3 | Closed locally | 2026-12-09 · `68646e4` | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
 | R22 | P2 | Closed locally | 2026-12-09 · `68646e4` | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
@@ -60,9 +57,14 @@ The December 9, 2026 review identified three release blockers for shared deploym
 | R17 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [C# lacks the legacy database-health route](#r17) | API / compatibility |
 | R16 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Push responses serialize user credentials](#r16) | Security / serialization |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
+| R14 | P2 | Closed locally | `fix/open-review-items` (this change) | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
+| R13 | P3 | Closed locally | `fix/open-review-items` (this change) | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R12 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
 | R11 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
+| R10 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
+| R9 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
 | R8 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
+| R7 | P3 | Closed locally | `fix/open-review-items` (this change) | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R6 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
 | R5 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
 | R4 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
@@ -173,7 +175,7 @@ The existing shell runner passed in an isolated copy with 114 backend and 184 fr
 
 **Status** — Complete on `feat/csharp-migration`, based on `22bb371`. C03 is next.
 
-Added `todo-backend-dotnet/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
+Added `todo-backend/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
 
 Restore and build passed with SDK 10.0.404, zero warnings and errors. A dedicated headed Playwright CLI session verified C# returned HTTP 200 with `Healthy`. The existing Java shell launcher ran concurrently from the isolated C01 copy, with its database health returning HTTP 200 and the expected success text on 8081. The test browser and both verification hosts were stopped afterwards. The browser also requested an absent favicon, which returned 404.
 
@@ -681,7 +683,7 @@ C15 implementation and local verification are complete. Staged scope: Bash/Windo
 | Check | Evidence/result |
 | --- | --- |
 | Shared Java runner + Jest | `/private/tmp/todo-c15-java-jest.log`: 114 Java passes, one skip; 185 Jest passes, one skip across 27 suites |
-| Dedicated C# runner | 98 passes; `todo-backend-dotnet/test-results/dotnet.trx` |
+| Dedicated C# runner | 98 passes; `todo-backend/test-results/dotnet.trx` |
 | Headed C# preview via selector | 37 passes: 17 API and 20 UI; `tests-e2e/test-results/csharp/results.xml`. C11 cases explicitly excluded using the documented active-only switch |
 | Java discovery | All 20 API cases still discovered using the unchanged default backend |
 | Installation/configuration | Both npm lockfile `ci --dry-run --ignore-scripts` checks passed in isolated directories; no actual clean install claimed. Bash and readiness JavaScript syntax passed; workflow YAML parsed locally |
@@ -822,24 +824,24 @@ Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-referen
 <a id="r27"></a>
 ### R27. Use descriptive names for created test data
 
-- **Priority and status** — P3 maintainability improvement. Open; explicitly requested for later implementation on December 9, 2026.
-- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend-dotnet/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
+- **Priority and status** — P3 maintainability improvement. Closed locally on December 9, 2026; implemented when the user requested the final two items.
+- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
 - **Impact** — Created records and failure reports do not clearly identify an account's role, state, or scenario. This makes test intent and troubleshooting harder to understand.
 - **Action** — Define readable, role/scenario-based names for seeded and dynamically created users and Todo data, for example `active-task-owner`, `pending-approval-applicant`, and `weekly-planning-task`. Keep uniqueness suffixes where isolation requires them. Centralize shared names and update seeders, fixtures, page/spec references, and setup documentation together.
 - **Acceptance** — Names explain their purpose without requiring fixture lookup; dynamic records remain unique and independently identifiable; no stale generic-name references remain in active test setup; affected native/Jest/headed Playwright scenarios pass.
-- **Implementation boundary** — Tracking only in this change. Existing credentials, seed data, and test behavior are unchanged; do not silently rename existing accounts.
+- **Implementation boundary** — Implemented through a shared public fixture and readable scenario names. Existing running accounts are not renamed or deleted. See the R27 verification below.
 
 
 <a id="r28"></a>
 ### R28. Add focused project documentation and component READMEs
 
-- **Priority and status** — P3 documentation improvement. Open; requested for later on December 9, 2026. Review comment only; implementation explicitly deferred by the user.
+- **Priority and status** — P3 documentation improvement. Closed locally on December 9, 2026 after the user requested the final two items.
 - **Reference** — Use the organization and navigation of `/Users/ravishankar/Documents/Learning/test-aut-fmw/complete-test-automation-fmw/docs` as inspiration. Its documentation index and guide headings were inspected read-only. Select topics relevant to this application rather than copying its complete document set or framework-specific content.
-- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend-dotnet`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
+- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
 - **Proposed action** — Add a focused documentation index and relevant guides covering getting started/troubleshooting, current application architecture and request/data/reminder flows, configuration/test/report reference, contribution workflow, and applicable security/data-lifetime guidance. Combine short topics where useful; only add separate diagrams or other guides when they help explain this application. Do not add unrelated plugin, mobile, sample-target or vendor-adapter documentation merely because the reference project has it.
-- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend-dotnet/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
+- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
 - **Acceptance** — Root README, documentation index and component READMEs provide clear navigation; commands and settings match the current C#/React implementation; ephemeral database/session/push identity behavior and deferred recovery are explicit; historical migration/backward-compatibility information is clearly separated from current setup. Relevant commands and links are verified, and unavailable platform/hosted checks are labeled accurately.
-- **Implementation boundary** — Do not create the proposed guides or READMEs in this change. This entry only records the future work.
+- **Implementation boundary** — Implemented the focused current guides and component READMEs; historical migration/backward-compatibility notes remain separate. See the R28 documentation verification below.
 
 
 ## Commit review: reference cleanup and deferred review items · December 9, 2026
@@ -856,3 +858,184 @@ Reviewed the exact staged follow-up to `9c4e8ca` on `feat/csharp-migration`: scr
 | Security review | Test fixture bytes and public fixture provenance unchanged; production does not load it. No credentials or dependency versions added. No additional security issue identified in this narrow diff; no fresh advisory scan or certification claim. |
 
 References: [MSBuild project items](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items?view=vs-2022), [Playwright CLI](https://playwright.dev/docs/test-cli). Bash syntax, CRLF-aware diff checks, fixture equality and the active-reference scan passed. R25 (local runner stall), C11 recovery, existing CI verification gaps, and planned R27/R28 remain open/deferred. Push scope is only `refs/heads/feat/csharp-migration`; no main or archive-tag update is included.
+
+
+## R10/R14 hosted installation verification · December 9, 2026
+
+Closed R10 and R14 using the successful [PR #40 job](https://github.com/ravs788/todo-solution/actions/runs/48278496703/job/148214481978?pr=40), source `8704e1a`, whose workflow/lockfile inputs match this branch. The job API confirms frontend npm ci, E2E npm ci/browser installation, and headed acceptance succeeded. The original job log identifies Ubuntu 24.04 and two passing smoke cases. This verifies fresh CI installation and browser startup, not a full viewport regression run.
+
+An isolated copy with deliberately inconsistent Playwright manifest/lock versions was rejected by npm ci (exit 1, EUSAGE); the workspace files were untouched. Evidence: `/private/tmp/todo-review-lock-mismatch/verification.log` and `/private/tmp/todo-ci-job-148214481978.log`. Retained [npm ci semantics](https://docs.npmjs.com/cli/v11/commands/npm-ci/) and the existing Ubuntu pin. No test suite was rerun for this documentation-only verification commit; Windows execution remains deferred.
+
+Documentation-only exception applied: documentation-review checked the exact staged Markdown scope against the referenced logs/configuration; no executable file changed. No new finding.
+
+
+## R9 measured .NET and frontend coverage · December 9, 2026
+
+Added a pinned VSTest coverage collector with API-assembly inclusion and a Jest runtime-source denominator that excludes only tests/setup. Test shell/batch wrappers forward coverage arguments. CI generates, checks and publishes both components' line/branch reports as the `code-coverage` artifact; missing reports fail verification instead of silently appearing successful.
+
+Verified with Release native collection (`/private/tmp/todo-r9-native.log`) and Jest (`/private/tmp/todo-r9-jest.log`). Backend XML is under `todo-backend/test-results/9f7ca1cf-a268-4adf-b918-548531d1e25f/coverage.cobertura.xml`; frontend metrics are in `todo-frontend/coverage/coverage-summary.json`. Configuration YAML and report XML/JSON parsed successfully. Native scans: `/private/tmp/todo-review-coverage-advisories.json`. The full-suite baseline belongs to this working source state; no report is presented as generated by a future commit or hosted job.
+
+[Collector guidance](https://www.nuget.org/packages/coverlet.collector), [VSTest integration](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/VSTestIntegration.md), and [Microsoft coverage guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-code-coverage) were checked on December 9. New CI artifact publication awaits a future authorized push.
+
+| Required skill | Outcome |
+| --- | --- |
+| Code review | Reviewed collector/VSTest selection, coverage input filters, argument forwarding and fail-on-missing CI checks. No runtime API behavior changed; no additional defect found. |
+| Test review | 100 native tests and all 27 Jest suites ran with instrumentation; 185 Jest cases passed and one remains skipped. Assertions unchanged; reports validate real suite execution. |
+| Coverage review | Measured API assembly: 675/836 lines (80.74%), 237/404 branches (58.66%). Frontend runtime sources: 938/1123 lines (83.52%), 528/766 branches (68.92%). Duplicate VSTest output copies are not summed. No universal threshold or coverage-completeness claim. |
+| Documentation review | Checked working directories, VSTest runsettings, optional local commands, artifact paths, and disclosure that new CI wiring is locally verified but not yet pushed/executed remotely. |
+| Test modernization | Pinned coverlet.collector 10.1.1 after checking official NuGet/VSTest support; explicitly disables MTP integration for this VSTest collector. Retains current xUnit/SDK; no production dependency added. |
+| Security review | Collector is test-only PrivateAssets=all. Direct/transitive NuGet advisory query reported no vulnerabilities. Coverage artifacts retain the existing seven-day policy; no secret/configuration payload logging added. Windows execution deferred. |
+
+
+<a id="r29"></a>
+### R29. Todo API scenarios depend on earlier test state
+
+- **Priority/evidence** — P2. `api-todos.spec.ts` stored createdTodoId in one case and reused it in later cases; running get/update/delete alone used an undefined ID. List assertions also depended on earlier creation.
+- **Action** — Create a unique owned Todo in each scenario and clean up only IDs created by that test. Verify cases in isolation before enabling the flaky-test gate.
+- **Status/acceptance** — Open until its dedicated fix commit records execution; all cases must run independently and retain ownership/persistence assertions.
+
+<a id="r30"></a>
+### R30. Approval helper misses users beyond the current page
+
+- **Priority/evidence** — P2. The R25 four-viewport run terminated cleanly but its ui/ui-desktop approval cases failed. `AdminPanelPage.approveUser()` inspected only the visible pending page; existing accounts pushed the newly registered applicant to later pages. It also rechecked only the current active page after a paginated search.
+- **Action** — Search bounded by the UI's actual pagination, wait for page changes and real approval responses, and exercise the case with more than one pending page.
+- **Status/acceptance** — Open. A real UI registration/approval/login must pass when the owned applicant is beyond page one, without approving unrelated accounts.
+
+
+## R25 reproducible headed runtime and clean project termination · December 9, 2026
+
+Added .nvmrc (24), a shared Node24/headed runner for shell/batch/npm, and the actual five API/UI projects in place of empty browser projects. The wrapper preserves the child exit code and forwards interruption signals. Pinned Chromium was installed in an isolated cache for the four-project check, then its incomplete default-cache copy was repaired without removing other revisions. No system Chrome profiles were changed.
+
+The user's missing RecoveryUnavailable error came from the long-lived frontend process: the module existed and was tracked. Restarting only frontend with Node24 produced a successful compile and passing login checks; the C# host and memory data stayed running. The invalid initial frontend run is excluded from acceptance. `/private/tmp/todo-r25-ui-matrix.log` is the cleanly terminated four-viewport run. Its two R30 failures are retained as failures and tracked separately; they were not hidden with retries or counted as passes.
+
+Runtime verification includes actual continuation from tablet into desktop and natural runner exit. The resolution establishes a controlled environment and a passing teardown path; it does not assert a proven causal diagnosis of the historical intermittent hang.
+
+| Required skill | Outcome |
+| --- | --- |
+| Code review | Checked Node version enforcement, exact Node executable reuse, signal/exit propagation and consistent Bash/batch/npm entry points. Removed projects whose test directory did not exist. No new app/runtime endpoint. |
+| Test review | CI-matched Node 24.23.0 and pinned Chromium 140 build 1187 completed all four viewport projects in 10.5 minutes and exited 1 for two real R30 assertion failures, without a worker hang. 76 passed/six skipped; only those two cases need focused reruns. API setup had 17 passes before an interrupted stale-frontend run; that interruption is not counted as success. |
+| Coverage review | R25 termination path exercised across ui/mobile/tablet/desktop in one command. Positive and negative login and CRUD ran. No claim that one pass proves all future hangs impossible; the previous mixed Node26/systemChrome setup remains outside the reproducible baseline. |
+| Documentation review | Updated Node selection, bundled browser defaults and stale-dev-server troubleshooting. Windows runtime remains explicitly deferred. |
+| Test modernization | Align local runner to the already successful Node24 CI rather than upgrading Playwright without cause. Use the browser revision tied to the lockfile; a fresh isolated install plus repaired default cache replace the incomplete cached browser. Original root cause remains unconfirmed. |
+| Security review | No production dependencies/secrets changed. Installs used official Playwright CDN; cache repair skipped browser garbage collection and preserved user Chrome profiles/other revisions. Browser contexts remained owned by each run. |
+
+
+## R7 executable ordering regression · December 9, 2026
+
+Scope: `tests-e2e/ui-tests/todo-drag-drop.spec.ts`, README and this ledger. A native pointer drag on page two now verifies the exact complete submitted ID order, the unchanged current page, displayed rows and persistence after reload/API read. Setup uses a unique approved owner; afterEach deletes only that owner's created Todo IDs. The account remains until the ephemeral host stops because there is no account-deletion API.
+
+Verification: `/private/tmp/todo-r7-pointer-drag.log` records **1 passed** on the headed Chromium `ui` project, Node 24, retries disabled. Earlier exploratory drag attempts selected the adjacent row or timed out; strict order assertions caught them. The final pointer gesture and fixture-lifetime cleanup passed. This evidence is reused for the unchanged test; no full UI repeat or new line/branch coverage measurement. Touch gestures remain explicitly skipped.
+
+Current upstream check (December 9, 2026): [Playwright drag actions](https://playwright.dev/docs/input#drag-and-drop) supports native mouse gestures when finer control is required. The repository remains on Playwright 1.55.0; no dependency upgrade.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact drag source/target, saved request, persisted order and cleanup ownership against TodoList and API contracts; no new unresolved finding. |
+| test-review | Real native gesture; exact ID order detects moving an adjacent row; reload prevents an optimistic-only pass. Unique owner isolates data. Earlier failure evidence retained above. |
+| coverage-review | Adds executed browser behavior for paginated reorder/persistence. One desktop Chromium scenario; no claim of touch coverage or measured percentage change. |
+| documentation-review | Root-CWD command matches wrapper and project/spec paths; prerequisites and retained ephemeral account are explicit. |
+| test-modernization-skill | Verified current official drag guidance against installed 1.55 capabilities. Retained runner and actual input gesture; no synthetic DOM event workaround. |
+| security-review | No new dependency or production trust boundary; local public development identity only, no token output, cleanup restricted to created IDs. No new advisory scan warranted for this test-only scope. |
+
+
+## R30 paginated approval regression · December 9, 2026
+
+Scope: AdminPanelPage, RegisterUserPage, the registration/approval browser scenario and this ledger. Pending and active lookup now searches every rendered page with exact username cells and waits for pagination to change, without arbitrary page caps, fixed sleeps, swallowed approval failures or refresh retries. Registration waits for its actual POST response and the login form; the previous Back to login button was already visible before submission.
+
+The scenario creates six uniquely named queued applicants before registering the target through the UI. It asserts the target is absent from the first pending page, approves through the page object, checks ACTIVE status and authenticates the approved user. Cleanup approves only this test's still-pending applicants so they do not pollute later pending searches; accounts remain until the in-memory host stops, as there is no delete-account API. No existing account is approved by cleanup.
+
+Verification: `/private/tmp/todo-r30-approval-final.log` records **2 passed** (`ui`, `ui-desktop`), headed bundled Chromium, Node 24, one worker, no retries. The first focused attempt completed approval/login but missed the required navigation from the retained `/admin` route to the Todo list; that navigation is restored. No application change was required. Existing four-viewport run failures remain recorded under R25; the unrelated UI cases were not repeated.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced GET all-users, POST approval and React pagination/reset behavior. Waits are response/state based; exact usernames avoid substring collisions. No new unresolved defect in this staged scope. |
+| test-review | Deterministically exercises later-page lookup even on a fresh host; observes registration completion and login. Removes swallowed failures and redundant first-page-only verification. |
+| coverage-review | Executed pending pagination, approval, active lookup and login on two desktop projects. Smaller viewports remain explicitly skipped; no new line/branch instrumentation claimed. |
+| documentation-review | Ledger matches final focused logs and explicitly records the retained-route correction, cleanup behavior and test boundaries. |
+| test-modernization-skill | December 9 official Playwright retry guidance favors isolated setup; retained installed 1.55 and used existing locator/response assertions. No runner or dependency migration. |
+| security-review | Public local fixture admin credentials unchanged. Cleanup matches only unique test-owned applicant names; no token logging or new dependency. Generated artifacts remain ignored; no broad security assurance inferred. |
+
+
+## R13 and R29 isolated API tests and flaky-gate pilot · December 9, 2026
+
+Scope: Todo API scenarios, main Playwright JSON reporter, opt-in flaky-gate configuration and runner-check spec, README and this ledger. Each Todo scenario now creates its own uniquely titled record, asserts the exact owned ID/title and cleans up only created IDs. The delete case tolerates its own already-deleted record during cleanup. There is no dependency on another test's `createdTodoId`.
+
+Verification on December 9, 2026, Node 24 / Playwright 1.55.0, headed runner: `/private/tmp/todo-r29-all-todos-final.log` records **5 passed**, no retries. `/private/tmp/todo-r29-isolated-id.log` records **1 passed** for get-by-ID alone. Normal JSON now records attempts/status for future retry incidence; the five-case sample had zero flaky cases, which does not establish a long-term flake rate.
+
+The isolated runner-check deliberately fails attempt zero and passes retry one. The enforced pilot exited **1** (`/private/tmp/todo-r13-enforced-final.log`), and the otherwise identical disabled control exited **0** (`/private/tmp/todo-r13-control-final.log`). Both JSON reports were parsed: exactly one flaky test, attempts `failed` then `passed`, no unexpected failures. The gate remains opt-in while normal retry incidence is gathered; default CI continues its existing zero-retry acceptance command. These were local pilot runs, not a new hosted CI execution. The intentional fault is excluded by every normal API/UI project's testDir. No full UI matrix was repeated.
+
+Upstream research (December 9, 2026): [failOnFlakyTests](https://playwright.dev/docs/api/class-testconfig#test-config-fail-on-flaky-tests), [retry isolation](https://playwright.dev/docs/test-retries) and [JSON reporting](https://playwright.dev/docs/test-reporters#json-reporter). The installed CLI exposes the gate and the local pilot demonstrates its behavior; no upgrade or new reporter dependency was needed. The built-in reporter is retained instead of adding another reporting service. Wider gate enforcement is intentionally deferred until retry data supports that decision.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged fixtures/configuration and wrapper forwarding. Separate artifact directories prevent pilot/control collisions; production acceptance remains unchanged. No new unresolved finding. |
+| test-review | Exact owned IDs/titles replace prefix/list-length assertions. Five independent cases and an isolated lookup passed. Positive/negative gate controls distinguish retry rejection from an ordinary failing test. |
+| coverage-review | Executed create/list/get/update/delete and single-case isolation, plus both gate branches. These are scenario results, not new application line/branch measurements; prior R9 measurements are not recalculated. |
+| documentation-review | Verified root-CWD commands, expected exit codes, report paths, required running API for application tests and app-free pilot. Explicitly distinguishes local evidence, hosted CI and opt-in enforcement. |
+| test-modernization-skill | Current primary guidance above checked against installed 1.55 and CLI help. Minimal isolation/JSON/pilot changes adopted; broad gate enforcement deferred pending measured retry incidence. |
+| security-review | No dependency or application auth change. Tokens remain in request headers without explicit output. Owned-ID cleanup preserves unrelated Todos; local generated JSON is ignored and existing CI artifact retention applies. No new vulnerability claim or advisory scan. |
+
+
+## Backend directory rename · December 9, 2026
+
+Scope: move all 48 tracked C# backend files to `todo-backend/`; update Bash/Windows launcher and test-runner paths, hosted SDK/coverage/artifact paths, README and migration/review documentation. All moved backend files are byte-for-byte unchanged. Relative solution and project references remain valid. The ignored local `.vscode/settings.json` now selects `todo-backend/TodoBackend.slnx`; this machine-specific setting is not included in the commit.
+
+Verification: `bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings` built the solution and executed **100 passed, 0 failed, 0 skipped** using the previously authorized native .NET exception. Evidence: `/private/tmp/todo-backend-rename-tests.log`; new coverage XML: `todo-backend/test-results/ba8abf4c-8e79-4c49-bd35-908c5d45b397/coverage.cobertura.xml`, parsed with nonzero line/branch denominators. Bash syntax and CI YAML parsing passed. No remaining active tracked reference to the prior directory name. Existing app processes were not restarted, preserving the running in-memory data. No frontend/UI behavior changed, so the UI matrix was not repeated. Hosted CI and Windows execution were not run.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged rename/path scope checked against solution/project references, scripts and CI callers. All 48 backend files retain identical contents; no new unresolved finding. |
+| test-review | Native runner resolves the relocated solution, discovers and passes all 100 cases. Existing test semantics and isolation are unchanged; no redundant rename-only test added. |
+| coverage-review | New-path Cobertura collection succeeds with nonzero line/branch denominators. This verifies collection/artifact location locally, not a new hosted publication or changed-line coverage claim. |
+| documentation-review | Solution/SDK/test/report paths updated in root and migration documentation. Local editor selection updated without committing ignored workspace settings. Historical archived Java references retain their historical context. |
+| test-modernization-skill | December 9 primary [dotnet test guidance](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test) checked: .NET 10 retains VSTest selection and the existing collector configuration. Folder rename requires no SDK, runner or dependency upgrade; existing stack retained and validated. |
+| security-review | No package, credential, application trust-boundary or CI permission change. Backend-local ignore rules move with the source; generated bin/obj/test reports stay untracked. Existing dependency evidence reused only for unchanged package versions; no new advisory scan claimed. |
+
+
+## R27 descriptive shared development data · December 9, 2026
+
+Scope: shared `test-data/development-accounts.json`, embedded C# seeder resource and seed tests, Playwright account resolver/scenario fixtures/spec references, three Jest test files and setup documentation. `active-task-owner` identifies the shared USER; `admin` remains the administrator. Both seeder and browser fixtures resolve the same public definitions. Scenario files select account roles, dynamic registrations use readable purpose prefixes plus UUIDs, and task titles describe planning/review/maintenance activities. Removed unused duplicated credentials from URL config files. Immutable authentication compatibility vectors remain byte-for-byte unchanged.
+
+The current in-memory backend was preserved. An explicit temporary Playwright provisioning check added and approved the readable task owner alongside existing users (1 passed, `/private/tmp/todo-r27-local-fixture.log`); the temporary spec was removed after use. A fresh seeded host creates only the configured public accounts. Production still ignores DevelopmentData and repeated seeding preserves existing credentials/status/roles.
+
+Verification: **4 native seed tests passed** (`/private/tmp/todo-r27-native.log`); **29 Jest tests across 3 affected suites passed** (`/private/tmp/todo-r27-jest.log`); **17 API passed, 3 recovery cases skipped** (`/private/tmp/todo-r27-api.log`). Headed primary UI selection: six cases passed initially; two admin setup cases caught an implementation-time `administrator` import/local-response name collision. Both locals were renamed `adminLogin`, and those two cases then passed (`/private/tmp/todo-r27-ui-corrected.log`). This fixed-before-commit finding is recorded under R27's account-resolver integration. Across the final relevant evidence, all eight selected login/CRUD/drag/completion/regular activity/tags/history/approval flows pass without retries. Initial failures remain in `/private/tmp/todo-r27-ui.log`; this is not represented as a single clean eight-case run. No full viewport repeat or fresh coverage percentage is claimed.
+
+Static checks found no old generic account names or `Test Todo` titles in active C#/Playwright setup. Shared JSON roles resolve to declared accounts, and removed config credential keys had no consumers. No dependency versions changed.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged account-resource wiring, relative embed path, resolver consumers and preserved data lifetimes checked. Fixed the import/local identifier collision before commit; no unresolved new finding. |
+| test-review | Fixture roles/credentials resolve centrally without overriding negative login inputs. Unique dynamic prefixes retained. Native seed gate/idempotence, affected Jest, API and eight relevant headed UI flows verified; recovery remains deferred. |
+| coverage-review | 4 native, 29 Jest, 17 active API plus eight selected UI scenarios cover seed environment gates and changed fixture consumers. Smaller viewports and new percentages were not measured; compatibility-vector bytes unchanged. |
+| documentation-review | Root credentials table and fixture-source links match the single JSON definition. Distinguishes fresh seeding, existing in-memory accounts and the explicit local provision step. |
+| test-modernization-skill | December 9 current primary guidance checked: [MSBuild resource logical names](https://learn.microsoft.com/en-us/dotnet/core/resources/manifest-file-names#logicalname-metadata) and [Playwright isolation](https://playwright.dev/docs/best-practices#make-tests-as-isolated-as-possible). Retained existing toolchain; a shared resource removes drift without a configuration service or package upgrade. |
+| security-review | Fixture secrets were already public local development data; shared embedding does not enable seeding in Production. No token output or dependency changes. Preserved existing users/credentials, immutable signed fixtures and ignored diagnostics. No new advisory scan claimed. |
+
+
+## Headless UI default requested by user · December 9, 2026
+
+Scope: shared Playwright runner/configuration, npm debug alias, Bash status text, reusable CI acceptance command and README. The user replaced the earlier headed-only preference with headless runs by default, reserving headed mode for local debugging. Removed the wrapper's forced `--headed`, set headless in the base config and made `npm run test:headed` explicitly forward the debug flag. CI now calls the same headless runner without Xvfb. `--headed` and `--debug` continue to pass through to the installed CLI. No dependency, test assertion, backend or frontend runtime source changed.
+
+Verification: primary UI suite through the normal default entry point, Node 24 / bundled Chromium, one worker / zero retries: **21 passed, 1 recovery case skipped, 0 flaky, 0 failed**, in 2.3 minutes (`/private/tmp/todo-headless-default-ui.log`). Parsed the JSON stats to confirm these totals. This run also verifies the final R27 fixtures across the whole primary UI project. Bash and wrapper syntax checks passed; Ruby Psych parsed workflow YAML. Hosted workflow and additional viewport projects were not executed. Headed override was inspected against the CLI help/passthrough rather than opening another debug window.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged defaults, wrapper forwarding, npm alias and both CI tag branches checked; ordinary commands no longer force a visible window. No new unresolved finding. |
+| test-review | Same assertions/data and zero retries used for all 22 primary UI cases; deferred recovery remains skipped rather than counted as a pass. |
+| coverage-review | Full primary UI behavior passed under the new headless default. No claim of extra viewport coverage or changed line/branch percentages. |
+| documentation-review | README/status/debug alias match the new default and explicit debugging flags. Prior headed execution records remain historical evidence. |
+| test-modernization-skill | Current [Playwright CLI guidance](https://playwright.dev/docs/test-cli) and installed 1.55 CLI help support explicit headed/debug overrides. Retained Chromium/toolchain and removed only unnecessary display wrapping from CI. |
+| security-review | No new dependency, permission, credential, network target or artifact scope. Headless mode does not change application authorization or report sensitivity; existing retention/ignore rules remain. |
+
+
+## R28 current project guides and component READMEs · December 9, 2026
+
+Scope: root README navigation, `docs/README.md`, GETTING_STARTED, ARCHITECTURE, REFERENCE, CONTRIBUTING, SECURITY, all three component READMEs and this ledger. Added only application-relevant topics inspired by the reference framework's documentation index. Migration/backward-compatibility records remain a clearly labeled historical section; no unrelated plugin/mobile-framework guide was copied.
+
+The guides cover full-checkout/SDK/Node prerequisites, install and working directories, launch/build/test commands, public shared fixtures, configuration/env precedence, ports/CORS, owner/auth/reminder flows, in-memory data/JWT/VAPID lifetime, reports/coverage, CI selection/retention, local diagnostics, contribution reviews and deferred recovery. They reflect the user's new headless default and explicit headed/debug overrides. No application/configuration/test source changes in this commit.
+
+Documentation-review verified all **88 local links/anchors**, **30 Bash script references** and balanced fences across the ten root/new documents (`/private/tmp/check_todo_docs.py`). Cross-checked commands/settings against the launcher/test scripts, manifests, solution/SDK pin, shared fixture, Program/controllers/services/worker and current reusable workflow; Ruby Psych parsed CI YAML. Build/run command targets were inspected rather than executed for prose verification. Reused current R27 native/Jest/API evidence and the subsequent 21-pass/1-deferred headless primary UI run only where behavior remains unchanged. No extra UI run was needed. Windows execution, fresh hosted CI and real external push delivery remain explicitly unverified. No new actionable documentation defect remained after checking.
+
+R27 and R28 are now closed locally. This does not implement deferred C11 recovery or claim a pushed/hosted result.
+
+Documentation-only exception applied: documentation-review checked the exact staged Markdown scope against the referenced logs/configuration; no executable file changed. No new finding.

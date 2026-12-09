@@ -1,0 +1,46 @@
+# Architecture
+
+[Documentation](README.md) · [Configuration](REFERENCE.md)
+
+## Components and request flow
+
+```mermaid
+flowchart LR
+  Browser[React browser client] --> API[ASP.NET Core API]
+  API --> Auth[Bearer validation and account lookup]
+  API --> Features[Todo, tag, approval and push features]
+  Features --> DB[(SQLite in memory)]
+  Worker[Reminder worker] --> DB
+  Worker --> Push[WebPush provider]
+  Push --> SW[Browser service worker]
+```
+
+[React](../todo-frontend/README.md) uses React Router for navigation, feature components for forms/lists/administration and hooks for command history and push behavior. Its saved development API target and proxy point to port 8082. Environment changes require restarting the frontend process.
+
+[The backend](../todo-backend/README.md) is one .NET solution containing an ASP.NET Core API and an xUnit test project. [Program.cs](../todo-backend/src/TodoBackend.Api/Program.cs) wires feature services, authentication, database lifetime and the reminder worker. Controllers under `Features/` expose HTTP boundaries; TodoService and SubscriptionService contain data operations. API DTOs avoid returning stored password hashes or push key material.
+
+## Authentication and authorization
+
+Registration stores a BCrypt password hash and creates a pending USER. An ADMIN approves the account. Login requires ACTIVE status and returns a signed JWT with a 30-minute lifetime. The frontend stores it in localStorage and sends a bearer header.
+
+Each protected request validates the token and reloads the account's current role/status from the database. Todo reads/writes/reorders and push subscriptions use the authenticated owner. Administration requires the ADMIN role. A successful login does not bypass later account status or ownership checks. Password recovery is deferred; see [security boundaries](SECURITY.md).
+
+## Database and application lifetime
+
+Each host generates its own named SQLite in-memory database. A singleton anchor connection keeps it alive. Scoped DbContexts open their own connections to that database; requests do not share one active connection. The schema is created at startup. There is no disk database or SQL Server migration scope.
+
+Stopping the host destroys data and its JWT/VAPID signing identities. A new host is an independent environment, including for tests. Development public fixtures are seeded only when both the Development environment and explicit opt-in flag are present. The account definitions are embedded from the root shared JSON during the build.
+
+## Editing, order and history
+
+Todo CRUD supports activity type, completion, priority, tags and reminders. Reordering submits the owner's full ID order and persists positions transactionally. The React command/history hooks coordinate undo/redo with API calls; history is client state rather than a durable backend audit log. Read [the undo/redo design](architecture/undo-redo-design.md) for the implementation approach and migration notes for historical changes.
+
+## Reminders and WebPush
+
+The hosted worker wakes every 30 seconds and resolves a scoped processor. It selects due Todos for ACTIVE owners with subscriptions, processes at most 100 per scan and serializes scans within a host. A send attempt visits the owner's subscriptions; expired subscriptions are removed. Retryable outcomes remain eligible with backoff, up to three attempts. Editing a reminder changes its version so stale send results cannot overwrite a newer reminder's state.
+
+A successful provider response marks the reminder sent; it does not prove a person saw a notification. A crash between external delivery and recording success can duplicate delivery. The notification tag includes Todo ID/version for service-worker replacement. Subscriptions and VAPID keys must be recreated after a backend restart. `Reminders__Enabled=false` disables polling; no email sender exists.
+
+## Verification boundaries
+
+Native tests cover feature/data/HTTP/lifetime behavior using isolated hosts and a controlled push sender. Jest checks React behavior. Playwright checks the running application through API/UI projects. The local viewport projects use Chromium emulation, not physical mobile devices. CI runs smoke on PRs and primary API/UI acceptance on main; historical hosted smoke success does not establish current unpushed CI success. See the [reference](REFERENCE.md) and [review ledger](REVIEW.md).

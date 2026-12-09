@@ -22,7 +22,7 @@ Use .NET 10 LTS, ASP.NET Core 10, and EF Core 10. The support policy lists .NET 
 ```text
 todo-solution/
 ├── todo-backend/                         # Java reference during migration
-├── todo-backend-dotnet/
+├── todo-backend/
 │   ├── TodoBackend.slnx
 │   ├── global.json
 │   ├── Directory.Packages.props
@@ -292,7 +292,7 @@ C# keeps port 8082, already validated by the frontend and tests. Java port 8081 
 
 ## C18 repository retirement result
 
-C17 is committed as `7fc7193`. C18 removes the Java backend and tests, Maven POM, Java/SQL Server launchers, the Java Azure runtime template, coexistence-only browser rehearsal code, and the duplicate preview workflow. The existing PR/merge reusable job now runs C#/React. Backend/API configuration accepts C# only; requesting Java fails with a restoration hint instead of silently selecting another backend. The C# solution remains in `todo-backend-dotnet/TodoBackend.slnx` and the backend stays on 8082.
+C17 is committed as `7fc7193`. C18 removes the Java backend and tests, Maven POM, Java/SQL Server launchers, the Java Azure runtime template, coexistence-only browser rehearsal code, and the duplicate preview workflow. The existing PR/merge reusable job now runs C#/React. Backend/API configuration accepts C# only; requesting Java fails with a restoration hint instead of silently selecting another backend. The C# solution remains in `todo-backend/TodoBackend.slnx` and the backend stays on 8082.
 
 Java source and its complete test suite remain in Git at `archive/java-backend` (`68646e4`). Ignored local Java reports, build output and logs were preserved at `/private/tmp/todo-java-retired-artifacts-20261209`. To inspect the old source without replacing the active checkout, use `git worktree add ../todo-java-reference 68646e4`. Historical paths in this plan and baseline contracts refer to that archived revision; earlier coexistence/release-gate sections describe their original phase and are superseded by the C17/C18 local scope decision.
 

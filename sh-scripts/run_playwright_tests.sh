@@ -11,5 +11,5 @@ if [[ "${E2E_ACTIVE_ONLY:-false}" == true ]]; then
   [[ "$E2E_BACKEND" == csharp ]] || { echo 'Active-only applies to the C# preview.' >&2; exit 2; }
   echo 'C# PREVIEW: C11 recovery is deferred; @recovery cases explicitly excluded.'
 fi
-echo "Testing $E2E_BACKEND in headed mode; API override: ${E2E_API_BASE_URL:-backend default}"
-exec node node_modules/@playwright/test/cli.js test --headed "$@"
+echo "Testing $E2E_BACKEND (headless by default; add --headed to debug); API override: ${E2E_API_BASE_URL:-backend default}"
+exec node run-playwright.mjs "$@"

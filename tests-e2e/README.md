@@ -1,0 +1,50 @@
+# Playwright acceptance tests
+
+[Project overview](../README.md) · [Documentation](../docs/README.md) · [Test/report reference](../docs/REFERENCE.md#test-commands-and-reports)
+
+Playwright API and UI scenarios target the running C# backend/React frontend. Node 24 is enforced by the shared runner. Install lockfile dependencies and the matching bundled Chromium from `tests-e2e`:
+
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Start seeded apps using [getting started](../docs/GETTING_STARTED.md). Run commands below from the repository root:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=api --project=ui --workers=1 --retries=0
+# Debug one UI file visibly:
+bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/login-users.spec.ts --headed --workers=1 --retries=0
+```
+
+Normal runs are headless; `--headed` and `--debug` are explicit local debugging options. From `tests-e2e`, `npm test`, `npm run test:api`, `npm run test:ui` and `npm run test:headed` use the same runner. `PW_BROWSER_CHANNEL=chrome` selects an optional system browser rather than the bundled reproducible baseline.
+
+## Layout and data
+
+`api-tests` covers HTTP behavior; `ui-tests` uses page objects under `pages`. Shared development accounts come from [the root JSON](../test-data/development-accounts.json) through [fixtures/accounts.ts](fixtures/accounts.ts). Scenario JSON under `test-data` and `api-test-data` selects role keys resolved by `withAccount`. Dynamic applicants/ordering owners use purpose prefixes and unique suffixes. Tests clean up owned records where supported; accounts remain until the in-memory host stops. Do not reset or delete unrelated data.
+
+Projects: `api`, `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`. The viewport projects emulate Chromium sizes/touch; they are not physical-device certification. Some cases explicitly skip small viewports or touch dragging. Recovery cases remain fixme unless `E2E_ACTIVE_ONLY=true` excludes them. Neither mode verifies recovery.
+
+XML/JSON: `tests-e2e/test-results/csharp/`; HTML: `tests-e2e/pw-html-report/csharp/`. Paths here are relative to the repository root. JSON includes attempt/status data; later runs overwrite reports. See [configuration](../docs/REFERENCE.md#configuration) for test URL and console settings.
+
+## Focused checks
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos.spec.ts --grep 'should get todo by id' --workers=1 --retries=0
+bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
+```
+
+Todo cases create independent records. The drag case creates its own owner and 12 Todos, reorders on page two and verifies persisted full order after reload. Touch dragging is a separate scenario.
+
+## Flaky-gate pilot
+
+The opt-in [pilot config](playwright.flaky-gate.config.ts) collects only `runner-checks`, outside normal projects. It needs installed Chromium, but no running app:
+
+```bash
+# Expected exit 1 when the gate correctly rejects an intentional flaky pass:
+bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+# Expected exit 0 for the otherwise identical disabled control:
+PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+```
+
+Each JSON report under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json` must contain one flaky case with attempts `failed` then `passed`, and no unexpected failure. Broad gate enforcement remains deferred while normal retry incidence is gathered. Keep the intentional fault out of acceptance runs. Close only owned browser windows/tabs after headed debugging and preserve unrelated user sessions.

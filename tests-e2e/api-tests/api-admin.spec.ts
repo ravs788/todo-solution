@@ -1,9 +1,11 @@
+import { withAccount } from '../fixtures/accounts';
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import adminData from '../api-test-data/api-admin.json';
 import { apiConfig as config } from '../backend-config';
 
-for (const admin of adminData) {
+for (const fixture of adminData) {
+  const admin = withAccount(fixture);
   test.describe(`Admin API tests for ${admin.username}`, () => {
     let authToken: string;
 

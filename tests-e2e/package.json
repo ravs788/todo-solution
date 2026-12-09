@@ -4,13 +4,11 @@
   "version": "1.0.0",
   "description": "Playwright E2E tests for the todo application",
   "scripts": {
-    "test": "playwright test --headed",
-    "test:headed": "playwright test --headed",
-    "test:api": "playwright test --project=api --headed",
-    "test:ui": "playwright test --project=ui --headed",
-    "test:chromium": "playwright test --project=chromium --headed",
-    "test:firefox": "playwright test --project=firefox --headed",
-    "test:webkit": "playwright test --project=webkit --headed"
+    "test": "node run-playwright.mjs",
+    "test:headed": "node run-playwright.mjs --headed",
+    "test:api": "node run-playwright.mjs --project=api",
+    "test:ui": "node run-playwright.mjs --project=ui",
+    "test:chromium": "node run-playwright.mjs --project=ui"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0"

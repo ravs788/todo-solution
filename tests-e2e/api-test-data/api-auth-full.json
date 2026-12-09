@@ -1,19 +1,13 @@
 [
   {
-    "login": {
-      "username": "testuser262501",
-      "password": "password123"
-    },
+    "login": "taskOwner",
     "register": {
-      "username": "newuser123",
+      "username": "registration-applicant",
       "password": "newpass123"
     },
-    "admin": {
-      "username": "admin",
-      "password": "password"
-    },
+    "admin": "administrator",
     "passwordReset": {
-      "username": "passwordtestuser",
+      "username": "recovery-account-owner",
       "oldPassword": "password123",
       "newPassword": "newpassword123"
     }

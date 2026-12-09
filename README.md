@@ -1,13 +1,19 @@
 # Todo solution
 
 React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
-The .NET solution is [TodoBackend.slnx](todo-backend-dotnet/TodoBackend.slnx).
+The .NET solution is [TodoBackend.slnx](todo-backend/TodoBackend.slnx).
 Java/Maven were retired from the active tree in C18.
+
+## Documentation
+
+Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentation index](docs/README.md) for architecture, configuration/test reference, contribution and security/data-lifetime guidance.
+
+Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
 
 ## Start locally
 
-Install the SDK pinned in `todo-backend-dotnet/global.json` and Node.js 24.
-Install JavaScript dependencies once:
+Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
+Select Node 24 (for example, `nvm use` reads `.nvmrc`). All Playwright entry points enforce this CI-matched major version. Install JavaScript dependencies once:
 
 ```sh
 npm ci --prefix todo-frontend
@@ -33,7 +39,11 @@ The explicit Development seed option creates these public local fixtures:
 | Username | Password | Role |
 | --- | --- | --- |
 | admin | password | ADMIN |
-| testuser262501 | password123 | USER |
+| active-task-owner | password123 | USER |
+
+Shared public fixture definitions live in [development-accounts.json](test-data/development-accounts.json), embedded by the C# seeder and resolved by Playwright's [account helper](tests-e2e/fixtures/accounts.ts). Scenario JSON selects `taskOwner` or `administrator`; dynamic applicants/ordering owners use a purpose prefix plus UUID. These are local fixtures, not deployment secrets. The immutable authentication compatibility vector is historical test evidence, not a created runtime account, and is kept unchanged.
+
+A fresh seeded host creates the names above. Existing running hosts are not renamed or reset automatically; add/approve the new task-owner account explicitly when keeping old in-memory data, or use the new fixtures after your next intentional backend restart.
 
 Without the option, startup creates no demo users. Production ignores it.
 Registration creates a PENDING account; an admin must approve it before login.
@@ -59,7 +69,7 @@ at a crash boundary; the service worker uses notification tags for replacement.
 disabled and direct recovery URLs show an unavailable page. No Gmail credentials
 or SMTP implementation are included. Recovery tests are reported as deferred,
 not passed. This is a local development migration; shared deployment and hosted
-CI acceptance have not been verified in this session.
+full regression acceptance are not implied by the verified hosted smoke run.
 
 ## Tests
 
@@ -76,29 +86,46 @@ From the repository root:
 bash sh-scripts/run_all_tests.sh       # .NET and Jest
 bash sh-scripts/run_backend_tests.sh   # .NET only
 bash sh-scripts/run_frontend_tests.sh  # Jest only
-# Apps must already be running. Use installed Chrome on this workstation:
-PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+# Apps must already be running; use the lockfile-matched bundled Chromium:
+bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
 # Full viewport matrix:
-PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --project=ui-mobile --project=ui-tablet --project=ui-desktop
+bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --project=ui-mobile --project=ui-tablet --project=ui-desktop
 ```
 
-Omit `PW_BROWSER_CHANNEL=chrome` to use Playwright Chromium. Browser entry points
-run headed. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
+`PW_BROWSER_CHANNEL=chrome` is an optional system-browser override; the reproducible baseline uses the bundled revision. Browser entry points
+run headless by default; add `--headed` (or `--debug`) for local debugging. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
 `E2E_ACTIVE_ONLY=true` excludes deferred recovery cases instead of reporting them
 as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
 to the all-tests Bash command to include browser checks. The Windows all-tests
 batch file includes E2E by default, preserving its original behavior.
 
-Reports: native TRX in `todo-backend-dotnet/test-results/`, Jest XML in
+Reports: native TRX in `todo-backend/test-results/`, Jest XML in
 `todo-frontend/test-results/`, Playwright XML/HTML in
 `tests-e2e/test-results/csharp/` and `tests-e2e/pw-html-report/csharp/`.
-CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headed Chromium under Xvfb.
+CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headless Chromium.
 PR jobs filter smoke cases; main-branch jobs run primary API/UI acceptance.
-Windows scripts and hosted CI still need execution on their target systems.
+Hosted PR smoke CI passed on Ubuntu 24.04 (see the review ledger). Windows execution remains deferred; full viewport CI coverage is not claimed.
 
 Open the repository with C# Dev Kit, Jest and Playwright extensions for test
 discovery. The backend test project is
-`todo-backend-dotnet/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
+`todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
+
+### Coverage
+
+CI collects .NET and Jest coverage and publishes the `code-coverage` artifact.
+Run the same collection locally from the repository root:
+
+```sh
+bash sh-scripts/run_backend_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
+bash sh-scripts/run_frontend_tests.sh --coverage
+```
+
+The backend collector uses VSTest and includes the API assembly. Frontend coverage
+includes runtime JS/JSX sources, excluding test files and test setup. Reports are
+`todo-backend/test-results/**/coverage.cobertura.xml` and
+`todo-frontend/coverage/` (LCOV, Cobertura and JSON summary). CI verifies that line
+and branch denominators are nonzero. The measured baseline and its limits are in
+the review ledger; no arbitrary coverage threshold is imposed.
 
 ## Diagnostics and rollback history
 
@@ -122,3 +149,42 @@ architecture proposals retain historical labels and are not operational setup.
 [Test migration map](docs/architecture/csharp-test-migration.md) ·
 [API contracts](docs/architecture/csharp-migration-contracts.md) ·
 [Review ledger](docs/REVIEW.md)
+
+If switching branches leaves webpack reporting a missing module that exists in the
+checkout, stop and restart only the frontend after selecting Node 24. Keep the
+backend running to preserve its in-memory data. See [troubleshooting](docs/GETTING_STARTED.md#troubleshooting) for other setup issues.
+
+### Focused ordering regression
+
+With Node 24, the seeded C# API and frontend running, run from the repository root:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
+```
+
+The scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.
+
+### Flaky-test gate pilot
+
+The normal Playwright run also writes `tests-e2e/test-results/csharp/results.json`; inspect each test's `status` and `results` attempts to track retry incidence. CI currently uses `--retries=0`. The stricter retry gate remains an opt-in pilot while normal-run evidence is collected.
+
+From the repository root with Node 24 and the matching Chromium installed:
+
+```bash
+# Expected exit 1: the deliberately failing first attempt passes on retry,
+# but failOnFlakyTests rejects the flaky result. No running app is needed.
+bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+
+# Expected exit 0: the identical control is flaky but the gate is disabled.
+PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
+```
+
+Both runs use headless Chromium by default and write JSON under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json`. Each report must contain exactly one flaky case with a failed attempt followed by a passed attempt, and no unexpected failure. The intentional fault is in `runner-checks`, outside every normal API/UI project, so it is never part of the application acceptance suite.
+
+To check Todo API isolation while the seeded C# backend is running:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos.spec.ts --grep 'should get todo by id' --workers=1 --retries=0
+```
+
+Every Todo API case creates and deletes its own uniquely named Todo; the single-case command does not rely on the creation test running first.

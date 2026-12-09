@@ -1,14 +1,13 @@
 [
   {
-    "username": "testuser262501",
-    "password": "password123",
     "todos": [
       {
-        "title": "Test Todo 1"
+        "title": "Prepare weekly planning agenda"
       },
       {
-        "title": "Test Todo 2"
+        "title": "Review sprint release notes"
       }
-    ]
+    ],
+    "account": "taskOwner"
   }
 ]
