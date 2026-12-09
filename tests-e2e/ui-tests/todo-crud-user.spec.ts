@@ -35,7 +35,7 @@ async function addTodo(
   await homeHeader.waitFor({ state: 'visible', timeout: 4000 });
   await homeHeader.waitFor({ state: 'visible', timeout: 5000 });
   // Filter by uniqueTitle before checking for visibility
-  const filterInput = page.locator('input.form-control[placeholder="Filter by Title"]');
+  const filterInput = page.getByLabel('Filter by Title', { exact: true });
   await filterInput.fill(uniqueTitle);
   // Wait for at least one row to appear in the todo table
   const displayTitle = uniqueTitle.length > 40 ? uniqueTitle.slice(0, 40) : uniqueTitle;
@@ -110,8 +110,11 @@ test('should create todos with different activity types', { tag: '@regression' }
 
   // Check if the table has any rows (todos were created)
   const todoRows = page.locator('table.custom-table tbody tr');
-  const rowCount = await todoRows.count();
-  expect(rowCount).toBeGreaterThan(0);
+  await expect(todoRows.first()).toBeVisible();
+  await page.getByLabel('Filter by Title', { exact: true }).fill('Definite Task Activity');
+  await expect(todoRows.first()).toContainText('Definite Task Activity');
+  await page.getByLabel('Filter by Title', { exact: true }).fill('Regular Task Activity');
+  await expect(todoRows.first()).toContainText('Regular Task Activity');
 
   // Clean up - navigate to delete page and delete if possible
   const deleteTodoPage = new DeleteTodoPage(page, config.baseUrl);
@@ -190,16 +193,16 @@ test('should filter and search todos', { tag: '@regression' }, async ({ page }) 
 
   // Verify at least some todos exist in the table
   const todoRows = page.locator('table.custom-table tbody tr');
-  const rowCount = await todoRows.count();
-  expect(rowCount).toBeGreaterThan(0); // At least one todo exists
+  await expect(todoRows.first()).toBeVisible();
 
   // Test that filter input exists and can be interacted with
-  const filterInput = page.locator('input.form-control[placeholder="Filter by Title"]');
+  const filterInput = page.getByLabel('Filter by Title', { exact: true });
   await expect(filterInput).toBeVisible();
 
   // Test that filtering works (at least that the input is functional)
   await filterInput.fill('shopping');
-  await page.waitForTimeout(500); // Allow time for filtering
+  await expect(page.getByRole('cell', { name: 'Apple shopping filter', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Car repair filter', exact: true })).toHaveCount(0);
 
   // Check that some filtering occurred (either shopping items are visible or car repair is hidden)
   const currentRows = page.locator('table.custom-table tbody tr');
@@ -284,8 +287,7 @@ test('should handle bulk todo operations', { tag: '@regression' }, async ({ page
 
   // Check that at least some todos exist
   const todoRows = page.locator('table.custom-table tbody tr');
-  const rowCount = await todoRows.count();
-  expect(rowCount).toBeGreaterThan(0); // At least one todo exists
+  await expect(todoRows.first()).toBeVisible();
 
   // Test editing one of the todos (be more specific to avoid duplicates)
   const updateTodoPage = new UpdateTodoPage(page, config.baseUrl);

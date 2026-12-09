@@ -17,14 +17,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>5 open items</summary>
+<summary>4 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R34 | P2 | Open | — | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
-| R35 | P2 | Open | — | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
 | R36 | P2 | Open | — | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
 | R37 | P2 | Open | — | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
+| R39 | P2 | Open | — | [Legacy UI CRUD scenarios can pass against unrelated records](#r39) | Frontend |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
@@ -42,11 +41,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>33 closed items</summary>
+<summary>35 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R38 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Authentication forms allow repeated submissions and lose approval feedback](#r38) | Frontend |
+| R35 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
+| R34 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
 | R33 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
 | R32 | P3 | Closed locally | `docs/ui-modernization-review` (this change) | [Generated .NET output outside the current backend appears as untracked](#r32) | Repository / generated files |
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
@@ -1106,25 +1107,31 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 <a id="r34"></a>
 ### R34. Task layout and breakpoint rules prevent readable responsive views
 
-- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
 - **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Use supported breakpoint conditions, a useful desktop content width and a task layout/pager that remains readable and operable on narrow screens.
 - **Acceptance** — Verify long-title rows, all actions and paging at all three widths in both themes; a desktop-only width change is insufficient.
-- **Progress** — U03 corrects the invalid media query conditions; headed checks verify 720/960px task containers at 768/1280px. Narrow task/paging layout is still pending, so this finding remains open.
-- **Planned milestone** — U03/U06; findings remain open until the corresponding behavior is verified.
+- **Progress** — U03 corrects the invalid media query conditions; headed checks verify 720/960px task containers at 768/1280px. At U03, narrow task/paging layout remained pending; U06 completes that work.
+- **Planned milestone** — U03/U06; now verified locally.
 
+
+- **Verified resolution** — U06 uses readable stacked rows below 1000px, wrapping long content, pastel status/tag tokens and flow-based pagination. Twelve headed state/viewport cases pass. A legacy table-header position override was caught by visual review and fixed using scoped specificity; new mobile accessible-name test selectors were corrected before commit. U03 had already corrected invalid media conditions.
 
 <a id="r35"></a>
+
 ### R35. Failed or pending task loads appear as an empty list
 
-- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
 - **Evidence/impact** — A mocked GET /api/todos 503 produces No todos found. with zero alerts/error feedback; a held response also shows an empty-state message. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Represent loading, empty/filter-empty and failure separately and offer an explicit retry after a failed read.
 - **Acceptance** — Controlled delayed, failed, successful and empty reads show the correct state; retry restores data without losing the intended view.
-- **Planned milestone** — U06; findings remain open until the corresponding behavior is verified.
+- **Planned milestone** — U06; now verified locally.
 
+
+- **Verified resolution** — U06 distinguishes loading, read failure with explicit Retry, empty workspace and empty filter results. Version checks ignore older overlapping reads and unmounted responses. Controlled headed tests verify delay/failure/retry/stale responses across all four projects.
 
 <a id="r36"></a>
+
 ### R36. Task creation can submit twice and hides request failures
 
 - **Priority/status** — P2; open, observed December 9, 2026 during U01.
@@ -1216,3 +1223,26 @@ Scope: this milestone’s staged frontend, focused tests and documentation. 192 
 | documentation-review | Milestone/status and R38 match implemented scope; native/backend code unchanged. Final evidence appended before commit. |
 | test-modernization-skill | December 9 official [MDN autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) and [Playwright network](https://playwright.dev/docs/network) guidance checked. Retained native inputs and installed Playwright 1.55 APIs; no package upgrades. |
 | security-review | No dependency, destination, backend authorization or recovery change. React renders messages as text; generic login rejection retained. Passwords/tokens are not added to diagnostics or persistent stores. No new advisory scan; scope is changed frontend behavior. |
+
+
+<a id="r39"></a>
+### R39. Legacy UI CRUD scenarios can pass against unrelated records
+
+- **Priority/status** — P2; open, December 9, 2026.
+- **Evidence/impact** — todo-crud-user.spec.ts bulk scenario catches edit errors, counts arbitrary rows and reuses fixed titles; cleanup can silently leave records. New loading behavior exposed immediate count races. These checks do not prove each advertised operation on owned records.
+- **Action/resolution** — U06 replaces obsolete style selectors and awaits rendered data. U10 will finish replacing weak legacy CRUD cases with independently owned records and asserted cleanup.
+- **Acceptance** — Each advertised create/edit/filter/completion/bulk behavior must fail on unsuccessful actions, use unique owned records and clean those exact IDs.
+
+
+## U06 Task list and read feedback review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u06-jest.log`. Final headed state/viewport matrix: 12 passed, `/private/tmp/todo-u06-matrix-pass.log`, both themes in the long-content/layout case. Preserved screenshots: `tests-e2e/test-results/ui-modernization/u06/matrix/`. Real persisted drag/page-two and history checks passed in `/private/tmp/todo-u06-regression.log`; its initial CRUD failures were obsolete Bootstrap locators/immediate row counts, corrected before commit. Final CRUD: 6 passed, `/private/tmp/todo-u06-crud-final.log`.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced list fetch/cleanup/versioning, filtered pagination clamps, complete-ID reorder payload and rollback. Closed R34/R35. Scoped mobile table-header rule fixes the legacy position override caught visually. Delete mutation hardening remains U07. |
+| test-review | New tests separate controlled read/reorder failures from real C# persistence. Corrected initial cell-name selectors after inspecting mobile labels and scoped them to the named row. Migrated old style-based helpers and awaited data; weak existing bulk/cleanup behavior logged R39 for U10. Initial failed logs retained. |
+| coverage-review | Four viewport projects cover loading/failure/retry/stale results, long content, filters, pagination and keyboard ordering; both themes checked. Real drag persistence/page retention and history also exercised. No measured coverage percentage or complete assistive-technology claim. |
+| documentation-review | Plan and U06 guide match source and evidence. R34/R35 closure excludes upcoming form/admin work and R39. API and startup docs require no change. |
+| test-modernization-skill | December 9 [React effect cleanup](https://react.dev/reference/react/useEffect#fetching-data-with-effects) and [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) checked. Retained React 19-compatible hooks, native table controls and pinned Playwright; no package change. |
+| security-review | No new endpoint, dependency, token storage or HTML injection. Role/ownership enforcement stays on C#; controlled fixtures intercept list responses only. Screenshots use synthetic task text and remain ignored; no new advisory scan. |

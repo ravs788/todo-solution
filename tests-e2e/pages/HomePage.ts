@@ -22,12 +22,12 @@ export class HomePage {
     this.page = page;
     this.baseUrl = baseUrl;
     this.header = page.locator('h2.mb-4', { hasText: 'Todo List' });
-    this.createNewTodoButton = page.locator('a.btn.btn-primary.mb-3', { hasText: 'Create New Todo' });
+    this.createNewTodoButton = page.getByRole('link', { name: 'Create New Todo', exact: true });
     this.todoTable = page.locator('table.custom-table');
-    this.titleFilterInput = page.locator('input.form-control[placeholder="Filter by Title"]');
-    this.statusFilterSelect = page.locator('select.form-select');
-    this.pagerPrevButton = page.locator('button.btn-outline-primary.btn-sm:has-text("Prev")');
-    this.pagerNextButton = page.locator('button.btn-outline-primary.btn-sm:has-text("Next")');
+    this.titleFilterInput = page.getByLabel('Filter by Title', { exact: true });
+    this.statusFilterSelect = page.getByLabel('Filter by Completion Status', { exact: true });
+    this.pagerPrevButton = page.getByRole('button', { name: /Go to previous page/ });
+    this.pagerNextButton = page.getByRole('button', { name: /Go to next page/ });
     this.pagerInfo = page.locator('span', { hasText: 'Page' });
     // Workspace history controls (keeps existing page-object method names)
     this.historyControls = page.getByRole('group', { name: 'Action history', exact: true });
