@@ -11,7 +11,7 @@ Completed December 9, 2026 on `feat/ui-modernization-implementation`. U04 replac
 - A first-position skip link moves keyboard focus to the named main workspace. The main target is programmatically focusable and has a visible keyboard outline. Authenticated screens now have one main landmark.
 - Removed the extra TopBar mounts in task/admin views. Logout clears the existing history context, toast messages and authentication context/storage, then navigates to `/login`. Signing in from that route or a protected URL returns to the task list. Backend token validation/ownership rules are unchanged.
 - HistoryControls and ThemeToggle now use the shared native Button styling. Existing undo/redo handlers, limits, titles and accessible names are preserved. Keyboard shortcut listeners are scoped to the mounted authenticated shell. The browser helper locates the named Action history group rather than assuming buttons live inside a navigation landmark.
-- Shared Button/Feedback import their own stylesheet so other consumers can adopt them independently. Workspace styles keep the main frame useful at desktop widths while leaving unmigrated feature layouts intact. The unused old TopBar component/test remain available for later cleanup; it is no longer mounted by the application.
+- Shared Button/Feedback import their own stylesheet so other consumers can adopt them independently. Workspace styles keep the main frame useful at desktop widths while leaving unmigrated feature layouts intact. At U04 the unused old TopBar component/test were retained; U10 removes them after verifying there are no application consumers.
 
 ## Verification
 

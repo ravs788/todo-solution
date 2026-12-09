@@ -248,6 +248,20 @@ describe('useCommands', () => {
     });
   });
 
+  test('a pending deletion from a cleared session cannot register history for another login', async () => {
+    let resolve;
+    axiosModule.__mockDelete.mockReturnValueOnce(new Promise(done => { resolve = done; }));
+    localStorage.setItem('jwtToken', 'first-session');
+    const changed = jest.fn();
+    const command = createCommandsMain(changed, showToast).deleteTodoCommand(11, { title: 'Release checklist' });
+    const pending = command.do();
+    localStorage.setItem('jwtToken', 'second-session');
+    resolve({});
+    await pending;
+    expect(changed).not.toHaveBeenCalled();
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+
   describe('toggleCompleteCommand', () => {
     it('should toggle completion status', async () => {
       const todoId = 1;

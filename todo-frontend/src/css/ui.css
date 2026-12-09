@@ -255,3 +255,5 @@
 @media (forced-colors: active) { .ui-button, .ui-input, .ui-chip { border: 1px solid ButtonText; } }
 
 .ui-editor .taginput-input::placeholder { color: var(--ui-muted); opacity: 1; }
+
+.ui-tasks .completed-task { color: var(--ui-muted); text-decoration: line-through; }

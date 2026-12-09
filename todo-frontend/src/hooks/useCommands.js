@@ -161,19 +161,22 @@ export const createCommands = (setTodos, showToast) => {
   const deleteTodoCommand = (todoId, todoData) => {
     let cmd;
     let registered = false;
+    const ownerToken = localStorage.getItem('jwtToken');
+    const currentSession = () => localStorage.getItem('jwtToken') === ownerToken;
 const doDelete = async () => {
       // Try to use new restored id from meta (if present after undo)
       const idToDelete = cmd && cmd.meta && cmd.meta.todoId ? cmd.meta.todoId : todoId;
       try {
         await api.delete(`/todos/${idToDelete}`);
 
+        if (!currentSession()) return;
         setTodos(prevTodos => prevTodos.filter(todo => todo.id !== idToDelete));
         // Do NOT show a toast here; it should be handled explicitly in handleDelete in TodoList.js, to avoid duplicates.
         if (push && !registered) { push(cmd); registered = true; }
 
       } catch (error) {
         console.error('Failed to delete todo:', error);
-        if (showToast) {
+        if (showToast && currentSession()) {
           showToast('Failed to delete todo', 'error');
         }
         throw error;
@@ -210,6 +213,7 @@ const doDelete = async () => {
 
         const response = await api.post('/todos', sanitized);
 const restoredTodo = response.data;
+if (!currentSession()) return restoredTodo;
 
 // Patch: update cmd.meta.todoId to new id for redo-undo-steps
 if (cmd && cmd.meta) {
@@ -218,14 +222,14 @@ if (cmd && cmd.meta) {
 
 setTodos(prevTodos => [...prevTodos, restoredTodo]);
 
-        if (showToast) {
+        if (showToast && currentSession()) {
           showToast('Todo deletion undone', 'info', { persistent: true });
         }
 
         return restoredTodo;
       } catch (error) {
         console.error('Failed to undo delete:', error);
-        if (showToast) {
+        if (showToast && currentSession()) {
           showToast('Failed to undo todo deletion', 'error', { persistent: true });
         }
         throw error;

@@ -1,5 +1,5 @@
 import { renderHook, act } from '@testing-library/react';
-import { useHistory, Command } from '../useHistory';
+import { useHistory, Command, HistoryManager } from '../useHistory';
 
 // Mock sessionStorage
 const mockSessionStorage = (() => {
@@ -150,7 +150,7 @@ describe('useHistory Hook', () => {
     );
   });
 
-  it('should restore history from sessionStorage on mount', () => {
+  it('does not expose stored metadata as executable undo after reload', () => {
     const savedHistory = {
       undoStack: [{ id: 'test-1', kind: 'test', meta: { createdAt: Date.now() } }],
       redoStack: []
@@ -160,7 +160,7 @@ describe('useHistory Hook', () => {
 
     const { result } = renderHook(() => useHistory());
 
-    expect(result.current.canUndo).toBe(true);
+    expect(result.current.canUndo).toBe(false);
   });
 
   it('should clear history', () => {
@@ -199,4 +199,50 @@ describe('useHistory Hook', () => {
 
     consoleSpy.mockRestore();
   });
+});
+
+
+test('history serializes pending actions and clear invalidates old completion', async () => {
+  const manager = new HistoryManager();
+  let resolve;
+  const undo = jest.fn(() => new Promise(done => { resolve = done; }));
+  manager.push(new Command('first', 'delete', jest.fn(), jest.fn()));
+  manager.push(new Command('second', 'delete', jest.fn(), undo));
+  const pending = manager.undo();
+  expect(manager.operation).not.toBeNull();
+  expect(await manager.undo()).toBe(false);
+  expect(undo).toHaveBeenCalledTimes(1);
+  manager.clear();
+  resolve();
+  expect(await pending).toBe(false);
+  expect(manager.canUndo).toBe(false);
+  expect(manager.canRedo).toBe(false);
+});
+
+test('failed history actions remain retryable but never reappear after clear', async () => {
+  const manager = new HistoryManager();
+  let reject;
+  manager.push(new Command('failed', 'delete', jest.fn(), () => new Promise((done, fail) => { reject = fail; })));
+  const first = manager.undo();
+  reject(new Error('offline'));
+  expect(await first).toBe(false);
+  expect(manager.canUndo).toBe(true);
+  const second = manager.undo();
+  manager.clear();
+  reject(new Error('offline'));
+  expect(await second).toBe(false);
+  expect(manager.canUndo).toBe(false);
+});
+
+
+test('a new write discards an older pending redo destination', async () => {
+  const manager = new HistoryManager();
+  let resolve;
+  manager.push(new Command('older', 'delete', jest.fn(), () => new Promise(done => { resolve = done; })));
+  const pending = manager.undo();
+  manager.push(new Command('newer', 'delete', jest.fn(), jest.fn()));
+  resolve();
+  expect(await pending).toBe(false);
+  expect(manager.undoStack.map(command => command.id)).toEqual(['newer']);
+  expect(manager.canRedo).toBe(false);
 });

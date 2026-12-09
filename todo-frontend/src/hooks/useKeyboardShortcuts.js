@@ -1,24 +1,21 @@
 import { useEffect, useCallback } from 'react';
-import { useHistory } from './useHistory';
+import { useUndoRedo } from '../context/UndoRedoContext';
 
 export const useKeyboardShortcuts = () => {
-  const { canUndo, canRedo, undo, redo } = useHistory();
+  const { canUndo, canRedo, isBusy, undo, redo } = useUndoRedo();
 
   const handleKeyDown = useCallback((event) => {
     // Only handle shortcuts when not typing in input fields
     const target = event.target;
-    const isInput = target.tagName === 'INPUT' ||
-                   target.tagName === 'TEXTAREA' ||
-                   target.tagName === 'SELECT' ||
-                   target.contentEditable === 'true';
-
-    if (isInput) return;
+    const isInput = target?.isContentEditable || target?.contentEditable === 'true' || target?.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (isInput || event.altKey || isBusy) return;
+    const run = async action => { if (await action()) window.dispatchEvent(new CustomEvent('refresh-todos', { detail: { source: 'history' } })); };
 
     // Undo: Ctrl+Z (Cmd+Z on Mac)
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key === 'z') {
       event.preventDefault();
       if (canUndo) {
-        undo();
+        run(undo);
       }
     }
 
@@ -26,7 +23,7 @@ export const useKeyboardShortcuts = () => {
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key === 'Z') {
       event.preventDefault();
       if (canRedo) {
-        redo();
+        run(redo);
       }
     }
 
@@ -34,10 +31,10 @@ export const useKeyboardShortcuts = () => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'y') {
       event.preventDefault();
       if (canRedo) {
-        redo();
+        run(redo);
       }
     }
-  }, [canUndo, canRedo, undo, redo]);
+  }, [canUndo, canRedo, isBusy, undo, redo]);
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);

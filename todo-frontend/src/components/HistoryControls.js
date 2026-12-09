@@ -3,7 +3,7 @@ import Button from './ui/Button';
 import { useUndoRedo } from '../context/UndoRedoContext';
 
 const HistoryControls = () => {
-  const { canUndo, canRedo, undo, redo } = useUndoRedo();
+  const { canUndo, canRedo, isBusy, undo, redo } = useUndoRedo();
   const [consecutiveUndos, setConsecutiveUndos] = useState(0);
   const [consecutiveRedos, setConsecutiveRedos] = useState(0);
   const prevCanUndo = useRef(canUndo);
@@ -25,7 +25,8 @@ const HistoryControls = () => {
 
   // Listen for a 'refresh-todos' event (indicates new action outside undo/redo)
   useEffect(() => {
-    const reset = () => {
+    const reset = event => {
+      if (event.detail?.source === 'history') return;
       setConsecutiveUndos(0);
       setConsecutiveRedos(0);
     };
@@ -35,7 +36,9 @@ const HistoryControls = () => {
 
   const handleUndo = async () => {
     if (consecutiveUndos < 2 && canUndo) {
-      await undo();
+      const succeeded = await undo();
+      if (succeeded === false) return;
+      window.dispatchEvent(new CustomEvent('refresh-todos', { detail: { source: 'history' } }));
       setConsecutiveUndos((prev) => prev + 1);
       setConsecutiveRedos(0);
     }
@@ -43,19 +46,21 @@ const HistoryControls = () => {
 
   const handleRedo = async () => {
     if (consecutiveRedos < 2 && canRedo) {
-      await redo();
+      const succeeded = await redo();
+      if (succeeded === false) return;
       setConsecutiveRedos((prev) => prev + 1);
       setConsecutiveUndos(0);
       // Automatically refresh UI after redo
-      window.dispatchEvent(new Event('refresh-todos'));
+      window.dispatchEvent(new CustomEvent('refresh-todos', { detail: { source: 'history' } }));
     }
   };
 
   return (
     <div className="ui-history-controls" role="group" aria-label="Action history">
-      <Button variant="secondary" onClick={handleUndo} disabled={!canUndo || consecutiveUndos >= 2}
+      {isBusy && <span role="status" className="ui-muted">Updating history…</span>}
+      <Button variant="secondary" onClick={handleUndo} disabled={isBusy || !canUndo || consecutiveUndos >= 2}
         title="Undo (Ctrl+Z)" aria-label="Undo last action">↶ Undo</Button>
-      <Button variant="secondary" onClick={handleRedo} disabled={!canRedo || consecutiveRedos >= 2}
+      <Button variant="secondary" onClick={handleRedo} disabled={isBusy || !canRedo || consecutiveRedos >= 2}
         title="Redo (Ctrl+Shift+Z)" aria-label="Redo last undone action">↷ Redo</Button>
     </div>
   );

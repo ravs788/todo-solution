@@ -23,7 +23,7 @@ Normal runs are headless; `--headed` and `--debug` are explicit local debugging 
 
 `api-tests` covers HTTP behavior; `ui-tests` uses page objects under `pages`. Shared development accounts come from [the root JSON](../test-data/development-accounts.json) through [fixtures/accounts.ts](fixtures/accounts.ts). Scenario JSON under `test-data` and `api-test-data` selects role keys resolved by `withAccount`. Dynamic applicants/ordering owners use purpose prefixes and unique suffixes. Tests clean up owned records where supported; accounts remain until the in-memory host stops. Do not reset or delete unrelated data.
 
-Projects: `api`, `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`. The viewport projects emulate Chromium sizes/touch; they are not physical-device certification. Some cases explicitly skip small viewports or touch dragging. Recovery cases remain fixme unless `E2E_ACTIVE_ONLY=true` excludes them. Neither mode verifies recovery.
+Projects: `api`, `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`. The viewport projects emulate Chromium sizes/touch; they are not physical-device certification. Native desktop dragging is explicitly skipped on touch projects; narrow registration/approval is verified. Recovery cases remain fixme unless `E2E_ACTIVE_ONLY=true` excludes them. Neither mode verifies recovery.
 
 XML/JSON: `tests-e2e/test-results/csharp/`; HTML: `tests-e2e/pw-html-report/csharp/`. Paths here are relative to the repository root. JSON includes attempt/status data; later runs overwrite reports. See [configuration](../docs/REFERENCE.md#configuration) for test URL and console settings.
 
@@ -34,7 +34,7 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos
 bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
 ```
 
-Todo cases create independent records. The drag case creates its own owner and 12 Todos, reorders on page two and verifies persisted full order after reload. Touch dragging is a separate scenario.
+The six CRUD cases use unique owned records and assert exact-ID cleanup; shared-history checks use real keyboard Undo and toolbar Redo after route changes. Todo cases create independent records. The drag case creates its own owner and 12 Todos, reorders on page two and verifies persisted full order after reload. Touch dragging is a separate scenario.
 
 ## Flaky-gate pilot
 

@@ -33,7 +33,7 @@ Stopping the host destroys data and its JWT/VAPID signing identities. A new host
 
 ## Editing, order and history
 
-Todo CRUD supports activity type, completion, priority, tags and reminders. Reordering submits the owner's full ID order and persists positions transactionally. The React command/history hooks coordinate undo/redo with API calls; history is client state rather than a durable backend audit log. Read [the undo/redo design](architecture/undo-redo-design.md) for the implementation approach and migration notes for historical changes.
+Todo CRUD supports activity type, completion, priority, tags and reminders. Reordering submits the owner's full ID order and persists positions transactionally. The React command/history context coordinates delete undo/redo with API calls across routes; create/edit forms save directly. Full reload/logout clears executable history. History is client state rather than a durable backend audit log. Read [the undo/redo design](architecture/undo-redo-design.md) for the implementation approach and migration notes for historical changes.
 
 ## Reminders and WebPush
 

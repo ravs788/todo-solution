@@ -23,8 +23,6 @@ test.afterEach(async ({ request }) => {
 });
 
 test('should register a new user, approve using admin, and login as the new user @smoke @regression', async ({ page, request }) => {
-  const viewport = page.viewportSize();
-  test.skip(!!viewport && viewport.width <= 768, 'This registration navigation scenario currently covers desktop viewports.');
   ownedApplicants.clear();
   const adminLogin = await request.post(`${apiConfig.apiBaseUrl}/auth/login`, {
     data: { username: administrator.username, password: administrator.password }

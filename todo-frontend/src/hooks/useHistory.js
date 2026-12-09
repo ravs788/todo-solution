@@ -30,6 +30,8 @@ export class HistoryManager {
     this.redoStack = [];
     this.maxSize = maxSize;
     this.listeners = [];
+    this.operation = null;
+    this.generation = 0;
   }
 
   // Add listener for state changes
@@ -47,6 +49,8 @@ export class HistoryManager {
 
   // Push a command to the undo stack
   push(command) {
+    // A newer write invalidates a pending inverse action's redo destination.
+    if (this.operation) this.generation++;
     // Clear redo stack when new action is performed
     this.redoStack = [];
 
@@ -61,46 +65,37 @@ export class HistoryManager {
     this.notifyListeners();
   }
 
-  // Undo the last command
-  async undo() {
-    if (!this.canUndo) return false;
+  async undo() { return this.execute('undo'); }
+  async redo() { return this.execute('redo'); }
 
-    const command = this.undoStack.pop();
-
+  async execute(direction) {
+    if (this.operation) return false;
+    const source = direction === 'undo' ? this.undoStack : this.redoStack;
+    const destination = direction === 'undo' ? this.redoStack : this.undoStack;
+    if (!source.length) return false;
+    const command = source.pop();
+    const generation = this.generation;
+    const operation = {};
+    this.operation = operation;
+    this.notifyListeners();
     try {
-      await command.undo();
-      this.redoStack.push(command);
-      this.notifyListeners();
+      await command[direction === 'undo' ? 'undo' : 'do']();
+      if (generation !== this.generation) return false;
+      destination.push(command);
       return true;
     } catch (error) {
-      // On error, put the command back
-      this.undoStack.push(command);
-      console.error('Undo failed:', error);
+      if (generation === this.generation) source.push(command);
+      console.error('History action failed:', error);
       return false;
-    }
-  }
-
-  // Redo the last undone command
-  async redo() {
-    if (!this.canRedo) return false;
-
-    const command = this.redoStack.pop();
-
-    try {
-      await command.do();
-      this.undoStack.push(command);
-      this.notifyListeners();
-      return true;
-    } catch (error) {
-      // On error, put the command back
-      this.redoStack.push(command);
-      console.error('Redo failed:', error);
-      return false;
+    } finally {
+      if (this.operation === operation) { this.operation = null; this.notifyListeners(); }
     }
   }
 
   // Clear all history
   clear() {
+    this.generation++;
+    this.operation = null;
     this.undoStack = [];
     this.redoStack = [];
     this.notifyListeners();
@@ -131,26 +126,9 @@ export class HistoryManager {
     };
   }
 
-  // Deserialize from persistence (limited - only reconstructs metadata)
-  deserialize(data) {
-    // Note: We can't reconstruct the actual do/undo functions from storage
-    // This is just for metadata persistence
-    if (data.undoStack) {
-      this.undoStack = data.undoStack.map(item => ({
-        ...item,
-        do: () => Promise.resolve(),
-        undo: () => Promise.resolve()
-      }));
-    }
-    if (data.redoStack) {
-      this.redoStack = data.redoStack.map(item => ({
-        ...item,
-        do: () => Promise.resolve(),
-        undo: () => Promise.resolve()
-      }));
-    }
-    this.notifyListeners();
-  }
+  // Stored metadata cannot recreate executable commands. Never enable a no-op Undo.
+  deserialize() { this.clear(); }
+
 }
 
 // React hook for using HistoryManager
@@ -158,8 +136,10 @@ export const useHistory = (maxSize = 50) => {
   const [historyManager] = useState(() => new HistoryManager(maxSize));
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
 
   const updateState = useCallback(() => {
+    setIsBusy(Boolean(historyManager.operation));
     setCanUndo(historyManager.canUndo);
     setCanRedo(historyManager.canRedo);
   }, [historyManager]);
@@ -176,6 +156,7 @@ export const useHistory = (maxSize = 50) => {
       if (saved) {
         const data = JSON.parse(saved);
         historyManager.deserialize(data);
+        sessionStorage.removeItem('undoRedoHistory');
       }
     } catch (error) {
       console.warn('Failed to load history from sessionStorage:', error);
@@ -220,6 +201,7 @@ export const useHistory = (maxSize = 50) => {
     clear,
     canUndo,
     canRedo,
+    isBusy,
     historyManager
   };
 };

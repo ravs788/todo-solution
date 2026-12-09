@@ -5,7 +5,7 @@ import AuthContext from "../context/AuthContext";
 import Button from "./ui/Button";
 import Feedback from "./ui/Feedback";
 import "../css/ui.css";
-import { useHistory } from "../hooks/useHistory";
+import { useUndoRedo } from "../context/UndoRedoContext";
 import { createCommands } from "../hooks/useCommands";
 import { useToast } from "../context/ToastContext";
 import useReminderScheduler from "../hooks/useReminderScheduler";
@@ -29,8 +29,10 @@ api.interceptors.request.use(
 
 const TodoList = () => {
   const [todos, setTodos] = useState([]);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const { user } = useContext(AuthContext);
-  const { push, undo } = useHistory();
+  const { undo, isBusy: historyBusy } = useUndoRedo();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -49,7 +51,7 @@ const TodoList = () => {
   const [pageSize, setPageSize] = useState(10);
 
   const moveTodo = async (fromId, targetId) => {
-    if (reorderLock.current || loading || loadError || titleFilter || completedFilter || fromId === targetId) return;
+    if (historyBusy || reorderLock.current || loading || loadError || titleFilter || completedFilter || fromId === targetId) return;
     const from = todos.findIndex(t => t.id === fromId);
     const to = todos.findIndex(t => t.id === targetId);
     if (from < 0 || to < 0) return;
@@ -70,10 +72,11 @@ const TodoList = () => {
 
 
   const handleDelete = async (todo) => {
-    if (reorderLock.current) return;
+    if (historyBusy || reorderLock.current) return;
     reorderLock.current = true;
     setDeletingId(todo.id);
     setDeleteError("");
+    const startingToken = localStorage.getItem("jwtToken");
     try {
     const command = commands.deleteTodoCommand(todo.id, {
       ...todo,
@@ -85,7 +88,7 @@ const TodoList = () => {
       tags: todo.tags || [],
     });
     await command.do();
-    push(command);
+    if (!mounted.current || localStorage.getItem("jwtToken") !== startingToken) return;
 
     // Prevent multiple toasts: only show Toast if not already present for this todo
     if (
@@ -179,7 +182,7 @@ const TodoList = () => {
               const index = todos.findIndex(item => item.id === todo.id);
               const diff = todo.reminderAt ? new Date(todo.reminderAt) - new Date() : null;
               const reminder = diff === null ? "none" : diff < 0 ? "overdue" : diff <= 86400000 ? "due soon" : diff <= 604800000 ? "due this week" : "upcoming";
-              const canMove = !reordering && deletingId === null && !titleFilter && !completedFilter;
+              const canMove = !historyBusy && !reordering && deletingId === null && !titleFilter && !completedFilter;
               return <tr key={todo.id} role="row" aria-label={`Todo: ${todo.title}, ${todo.completed ? "completed" : "not completed"}, reminder ${reminder}`}
                 draggable={canMove} onDragStart={() => setDragId(todo.id)} onDragEnd={() => setDragId(null)} onDragOver={e => e.preventDefault()}
                 onDrop={() => { moveTodo(dragId, todo.id); setDragId(null); }}>
@@ -193,7 +196,7 @@ const TodoList = () => {
                   <Link to={`/todo/${todo.id}`} className="ui-button ui-button--secondary">Details</Link>
                   {user && <>
                     {todo.completed ? <span className="ui-button ui-button--secondary" aria-disabled="true">Update</span> : <Link to={`/update/${todo.id}`} className="ui-button ui-button--secondary">Update</Link>}
-                    <Button variant="danger" busy={deletingId === todo.id} disabled={todo.completed || reordering || deletingId !== null} onClick={() => handleDelete(todo)}>Delete</Button>
+                    <Button variant="danger" busy={deletingId === todo.id} disabled={historyBusy || todo.completed || reordering || deletingId !== null} onClick={() => handleDelete(todo)}>Delete</Button>
                     <Button variant="secondary" disabled={!canMove || index === 0} aria-label={`Move up: ${todo.title}`} onClick={() => moveTodo(todo.id, todos[index - 1]?.id)}>↑</Button>
                     <Button variant="secondary" disabled={!canMove || index === todos.length - 1} aria-label={`Move down: ${todo.title}`} onClick={() => moveTodo(todo.id, todos[index + 1]?.id)}>↓</Button>
                   </>}

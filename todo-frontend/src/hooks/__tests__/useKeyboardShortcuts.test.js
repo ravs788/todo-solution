@@ -1,12 +1,12 @@
 import { renderHook } from '@testing-library/react';
-import { useKeyboardShortcuts } from '../useKeyboardShortcuts';
 
 // Mock the useHistory hook
-jest.mock('../useHistory', () => ({
-  useHistory: jest.fn()
+jest.mock('../../context/UndoRedoContext', () => ({
+  useUndoRedo: jest.fn()
 }));
 
-const mockUseHistory = require('../useHistory').useHistory;
+const mockUseHistory = require('../../context/UndoRedoContext').useUndoRedo;
+const { useKeyboardShortcuts } = require('../useKeyboardShortcuts');
 
 describe('useKeyboardShortcuts', () => {
   let mockUndo, mockRedo;
