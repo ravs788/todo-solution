@@ -19,7 +19,7 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | TodoUpdateTagsIntegrationTest | TagHttpTests association lifecycle | C09 | Migrated replace/reuse/repeat/omit/clear behavior and join persistence |
 | PushNotificationControllerTest | PushTests | C12 | Migrated owned lifecycle, validation, redaction, and anonymous responses |
 | PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | PushTests and reminder tests | C12, C13 | Subscription/transport migrated in C12. ReminderTests migrate due/future/missing-user/success/failure/expired/retry/concurrency/cancellation cases in C13; live receipt verified in headed Chrome after enabling browser background networking |
-| DbHealthControllerTest | Database readiness integration tests | C15 | Pending; liveness is already covered in FoundationTests |
+| DbHealthControllerTest | FoundationTests | C14 / C15 | Migrated anonymous success and database failure; C# failure uses sanitized HTTP 503 |
 | TestConfig and test-data resources | Per-test host/database factories and fixtures | All chunks | In progress; isolated WebApplicationFactory and SQLite fixtures are established |
 | Jest and Playwright | Existing suites against explicitly selected Java or C# host | Feature chunks / C15 | Retained; record candidate results per backend |
 

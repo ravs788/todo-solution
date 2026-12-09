@@ -123,3 +123,7 @@ Local run evidence is in `/private/tmp/todo-c01.fAV7Xn/baseline-tests.log`, with
 C01 requires all controller routes, source-level mappings, consumers, and intentional changes to be inventoried, with native baseline results and environmental gaps recorded. Exact wire fixtures, C# compatibility proofs, live push delivery, and SQL Server schema validation belong to the affected later chunks.
 
 C02 has added the C# solution, SDK pin, API host, and liveness endpoint on port 8082. C03 is next. Existing Java startup and application data remain the operational baseline.
+
+### C# database-health compatibility checkpoint
+
+C# now exposes anonymous `GET /api/db-health`. A successful database connection returns HTTP 200 with `Database connection is successful!`, matching the Java success contract. Failure returns HTTP 503 with a generic connection-failure message; private exception details are excluded. This is a deliberate failure-status difference from Java's HTTP 200 failure text. `/health/live` remains a separate liveness probe.

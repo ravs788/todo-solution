@@ -49,10 +49,14 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>2 closed items</summary>
+<summary>6 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R20 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [C# preview README describes implemented features as future work](#r20) | Documentation |
+| R19 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
+| R18 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
+| R17 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [C# lacks the legacy database-health route](#r17) | API / compatibility |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
 | R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
 
@@ -405,6 +409,48 @@ All 89 native tests passed. A headed Chrome retry with background networking ena
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## Recovery deferral and C# Bash launcher · December 9, 2026
+
+The user deferred C11 because no email delivery option is available. C# recovery remains unimplemented. Final preview checks cover the active feature set. Java and C# continue to coexist, with default switching and retirement deferred.
+
+Added `sh-scripts/run_csharp_backend.sh`. It resolves its own repository root, runs within the pinned SDK directory, defaults ASPNETCORE_ENVIRONMENT to Development, checks dotnet availability, forwards app arguments, and replaces the shell with the dotnet process.
+
+Bash syntax validation passed. The launcher was started from /private/tmp and headed Playwright verified HTTP 200 with Healthy on port 8082. The browser and host were stopped. This is a C15 launcher checkpoint; C15's remaining test/CI work is pending.
+
+## Java-equivalent C# development fixtures · December 9, 2026
+
+Added explicit `DevelopmentData:Enabled` startup seeding for the same two public users as Java DefaultUserConfig, with matching credentials, ACTIVE status, and ADMIN/USER roles. Default startup remains unseeded. Production ignores the flag. Repeated seeding preserves existing user state.
+
+All 93 native tests passed, including four new opt-in/non-overwrite cases, with TRX evidence at `/private/tmp/todo-development-seed-results/development-seed.trx`. The user approved the restart. The running C# host was restarted with seeding enabled, and headed browser checks verified both seeded accounts. Restart cleared the previous in-memory data. No Java database copy or existing Todo import is claimed.
+
+## Headed C# Playwright run · December 9, 2026
+
+Frontend port 3000 targeted C# port 8082 with Java-equivalent development users. The unchanged test definitions ran from a temporary copy with only API targeting and browser-channel/report settings adjusted. The bundled Chromium failed to launch because its framework file was missing; the UI rerun used installed Google Chrome in headed mode, one worker, and no retries. Chrome was brought to the foreground when the user reported no visible browser.
+
+| Suite | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| API | 14 | 6 | 0 |
+| UI across four viewport projects | 75 | 7 | 2 |
+
+API failures: three deferred password-recovery lifecycle checks (C11), two dependent authentication-fixture checks (R8), and the legacy database-health route (R17). UI failures: four deferred recovery checks, two missing-row creation checks (R18), and one tablet edit verification (R19). Registration/approval is explicitly skipped in the existing mobile/tablet tests. No test assertions were changed. These results supersede the initial UI browser-launch failures.
+
+Artifacts remain local under `/private/tmp/todo-playwright-csharp.dks9li`: API XML is `tests-e2e/test-results/results.xml`; the final UI XML is `tests-e2e/ui-retry-results/results.xml` and HTML report is `tests-e2e/ui-retry-report/index.html`. The final UI run took about 13 minutes. Its browser processes were confirmed closed after completion. The frontend and C# backend remain running. This execution did not complete C15 or produce measured code coverage.
+
+## Failed-test fixes and focused verification · December 9, 2026
+
+Fixed test fixture isolation in `api-auth-full.spec.ts`, creation save synchronization in `CreateTodoPage.ts`, and form-load/update synchronization in `UpdateTodoPage.ts`. Added C# `Features/Health/DatabaseHealthController.cs` and foundation coverage for anonymous success in Development/Production and sanitized database failure. Recovery tests and their expectations remain unchanged because C11 is deferred. No frontend or Todo API application change was needed for these failures.
+
+| Verification | Result | Evidence |
+| --- | --- | --- |
+| Full native .NET suite | 96 passed, zero skipped | `/private/tmp/todo-failed-test-fixes-native/failed-test-fixes-final.trx` |
+| Focused API checks | 8 passed | `/private/tmp/todo-failed-test-fixes/tests-e2e/api-fix-results/results.xml` |
+| Final database-query health implementation | Existing health case passed again after the endpoint changed to `SELECT 1` | `/private/tmp/todo-failed-test-fixes/tests-e2e/health-final-results/results.xml` |
+| CRUD across ui/mobile/tablet/desktop | 24 passed, no retries | UI project suites in `/private/tmp/todo-failed-test-fixes/tests-e2e/fix-results/results.xml` |
+
+All Playwright commands used headed Chrome. The first combined verification started its API checks before the temporary backend was ready; its XML/HTML therefore retain eight setup failures. Those API results are superseded by the separate eight-pass API run and final health check above. Its 24 UI results remain valid and passed. This is focused regression evidence, not a fresh complete-suite pass. The seven prior C11 recovery failures remain deferred. R8 remains partially open for other existing fixture problems.
+
+The temporary port-8083 backend and all test-owned browser processes were stopped. The user's frontend and port-8082 backend remain running; that existing backend still needs a restart to load the health endpoint, which will clear its in-memory database. No restart or data loss was performed on that host. Git whitespace validation passed with the repository's CRLF-aware setting. These fixes are uncommitted and do not complete C15's remaining CI/script work.
+
 ## Finding details
 
 <a id="r1"></a>
@@ -473,6 +519,7 @@ C10 resolves the C# ordering contract and the shared React page reset. The Java 
 
 - **Priority and kind** — P2 test design defect.
 - **Evidence** — The approval test passes on an empty pending-user list. Separate password tests mutate a shared account and depend on earlier cases to establish state. [Admin API tests](../tests-e2e/api-tests/api-admin.spec.ts#L45) · [Authentication API tests](../tests-e2e/api-tests/api-auth-full.spec.ts#L40)
+- **C# follow-up** — Registration no longer mutates the imported fixture. Each approval/login test now registers its own unique user and performs its own admin setup. Both pass independently of the earlier registration case. The separate `api-admin.spec.ts` empty-list assertion and the legacy password lifecycle remain open.
 - **Action** — Give each test disposable data and put any dependent lifecycle steps in one test. Cover role denials, successful approval and verified recovery as part of [R1](#r1) and [R2](#r2).
 - **Acceptance** — Each test can run independently and retry with fresh data. The approval test fails if it cannot find or approve its fixture.
 
@@ -547,3 +594,63 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 - **Action** — Return an explicit safe summary and verify JSON redaction.
 - **Status** — Fixed for C# in C12 and covered by PushTests. Remains open for the unchanged Java backend during coexistence.
 - **Acceptance** — Both backends return subscription metadata without user credential material.
+
+
+<a id="r17"></a>
+### R17. C# lacks the legacy database-health route
+
+- **Priority and evidence** — P2. The existing `tests-e2e/api-tests/api-utility.spec.ts` requests `/api/db-health`. The C# run on December 9 returned 404. C# exposes `/health/live`, which does not satisfy this legacy contract.
+- **Impact** — The unchanged API suite and clients using the legacy route fail against C#.
+- **Action** — Added anonymous C# `/api/db-health` with a real `SELECT 1`, matching Java success text. Unavailable databases return sanitized HTTP 503. During verification, a failure-injection test exposed that the initial SQLite in-memory `CanConnectAsync` implementation could report success without a query; that implementation was replaced before commit. The failure-status difference from Java is recorded in the migration contracts.
+- **Status** — Closed locally on `feat/csharp-migration`, uncommitted. The existing Playwright health case and native success/failure tests pass.
+- **Acceptance** — The existing database-health scenario passes against C# with a truthful health response; Java remains usable during coexistence.
+
+<a id="r18"></a>
+### R18. Todo creation tests navigate before save completion
+
+- **Priority and evidence** — P2. `CreateTodoPage.createTodoFromModel()` finishes after the Create click, while `ui-tests/todo-crud-user.spec.ts` immediately navigates home in `addTodo()`. It does not wait for successful persistence. The headed C# run observed missing-row failures in desktop CRUD and mobile validation, while equivalent creation scenarios passed elsewhere.
+- **Impact** — Navigation can race the save request, so a missing row does not reliably identify an application defect. The cause of each observed failure still needs confirmation with request evidence.
+- **Action** — Wait for successful create response and completed navigation before leaving the form; retain persisted-row assertions and capture failed responses.
+- **Status** — Closed locally, uncommitted. Creation now waits for the POST response, verifies success and returned title, and waits for navigation. All 24 CRUD cases across the four viewport projects passed. The original individual failure causes were not captured.
+- **Acceptance** — Creation helpers wait for save completion, surface failed saves, and CRUD scenarios pass across the existing viewport projects without arbitrary delays.
+
+
+<a id="r19"></a>
+### R19. Tablet edit verification misses the updated Todo
+
+- **Priority and evidence** — P2. The headed `ui-tablet` CRUD case timed out in `UpdateTodoPage.ts:235`, waiting for `Call plumber [313007] (edited)` after returning to the list and filtering. Equivalent desktop/mobile CRUD scenarios passed.
+- **Impact** — The tablet edit lifecycle is not verified; the failure could involve persistence, synchronization, or list filtering.
+- **Action** — Reproduce with request/response evidence and inspect the saved record before changing application behavior or test expectations.
+- **Status** — Closed locally after the tablet regression passed with guarded form loading and saving, uncommitted. The helper waits for the original title to load, checks the PUT response and saved title, then verifies after reload. This removes identifiable synchronization gaps; the original transient failure cause remains unconfirmed.
+- **Acceptance** — The tablet scenario proves a successful update and displays the persisted edited row after reload.
+
+
+## Running C# backend updated after verification · December 9, 2026
+
+At the user's request, restarted the port-8082 C# backend with `DevelopmentData:Enabled=true`. This cleared the prior in-memory database and sessions and recreated the two development users. Headed Playwright CLI confirmed `/api/db-health` now returns HTTP 200 with `Database connection is successful!` on the running instance. The verification browser was closed; the frontend and updated backend remain running. The earlier note that the running host still needed a restart is now resolved.
+
+
+<a id="r20"></a>
+### R20. C# preview README describes implemented features as future work
+
+- **Priority and evidence** — P3. The C# section still described feature APIs, signing identities, and push configuration as future work after C06–C13 completed.
+- **Impact** — Readers could incorrectly conclude the preview only supports liveness.
+- **Action/status** — Corrected feature inventory, opt-in seed behavior, restart loss, and process-local target instructions in the C14 checkpoint. Closed locally.
+- **Acceptance** — The preview instructions match current Program, launch settings, controllers, and host lifetime behavior.
+
+## C14 final lifecycle and preview stabilization · December 9, 2026
+
+C14 is complete. This checkpoint includes the accumulated local development seeder and launcher, API/proxy fixes and test stabilization documented above, final database-health endpoint and contracts, and FinalLifecycleTests. Java source, saved frontend default, and dependency versions remain unchanged. Recovery stays deferred until email is available, as reaffirmed by the user.
+
+All 98 native tests pass (`/private/tmp/todo-c14-results/c14.trx`). The new lifecycle cases exercise final-feature reset, tag joins, reminder state, subscriptions, a memory-only SQLite main database, rejected stale/cross-host tokens, new VAPID identity, and independent surviving hosts. Reused unchanged headed evidence: 24 CRUD viewport passes, eight focused API passes, and restarted 8082 health success. No measured coverage percentage is available.
+
+| Required skill | Outcome for the staged C14 checkpoint |
+| --- | --- |
+| Code review | Reviewed scoped SQLite ownership, startup/seeding, health failure handling, environment proxy override, and test helpers. No additional correctness defect found; R17–R19 resolutions retained with original evidence limits. |
+| Test review | Fixtures are independent for the changed approval tests; creation/update wait for observable saves. FinalLifecycleTests verify behavior through HTTP and independent EF scopes. R8 remains open for unchanged legacy cases. |
+| Coverage review | Final lifecycle coverage now spans users, Todos/tags/joins, reminder state, subscriptions, JWT/VAPID lifetime, isolation, and health failure. No line/branch coverage claim. |
+| Documentation review | Fixed R20 and updated C14 status, recovery deferral, restart consequences, and health difference. Script commands and file paths inspected. |
+| Test modernization | Retain xUnit/EF SQLite and Playwright 1.55. Use state-based waits and independent fixtures. Online Microsoft SQLite lifetime and Playwright CI guidance checked; no dependency upgrade in this checkpoint. |
+| Security review | Public fixtures require explicit Development opt-in and preserve existing credentials. Health errors omit private SQL details. NuGet direct/transitive advisory query returned no reported vulnerabilities (`/private/tmp/todo-c14-advisories.json`); npm versions unchanged and not rescanned. Existing R1/R3/R16 Java risks remain tracked. |
+
+Primary references checked: [EF SQLite lifetime](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory), [Playwright CI](https://playwright.dev/docs/ci-intro), [GitHub .NET CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/net), and [OWASP recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). These support the chosen lifetime/tests and retained recovery gate, not a claim of release readiness. Hosted CI and Windows execution remain unverified.

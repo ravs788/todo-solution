@@ -394,7 +394,7 @@ MIT
 
 ## C# backend migration preview
 
-The C02 scaffold provides a liveness endpoint at http://localhost:8082/health/live.
+The C# preview provides registration/login, admin approval, owned Todo CRUD and ordering, tags, WebPush subscriptions, and reminders. Recovery remains deferred until email delivery is available. Liveness is at http://localhost:8082/health/live and database health at http://localhost:8082/api/db-health.
 Use .NET SDK 10.0.404 or a compatible patch in the pinned feature band.
 
 Run these commands from the repository root.
@@ -424,9 +424,7 @@ dotnet run --project src/TodoBackend.Api -- --environment Development
 
 Development exposes http://localhost:8082/openapi/v1.json. The host emits JSON
 console logs and returns Problem Details for unhandled errors and empty error
-responses. These C# defaults will be reconciled with each legacy API contract as
-its feature is migrated. Signing keys, database settings, and push configuration
-will be added with their respective features.
+responses. Contract differences are recorded in the migration contracts. JWT and VAPID signing identities are generated per host and reset on restart.
 
 ### C# in-memory persistence
 
@@ -435,21 +433,19 @@ startup and keeps the connection open for the host lifetime. Data is shared
 across request scopes and erased when the host stops. Each host has its own
 database. SQL Server and file persistence are outside the migration scope.
 
-Run the existing C# startup command to initialize an empty database. Feature
-APIs will be added in subsequent chunks.
+Run the existing C# startup command to initialize an empty database. A restart clears users, Todos, tags and joins, subscriptions, reminder state, and signing identities. Sign in again after recreating accounts and resubscribe to push. No database copy or durable C# backup is available.
 
 ### C# registration and login preview
 
 C06 exposes /api/auth/register and /api/auth/login. New users are PENDING until
-approved. The host creates no default accounts. For local Development, supply
+approved. Default startup creates no accounts. The explicit development-data option below supplies public local fixtures. Alternatively, for local Development, supply
 DevelopmentAdmin__Username and DevelopmentAdmin__Password through environment
 variables or User Secrets to create an explicit admin at startup. These settings
 are ignored outside Development. Both accounts and signing keys reset on restart.
 
 The existing React app can target C# with a process-local
 REACT_APP_API_BASE_URL=http://localhost:8082 setting on port 3000. The saved
-frontend defaults continue to target Java. Other feature endpoints arrive in
-later milestones.
+frontend defaults continue to target Java. Both the direct API URL and development proxy follow this process-local override.
 
 ### C# reminder processing preview
 
@@ -461,3 +457,41 @@ Set Reminders__Enabled=false to disable the worker. Memory state resets on resta
 
 Native worker and transport checks pass. Live browser delivery was verified in
 a headed Chrome profile with background networking enabled.
+
+### Start the C# backend with Bash
+
+From the repository root, run the following command.
+
+```sh
+bash sh-scripts/run_csharp_backend.sh
+```
+
+The script selects the SDK pinned under todo-backend-dotnet, builds and starts
+the C# API at http://localhost:8082, and defaults to Development. Stop it with
+Ctrl+C. All C# data is erased when the host stops. Existing Java launchers remain
+available.
+
+App arguments can override the environment or URL.
+
+```sh
+bash sh-scripts/run_csharp_backend.sh --environment Production --urls http://localhost:8083
+```
+
+### Java-equivalent development users in C#
+
+Opt in when starting the Development host.
+
+```sh
+bash sh-scripts/run_csharp_backend.sh --DevelopmentData:Enabled=true
+```
+
+| Username | Development password | Role | Status |
+|---|---|---|---|
+| admin | password | ADMIN | ACTIVE |
+| testuser262501 | password123 | USER | ACTIVE |
+
+These public fixtures match Java DefaultUserConfig. Seeding creates missing
+accounts and preserves existing passwords, roles, and status. It is disabled
+by default and ignored outside Development. Java seeds users only, so this
+option creates no Todo rows. Both accounts and later Todos disappear when
+the C# host stops.

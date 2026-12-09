@@ -52,6 +52,7 @@ builder.Services.AddHttpClient<IPushSender, WebPushSender>(client => client.Time
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TodoService>();
+builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton(services => new TokenService(
     Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));
@@ -80,10 +81,15 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
     await database.Database.EnsureCreatedAsync();
+    if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("DevelopmentData:Enabled", false))
+    {
+        await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>().Seed();
+    }
     var username = builder.Configuration["DevelopmentAdmin:Username"];
     var password = builder.Configuration["DevelopmentAdmin:Password"];
     if (app.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(username) &&
-        !string.IsNullOrWhiteSpace(password))
+        !string.IsNullOrWhiteSpace(password) &&
+        !await database.Users.AnyAsync(user => user.Username == username))
     {
         database.Users.Add(new TodoBackend.Api.Data.Entities.AppUser
         {

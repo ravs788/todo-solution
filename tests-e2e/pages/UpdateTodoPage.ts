@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { expect, Page, Locator } from '@playwright/test';
 
 /**
  * Page Object for updating a todo item.
@@ -25,7 +25,7 @@ export class UpdateTodoPage {
     this.page = page;
     this.baseUrl = baseUrl;
     this.heading = page.getByRole('heading', { name: /update todo/i });
-    this.titleInput = page.locator('input[type="text"]');
+    this.titleInput = page.getByRole('textbox', { name: 'Title', exact: true });
     this.activityTypeSelect = page.getByLabel('Activity Type');
     this.activityTypeOptionDefinite = page.locator('option[value="definite"]');
     this.activityTypeOptionRegular = page.locator('option[value="regular"]');
@@ -110,7 +110,8 @@ export class UpdateTodoPage {
     await this.heading.waitFor({ state: 'visible', timeout: 5000 });
 
     // Edit fields if given
-    await this.titleInput.waitFor({ state: 'visible', timeout: 3000 });
+    // The heading renders before the asynchronous detail request populates the form.
+    await expect(this.titleInput).toHaveValue(originalTitle || '');
     if (req.title) {
       await this.titleInput.fill(req.title);
     }
@@ -190,42 +191,20 @@ export class UpdateTodoPage {
       throw new Error('Update button is occluded by another element after all scroll/blur attempts. Check floating UI, virtual keyboard, and overlays.');
     }
 
-    await Promise.all([
-      this.page.waitForURL('**/'),
+    const [response] = await Promise.all([
+      this.page.waitForResponse(resp =>
+        /^\/api\/todos\/\d+$/.test(new URL(resp.url()).pathname) &&
+        resp.request().method() === 'PUT'),
       this.updateButton.click()
     ]);
-    // Wait for fresh todos payload after navigation
-    await this.page.waitForResponse(
-      (resp) => resp.url().includes('/api/todos') && resp.request().method() === 'GET' && resp.status() >= 200 && resp.status() < 300,
-      { timeout: 10000 }
-    ).catch(() => {});
-    // Ensure list view is present before proceeding to query controls (with fallback)
-    try {
-      await this.page.locator('h2.todo-list-title').waitFor({ state: 'visible', timeout: 15000 });
-    } catch {
-      try {
-        if (await this.backButton.isVisible().catch(() => false)) {
-          await this.backButton.click();
-        } else {
-          await this.page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
-        }
-        await this.page.waitForURL('**/', { timeout: 10000 }).catch(() => {});
-        await this.page.locator('h2.todo-list-title').waitFor({ state: 'visible', timeout: 10000 });
-      } catch {
-        if (!this.page.isClosed()) {
-          await this.page.goto(this.baseUrl + '/');
-          await this.page.locator('h2.todo-list-title').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
-        } else {
-          return;
-        }
-      }
-    }
-    // Hard refresh to ensure latest data from backend before filtering
-    await this.page.waitForLoadState('networkidle').catch(() => {});
-    await this.page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    await this.page.waitForLoadState('networkidle').catch(() => {});
-    filterInput = this.page.locator('input.form-control[placeholder="Filter by Title"]');
-    await filterInput.waitFor({ state: 'visible', timeout: 10000 });
+    expect(response.ok(), `Update Todo returned HTTP ${response.status()}`).toBeTruthy();
+    const saved = await response.json();
+    if (req.title) expect(saved.title).toBe(req.title);
+    await this.page.waitForURL(new URL('/', this.baseUrl).href);
+    // Reload verifies persistence rather than relying on optimistic list state.
+    await this.page.reload({ waitUntil: 'domcontentloaded' });
+    filterInput = this.page.getByRole('textbox', { name: 'Filter by Title', exact: true });
+    await expect(filterInput).toBeVisible();
 
     // Wait for the updated title to appear on home/list
     if (req.title) {
