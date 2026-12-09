@@ -38,10 +38,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>30 closed items</summary>
+<summary>31 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R32 | P3 | Closed locally | `docs/ui-modernization-review` (this change) | [Generated .NET output outside the current backend appears as untracked](#r32) | Repository / generated files |
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
 | R28 | P3 | Closed locally | `fix/open-review-items` (this change) | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
@@ -1056,3 +1057,25 @@ Documentation-only exception applied: documentation-review checked the exact sta
 ## R31 tracking review · December 9, 2026
 
 Scope: `docs/REVIEW.md` only. Documentation-review checked the new stable ID, open-item count, detail anchor, referenced component paths and consistency with current contribution/test guidance. R31 is explicitly a requested future design improvement, not a completed audit or implementation. External references/tooling are discovery inputs to evaluate later, with no selected dependency or research result implied. Markdown-only exception applied; the other five review skills are not required. No tests were run for this ledger-only update. Pre-existing untracked files were left untouched.
+
+
+<a id="r32"></a>
+### R32. Generated .NET output outside the current backend appears as untracked
+
+- **Priority/status** — P3; closed locally on December 9, 2026.
+- **Evidence/impact** — 31 generated files reappeared under the prior backend path's API/test `obj/` directories. The moved backend-local ignore file no longer covered that location, cluttering Git status and risking accidental staging. The recreating process was not identified.
+- **Action** — Added repository-wide directory-only `**/bin/` and `**/obj/` rules. No files deleted and no source directory broadly ignored.
+- **Acceptance/verification** — `git check-ignore` confirms all 31 existing artifacts are ignored, current backend bin/obj paths are covered, and representative API/test source files remain visible. No tracked bin/obj files existed. Runtime tests are unnecessary for this ignore-only behavior change.
+
+## R32 commit review · December 9, 2026
+
+Exact staged scope: `.gitignore` and this ledger.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Directory-only rules cover generated output at any depth; no source edits/deletions or tracked-output migration. |
+| test-review | Used positive artifact and negative source-path checks with Git; no application assertion changed. |
+| coverage-review | All 31 observed artifacts plus current backend output paths checked. No runtime or measured coverage claim. |
+| documentation-review | Rule comments and ledger match checks and preserve the unknown origin of recreated output. |
+| test-modernization-skill | December 9 current [Git ignore reference](https://git-scm.com/docs/gitignore) confirms recursive/directory-only matching. Existing tooling retained; no dependency change or new test framework needed. |
+| security-review | Reduces accidental staging of build caches; does not redact artifacts or affect already tracked files. Representative source stays visible; no new secret, permission or dependency. |
