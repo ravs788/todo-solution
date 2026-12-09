@@ -21,7 +21,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 |---|---|---|---|---|---|
 | R1 | P1 | Open | — | [Password recovery allows account takeover](#r1) | Security / authentication |
 | R3 | P1 | Open | — | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
-| R5 | P2 | Open | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
+| R5 | P2 | Open for Java backend | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
 | R8 | P2 | Open | — | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
 | R11 | P2 | Open | — | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
 | R12 | P2 | Open | — | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
@@ -341,6 +341,23 @@ The native suite passed 63 cases, zero failures or skips. Evidence is local at /
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C10 atomic reorder and React history · December 9, 2026
+
+**Status** — Complete. C11 is next.
+
+Implemented atomic reorder with deterministic legacy ordering. A partial request permutes the supplied owned IDs within their existing slots and reindexes the complete owned list. Duplicate, unknown, or foreign IDs return 400 without mutation. Null/empty service requests preserve the current order. React now resets paging only on filter changes and clamps pages after count changes.
+
+The native suite passed 67 cases. All 27 Jest suites passed with 185 passing tests and one skip, including the new page-two drag regression. Headed Playwright verified real page-two drag, ordering after reload, and delete/undo/redo through the existing React app against C#. Both app processes and the test browser were stopped. Evidence is local at /private/tmp/todo-c10-results/c10.trx and /private/tmp/todo-c10-jest.jl6eNd/jest.log.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated the remaining TodoServiceTest and TodoControllerTest reorder scenarios with additional partial-request, ownership, atomic-rejection, repeat-request, and legacy-sort assertions. Existing frontend suites still pass. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>
@@ -379,6 +396,8 @@ The native suite passed 63 cases, zero failures or skips. Evidence is local at /
 
 <a id="r5"></a>
 ### R5. Reordering resets pagination and can create tied positions
+
+C10 resolves the C# ordering contract and the shared React page reset. The Java backend retains its previous reorder semantics during coexistence, so the original backend item remains open for Java.
 
 - **Priority and kind** — P2 correctness defect.
 - **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · [TodoService.java](../todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99) · [TodoRepository.java](../todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16)

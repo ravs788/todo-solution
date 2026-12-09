@@ -12,8 +12,8 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | AuthControllerTest | AuthHttpTests and future approval/recovery tests | C06, C07, C11 | Registration/login migrated in C06 and approval in C07; recovery pending |
 | AdminControllerTest | AdminHttpTests | C07 | Migrated lists, password redaction, ID approval, missing users, role denial, and current-account enforcement |
 | TodoRequestTest and TodoRequestEqualityTest | TodoHttpTests request serialization and field assertions | C08 | Migrated meaningful nullable/request field semantics; Lombok implementation checks replaced by wire and value assertions |
-| TodoServiceTest | TodoServiceTests | C08, C10 | Creation/indexing/tag normalization/owned deletion migrated; reorder pending C10 |
-| TodoControllerTest | TodoHttpTests | C08, C10 | CRUD, authorization, missing IDs, updates, and ownership migrated; reorder pending C10 |
+| TodoServiceTest | TodoServiceTests | C08, C10 | Creation/indexing/tag normalization/owned deletion migrated in C08; reorder migrated in C10 |
+| TodoControllerTest | TodoHttpTests | C08, C10 | CRUD migrated in C08; reorder authorization, no-op, persistence, and invalid-request cases migrated in C10 |
 | TagControllerTest | TagHttpTests | C09 | Migrated blank/missing search, aliases, matching, sorting, and limits |
 | TodoIntegrationTest | Cross-feature HTTP and browser tests | C06–C10, C15 | Pending; C04 relational behavior is separately verified |
 | TodoUpdateTagsIntegrationTest | TagHttpTests association lifecycle | C09 | Migrated replace/reuse/repeat/omit/clear behavior and join persistence |

@@ -82,6 +82,43 @@ public sealed class TodoService(TodoDbContext database, TimeProvider clock)
         await database.Todos.Where(todo => todo.Id == id && todo.Username == username)
             .ExecuteDeleteAsync(cancellationToken) > 0;
 
+    public async Task<List<TodoItem>> Reorder(IReadOnlyList<int>? orderedIds, string username,
+        CancellationToken cancellationToken)
+    {
+        if (orderedIds is null || orderedIds.Count == 0)
+        {
+            return await List(username, cancellationToken);
+        }
+        if (orderedIds.Distinct().Count() != orderedIds.Count)
+        {
+            throw new ArgumentException("Reorder IDs must be unique.", nameof(orderedIds));
+        }
+
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var current = await List(username, cancellationToken);
+        var byId = current.ToDictionary(todo => todo.Id);
+        if (orderedIds.Any(id => !byId.ContainsKey(id)))
+        {
+            throw new ArgumentException("Reorder IDs must belong to the current user.", nameof(orderedIds));
+        }
+
+        var selected = orderedIds.ToHashSet();
+        var slots = current.Select((todo, index) => (todo, index))
+            .Where(item => selected.Contains(item.todo.Id)).Select(item => item.index).ToList();
+        for (var index = 0; index < slots.Count; index++)
+        {
+            current[slots[index]] = byId[orderedIds[index]];
+        }
+        for (var index = 0; index < current.Count; index++)
+        {
+            current[index].SortIndex = index;
+        }
+
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return current;
+    }
+
     public static Priority? ParsePriority(string? value)
     {
         if (value is null)

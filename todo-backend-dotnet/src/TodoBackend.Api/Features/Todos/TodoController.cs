@@ -50,6 +50,20 @@ public sealed class TodoController(TodoService service) : ControllerBase
         }
     }
 
+    [HttpPut("reorder")]
+    public async Task<IActionResult> Reorder([FromBody] List<int>? ids, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var ordered = await service.Reorder(ids, User.Identity!.Name!, cancellationToken);
+            return Ok(ordered.Select(TodoResponse.From).ToList());
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(exception.Message);
+        }
+    }
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
         await service.Delete(id, User.Identity!.Name!, cancellationToken) ? NoContent() : NotFound();
