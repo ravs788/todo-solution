@@ -450,3 +450,14 @@ The existing React app can target C# with a process-local
 REACT_APP_API_BASE_URL=http://localhost:8082 setting on port 3000. The saved
 frontend defaults continue to target Java. Other feature endpoints arrive in
 later milestones.
+
+### C# reminder processing preview
+
+The C# worker scans every 30 seconds. Reminders need an ACTIVE user and a current
+subscription. Delivery failures retry up to three times with backoff, expired
+subscriptions are removed, and successful delivery marks the reminder SENT.
+A later edit changes its revision so an older delivery cannot overwrite it.
+Set Reminders__Enabled=false to disable the worker. Memory state resets on restart.
+
+Native worker and transport checks pass. Live browser delivery was verified in
+a headed Chrome profile with background networking enabled.

@@ -62,6 +62,9 @@ public sealed class TodoService(TodoDbContext database, TimeProvider clock)
                 todo.Tags.Add(tag);
             }
         }
+        todo.ReminderVersion = Guid.NewGuid().ToString("N");
+        todo.ReminderAttempts = 0;
+        todo.NextReminderAttemptAt = null;
         todo.ReminderAt = request.ReminderAt;
         todo.ReminderStatus = request.ReminderAt.HasValue ? ReminderStatus.Pending : null;
         if (request.Priority is not null)

@@ -1,3 +1,4 @@
+using TodoBackend.Api.BackgroundServices;
 using WebPush;
 using TodoBackend.Api.Features.Push;
 using TodoBackend.Api.Features.Todos;
@@ -44,6 +45,9 @@ builder.Services.AddSingleton(services =>
     return identity;
 });
 builder.Services.AddScoped<SubscriptionService>();
+builder.Services.AddSingleton<ReminderGate>();
+builder.Services.AddScoped<ReminderProcessor>();
+builder.Services.AddHostedService<ReminderWorker>();
 builder.Services.AddHttpClient<IPushSender, WebPushSender>(client => client.Timeout = TimeSpan.FromSeconds(15))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton(TimeProvider.System);

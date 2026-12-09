@@ -36,6 +36,7 @@ self.addEventListener('push', event => {
 
   const options = {
     body: data.body || 'You have a new reminder',
+    tag: data.tag,
     icon: data.icon || '/logo192.png',
     badge: data.badge || '/logo192.png',
     vibrate: [200, 100, 200],

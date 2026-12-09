@@ -12,6 +12,9 @@ public sealed class TodoItem
     public DateTime? ReminderAt { get; set; }
     public ReminderStatus? ReminderStatus { get; set; }
     public int? SortIndex { get; set; }
+    public int ReminderAttempts { get; set; }
+    public DateTime? NextReminderAttemptAt { get; set; }
+    public string ReminderVersion { get; set; } = Guid.NewGuid().ToString("N");
     public Priority? Priority { get; set; }
     public ICollection<Tag> Tags { get; set; } = new List<Tag>();
 }
@@ -26,5 +29,6 @@ public enum Priority
 public enum ReminderStatus
 {
     Pending,
-    Sent
+    Sent,
+    Failed
 }

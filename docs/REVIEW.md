@@ -376,6 +376,35 @@ The final native suite passed 81 cases, zero failures or skips. Fourteen new cas
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C13 reminder implementation and pending verification · December 9, 2026
+
+**Status** — Verification pending. Implementation is ready; live receipt is blocked.
+
+Added a 30-second cancellable worker, scoped processing, bounded batches, a per-host scan gate, persisted attempt/backoff state, expired-subscription removal, and version-checked completion so an edit cannot be overwritten by an older delivery. Success means at least one current subscription accepted delivery. Three failed attempts lead to FAILED; missing accounts or subscriptions remain pending. Host restart clears memory state. Duplicate delivery remains possible at an external send boundary; payload tags allow browser replacement.
+
+The complete native suite passed 89 cases, zero failures or skips. New ReminderTests migrate the Java worker scenarios and add future reminders, bounded retries, competing scans, cancellation, expired endpoints, and edits during delivery. TRX is local at `/private/tmp/todo-c13-results/c13.trx`.
+
+A live headed Chrome check was attempted against the local C# and React hosts. The browser rejected PushManager.subscribe with `AbortError: Registration failed - permission denied` despite the test context granting notifications. Live receipt was not established. The test browser and both app processes were stopped.
+
+C11 remains blocked on the recovery-channel choice. C14's final-feature lifecycle check and C15/C16 release-level integration depend on the remaining feature gates. C17 default switching and C18 Java retirement are deferred by the user. Existing Java remains available.
+
+## C13 reminder processing and live delivery · December 9, 2026
+
+**Status** — Complete. C14 is next.
+
+Added cancellable polling, per-host scan coordination, bounded retry/backoff, expired-subscription removal, and revision-checked completion. A delivery is successful when at least one current subscription accepts it. Payload tags allow browser notification replacement. Host restart clears all memory state.
+
+All 89 native tests passed. A headed Chrome retry with background networking enabled created a real browser subscription, received a Todo Reminder notification, and showed the corresponding task as SENT. The test notification and subscription were removed and both application processes and browser were stopped. The initial browser profile rejected push registration; the revised test profile resolved that environment blocker.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated Java reminder due/success/missing-user scenarios and added future reminders, retry limits, expired subscriptions, concurrent scans, cancellation, and edit-during-delivery assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>

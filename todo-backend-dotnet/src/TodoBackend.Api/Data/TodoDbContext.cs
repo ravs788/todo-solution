@@ -34,6 +34,9 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
         todo.Property(entity => entity.EndDate).HasColumnName("end_date");
         todo.Property(entity => entity.ReminderAt).HasColumnName("reminder_at");
         todo.Property(entity => entity.SortIndex).HasColumnName("sort_index");
+        todo.Property(entity => entity.ReminderAttempts).HasColumnName("reminder_attempts");
+        todo.Property(entity => entity.NextReminderAttemptAt).HasColumnName("next_reminder_attempt_at");
+        todo.Property(entity => entity.ReminderVersion).HasColumnName("reminder_version");
         todo.Property(entity => entity.Priority).HasColumnName("priority")
             .HasConversion(
                 value => value!.Value.ToString().ToUpperInvariant(),
