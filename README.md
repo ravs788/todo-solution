@@ -144,3 +144,13 @@ If switching branches leaves webpack reporting a missing module that exists in t
 checkout, stop and restart only the frontend after selecting Node 24. Keep the
 backend running to preserve its in-memory data. See the shared guides for further
 troubleshooting as they are added.
+
+### Focused ordering regression
+
+With Node 24, the seeded C# API and frontend running, run from the repository root:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
+```
+
+The headed scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.

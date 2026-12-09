@@ -17,13 +17,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>6 open items</summary>
+<summary>5 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R29 | P2 | Open | — | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
 | R30 | P2 | Open | — | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
-| R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
@@ -43,7 +42,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>24 closed items</summary>
+<summary>25 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -65,6 +64,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 | R10 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R9 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
 | R8 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
+| R7 | P3 | Closed locally | `fix/open-review-items` (this change) | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R6 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
 | R5 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
 | R4 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
@@ -918,3 +918,21 @@ Runtime verification includes actual continuation from tablet into desktop and n
 | Documentation review | Updated Node selection, bundled browser defaults and stale-dev-server troubleshooting. Windows runtime remains explicitly deferred. |
 | Test modernization | Align local runner to the already successful Node24 CI rather than upgrading Playwright without cause. Use the browser revision tied to the lockfile; a fresh isolated install plus repaired default cache replace the incomplete cached browser. Original root cause remains unconfirmed. |
 | Security review | No production dependencies/secrets changed. Installs used official Playwright CDN; cache repair skipped browser garbage collection and preserved user Chrome profiles/other revisions. Browser contexts remained owned by each run. |
+
+
+## R7 executable ordering regression · December 9, 2026
+
+Scope: `tests-e2e/ui-tests/todo-drag-drop.spec.ts`, README and this ledger. A native pointer drag on page two now verifies the exact complete submitted ID order, the unchanged current page, displayed rows and persistence after reload/API read. Setup uses a unique approved owner; afterEach deletes only that owner's created Todo IDs. The account remains until the ephemeral host stops because there is no account-deletion API.
+
+Verification: `/private/tmp/todo-r7-pointer-drag.log` records **1 passed** on the headed Chromium `ui` project, Node 24, retries disabled. Earlier exploratory drag attempts selected the adjacent row or timed out; strict order assertions caught them. The final pointer gesture and fixture-lifetime cleanup passed. This evidence is reused for the unchanged test; no full UI repeat or new line/branch coverage measurement. Touch gestures remain explicitly skipped.
+
+Current upstream check (December 9, 2026): [Playwright drag actions](https://playwright.dev/docs/input#drag-and-drop) supports native mouse gestures when finer control is required. The repository remains on Playwright 1.55.0; no dependency upgrade.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact drag source/target, saved request, persisted order and cleanup ownership against TodoList and API contracts; no new unresolved finding. |
+| test-review | Real native gesture; exact ID order detects moving an adjacent row; reload prevents an optimistic-only pass. Unique owner isolates data. Earlier failure evidence retained above. |
+| coverage-review | Adds executed browser behavior for paginated reorder/persistence. One desktop Chromium scenario; no claim of touch coverage or measured percentage change. |
+| documentation-review | Root-CWD command matches wrapper and project/spec paths; prerequisites and retained ephemeral account are explicit. |
+| test-modernization-skill | Verified current official drag guidance against installed 1.55 capabilities. Retained runner and actual input gesture; no synthetic DOM event workaround. |
+| security-review | No new dependency or production trust boundary; local public development identity only, no token output, cleanup restricted to created IDs. No new advisory scan warranted for this test-only scope. |
