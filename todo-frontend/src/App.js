@@ -9,8 +9,7 @@ import Settings from "./components/Settings";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import AdminPanel from "./components/AdminPanel";
-import ForgotPassword from "./components/ForgotPassword";
-import ResetPassword from "./components/ResetPassword";
+import RecoveryUnavailable from "./components/RecoveryUnavailable";
 import ThemeToggle from "./components/ThemeToggle";
 import HistoryControls from "./components/HistoryControls";
 import ToastContainer from "./components/ToastContainer";
@@ -31,18 +30,8 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
   return (
     <Routes>
       {/* Public Routes */}
-      <Route path="/reset-password" element={<ResetPassword onSuccess={() => window.location.href = "/"} />} />
-      <Route
-        path="/forgot-password"
-        element={
-          <ForgotPassword
-            switchToLogin={() => {
-              setLoginMessage("Password has been reset.");
-              navigate("/", { replace: false });
-            }}
-          />
-        }
-      />
+      <Route path="/reset-password" element={<RecoveryUnavailable />} />
+      <Route path="/forgot-password" element={<RecoveryUnavailable />} />
       <Route
         path="/register"
         element={

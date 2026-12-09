@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import authData from '../api-test-data/api-auth.json';
-import config from '../config.json';
+import { apiConfig as config } from '../backend-config';
 
 for (const user of authData) {
   test(`should login user ${user.username}`, { tag: ['@regression', '@smoke'] }, async ({ request }) => {

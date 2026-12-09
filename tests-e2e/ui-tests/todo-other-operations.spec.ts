@@ -3,7 +3,7 @@ import { LoginPage } from "../pages/LoginPage";
 import { CreateTodoPage } from "../pages/CreateTodoPage";
 import { UpdateTodoPage } from "../pages/UpdateTodoPage";
 import { HomePage } from "../pages/HomePage";
-import config from "../../config.json";
+import { uiConfig as config } from '../backend-config';
 import todoOpsData from "../test-data/todo-other-operations.json";
 
 const testUser = todoOpsData.users[0];

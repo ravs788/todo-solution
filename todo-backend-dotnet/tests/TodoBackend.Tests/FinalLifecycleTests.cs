@@ -1,0 +1,91 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using TodoBackend.Api.Data;
+using TodoBackend.Api.Data.Entities;
+using TodoBackend.Api.Features.Todos;
+using Xunit;
+
+namespace TodoBackend.Tests;
+
+public sealed class FinalLifecycleTests
+{
+    private CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task RestartDropsFinalEntitiesSessionsAndPushIdentityWithoutCreatingDatabaseFiles()
+    {
+        string token;
+        string publicKey;
+        await using (var first = new ApiFactory())
+        {
+            using var owner = await first.CreateUserClient("lifecycle-owner");
+            token = owner.DefaultRequestHeaders.Authorization!.Parameter!;
+            publicKey = await owner.GetStringAsync("/api/push/public-key", Cancellation);
+            using var created = await owner.PostAsJsonAsync("/api/todos", new
+            {
+                title = "Memory lifecycle", activityType = "definite", tags = new[] { "lifecycle" },
+                reminderAt = new DateTime(2100, 1, 1), priority = "HIGH"
+            }, Cancellation);
+            Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            var todo = (await created.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!;
+            Assert.Equal("PENDING", todo.ReminderStatus);
+            await using var scope = first.Services.CreateAsyncScope();
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            var user = await database.Users.SingleAsync(Cancellation);
+            database.PushSubscriptions.Add(new PushSubscription
+            {
+                UserId = user.Id, Endpoint = "https://fcm.googleapis.com/fcm/send/lifecycle",
+                P256dhKey = "synthetic", AuthKey = "synthetic"
+            });
+            await database.SaveChangesAsync(Cancellation);
+            Assert.Single(await database.Todos.Include(item => item.Tags).ToListAsync(Cancellation));
+            Assert.Single(await database.Tags.ToListAsync(Cancellation));
+            Assert.Single(await database.PushSubscriptions.ToListAsync(Cancellation));
+            var settings = new SqliteConnectionStringBuilder(database.Database.GetConnectionString());
+            Assert.Equal(SqliteOpenMode.Memory, settings.Mode);
+            await database.Database.OpenConnectionAsync(Cancellation);
+            await using var command = database.Database.GetDbConnection().CreateCommand();
+            command.CommandText = "PRAGMA database_list";
+            await using var reader = await command.ExecuteReaderAsync(Cancellation);
+            while (await reader.ReadAsync(Cancellation)) Assert.Equal("", reader.GetString(2));
+        }
+
+        await using var restarted = new ApiFactory();
+        using var anonymous = restarted.CreateClient();
+        await using (var scope = restarted.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            Assert.Empty(await database.Users.ToListAsync(Cancellation));
+            Assert.Empty(await database.Todos.ToListAsync(Cancellation));
+            Assert.Empty(await database.Tags.ToListAsync(Cancellation));
+            Assert.Empty(await database.PushSubscriptions.ToListAsync(Cancellation));
+            Assert.Empty(await database.Set<Dictionary<string, object>>("todo_tags").ToListAsync(Cancellation));
+        }
+        using var recreated = await restarted.CreateUserClient("lifecycle-owner");
+        recreated.DefaultRequestHeaders.Authorization = new("Bearer", token);
+        using var rejected = await recreated.GetAsync("/api/push/status", Cancellation);
+        Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        Assert.NotEqual(publicKey, await anonymous.GetStringAsync("/api/push/public-key", Cancellation));
+    }
+
+    [Fact]
+    public async Task ConcurrentHostsKeepSameNamedAccountsTodosAndSessionsIndependent()
+    {
+        await using var first = new ApiFactory();
+        using var firstOwner = await first.CreateUserClient("same-owner");
+        await using (var second = new ApiFactory())
+        {
+            using var secondOwner = await second.CreateUserClient("same-owner");
+            using var created = await firstOwner.PostAsJsonAsync("/api/todos", new { title = "first only" }, Cancellation);
+            Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+            Assert.Empty((await secondOwner.GetFromJsonAsync<List<TodoResponse>>("/api/todos", Cancellation))!);
+            secondOwner.DefaultRequestHeaders.Authorization = firstOwner.DefaultRequestHeaders.Authorization;
+            using var denied = await secondOwner.GetAsync("/api/push/status", Cancellation);
+            Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+        }
+        Assert.Single((await firstOwner.GetFromJsonAsync<List<TodoResponse>>("/api/todos", Cancellation))!);
+    }
+}

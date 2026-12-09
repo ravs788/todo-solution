@@ -1,393 +1,124 @@
-# Todo Solution
+# Todo solution
 
-<!-- 
-  BADGES: To keep visually organized, badges are grouped into:
-  1. Repo metadata/activity
-  2. Build & CI/CD
-  3. Technology & community
--->
+React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
+The .NET solution is [TodoBackend.slnx](todo-backend-dotnet/TodoBackend.slnx).
+Java/Maven were retired from the active tree in C18.
 
-<!-- 1. Repo Metadata -->
-[![Issues](https://img.shields.io/github/issues/ravs788/todo-solution)](https://github.com/ravs788/todo-solution/issues) [![Forks](https://img.shields.io/github/forks/ravs788/todo-solution?style=social)](https://github.com/ravs788/todo-solution/network/members) [![Stars](https://img.shields.io/github/stars/ravs788/todo-solution?style=social)](https://github.com/ravs788/todo-solution/stargazers) [![Contributors](https://img.shields.io/github/contributors/ravs788/todo-solution)](https://github.com/ravs788/todo-solution/graphs/contributors) [![Last Commit](https://img.shields.io/github/last-commit/ravs788/todo-solution)](https://github.com/ravs788/todo-solution/commits/main)
+## Start locally
 
-<!-- 2. Build & CI/CD -->
-[![Merge Regression CI](https://github.com/ravs788/todo-solution/actions/workflows/merge-tests.yml/badge.svg?branch=main)](https://github.com/ravs788/todo-solution/actions/workflows/merge-tests.yml) [![PR Smoke CI](https://github.com/ravs788/todo-solution/actions/workflows/pr-tests.yml/badge.svg)](https://github.com/ravs788/todo-solution/actions/workflows/pr-tests.yml) [![Build Status](https://github.com/ravs788/todo-solution/actions/workflows/merge-tests.yml/badge.svg?branch=main)](https://github.com/ravs788/todo-solution/actions/workflows/merge-tests.yml)
+Install the SDK pinned in `todo-backend-dotnet/global.json` and Node.js 24.
+Install JavaScript dependencies once:
 
-<!-- 3. Tech & Community -->
-[![Java](https://img.shields.io/badge/backend-Java_17-blue?logo=java&logoColor=white)](todo-backend/) [![React](https://img.shields.io/badge/frontend-React_19-61dafb?logo=react&logoColor=white)](todo-frontend/) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE) [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](../../pulls) [![Made with ❤️](https://img.shields.io/badge/Made%20with-Love-ff69b4)](https://github.com/)
-
----
-
-## 🚀 Features
-
-- Full-stack **Todo app**: Java Spring Boot backend + React frontend
-- **Admin approval** required before new users can log in
-- Secure **JWT-based authentication**
-- **Direct password reset** (no token/email required)
-- **Push Notifications**: Browser notifications for todo reminders (even when app is closed)
-- **Due Date Reminders**: Set reminder times and get notified when todos are due
-- **Snooze Functionality**: 5/10/30 minute snooze options for reminders
-- **SQL Server database** in all environments (Azure SQL compatible)
-- Interactive **Admin Panel**: approve/reject users, manage accounts
-- **Allure reporting** on backend Java tests
-- **Unit/integration tests** for both backend and frontend (JUnit 5, Testing Library)
-- **Playwright E2E** frontend tests covering main user flows, regression, and smoke checks
-- **Swagger/OpenAPI** UI on backend for live API docs
-- Easy deploy to **Azure App Service** (backend) and **Azure Static Web Apps** (frontend)
-- **React Context API** for user/auth state management
-- **Bootstrap styling** throughout
-- **Accessibility**: ARIA labels, keyboard navigation, screen reader support
-- **Drag & Drop Reordering**: Reorder todos by dragging rows; persisted via PUT /api/todos/reorder; covered by Playwright headed test
-
----
-
-## � Push Notifications
-
-The Todo app supports browser push notifications to remind users of upcoming todo deadlines, even when the app is not actively open.
-
-### Features
-- **Browser Notifications**: Receive native browser notifications for todo reminders
-- **Background Processing**: Notifications work even when the browser tab is closed
-- **VAPID Encryption**: Secure push notification delivery using VAPID keys
-- **User Control**: Enable/disable notifications via Settings page
-- **Cross-Platform**: Works on desktop and mobile browsers (Chrome, Firefox, Edge, etc.)
-
-### How It Works
-1. **Enable Notifications**: Go to Settings → Push Notifications → Enable Notifications
-2. **Grant Permission**: Allow browser notification permission when prompted
-3. **Set Reminders**: Create todos with reminder dates/times
-4. **Receive Alerts**: Get notified when reminders are due, even if app is closed
-
-### Technical Implementation
-- **Backend**: Spring Boot scheduled job checks for due reminders every 30 seconds
-- **Frontend**: Service Worker handles push events and displays notifications
-- **Security**: VAPID keys ensure secure, authenticated push delivery
-- **Database**: Push subscriptions stored encrypted in database
-
----
-
-## �📂 Project Structure
-
-```plaintext
-todo-solution/
-│
-├── todo-backend/           # Spring Boot backend (Java 17+)
-│   ├── src/
-│   │   ├── main/
-│   │   │   ├── java/com/example/todobackend/
-│   │   │   │   ├── controller/
-│   │   │   │   ├── dto/
-│   │   │   │   ├── model/
-│   │   │   │   ├── repository/
-│   │   │   │   ├── security/
-│   │   │   │   └── service/
-│   │   │   └── resources/
-│   │   │       └── application.properties      # DB config
-│   │   └── test/
-│   │       └── java/com/example/todobackend/
-│   └── pom.xml
-│
-├── todo-frontend/           # React frontend (Node.js/npm)
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── test/            # Frontend Jest unit/integration tests
-│   ├── package.json
-│   └── .env
-│
-├── tests-e2e/               # Playwright E2E test suite (cross-browser)
-│   ├── models/              # Test models (e.g. User, Todo)
-│   ├── pages/               # Playwright Page Object Models (POMs)
-│   ├── test-data/           # JSON datasets for parameterization
-│   ├── tests/               # *.spec.ts End-to-end Playwright specs
-│   ├── playwright-report/   # HTML results (after run)
-│   └── test-results/        # Raw results, traces, screenshots
-│
-├── flow-diagram.md          # Architecture & E2E flow diagrams
-└── README.md
-
+```sh
+npm ci --prefix todo-frontend
+npm ci --prefix tests-e2e
 ```
 
----
+Run each command in its own terminal from the repository root:
 
-##  Playwright E2E Features
-
-- **Cross-browser** E2E for Chromium, Firefox, WebKit
-- **Page Object Model (POM):** LoginPage, HomePage, TodoPage, etc.
-- Headless by default; pass `--headed` locally to debug with UI
-- Retries: 2 on failure (configured in Playwright)
-- **Data-driven:** Loads sample users/todos from `test-data/`
-- **Parameterized tests:** Data-driven per-user and per-scenario runs
-- **Tag & grep:** Add `@smoke`, `@regression`, etc. in test titles and filter with `--grep`
-- **CI artifacts:** HTML + traces uploaded after every run for debugging
-
----
-
-## ☕ Java versions (Local vs CI)
-
-This project supports running Java 21 locally while compiling against Java 17 on CI.
-
-How it works:
-- pom.xml defaults to Java 21 locally:
-  - <java.version>21</java.version>
-  - maven-compiler-plugin uses <release>${maven.compiler.release}</release>
-- Two Maven profiles switch to Java 17 automatically when needed:
-  - jdk17 profile: auto-activates when the running JDK is 17 (activation: [17,18)) and sets release=17
-  - ci profile: auto-activates when env.CI=true (typical on GitHub Actions) and sets release=17
-
-Practical usage:
-- Local (Java 21): just run mvn normally
-  - mvn clean verify
-  - mvn spring-boot:run
-- Local override to 17 (if you only have JDK 17 installed): 
-  - mvn -P jdk17 clean verify
-- Force a specific target explicitly (advanced):
-  - mvn -Djava.version=21 -Dmaven.compiler.release=21 clean verify
-
-GitHub Actions example (ensures JDK 17 toolchain and triggers ci profile):
-```yaml
-- uses: actions/setup-java@v4
-  with:
-    distribution: temurin
-    java-version: '17'
-- name: Build
-  run: mvn -q -e -B -DskipTests package
+```sh
+bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
+bash sh-scripts/run_frontend.sh
 ```
 
-Note: If CI uses a JDK other than 17 but sets CI=true, the ci profile will still force the compiler release to 17 so the bytecode remains Java 17 compatible.
+Frontend: http://localhost:3000. Backend: http://localhost:8082.
+Both the saved direct API URL and development proxy use 8082.
+`REACT_APP_API_BASE_URL` can override both for a frontend process.
+The Bash backend launcher defaults to Development and forwards app arguments.
+Windows equivalents are `bat-scripts\run_backend.bat --DevelopmentData:Enabled=true`
+and `bat-scripts\run_frontend.bat`.
 
-## 📣 CI/CD Workflows
+The explicit Development seed option creates these public local fixtures:
 
-- **Reusable CI template:** See `.github/workflows/reusable-test-template.yml`
-- **E2E runs on Chromium-only in CI, all browsers locally**
-- **Backend and frontend** are built, then both are started in the background (backend with H2), and `wait-on` utility ensures they are up before E2E tests start.
-- **Playwright runs from `tests-e2e` only**; no global install required or used.
-- **Worker/thread configuration:** 5 threads locally for quick feedback, sequential in CI for safety and reproducibility.
-- **Test/report folders are .gitignored everywhere.**
-- Playwright HTML reporting included; open with `npx playwright show-report`
-- All backend, frontend, and E2E runs upload reports for review
+| Username | Password | Role |
+| --- | --- | --- |
+| admin | password | ADMIN |
+| testuser262501 | password123 | USER |
 
----
+Without the option, startup creates no demo users. Production ignores it.
+Registration creates a PENDING account; an admin must approve it before login.
+Alternatively configure `DevelopmentAdmin:Username` and `DevelopmentAdmin:Password`
+through environment variables or .NET User Secrets for a local admin.
 
-## 🏗️ Test Tagging & Filtering
+## Data and supported features
 
-You can selectively run tests using `--grep` and tags like `@smoke` and `@regression` found in test titles.
+Each host owns a relational SQLite **in-memory** database. Stopping or restarting
+it permanently clears users, Todos, tags, subscriptions, and reminder state.
+JWT/VAPID signing identities also change. Recreate accounts, sign in again and
+resubscribe to push after a restart. No disk/SQL Server persistence or data import
+is provided.
 
-```bash
-npx playwright test --grep "@smoke"
-npx playwright test --grep "@regression"
+The backend supports registration/login, admin approval, owner-scoped Todo CRUD,
+priority/tags/ordering, frontend undo/redo, WebPush subscriptions and reminders.
+The reminder worker polls every 30 seconds; set `Reminders__Enabled=false` before
+startup to disable it. It retries eligible failures up to three attempts. Browser
+push requires permission and a valid subscription. External delivery can duplicate
+at a crash boundary; the service worker uses notification tags for replacement.
+
+**Email/password recovery (C11) remains deferred.** The login recovery button is
+disabled and direct recovery URLs show an unavailable page. No Gmail credentials
+or SMTP implementation are included. Recovery tests are reported as deferred,
+not passed. This is a local development migration; shared deployment and hosted
+CI acceptance have not been verified in this session.
+
+## Tests
+
+Install a Playwright browser once from `tests-e2e`:
+
+```sh
+cd tests-e2e
+npx playwright install chromium
 ```
 
----
+From the repository root:
 
-##  Reporting & CI
-
-- All major browsers covered in CI matrix (Chromium, Firefox, WebKit)
-- Playwright HTML reporting included; open with `npx playwright show-report`
-- All backend, frontend, and E2E runs upload reports for review
-
----
-
-##  Diagrams & Architecture
-
-See [flow-diagram.md](flow-diagram.md) for:
-1. User journey & sequence diagrams (including E2E flow)
-2. Test structure showing interaction of specs, POM, and test data
-
----
-
-## 🖥️ Scripts
-
-Scripts are provided for starting services and running tests (Windows: `bat-scripts/`, Mac/Linux: `sh-scripts/`). See description in this file above.
-
----
-
-## 📦 Running and Testing the Application: Automation Scripts
-
-To quickly start or test the application, use the included batch/shell scripts for your platform.
-These scripts handle changing to the right directory and (on Windows) also handle dependency install (where needed).
-
-### 📂 Script Locations
-
-- **Windows (.bat)**: [`bat-scripts/`](bat-scripts/)
-- **Mac/Linux (.sh)**: [`sh-scripts/`](sh-scripts/)
-
----
-
-### 🚦 Start the Application
-
-#### Windows
-
-- **Start Backend (H2, default):**  
-  ```
-  bat-scripts\run_backend.bat
-  ```
-  Starts the Spring Boot backend **using the in-memory H2 database** (default, zero config).
-
-- **Start Backend (SQL Server, optional):**
-  ```
-  bat-scripts\run_backend_sqlserver.bat
-  ```
-  Starts the Spring Boot backend with SQL Server configuration (ensure `application.properties` is set for SQL Server).
-  > By default, this script uses your settings in `todo-backend/src/main/resources/application.properties` (JDBC URL, username, password).
-  > If you use a specific Spring profile, update the script to run `mvn spring-boot:run -Dspring-boot.run.profiles=sqlserver`
-
-- **Start Frontend:**  
-  ```
-  bat-scripts\run_frontend.bat
-  ```
-  Installs frontend dependencies and starts the React app.
-
-#### Mac/Linux
-
-- **Start Backend:**  
-  ```
-  bash sh-scripts/run_backend.sh
-  ```
-  Starts the Spring Boot backend **using the in-memory H2 database** (default, zero config).
-
-  > **To use SQL Server instead of H2:**  
-  By default, scripts run with the H2 profile for local development.
-  JWT authentication is enabled by default for both H2 and SQL Server.
-  If you want to use SQL Server:
-  1. Edit `todo-backend/src/main/resources/application.properties` and set your SQL Server JDBC settings (see file comments).
-  2. Start the backend manually (not via script) without the H2 profile:
-     ```
-     cd todo-backend
-     mvn spring-boot:run
-     ```
-  3. Or, if you have a custom profile (e.g., `sqlserver`), use:
-     ```
-     mvn spring-boot:run -Dspring-boot.run.profiles=sqlserver
-     ```
-
-- **Start Frontend:**  
-  ```
-  bash sh-scripts/run_frontend.sh
-  ```
-  *Note:* If running for the first time, run `npm install` in `todo-frontend` before starting:
-  ```
-  cd todo-frontend
-  npm install
-  ```
-
----
-
-### ✅ Run Tests (Unit/Integration)
-
-#### Windows
-
-- **Backend Tests:**  
-  ```
-  bat-scripts\run_backend_tests.bat
-  ```
-- **Frontend Tests:**  
-  ```
-  bat-scripts\run_frontend_tests.bat
-  ```
-- **All Tests (backend + frontend + E2E):**  
-  ```
-  bat-scripts\run_all_tests.bat
-  ```
-
-#### Mac/Linux
-
-- **Backend Tests:**  
-  ```
-  bash sh-scripts/run_backend_tests.sh
-  ```
-- **Frontend Tests:**  
-  ```
-  bash sh-scripts/run_frontend_tests.sh
-  ```
-- **All Tests (backend + frontend):**  
-  ```
-  bash sh-scripts/run_all_tests.sh
-  ```
-  *Note:* For first-time use, install frontend dependencies with:
-  ```
-  cd todo-frontend
-  npm install
-  ```
-
----
-
-### 🤖 Run E2E (Playwright) Tests
-
-#### Windows
-
-- ```
-  bat-scripts\run_playwright_tests.bat
-  ```
-Headless by default; add `--headed` to run with UI:
-```
-bat-scripts\run_playwright_tests.bat --headed
+```sh
+bash sh-scripts/run_all_tests.sh       # .NET and Jest
+bash sh-scripts/run_backend_tests.sh   # .NET only
+bash sh-scripts/run_frontend_tests.sh  # Jest only
+# Apps must already be running. Use installed Chrome on this workstation:
+PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+# Full viewport matrix:
+PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --project=ui-mobile --project=ui-tablet --project=ui-desktop
 ```
 
-Examples:
-- Run a single UI spec in headed mode (Chromium project):
+Omit `PW_BROWSER_CHANNEL=chrome` to use Playwright Chromium. Browser entry points
+run headed. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
+`E2E_ACTIVE_ONLY=true` excludes deferred recovery cases instead of reporting them
+as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
+to the all-tests Bash command to include browser checks. The Windows all-tests
+batch file includes E2E by default, preserving its original behavior.
+
+Reports: native TRX in `todo-backend-dotnet/test-results/`, Jest XML in
+`todo-frontend/test-results/`, Playwright XML/HTML in
+`tests-e2e/test-results/csharp/` and `tests-e2e/pw-html-report/csharp/`.
+CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headed Chromium under Xvfb.
+PR jobs filter smoke cases; main-branch jobs run primary API/UI acceptance.
+Windows scripts and hosted CI still need execution on their target systems.
+
+Open the repository with C# Dev Kit, Jest and Playwright extensions for test
+discovery. The backend test project is
+`todo-backend-dotnet/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
+
+## Diagnostics and rollback history
+
+`GET /health/live` reports liveness. `GET /api/db-health` executes a database
+query and returns 200 on success or sanitized 503 on database failure.
+Development OpenAPI: http://localhost:8082/openapi/v1.json.
+
+The complete coexistence revision is `68646e4`, also tagged locally as
+`archive/java-backend`. To inspect/restore Java, stop local app processes first,
+then create a separate branch/worktree from that revision. For example:
+
+```sh
+git worktree add ../todo-java-reference 68646e4
 ```
-bat-scripts\run_playwright_tests.bat --headed --project=ui ui-tests\todo-drag-drop.spec.ts -g "should drag and drop to reorder todos and verify new order"
-```
-- Run API spec only:
-```
-bat-scripts\run_playwright_tests.bat --project=api api-tests\api-todos.spec.ts
-```
 
-Note: On Windows batch, run commands separately; avoid chaining commands with `&&`.
+That revision uses independent Java data; it cannot recover C# memory writes. It also retains the historical Java findings listed in the review ledger.
+The archive tag is local. The migration branch retains the rollback commit in its history, so use the SHA above when the tag is unavailable. Old deployment and
+architecture proposals retain historical labels and are not operational setup.
 
-#### Mac/Linux
-
-- ```
-  bash sh-scripts/run_playwright_tests.sh
-  ```
-  *Note:* On first run or after dependency updates:
-  ```
-  cd tests-e2e
-  npm install
-  ```
-
----
-
-### 🔍 Explore the Scripts
-
-See script source in [`bat-scripts/`](bat-scripts/) and [`sh-scripts/`](sh-scripts/) for further details or custom usage.
-
----
-
-## 🤝 Contributing
-
-PRs and suggestions are welcome! Please open issues or submit pull requests. Run the full test suite, including E2E, before submitting for review.
-
----
-
-## Recent Changes
-
-### Mobile Responsiveness Fixes
-- Added `table-responsive` wrapper to the Todo List table for better mobile compatibility.
-- Playwright E2E tests now pass in mobile mode (375x812 viewport) with all UI elements accessible.
-- Increased Playwright test timeout from 30s to 60s to handle slower interactions in mobile viewports.
-
-### Tag Management and Editing
-- Tag update operations in the UI and Playwright E2E tests are now robust and performed before form submission.
-- Page Object and backend flows for tag editing and chip validation were improved to ensure tags are properly saved.
-
-### E2E Test Improvements
-- Added robust HTML5 drag-and-drop for row reordering in E2E using `locator.dragTo` and `waitForResponse` on `PUT /api/todos/reorder`
-- CreateTodoPage.createTodoFromModel now returns the displayed title so specs can select exact rows even if the backend appends a timestamp suffix
-- API tests updated to accept backend title suffixes by prefix-matching titles
-- The update tags E2E flow was unified to open the edit form, set tags, and submit, matching real user actions.
-- Test logic now avoids selector ambiguity, removes debug code, and ensures assertions are properly scoped.
-
-### Pagination and Page Size Selection
-- The Todo List UI now supports a "Rows per page" dropdown with options for 5, 10 (default), and 25.
-- The dropdown is displayed to the far right of the pagination controls below the table, while the Prev/Next controls remain centered.
-
-### Test Runner Updates
-- Windows unified test runner now includes Playwright E2E: `bat-scripts\run_all_tests.bat` (backend + frontend + E2E)
-- Playwright defaults: headless by default and 2 retries on failure (override with `--headed` when needed)
-
-## 📄 License
-
-MIT
+[Migration status and decisions](docs/architecture/csharp-migration-plan.md) ·
+[Test migration map](docs/architecture/csharp-test-migration.md) ·
+[API contracts](docs/architecture/csharp-migration-contracts.md) ·
+[Review ledger](docs/REVIEW.md)

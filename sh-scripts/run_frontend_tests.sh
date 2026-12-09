@@ -1,5 +1,6 @@
 #!/bin/bash
 # Clean frontend test results and run frontend tests
+set -euo pipefail
 
 cd "$(dirname "$0")" || exit 1
 cd .. || exit 1

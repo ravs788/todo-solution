@@ -1,7 +1,20 @@
-#!/bin/bash
-# Run both backend and frontend test suites
-
-cd "$(dirname "$0")/.." || exit 1
-bash sh-scripts/run_backend_tests.sh
+#!/usr/bin/env bash
+# C# is the default. Add --e2e to include browser checks against running apps.
+set -euo pipefail
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
+backend="${1:-csharp}"
+if (( $# )); then shift; fi
+if (( $# )); then
+  [[ "$1" == '--e2e' && "$#" == 1 ]] || { echo 'Expected --e2e' >&2; exit 2; }
+fi
+case "$backend" in
+  csharp) bash sh-scripts/run_csharp_tests.sh ;;
+  *) echo 'Usage: run_all_tests.sh [csharp] [--e2e]' >&2; exit 2 ;;
+esac
 bash sh-scripts/run_frontend_tests.sh
-echo "All tests complete."
+if (( $# )); then
+  [[ "$1" == '--e2e' && "$#" == 1 ]] || { echo 'Expected --e2e' >&2; exit 2; }
+  bash sh-scripts/run_playwright_tests.sh "$backend"
+fi
+echo "Selected $backend backend and frontend tests complete."

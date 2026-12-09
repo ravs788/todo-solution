@@ -1,3 +1,5 @@
+> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](README.md) for the active C# application. No Azure deployment has been performed.
+
 # Full-Stack Web App Hosting Options: Comparison Guide
 
 This document compares leading cloud platforms for deploying a Java Spring Boot backend and React frontend, including their pros, cons, and who they're best for.

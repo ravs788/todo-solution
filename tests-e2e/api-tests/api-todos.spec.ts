@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import todoData from '../api-test-data/api-todos.json';
-import config from '../config.json';
+import { apiConfig as config } from '../backend-config';
 
 for (const userData of todoData) {
   test.describe(`Todo API tests for ${userData.username}`, () => {

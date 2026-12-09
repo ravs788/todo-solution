@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 // Valid login test
 test('should login successfully with valid credentials', async ({ page }) => {
@@ -83,11 +83,13 @@ test('should navigate to register page when register button is clicked', async (
   await expect(page).toHaveURL(/.*register.*/);
 });
 
-test('should navigate to forgot password page when forgot password button is clicked', async ({ page }) => {
+test('should clearly disable deferred password recovery', async ({ page }) => {
   const loginPage = new LoginPage(page, config.baseUrl);
   await loginPage.goto();
-  await loginPage.clickForgotPassword();
-  await expect(page).toHaveURL(/.*forgot-password.*/);
+  await expect(loginPage.forgotPasswordButton).toBeDisabled();
+  await page.goto(config.baseUrl + '/forgot-password');
+  await expect(page.getByRole('heading', { name: 'Password recovery is currently unavailable' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reset Password' })).toHaveCount(0);
 });
 
 // Accessibility test

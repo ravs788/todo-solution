@@ -1,39 +1,30 @@
 import { defineConfig } from '@playwright/test';
 import path from 'path';
+import { backend, activeOnly } from './backend-config';
 
 export default defineConfig({
+  metadata: { backend, recovery: activeOnly ? 'deferred C11, excluded explicitly' : 'deferred C11, reported as fixme' },
+  grepInvert: activeOnly ? /@recovery/ : undefined,
+  use: { channel: process.env.PW_BROWSER_CHANNEL || undefined },
   // Suppress Node-side console.* during E2E by default (set PW_SUPPRESS_CONSOLE=false to allow logs)
   globalSetup: path.join(__dirname, 'global-setup.ts'),
   workers: process.env.CI ? 1 : 3,
   testDir: path.join(__dirname, 'tests'),
-  outputDir: path.join(__dirname, 'test-results'),
+  outputDir: path.join(__dirname, 'test-results', backend),
   reporter: [
     ['list'],
     [
       'html',
-      { outputFolder: path.join(__dirname, 'pw-html-report'), open: 'never' }
+      { outputFolder: path.join(__dirname, 'pw-html-report', backend), open: 'never' }
     ],
     [
       'junit',
-      { outputFile: path.join(__dirname, 'test-results', 'results.xml') }
+      { outputFile: path.join(__dirname, 'test-results', backend, 'results.xml') }
     ]
   ],
   retries: 2,
   timeout: 60000,
-  // webServer: [
-  //   {
-  //     command: 'cmd /c "cd ..\\todo-backend && mvn -q spring-boot:run -Dspring.profiles.active=h2"',
-  //     port: 8081,
-  //     reuseExistingServer: true,
-  //     timeout: 180000
-  //   },
-  //   {
-  //     command: 'cmd /c "cd ..\\todo-frontend && npm start"',
-  //     port: 3000,
-  //     reuseExistingServer: true,
-  //     timeout: 180000
-  //   }
-  // ],
+  globalTimeout: 20 * 60 * 1000,
   projects: process.env.CI
     ? [
         {

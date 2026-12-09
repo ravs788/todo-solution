@@ -4,7 +4,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { AdminPanelPage } from '../pages/AdminPanelPage';
 import { HomePage } from '../pages/HomePage';
 import testData from '../test-data/user-registration-approval.json';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 test('should register a new user, approve using admin, and login as the new user @smoke @regression', async ({ page, browserName }) => {
   // Skip mobile viewports due to Playwright mobile interaction limitations

@@ -170,4 +170,30 @@ describe("TodoList - filters and drag-and-drop branches", () => {
       .filter((r) => (r.getAttribute("aria-label") || "").startsWith("Todo:"));
     expect(rows[1]).toHaveAccessibleName(/Two/);
   });
+  test("dragging on page two preserves that page", async () => {
+    const todos = Array.from({ length: 12 }, (_, index) => ({
+      id: index + 1,
+      title: `Task ${index + 1}`,
+      completed: false,
+      startDate: "2023-08-12T10:00:00"
+    }));
+    renderListWith(todos);
+    await screen.findByRole("row", { name: /Todo:\s*Task 1,/i });
+    fireEvent.click(screen.getByRole("button", { name: /Go to next page, page 2/i }));
+    expect(await screen.findByText("Page 2 of 2")).toBeInTheDocument();
+
+    const source = screen.getByRole("row", { name: /Todo:\s*Task 11,/i });
+    const target = screen.getByRole("row", { name: /Todo:\s*Task 12,/i });
+    fireEvent.dragStart(source);
+    fireEvent.dragOver(target);
+    fireEvent.drop(target);
+
+    const axiosModule = require("axios");
+    await waitFor(() => expect(axiosModule.__mockPut).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    const rows = screen.getAllByRole("row")
+      .filter((row) => (row.getAttribute("aria-label") || "").startsWith("Todo:"));
+    expect(rows[0]).toHaveAccessibleName(/Task 12/);
+  });
+
 });

@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { expect, Page, Locator } from '@playwright/test';
 
 /**
  * Page Object for creating a todo item.
@@ -119,7 +119,15 @@ export class CreateTodoPage {
       throw new Error('Create button is occluded by another element after all scroll/blur attempts. Check floating UI, virtual keyboard, and overlays.');
     }
 
-    await this.createButton.click();
+    // Observe the save before clicking so navigation cannot abort an unfinished POST.
+    const [response] = await Promise.all([
+      this.page.waitForResponse(resp =>
+        new URL(resp.url()).pathname === '/api/todos' && resp.request().method() === 'POST'),
+      this.createButton.click()
+    ]);
+    expect(response.ok(), `Create Todo returned HTTP ${response.status()}`).toBeTruthy();
+    expect((await response.json()).title).toBe(req.title);
+    await this.page.waitForURL(new URL('/', this.baseUrl).href);
   }
 
   async clickBack() {

@@ -178,7 +178,11 @@ const TodoList = () => {
 
   useEffect(() => {
     setCurrentPage(1); // Reset page on filter change
-  }, [titleFilter, completedFilter, todos]);
+  }, [titleFilter, completedFilter]);
+
+  useEffect(() => {
+    setCurrentPage((page) => Math.min(page, Math.max(totalPages, 1)));
+  }, [totalPages]);
 
   if (user && user.status === "PENDING") {
     return (

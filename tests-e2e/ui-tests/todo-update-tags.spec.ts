@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import loginUsers from '../test-data/login-users.json';
-import config from '../../config.json';
+import { uiConfig as config } from '../backend-config';
 
 import { LoginPage } from '../pages/LoginPage';
 import { HomePage } from '../pages/HomePage';

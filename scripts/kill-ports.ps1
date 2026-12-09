@@ -1,5 +1,5 @@
 param(
-  [int[]]$Ports = @(8081, 3000)
+  [int[]]$Ports = @(8082, 3000)
 )
 
 $ErrorActionPreference = 'SilentlyContinue'

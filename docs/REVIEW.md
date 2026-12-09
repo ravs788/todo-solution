@@ -2,6 +2,8 @@
 
 [← Project README](../README.md)
 
+**Current repository state:** C17/C18 select C# and retire Java. Java-specific findings below are closed for the active source, with historical evidence retained at `archive/java-backend`. This does not assert remediation of any external Java deployment. C11 remains deferred and disabled.
+
 The December 9, 2026 review identified three release blockers for shared deployments involving account recovery, admin authorization, and seeded credentials.
 
 **Maintaining this ledger**
@@ -15,32 +17,27 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>10 open items</summary>
+<summary>6 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R1 | P1 | Open | — | [Password recovery allows account takeover](#r1) | Security / authentication |
-| R3 | P1 | Open | — | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
-| R5 | P2 | Open | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
-| R8 | P2 | Open | — | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
-| R11 | P2 | Open | — | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
-| R12 | P2 | Open | — | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
+| R25 | P2 | Open | — | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R9 | P3 | Open | — | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
-| R10 | P3 | Open | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
+| R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
+| R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
 </details>
 
 ## Blocked or verification pending
 
 <details open>
-<summary>3 items pending verification</summary>
+<summary>2 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R4 | P2 | Implemented (verification pending) | — | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
-| R6 | P2 | Implemented (verification pending) | — | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R10 | P3 | Implemented (verification pending) | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 
 </details>
@@ -48,11 +45,30 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>1 closed item</summary>
+<summary>20 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
+| R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
+| R23 | P3 | Closed locally | 2026-12-09 · `68646e4` | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
+| R22 | P2 | Closed locally | 2026-12-09 · `68646e4` | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
+| R21 | P2 | Closed locally | 2026-12-09 · `9da9aa4` | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
+| R20 | P3 | Closed locally | 2026-12-09 · `c0248a4` | [C# preview README describes implemented features as future work](#r20) | Documentation |
+| R19 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
+| R18 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
+| R17 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [C# lacks the legacy database-health route](#r17) | API / compatibility |
+| R16 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Push responses serialize user credentials](#r16) | Security / serialization |
+| R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
+| R12 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
+| R11 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
+| R8 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
+| R6 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R5 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
+| R4 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
+| R3 | P1 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
 | R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
+| R1 | P1 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Password recovery allows account takeover](#r1) | Security / authentication |
 
 </details>
 
@@ -139,13 +155,319 @@ Reviewed the shared workflow runner change against `bd2f5a3`. Both the pull-requ
 
 Verification was static. Browser installation and suite execution on GitHub Actions remain pending.
 
+## Java to C# migration plan · December 9, 2026
+
+**Status** — C01–C04 complete. C05 is next.
+
+The [detailed C# migration plan](architecture/csharp-migration-plan.md) records the proposed solution structure, libraries and rationale, API and data compatibility checks, implementation checkpoints, an ordered C01–C18 work queue, existing-solution preservation checks, validation gates, and rollback approach. Include the review fixes through `22bb371` in the migration baseline.
+
+## C01 migration baseline · December 9, 2026
+
+**Status** — Complete at source revision `22bb371`. C02 is next.
+
+The [contract inventory](architecture/csharp-migration-contracts.md) records all controller routes, source-level database mappings, frontend and automation consumers, and deliberate behavior changes. The [migration plan](architecture/csharp-migration-plan.md) tracks the remaining chunks.
+
+The existing shell runner passed in an isolated copy with 114 backend and 184 frontend tests, one skip per suite, and 27 passing Jest suites. Runtime application code and configuration were unchanged. Browser E2E, measured coverage, SQL Server schema validation, token compatibility fixtures, and live push delivery remain outside this baseline run.
+
+## C02 C# foundation · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`, based on `22bb371`. C03 is next.
+
+Added `todo-backend-dotnet/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
+
+Restore and build passed with SDK 10.0.404, zero warnings and errors. A dedicated headed Playwright CLI session verified C# returned HTTP 200 with `Healthy`. The existing Java shell launcher ran concurrently from the isolated C01 copy, with its database health returning HTTP 200 and the expected success text on 8081. The test browser and both verification hosts were stopped afterwards. The browser also requested an absent favicon, which returned 404.
+
+No Java or React application code, default launcher, database schema, dependency manifest, or CI behavior changed in C02. Native .NET suites and C# database persistence are pending later chunks. The existing native baseline remains recorded under C01.
+
+## Migration checkpoint commit review · December 9, 2026
+
+Reviewed the staged C01/C02 documents, README commands, and C# scaffold against `22bb371` on `feat/csharp-migration`. The branch includes the earlier review, frontend startup, generated-report, and Ubuntu runner fixes through that revision.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The API registers a built-in liveness check and binds by default to loopback port 8082. Existing application code, launchers, and CI are unaffected. |
+| Test review | The headed CLI health assertions verified status and body for both hosts. The C01 shell run checked the existing native suites. A C# test project belongs to C03. |
+| Coverage review | Build, startup, C# liveness, and Java coexistence have direct evidence. Native baseline counts are recorded under C01. No measured coverage is claimed. |
+| Documentation review | Checked local link targets and startup commands. Updated chunk status to match C02 delivery. Runtime contract details remain identified as source-level evidence. |
+| Test modernization | The scaffold targets .NET 10 LTS and pins the installed 10.0.404 SDK feature band with patch roll-forward. No third-party package selection is introduced in C02. [Microsoft support policy](https://dotnet.microsoft.com/en-us/platform/support/policy) |
+| Security review | The only endpoint is liveness on loopback by default. No credentials or external package references are added. SDK and installed runtime servicing require review before deployment; no advisory scan or production-readiness claim is made. |
+
+Reused C01 native baseline and C02 build and headed coexistence results because the relevant implementation is unchanged. Application behavior beyond the scaffold remains assigned to later chunks. Local editor configuration and generated artifacts are ignored by existing rules.
+
+## C03 C# foundation services · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`. C04 is next.
+
+Added typed `ApiOptions` with startup validation for the document title, JSON console logging, centralized Problem Details handling, Development-only OpenAPI, and an xUnit v3 test project using `WebApplicationFactory`. Added User Secrets support and central version pins for the introduced packages.
+
+The authorized native .NET run passed all eight integration cases with no failures or skips and a clean compile. Cases cover liveness in Development and Production, the configured OpenAPI title, production documentation exclusion, sanitized exception responses, and missing, empty, or whitespace-only required settings. TRX evidence is local at `/private/tmp/todo-c03-results/c03.trx`.
+
+The initial latest `xunit.v3` package selected Microsoft Testing Platform and rejected the VSTest invocation. The delivered dependency pins xUnit 3.2.2 with the Visual Studio adapter and Microsoft.NET.Test.Sdk; restore, discovery, and execution passed together. The NuGet transitive advisory check reported no vulnerable packages from the configured nuget.org source on this run.
+
+C# default empty errors and unexpected exceptions now use Problem Details. Legacy feature endpoints have not been ported; their approved wire contracts will be reconciled in the relevant chunks. C03 validates settings used today. Database, JWT, and VAPID settings belong to their feature chunks. Java, React, existing launchers, and CI are unchanged. The C01 native baseline was reused for those unchanged paths. Coverage collection and hosted CI execution were outside this check.
+
+## C03 commit review · December 9, 2026
+
+Reviewed the staged foundation changes, package pins, eight integration cases, README, and migration status updates against `c778711`.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No blocking defects identified in options binding, startup validation, middleware order, document generation, or test-host registration. The failure controller is added only by the test host. |
+| Test review | Each case owns its factory and HTTP client. Responses are disposed and asynchronous requests accept cancellation. Assertions check status, body, configuration, and exception redaction. |
+| Coverage review | The eight passing cases cover both liveness environments, document exposure and title override, production error sanitization, and three invalid required-setting inputs. Measured coverage, the maximum-title boundary, and automated JSON log assertions are unavailable. |
+| Documentation review | Startup and test commands, environment switch, configuration names, and C01–C18 status were checked against the implementation. |
+| Test modernization | Retain the proven xUnit 3.2.2 and VSTest combination for this checkpoint. The latest xUnit package requires a different runner configuration, so adopting it is a separate compatibility change. [xUnit runner guidance](https://xunit.net/docs/getting-started/v3/cmdline) |
+| Security review | Production OpenAPI exclusion and exception redaction have integration evidence. No secrets were added. Reused the C03 nuget.org transitive advisory result, which reported no vulnerable packages. No deployment security assessment was performed. |
+
+Reused the successful C03 native test run against the same implementation and package files. The TRX records eight executed and passed, with zero failures and skips. No suites were rerun for this commit review. Hosted CI and provider-specific database behavior remain outside C03.
+
+## C04 local relational persistence · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`. C05 is next.
+
+Added EF Core SQLite 10.0.16, scoped `TodoDbContext`, explicit local table and column mappings, and entities for users, todos, tags, and push subscriptions. The model preserves long user/subscription IDs, integer Todo/tag IDs, optional Java fields, string enum storage, local DateTime values, tag uniqueness, and join relationships. Todo ownership remains a username value.
+
+Added validated SQLite connection settings. Schema initialization requires both Development and `Database:InitializeSchema=true`; the default is false. Foreign keys are enabled in application-created connections. Local schema creation uses `EnsureCreated` on fresh development databases. Schema upgrades and actual SQL Server naming, types, collation, and constraints remain C14 work.
+
+The authorized native run passed 21 tests, comprising the eight C03 cases and thirteen C04 cases, with zero failures or skips. Evidence is local at `/private/tmp/todo-c04-results/c04.trx`. A clean build also passed with zero warnings and errors.
+
+| Review area | Evidence and limits |
+|---|---|
+| Correctness | Round trips verified values after clearing tracking, identities including a user ID above Int32, nullable fields, enum SQL storage, dates, join cleanup, and retained shared tags. |
+| Test quality | Each relational case owns its SQLite connection. Host cases use unique temporary file databases with pooling disabled and dispose the host before deleting the directory. |
+| Constraints | Duplicate tags, missing required title, orphan subscriptions, and deletion of a referenced user fail at the database boundary. |
+| Startup integration | Host cases verified schema creation only for explicit Development opt-in, no file creation otherwise, and persistence across scoped contexts. Invalid connection settings fail startup without echoing the tested secret marker. |
+| Compatibility | Java, React, scripts, and CI were unchanged. Physical SQL Server schema and provider behavior remain unverified. The existing C01 baseline applies to unchanged code. |
+
+The NuGet transitive advisory check reported no vulnerable packages for either project from nuget.org on this run. No actionable C04 review finding was identified in the inspected scope. No measured coverage or SQL Server execution is claimed.
+
+## C04 commit review · December 9, 2026
+
+Reviewed the staged SQLite provider, configuration, EF entities and mappings, startup initialization, thirteen new tests, ignore patterns, migration status, README, and review-logging instruction against `b390def`.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No blocking defect identified in scoped context registration, connection validation, foreign-key enforcement, enum conversion, relationship mapping, or initialization gating. SQL Server compatibility remains assigned to C14. |
+| Test review | Each test owns its database and disposes resources. Assertions read persisted state after clearing tracking or creating a new scope. Constraint cases require database exceptions. Test discovery and execution succeeded with the pinned runner. |
+| Coverage review | The existing TRX records all 21 cases passing. Normal persistence, nulls, identities, constraints, and initialization boundaries have scenario evidence. Measured line and branch coverage, file reopening after process restart, and SQL Server checks remain unavailable. |
+| Documentation review | Checked setting names, explicit initialization command, working-directory behavior, and ignores. Clarified that EnsureCreated databases are disposable and need a deliberate transition before EF migrations. |
+| Test modernization | Retain real SQLite relational tests for local behavior and separate SQL Server acceptance. The owned open connection follows Microsoft's in-memory testing guidance. [SQLite testing](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory) · [Schema initialization limits](https://learn.microsoft.com/en-us/ef/core/managing-schemas/ensure-created) |
+| Security review | The configured application connection enforces foreign keys. Validation messages omit tested connection values. Initialization is explicitly gated and local database files are ignored. Reused the C04 transitive NuGet scan, which reported no vulnerable packages from nuget.org. |
+
+No actionable finding was identified in this staged scope. Reused the C04 build, 21-test run, and advisory evidence because the implementation, package pins, and tests match. The commit also includes the requested AGENTS.md instruction to log actionable findings. No application source changed during commit review.
+
+## C04 runtime scope adjustment · December 9, 2026
+
+The user selected SQLite in-memory only and removed SQL Server migration from scope. The host now creates its schema at startup. Each host has a unique memory database held by an anchor connection; request scopes own separate connections. All data disappears when the host stops. Database connection configuration and file initialization were removed.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Connection lifetime and scoped context ownership were checked. Added a regression case for separate scoped connections. |
+| Test review | Lifecycle cases verify cross-scope persistence, independent hosts, new-host reset, and connection ownership. Existing relational and foundation cases remain active. |
+| Coverage review | Lifecycle and relational assertions execute on SQLite. No measured coverage is claimed. |
+| Documentation review | Updated README and the plan for memory-only storage and removed the SQL Server release gate. C14 now verifies final-feature memory lifecycle. |
+| Test modernization | Use real relational SQLite memory tests and an anchor connection as documented by Microsoft. [SQLite test lifecycle](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory) |
+| Security review | Databases are isolated per host and foreign keys remain enabled. No stored credentials or third-party packages were added in this adjustment. |
+
+The previous C04 file-database results describe the earlier implementation. The replacement suite has 19 passing cases, zero failures or skips, recorded in `/private/tmp/todo-inmemory-results/inmemory.trx`.
+
+## C05 authentication compatibility · December 9, 2026
+
+**Status** — Complete. C06 is next. Java and C# remain available; default switching and Java retirement are deferred by user.
+
+Added BCrypt.Net-Next 4.2.0 password verification and bounded hashing, and System.IdentityModel.Tokens.Jwt 8.25.0 HS512 issuance and validation. Synthetic fixtures generated with existing Java dependencies verify BCrypt prefixes, Unicode, 72-byte passwords, and the Base64 signing-key convention. Java JJWT independently accepted a token issued by the C# service. No Java application changes were made.
+
+The complete native suite passed 24 cases, zero failures or skips. TRX evidence is at `/private/tmp/todo-c05-results/c05.trx`. See the [test migration matrix](architecture/csharp-test-migration.md) for Java-layer provenance and remaining suites.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Verified key decoding, HS512 allowlist, raw claim names, expiry enforcement, wrong-key rejection, and malformed-token handling. Account reload and authorization remain C06/C07. |
+| Test review | Synthetic fixtures are public and isolated from runtime configuration. Both token directions were exercised. Java token tests have scenario equivalents. |
+| Coverage review | The five new cases exercise compatibility, invalid passwords, malformed hashes, key sizes, wrong signatures, and expiry. No measured coverage is claimed. |
+| Documentation review | Updated memory-only scope, coexistence decisions, per-layer test migration, and C05 status. |
+| Test modernization | Retain xUnit integration checks and synthetic cross-language fixtures alongside Java tests. Current package documentation supports the selected .NET-compatible libraries. [BCrypt package](https://www.nuget.org/packages/BCrypt.Net-Next) · [JWT package](https://www.nuget.org/packages/System.IdentityModel.Tokens.Jwt) |
+| Security review | New password hashing rejects values over BCrypt's 72-byte input boundary; signing requires at least 64 decoded bytes and tokens require HS512 and expiry. Public fixture keys are test-only. Runtime secrets and account checks are deferred to C06. |
+
+## C06 registration and login · December 9, 2026
+
+**Status** — Complete. C07 is next.
+
+Added registration, BCrypt login, ephemeral per-host signing keys, database-backed bearer principals, local React CORS, and explicit Development-only admin provisioning. Registration uses a database uniqueness constraint to handle duplicate usernames consistently under retries. Java remains unchanged.
+
+The final native run passed 35 cases. Headed Playwright verified the existing React form logged into the C# host as the synthetic Development admin and displayed authenticated navigation. Requests for future Todo endpoints returned errors, as those APIs are assigned to C08. Both test hosts and the browser were stopped. TRX is local at /private/tmp/todo-c06-results/c06.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated AuthControllerTest registration and login scenarios. The mocked user-disappears-after-authentication branch has no separate C# equivalent because authentication reads the account once; unknown-account and wrong-password HTTP cases cover rejection. Approval and recovery cases remain C07/C11. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C07 administration and approvals · December 9, 2026
+
+**Status** — Complete. C08 is next.
+
+Added ADMIN-only user summaries, pending-user lists, ID-based approval, and username-based approval. Preserved the existing difference between repeat ID approval (200) and repeat username approval (409). Every authenticated request reloads current account role/status from the database.
+
+The native suite passed 42 tests, zero failures or skips. Seven new HTTP cases cover list authorization and redaction, both approval routes, missing targets, and demotion/inactivation after token issuance. Evidence is local at /private/tmp/todo-c07-results/c07.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated AdminControllerTest and the approval scenarios in AuthControllerTest, with additional real middleware and persistence assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C08 Todo CRUD and layer test migration · December 9, 2026
+
+**Status** — Complete. C09 is next.
+
+Added owner-scoped Todo create, list, find, update, and delete, explicit response DTOs, nullable request fields, local dates, priority conversion, and transaction-wrapped create/update. Initial tag association support is exercised more deeply in C09. Invalid priorities return 400 and roll back partial changes, an intentional correction to the unhandled Java enum error.
+
+The native suite passed 57 cases, zero failures or skips. Evidence is local at /private/tmp/todo-c08-results/c08.trx. Existing Java and React application source is unchanged. Browser cross-feature checks remain scheduled for C15.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated DTO serialization/nullable-field semantics, TodoService creation/indexing/tag normalization/deletion, and controller CRUD success, missing IDs, invalid titles, authentication, and ownership. Reorder scenarios remain C10. Java Lombok builder/equality implementation checks are replaced by C# request serialization and persisted-value assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C09 tags and association test migration · December 9, 2026
+
+**Status** — Complete. C10 is next.
+
+Added both public tag suggestion routes with trimmed case-insensitive search, sorted results, and a ten-result limit. Todo associations normalize, reuse, replace, preserve on omission, and clear tag links through the transactional service.
+
+The native suite passed 63 cases, zero failures or skips. Evidence is local at /private/tmp/todo-c09-results/c09.trx. Six new controller/integration cases verify route aliases, blank search, matching, limits, tag reuse, repeated updates, and join cleanup. Global public tag suggestions preserve the Java contract.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated TagControllerTest and TodoUpdateTagsIntegrationTest scenarios through real HTTP and relational persistence. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C10 atomic reorder and React history · December 9, 2026
+
+**Status** — Complete. C11 is next.
+
+Implemented atomic reorder with deterministic legacy ordering. A partial request permutes the supplied owned IDs within their existing slots and reindexes the complete owned list. Duplicate, unknown, or foreign IDs return 400 without mutation. Null/empty service requests preserve the current order. React now resets paging only on filter changes and clamps pages after count changes.
+
+The native suite passed 67 cases. All 27 Jest suites passed with 185 passing tests and one skip, including the new page-two drag regression. Headed Playwright verified real page-two drag, ordering after reload, and delete/undo/redo through the existing React app against C#. Both app processes and the test browser were stopped. Evidence is local at /private/tmp/todo-c10-results/c10.trx and /private/tmp/todo-c10-jest.jl6eNd/jest.log.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated the remaining TodoServiceTest and TodoControllerTest reorder scenarios with additional partial-request, ownership, atomic-rejection, repeat-request, and legacy-sort assertions. Existing frontend suites still pass. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C12 push subscriptions and transport compatibility · December 9, 2026
+
+**Status** — Complete. C13 is next.
+
+Added owned subscription lifecycle, safe summaries, a per-host VAPID identity/public-key endpoint, and the WebPush 1.0.13 transport. Subscription keys are validated as P-256/auth data, destinations are restricted to known HTTPS push providers, and redirects are disabled. Anonymous subscription calls preserve HTTP 401. The C# response intentionally excludes nested user credentials and encryption secrets.
+
+The final native suite passed 81 cases, zero failures or skips. Fourteen new cases migrate subscription controller/service paths and exercise real package encryption against a capturing HTTP handler with success, expiration, and retry statuses. NuGet reported no vulnerable direct or transitive packages from nuget.org. Live provider receipt remains the C13 verification gate; no live delivery is claimed. Evidence is local at /private/tmp/todo-c12-results/c12.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated subscription registration, duplicates, owned removal, remove-all, status/list, invalid payload, and anonymous scenarios. Transport cases replace mocked Java provider sends with the real C# encryption library and a deterministic HTTP boundary. Worker outcomes remain C13. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## C13 reminder implementation and pending verification · December 9, 2026
+
+**Status** — Verification pending. Implementation is ready; live receipt is blocked.
+
+Added a 30-second cancellable worker, scoped processing, bounded batches, a per-host scan gate, persisted attempt/backoff state, expired-subscription removal, and version-checked completion so an edit cannot be overwritten by an older delivery. Success means at least one current subscription accepted delivery. Three failed attempts lead to FAILED; missing accounts or subscriptions remain pending. Host restart clears memory state. Duplicate delivery remains possible at an external send boundary; payload tags allow browser replacement.
+
+The complete native suite passed 89 cases, zero failures or skips. New ReminderTests migrate the Java worker scenarios and add future reminders, bounded retries, competing scans, cancellation, expired endpoints, and edits during delivery. TRX is local at `/private/tmp/todo-c13-results/c13.trx`.
+
+A live headed Chrome check was attempted against the local C# and React hosts. The browser rejected PushManager.subscribe with `AbortError: Registration failed - permission denied` despite the test context granting notifications. Live receipt was not established. The test browser and both app processes were stopped.
+
+C11 remains blocked on the recovery-channel choice. C14's final-feature lifecycle check and C15/C16 release-level integration depend on the remaining feature gates. C17 default switching and C18 Java retirement are deferred by the user. Existing Java remains available.
+
+## C13 reminder processing and live delivery · December 9, 2026
+
+**Status** — Complete. C14 is next.
+
+Added cancellable polling, per-host scan coordination, bounded retry/backoff, expired-subscription removal, and revision-checked completion. A delivery is successful when at least one current subscription accepts it. Payload tags allow browser notification replacement. Host restart clears all memory state.
+
+All 89 native tests passed. A headed Chrome retry with background networking enabled created a real browser subscription, received a Todo Reminder notification, and showed the corresponding task as SENT. The test notification and subscription were removed and both application processes and browser were stopped. The initial browser profile rejected push registration; the revised test profile resolved that environment blocker.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated Java reminder due/success/missing-user scenarios and added future reminders, retry limits, expired subscriptions, concurrent scans, cancellation, and edit-during-delivery assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
+## Recovery deferral and C# Bash launcher · December 9, 2026
+
+The user deferred C11 because no email delivery option is available. C# recovery remains unimplemented. Final preview checks cover the active feature set. Java and C# continue to coexist, with default switching and retirement deferred.
+
+Added `sh-scripts/run_csharp_backend.sh`. It resolves its own repository root, runs within the pinned SDK directory, defaults ASPNETCORE_ENVIRONMENT to Development, checks dotnet availability, forwards app arguments, and replaces the shell with the dotnet process.
+
+Bash syntax validation passed. The launcher was started from /private/tmp and headed Playwright verified HTTP 200 with Healthy on port 8082. The browser and host were stopped. This is a C15 launcher checkpoint; C15's remaining test/CI work is pending.
+
+## Java-equivalent C# development fixtures · December 9, 2026
+
+Added explicit `DevelopmentData:Enabled` startup seeding for the same two public users as Java DefaultUserConfig, with matching credentials, ACTIVE status, and ADMIN/USER roles. Default startup remains unseeded. Production ignores the flag. Repeated seeding preserves existing user state.
+
+All 93 native tests passed, including four new opt-in/non-overwrite cases, with TRX evidence at `/private/tmp/todo-development-seed-results/development-seed.trx`. The user approved the restart. The running C# host was restarted with seeding enabled, and headed browser checks verified both seeded accounts. Restart cleared the previous in-memory data. No Java database copy or existing Todo import is claimed.
+
+## Headed C# Playwright run · December 9, 2026
+
+Frontend port 3000 targeted C# port 8082 with Java-equivalent development users. The unchanged test definitions ran from a temporary copy with only API targeting and browser-channel/report settings adjusted. The bundled Chromium failed to launch because its framework file was missing; the UI rerun used installed Google Chrome in headed mode, one worker, and no retries. Chrome was brought to the foreground when the user reported no visible browser.
+
+| Suite | Passed | Failed | Skipped |
+| --- | --- | --- | --- |
+| API | 14 | 6 | 0 |
+| UI across four viewport projects | 75 | 7 | 2 |
+
+API failures: three deferred password-recovery lifecycle checks (C11), two dependent authentication-fixture checks (R8), and the legacy database-health route (R17). UI failures: four deferred recovery checks, two missing-row creation checks (R18), and one tablet edit verification (R19). Registration/approval is explicitly skipped in the existing mobile/tablet tests. No test assertions were changed. These results supersede the initial UI browser-launch failures.
+
+Artifacts remain local under `/private/tmp/todo-playwright-csharp.dks9li`: API XML is `tests-e2e/test-results/results.xml`; the final UI XML is `tests-e2e/ui-retry-results/results.xml` and HTML report is `tests-e2e/ui-retry-report/index.html`. The final UI run took about 13 minutes. Its browser processes were confirmed closed after completion. The frontend and C# backend remain running. This execution did not complete C15 or produce measured code coverage.
+
+## Failed-test fixes and focused verification · December 9, 2026
+
+Fixed test fixture isolation in `api-auth-full.spec.ts`, creation save synchronization in `CreateTodoPage.ts`, and form-load/update synchronization in `UpdateTodoPage.ts`. Added C# `Features/Health/DatabaseHealthController.cs` and foundation coverage for anonymous success in Development/Production and sanitized database failure. Recovery tests and their expectations remain unchanged because C11 is deferred. No frontend or Todo API application change was needed for these failures.
+
+| Verification | Result | Evidence |
+| --- | --- | --- |
+| Full native .NET suite | 96 passed, zero skipped | `/private/tmp/todo-failed-test-fixes-native/failed-test-fixes-final.trx` |
+| Focused API checks | 8 passed | `/private/tmp/todo-failed-test-fixes/tests-e2e/api-fix-results/results.xml` |
+| Final database-query health implementation | Existing health case passed again after the endpoint changed to `SELECT 1` | `/private/tmp/todo-failed-test-fixes/tests-e2e/health-final-results/results.xml` |
+| CRUD across ui/mobile/tablet/desktop | 24 passed, no retries | UI project suites in `/private/tmp/todo-failed-test-fixes/tests-e2e/fix-results/results.xml` |
+
+All Playwright commands used headed Chrome. The first combined verification started its API checks before the temporary backend was ready; its XML/HTML therefore retain eight setup failures. Those API results are superseded by the separate eight-pass API run and final health check above. Its 24 UI results remain valid and passed. This is focused regression evidence, not a fresh complete-suite pass. The seven prior C11 recovery failures remain deferred. R8 remains partially open for other existing fixture problems.
+
+The temporary port-8083 backend and all test-owned browser processes were stopped. The user's frontend and port-8082 backend remain running; that existing backend still needs a restart to load the health endpoint, which will clear its in-memory database. No restart or data loss was performed on that host. Git whitespace validation passed with the repository's CRLF-aware setting. These fixes are uncommitted and do not complete C15's remaining CI/script work.
+
 ## Finding details
 
 <a id="r1"></a>
 ### R1. Password recovery allows account takeover
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — Both recovery handlers change passwords without verifying account ownership. One marks the account `ACTIVE`, bypassing approval. [AuthController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java#L105) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Evidence** — Both recovery handlers change passwords without verifying account ownership. One marks the account `ACTIVE`, bypassing approval. AuthController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java#L105` at `68646e4`) · SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`)
 - **Action** — Require a short-lived, single-use token delivered through a verified recovery channel. Preserve account status and update the README’s recovery description. [OWASP recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [README](../README.md#L26)
 - **Acceptance** — Invalid, expired and reused recovery tokens leave credentials and status intact. Successful recovery changes the password and preserves pending approval.
 
@@ -153,16 +475,16 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 ### R2. Admin routes expose privileged operations and password hashes
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — The filter chain protects the separate auth approval route and permits unmatched routes. The admin controller relies on method authorization without enabling it. User-list responses serialize the password field through the entity getter. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java#L13) · [User.java](../todo-backend/src/main/java/com/example/todobackend/model/User.java#L35)
+- **Evidence** — The filter chain protects the separate auth approval route and permits unmatched routes. The admin controller relies on method authorization without enabling it. User-list responses serialize the password field through the entity getter. SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`) · AdminController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java#L13` at `68646e4`) · User.java (archived `todo-backend/src/main/java/com/example/todobackend/model/User.java#L35` at `68646e4`)
 - **Action** — Enforce the admin role on all admin routes and return response DTOs containing only the fields the admin UI needs. [Spring Security method authorization](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html)
 - **Acceptance** — Anonymous and regular-user requests are denied. Admins can list and approve users, and responses omit password hashes.
-- **Implementation** — The HTTP filter chain requires an admin role on both admin route groups and denies those routes if JWT security is explicitly disabled. User-list responses use a password-free DTO. A backend integration case covers the role and response contracts. The acceptance criteria passed locally in headed Chrome. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java) · [TodoIntegrationTest.java](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java)
+- **Implementation** — The HTTP filter chain requires an admin role on both admin route groups and denies those routes if JWT security is explicitly disabled. User-list responses use a password-free DTO. A backend integration case covers the role and response contracts. The acceptance criteria passed locally in headed Chrome. SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`) · AdminController.java (archived `todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java` at `68646e4`) · TodoIntegrationTest.java (archived `todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java` at `68646e4`)
 
 <a id="r3"></a>
 ### R3. Startup reinstates a hard-coded admin password
 
 - **Priority and kind** — P1 security defect.
-- **Evidence** — The unscoped startup hook overwrites the seeded admin password on every restart. Base configuration also contains literal database, JWT and VAPID credential material. [DefaultUserConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/DefaultUserConfig.java#L21) · [application.properties](../todo-backend/src/main/resources/application.properties#L5)
+- **Evidence** — The unscoped startup hook overwrites the seeded admin password on every restart. Base configuration also contains literal database, JWT and VAPID credential material. DefaultUserConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/DefaultUserConfig.java#L21` at `68646e4`) · application.properties (archived `todo-backend/src/main/resources/application.properties#L5` at `68646e4`)
 - **Action** — Use an explicit local/test profile for demo users. Provision shared-environment admins separately, load secrets from environment-specific configuration, and rotate any deployed copies of committed credentials.
 - **Acceptance** — Starting or restarting outside the local/test profile neither creates demo users nor resets existing passwords. Shared environments use independently provisioned credentials.
 
@@ -170,16 +492,18 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 ### R4. The SQL Server setup disables JWT processing
 
 - **Priority and kind** — P2 implementation and setup defect.
-- **Evidence** — The README’s SQL Server path uses the base configuration, which disables the JWT filter. Login can issue a token, but authenticated todo requests lose the user’s identity. CI uses H2 with security enabled. [README](../README.md#L250) · [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [H2 properties](../todo-backend/src/main/resources/application-h2.properties#L20) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Evidence** — The README’s SQL Server path uses the base configuration, which disables the JWT filter. Login can issue a token, but authenticated todo requests lose the user’s identity. CI uses H2 with security enabled. [README](../README.md#L250) · Base properties (archived `todo-backend/src/main/resources/application.properties#L23` at `68646e4`) · H2 properties (archived `todo-backend/src/main/resources/application-h2.properties#L20` at `68646e4`) · SecurityConfig.java (archived `todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50` at `68646e4`)
 - **Action** — Default both database paths to authentication enabled and document any explicit local-only override.
 - **Acceptance** — Login followed by an authenticated todo create and list works against both database configurations.
-- **Implementation** — The base configuration enables JWT authentication, matching H2. The SQL Server setup instructions now state the default. Local JWT checks passed with H2 under both configuration paths. SQL Server verification is pending. [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [README](../README.md#L250)
+- **Implementation** — The base configuration enables JWT authentication, matching H2. The SQL Server setup instructions now state the default. Local JWT checks passed with H2 under both configuration paths. SQL Server verification is pending. Base properties (archived `todo-backend/src/main/resources/application.properties#L23` at `68646e4`) · [README](../README.md#L250)
 
 <a id="r5"></a>
 ### R5. Reordering resets pagination and can create tied positions
 
+C10 resolves the C# ordering contract and the shared React page reset. The Java backend retains its previous reorder semantics during coexistence, so the original backend item remains open for Java.
+
 - **Priority and kind** — P2 correctness defect.
-- **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · [TodoService.java](../todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99) · [TodoRepository.java](../todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16)
+- **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · TodoService.java (archived `todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99` at `68646e4`) · TodoRepository.java (archived `todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16` at `68646e4`)
 - **Action** — Preserve the active page on reorder, define and validate the request’s ordering contract, and add a stable tie-breaker for existing rows.
 - **Acceptance** — Dragging on page two keeps that page selected and the order persists after reload. Backend cases verify deterministic order for legacy null positions and well-defined handling of partial requests.
 
@@ -196,7 +520,7 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 ### R7. The documented drag-and-drop browser spec contains no tests
 
 - **Priority and kind** — P3 documentation defect and browser coverage gap.
-- **Evidence** — The README advertises a named headed scenario. The spec contains imports and a paging helper only. React tests exercise the request and rollback, and the backend integration test checks persistence for three todos. [README](../README.md#L330) · [Playwright spec](../tests-e2e/ui-tests/todo-drag-drop.spec.ts#L1) · [React tests](../todo-frontend/src/test/TodoList.dnd-filter.test.js#L96) · [Backend integration test](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java#L405)
+- **Evidence** — The README advertises a named headed scenario. The spec contains imports and a paging helper only. React tests exercise the request and rollback, and the backend integration test checks persistence for three todos. [README](../README.md#L330) · [Playwright spec](../tests-e2e/ui-tests/todo-drag-drop.spec.ts#L1) · [React tests](../todo-frontend/src/test/TodoList.dnd-filter.test.js#L96) · Backend integration test (archived `todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java#L405` at `68646e4`)
 - **Action** — Implement the documented browser scenario and confirm the README command selects it.
 - **Acceptance** — The scenario performs a real drag and confirms the resulting order after reload in headed mode.
 
@@ -205,6 +529,7 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 
 - **Priority and kind** — P2 test design defect.
 - **Evidence** — The approval test passes on an empty pending-user list. Separate password tests mutate a shared account and depend on earlier cases to establish state. [Admin API tests](../tests-e2e/api-tests/api-admin.spec.ts#L45) · [Authentication API tests](../tests-e2e/api-tests/api-auth-full.spec.ts#L40)
+- **C# follow-up** — Registration no longer mutates the imported fixture. Each approval/login test now registers its own unique user and performs its own admin setup. Both pass independently of the earlier registration case. The separate `api-admin.spec.ts` empty-list assertion and the legacy password lifecycle remain open.
 - **Action** — Give each test disposable data and put any dependent lifecycle steps in one test. Cover role denials, successful approval and verified recovery as part of [R1](#r1) and [R2](#r2).
 - **Acceptance** — Each test can run independently and retry with fresh data. The approval test fails if it cannot find or approve its fixture.
 
@@ -212,7 +537,7 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 ### R9. CI lacks current line and branch coverage reports
 
 - **Priority and kind** — P3 verification gap.
-- **Evidence** — CI runs Maven through `test`, while JaCoCo generates reports at `verify`. The checked-in Jest XML records three cases and two failures from a historical run. It is a test result, and no current line or branch coverage report was available. [CI workflow](../.github/workflows/reusable-test-template.yml#L26) · [JaCoCo configuration](../todo-backend/pom.xml#L211) · [Historical Jest result](https://github.com/ravs788/todo-solution/blob/6807be4/todo-frontend/test-results/junit.xml#L2)
+- **Evidence** — CI runs Maven through `test`, while JaCoCo generates reports at `verify`. The checked-in Jest XML records three cases and two failures from a historical run. It is a test result, and no current line or branch coverage report was available. [CI workflow](../.github/workflows/reusable-test-template.yml#L26) · JaCoCo configuration (archived `todo-backend/pom.xml#L211` at `68646e4`) · [Historical Jest result](https://github.com/ravs788/todo-solution/blob/6807be4/todo-frontend/test-results/junit.xml#L2)
 - **Action** — Publish separate JaCoCo and Jest coverage artifacts associated with the reviewed commit.
 - **Acceptance** — A fresh run publishes suite-scoped line and branch measures for both components.
 
@@ -243,7 +568,7 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 ### R12. Spring Boot 3.3 is outside open-source support
 
 - **Priority and kind** — P2 support gap.
-- **Evidence** — The application pins Spring Boot 3.3.0. Spring announced the end of open-source support for the 3.3 line with 3.3.13. [Backend POM](../todo-backend/pom.xml#L13) · [Spring Boot support announcement](https://spring.io/blog/2025/06/19/spring-boot-3-3-13-available-now/)
+- **Evidence** — The application pins Spring Boot 3.3.0. Spring announced the end of open-source support for the 3.3 line with 3.3.13. Backend POM (archived `todo-backend/pom.xml#L13` at `68646e4`) · [Spring Boot support announcement](https://spring.io/blog/2025/06/19/spring-boot-3-3-13-available-now/)
 - **Action** — Evaluate a supported Boot release in a separate branch. Verify springdoc and Allure compatibility alongside the database integrations. [Spring Boot migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
 - **Acceptance** — The backend builds, authenticated endpoints work against H2 and SQL Server, and OpenAPI and Allure reports still generate.
 
@@ -262,3 +587,272 @@ npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
 - **Evidence** — GitHub moved `ubuntu-latest` to Ubuntu 26.04. The job log shows Playwright 1.55.0 exiting during browser installation because the platform is unsupported. [GitHub runner releases](https://github.com/actions/runner-images/releases) · [Playwright lockfile](../tests-e2e/package-lock.json)
 - **Implementation** — Pin the shared GitHub Actions runner to Ubuntu 24.04, which Playwright 1.55.0 supports. [Reusable workflow](../.github/workflows/reusable-test-template.yml#L15) · [Playwright 1.55 browser registry](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/index.ts)
 - **Acceptance** — The GitHub Actions job selects Ubuntu 24.04, completes browser installation, and starts the selected Playwright suite.
+
+<a id="r15"></a>
+### R15. Shared SQLite connection across requests
+
+- **Priority and evidence** — P2. The initial in-memory adjustment handed one open SqliteConnection to every DbContext. Concurrent request scopes would share a connection whose instance operations are not thread-safe.
+- **Action** — Keep a host-specific named memory database alive with an anchor and give each scoped context its own connection.
+- **Status** — Closed in the scope adjustment. The regression case verifies separate connection instances and the same host-specific connection string.
+- **Acceptance** — Scopes share persisted rows through independent connections, hosts remain isolated, and a new host starts empty.
+
+<a id="r16"></a>
+### R16. Push responses serialize user credentials
+
+- **Priority and evidence** — P2. Java PushNotificationController returns PushSubscription entities. Their User relationship serializes a user whose public getters include password.
+- **Impact** — Authenticated subscription-list responses expose the account password hash and encryption key fields.
+- **Action** — Return an explicit safe summary and verify JSON redaction.
+- **Status** — Fixed for C# in C12 and covered by PushTests. Remains open for the unchanged Java backend during coexistence.
+- **Acceptance** — Both backends return subscription metadata without user credential material.
+
+
+<a id="r17"></a>
+### R17. C# lacks the legacy database-health route
+
+- **Priority and evidence** — P2. The existing `tests-e2e/api-tests/api-utility.spec.ts` requests `/api/db-health`. The C# run on December 9 returned 404. C# exposes `/health/live`, which does not satisfy this legacy contract.
+- **Impact** — The unchanged API suite and clients using the legacy route fail against C#.
+- **Action** — Added anonymous C# `/api/db-health` with a real `SELECT 1`, matching Java success text. Unavailable databases return sanitized HTTP 503. During verification, a failure-injection test exposed that the initial SQLite in-memory `CanConnectAsync` implementation could report success without a query; that implementation was replaced before commit. The failure-status difference from Java is recorded in the migration contracts.
+- **Status** — Closed locally on `feat/csharp-migration`, uncommitted. The existing Playwright health case and native success/failure tests pass.
+- **Acceptance** — The existing database-health scenario passes against C# with a truthful health response; Java remains usable during coexistence.
+
+<a id="r18"></a>
+### R18. Todo creation tests navigate before save completion
+
+- **Priority and evidence** — P2. `CreateTodoPage.createTodoFromModel()` finishes after the Create click, while `ui-tests/todo-crud-user.spec.ts` immediately navigates home in `addTodo()`. It does not wait for successful persistence. The headed C# run observed missing-row failures in desktop CRUD and mobile validation, while equivalent creation scenarios passed elsewhere.
+- **Impact** — Navigation can race the save request, so a missing row does not reliably identify an application defect. The cause of each observed failure still needs confirmation with request evidence.
+- **Action** — Wait for successful create response and completed navigation before leaving the form; retain persisted-row assertions and capture failed responses.
+- **Status** — Closed locally, uncommitted. Creation now waits for the POST response, verifies success and returned title, and waits for navigation. All 24 CRUD cases across the four viewport projects passed. The original individual failure causes were not captured.
+- **Acceptance** — Creation helpers wait for save completion, surface failed saves, and CRUD scenarios pass across the existing viewport projects without arbitrary delays.
+
+
+<a id="r19"></a>
+### R19. Tablet edit verification misses the updated Todo
+
+- **Priority and evidence** — P2. The headed `ui-tablet` CRUD case timed out in `UpdateTodoPage.ts:235`, waiting for `Call plumber [313007] (edited)` after returning to the list and filtering. Equivalent desktop/mobile CRUD scenarios passed.
+- **Impact** — The tablet edit lifecycle is not verified; the failure could involve persistence, synchronization, or list filtering.
+- **Action** — Reproduce with request/response evidence and inspect the saved record before changing application behavior or test expectations.
+- **Status** — Closed locally after the tablet regression passed with guarded form loading and saving, uncommitted. The helper waits for the original title to load, checks the PUT response and saved title, then verifies after reload. This removes identifiable synchronization gaps; the original transient failure cause remains unconfirmed.
+- **Acceptance** — The tablet scenario proves a successful update and displays the persisted edited row after reload.
+
+
+## Running C# backend updated after verification · December 9, 2026
+
+At the user's request, restarted the port-8082 C# backend with `DevelopmentData:Enabled=true`. This cleared the prior in-memory database and sessions and recreated the two development users. Headed Playwright CLI confirmed `/api/db-health` now returns HTTP 200 with `Database connection is successful!` on the running instance. The verification browser was closed; the frontend and updated backend remain running. The earlier note that the running host still needed a restart is now resolved.
+
+
+<a id="r20"></a>
+### R20. C# preview README describes implemented features as future work
+
+- **Priority and evidence** — P3. The C# section still described feature APIs, signing identities, and push configuration as future work after C06–C13 completed.
+- **Impact** — Readers could incorrectly conclude the preview only supports liveness.
+- **Action/status** — Corrected feature inventory, opt-in seed behavior, restart loss, and process-local target instructions in the C14 checkpoint. Closed locally.
+- **Acceptance** — The preview instructions match current Program, launch settings, controllers, and host lifetime behavior.
+
+## C14 final lifecycle and preview stabilization · December 9, 2026
+
+C14 is complete. This checkpoint includes the accumulated local development seeder and launcher, API/proxy fixes and test stabilization documented above, final database-health endpoint and contracts, and FinalLifecycleTests. Java source, saved frontend default, and dependency versions remain unchanged. Recovery stays deferred until email is available, as reaffirmed by the user.
+
+All 98 native tests pass (`/private/tmp/todo-c14-results/c14.trx`). The new lifecycle cases exercise final-feature reset, tag joins, reminder state, subscriptions, a memory-only SQLite main database, rejected stale/cross-host tokens, new VAPID identity, and independent surviving hosts. Reused unchanged headed evidence: 24 CRUD viewport passes, eight focused API passes, and restarted 8082 health success. No measured coverage percentage is available.
+
+| Required skill | Outcome for the staged C14 checkpoint |
+| --- | --- |
+| Code review | Reviewed scoped SQLite ownership, startup/seeding, health failure handling, environment proxy override, and test helpers. No additional correctness defect found; R17–R19 resolutions retained with original evidence limits. |
+| Test review | Fixtures are independent for the changed approval tests; creation/update wait for observable saves. FinalLifecycleTests verify behavior through HTTP and independent EF scopes. R8 remains open for unchanged legacy cases. |
+| Coverage review | Final lifecycle coverage now spans users, Todos/tags/joins, reminder state, subscriptions, JWT/VAPID lifetime, isolation, and health failure. No line/branch coverage claim. |
+| Documentation review | Fixed R20 and updated C14 status, recovery deferral, restart consequences, and health difference. Script commands and file paths inspected. |
+| Test modernization | Retain xUnit/EF SQLite and Playwright 1.55. Use state-based waits and independent fixtures. Online Microsoft SQLite lifetime and Playwright CI guidance checked; no dependency upgrade in this checkpoint. |
+| Security review | Public fixtures require explicit Development opt-in and preserve existing credentials. Health errors omit private SQL details. NuGet direct/transitive advisory query returned no reported vulnerabilities (`/private/tmp/todo-c14-advisories.json`); npm versions unchanged and not rescanned. Existing R1/R3/R16 Java risks remain tracked. |
+
+Primary references checked: [EF SQLite lifetime](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory), [Playwright CI](https://playwright.dev/docs/ci-intro), [GitHub .NET CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/net), and [OWASP recovery](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). These support the chosen lifetime/tests and retained recovery gate, not a claim of release readiness. Hosted CI and Windows execution remain unverified.
+
+
+<a id="r21"></a>
+### R21. Test launchers mask earlier failures
+
+- **Priority/evidence** — P2. Bash run_all_tests continued after failed backend tests and ended with a successful echo. The Windows backend launcher changed directory after Maven without capturing its result. Browser launchers defaulted to headless and reinstalled dependencies on every invocation.
+- **Impact** — Broken prerequisites or failed suites could appear successful, and browser execution violated the requested mode.
+- **Action/status** — Fail-fast shared Bash runner, captured Windows exits, correct H2 test profile, explicit Java/C# selection, headed browser entry points, and separate setup. Closed locally in C15; Windows runtime verification remains unavailable.
+- **Acceptance** — Failures propagate, Java remains the default, C# selection is explicit, and browser checks are headed. The first Java attempt stopped at missing Maven with exit 127; the corrected PATH completed successfully.
+
+## C15 selectable scripts and additive CI · December 9, 2026
+
+C15 implementation and local verification are complete. Staged scope: Bash/Windows launch and test scripts, bounded HTTP readiness, tests-e2e backend configuration/imports/report paths/recovery tags/npm scripts, independent admin approval fixture, additive `.github/workflows/csharp-preview.yml`, README, milestone/test migration docs, and this ledger. Java source and saved frontend default are unchanged.
+
+| Check | Evidence/result |
+| --- | --- |
+| Shared Java runner + Jest | `/private/tmp/todo-c15-java-jest.log`: 114 Java passes, one skip; 185 Jest passes, one skip across 27 suites |
+| Dedicated C# runner | 98 passes; `todo-backend-dotnet/test-results/dotnet.trx` |
+| Headed C# preview via selector | 37 passes: 17 API and 20 UI; `tests-e2e/test-results/csharp/results.xml`. C11 cases explicitly excluded using the documented active-only switch |
+| Java discovery | All 20 API cases still discovered using the unchanged default backend |
+| Installation/configuration | Both npm lockfile `ci --dry-run --ignore-scripts` checks passed in isolated directories; no actual clean install claimed. Bash and readiness JavaScript syntax passed; workflow YAML parsed locally |
+
+| Required skill | Outcome on staged C15 scope |
+| --- | --- |
+| Code review | Checked argument/default handling, environment precedence, report isolation, failure propagation, and CI process ownership. R21 fixed; no additional issue found. |
+| Test review | Changed admin approval creates and approves its own fixture and verifies login. Recovery tags preserve original assertions/full-suite behavior; active-only is explicit. Other legacy R8 recovery coupling remains deferred. |
+| Coverage review | Both native suites and Jest exercised; complete API plus primary UI active C# project passed. Reused earlier viewport checks. No coverage percentage, hosted-CI, or Windows execution claim. |
+| Documentation review | Commands, prerequisites, output paths, Windows execution limits, recovery exclusion, and unchanged Java default are documented. |
+| Test modernization | Retain pinned Playwright/xUnit, use CI `npm ci`, isolated reports and state waits; official Playwright and GitHub setup-dotnet guidance from C14 applies. New job uses Node 24 and supported Ubuntu 24.04; existing Java workflow modernization findings remain open. |
+| Security review | Workflow has read-only contents permission, bounded execution, owned-process cleanup and seven-day report retention. Fixtures are public local credentials. Package versions unchanged; reused C14 NuGet advisory result. Hosted policy enforcement and fresh npm advisory scanning not claimed. |
+
+The test-owned Chrome processes closed after execution. The user's frontend and C# host remain running. Hosted CI cannot be verified until this branch is pushed and the workflow executes; this remains a cutover gate. Windows scripts are statically reviewed only. C11 remains deferred until email, and C17/C18 are not released.
+
+
+<a id="r22"></a>
+### R22. Java standby cannot opt out of reminder processing
+
+- **Priority/evidence** — P2. PushNotificationScheduler was always a component with a 30-second scheduled method and no opt-out, preventing a configured inactive standby during coexistence rehearsal.
+- **Impact** — Starting a fallback could also start its reminder processing unintentionally.
+- **Action/status** — Added startup `app.reminders.enabled` condition, default enabled for compatibility. `APP_REMINDERS_ENABLED=false` disables the scheduled bean. Default and explicit-off context tests pass. Closed locally in C16.
+- **Acceptance** — Default behavior remains enabled and the standby host has no reminder scheduler bean. Changing this startup flag on an existing memory host still requires restart/data-loss planning; no runtime pause endpoint was added.
+
+<a id="r23"></a>
+### R23. Rehearsal locator misses the accessible title prefix
+
+- **Priority/evidence** — P3. The new C16 Java-start case saved its witness, but exact text matching missed the title cell because the accessible text includes `Todo:`. Error-context confirmed the persisted row.
+- **Action/status** — Use the exact accessible table-cell name. Reran Java-start with a fresh fixture, then completed C# and rollback phases. Closed locally.
+- **Acceptance** — All three phases verify the intended row through the observed accessible table contract without weakening data-isolation assertions.
+
+## C16 coexistence rehearsal and release-gate review · December 9, 2026
+
+Staged scope: Java scheduler opt-out and ReminderOptOutTest, opt-in Playwright rehearsal config/spec, README, migration plan/test matrix, and this ledger. C16 local preview rehearsal is complete. C11 remains deferred after the user considered Gmail and then explicitly postponed email recovery. No SMTP implementation or secret was added and no recovery mail was sent.
+
+| Phase/check | Result and evidence |
+| --- | --- |
+| Java native suite after opt-out | 116 passed, one skipped (`/private/tmp/todo-c16-java-tests.log`, 117 total). Default and disabled scheduler-bean cases pass |
+| Java-start, frontend/API on 8081 | Passed, fresh witness persisted after reload (`/private/tmp/todo-c16-java-start-final.log`) |
+| C# switch, frontend/API on 8082 | Passed, Java witness absent, independent C# witness saved/reloaded (`/private/tmp/todo-c16-csharp.log`) |
+| Java rollback, Java host kept alive | Passed, original Java witness present and C# witness absent. Direct C# check confirmed its witness still existed; removed only that owned C# fixture (`/private/tmp/todo-c16-java-rollback.log`) |
+
+Per-phase XML is under `tests-e2e/test-results/rehearsal/`. The initial new-locator failure is retained in its original local log and superseded by the successful fresh-fixture run. A restoration smoke attempt used an over-anchored grep and selected no tests; it was corrected, not counted as a pass. C15's 37-pass execution remains in `/private/tmp/todo-c15-playwright.log`; its mutable backend-scoped XML path was superseded by that later discovery attempt.
+
+The Java standby used reminder opt-out. The existing C# processor stayed selected; no new external push was sent. Reused C13 transport/worker tests and headed receipt apply unchanged, and C14's 98 passing native cases cover C# memory loss and host/key isolation. No shared deployment, data import, production scheduler pause, or hosted-CI execution is claimed.
+
+| Required skill | Outcome on staged C16 scope |
+| --- | --- |
+| Code review | Conditional scheduler registration preserves missing-setting behavior. No new runtime/admin endpoint. Rehearsal preserves separate stores and never restarts the user's C# host. |
+| Test review | Two context cases establish default/on versus off. Three headed phases use fresh login, direct-request target checks, relative proxy checks, reload persistence, isolation and rollback. Fixed R23 and removed only an identified owned C# witness. |
+| Coverage review | Runtime Java fallback and separate-store behavior covered; native toggle cases passed. Reused prior C# lifecycle/reminder evidence; production restart, SMTP and hosted CI remain unverified. No measured line/branch claim. |
+| Documentation review | Added concrete memory-only rehearsal steps, standby flags, data-loss consequences, evidence paths, and C11/C17/C18 release gates. Removed the obsolete expectation of copying the C# memory database. |
+| Test modernization | Retain existing tools. Confirmed Spring Boot 3.3 ConditionalOnProperty semantics and Playwright configuration against official docs; no package/runtime upgrade. |
+| Security review | Toggle is operator startup configuration; defaults remain compatible. Rehearsal uses public local fixtures and only local services. No mail credentials, production data or SMTP traffic. Existing Java R1/R3/R12/R16 remain tracked. |
+
+Official references: [Spring Boot 3.3 conditional properties](https://docs.spring.io/spring-boot/3.3/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html) and [Playwright test configuration](https://playwright.dev/docs/test-configuration). Cutover/default switching and Java retirement remain blocked on recovery, hosted acceptance, and closure of the rollback window.
+
+C16 cleanup is complete: the disposable Java host and all owned test browsers are closed. Frontend port 3000 is restored to C# port 8082; a corrected headed login smoke passed (`/private/tmp/todo-c16-restored-smoke.log`). The existing C# host was not restarted and its other data was preserved. C14 is committed as `c0248a4`; C15 as `9da9aa4`. No commits were pushed.
+
+
+## C17 local default cutover · December 9, 2026
+
+The user explicitly requested C17/C18 after reaffirming C11 deferral. Scope is local development/repository retirement, not a claim of shared release acceptance. C# remains on 8082. Staged scope includes generic and explicit Java launch/test scripts, frontend API/proxy defaults, root E2E dispatch, Playwright target/recovery annotations, disabled Login and unavailable recovery routes, the existing CI reusable template, README, plan and this ledger. Java remains in this C17 snapshot for C18 to remove separately.
+
+The default all-tests shell command passed 98 .NET tests and 185 Jest tests (one Jest skip), logged at `/private/tmp/todo-c17-native-jest.log`. The generic backend launcher started an isolated C# host on 8083 and the existing headed health scenario passed (`/private/tmp/todo-c17-launcher-health.log`). The user's frontend was restarted without an API override, using saved C# settings; the user's C# 8082 host/data was not restarted. Primary headed API/UI acceptance is being collected in `/private/tmp/todo-c17-playwright.log`; its final totals are recorded below before commit.
+
+| Required skill | Outcome on staged C17 scope |
+| --- | --- |
+| Code review | Traced default command dispatch and preserved explicit Java fallback; frontend direct and proxy URLs agree; new recovery routes cannot submit unsupported resets. Generic launcher argument forwarding was exercised on 8083. |
+| Test review | Existing unsafe recovery expectations are explicitly marked deferred for C#. Login acceptance now verifies disabled recovery and direct unavailable route. Existing active API/UI assertions remain unchanged. |
+| Coverage review | Native/Jest and primary headed acceptance cover default selection and recovery boundary. Reuse C14/C16 lifetime/rollback and C13 reminder evidence. No measured line/branch or shared-release claim. |
+| Documentation review | Updated current-default banner, local-only completion criteria, retained 8082 port, recovery deferral and Git rollback revision. C18 will replace historical primary setup guidance. |
+| Test modernization | Reused official GitHub setup-dotnet and Playwright headed/Xvfb guidance checked online on December 9. Retain installed tool versions and explicit skips; PR/merge template now invokes C# jobs with quoted tag filtering. |
+| Security review | No new credential/dependency. Recovery entry points are disabled, not replaced with insecure username resets. CI permissions remain read-only. Reused unchanged NuGet advisory evidence; Java risks remain only until C18. |
+
+Official references: [GitHub .NET CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/net) and [Playwright CI](https://playwright.dev/docs/ci). Hosted CI, Windows runtime and shared target deployment remain unverified. The user's repeated C17/C18 request authorizes local retirement; it does not establish those external checks.
+
+
+<a id="r24"></a>
+### R24. Root E2E command drops forwarded arguments
+
+- **Priority/evidence** — P2. The first root npm dispatch used nested `npm run` without a `--` separator. A discovery request was consumed as npm options and unintentionally started all cases, exposing the broken bundled Chromium cache again.
+- **Impact** — Requested filters/discovery can become an unintended full run.
+- **Action/status** — Added the nested argument separator. Stopped only the unintended runner. Corrected root discovery reports 20 API cases without executing them. Closed locally before C17 commit.
+- **Acceptance** — Root CLI arguments reach Playwright, including `--list`, project and reporter selection.
+
+C17 final primary acceptance passed **37 cases with four C11 deferrals** (`/private/tmp/todo-c17-playwright.log`). The separately started default-launcher health check passed, and its temporary 8083 host was stopped. The unintended root-dispatch run is excluded from acceptance evidence. Both root dispatch and default runner syntax were rechecked after R24. Local default cutover is complete; shared/hosted acceptance is not claimed. The frontend remains on saved C# defaults and the existing C# host/data remain running.
+
+
+## C18 Java retirement and final local acceptance · December 9, 2026
+
+The user explicitly requested C17/C18 completion while keeping email recovery deferred. C18 retires active Java source/tests, Maven, Java/SQL Server launchers, its Java Azure template, coexistence rehearsal code and duplicate preview CI. The current .NET solution, frontend, C# fixture provenance, existing PR/merge entry points, and their C# job remain. Local IDE recommendations/settings (ignored by Git) were updated to C# Dev Kit and the .NET solution. Source rollback is the local `archive/java-backend` tag at `68646e4`; source/tag commits have not been pushed. Existing Java logs/build/test reports were preserved at `/private/tmp/todo-java-retired-artifacts-20261209`. No shared system or database was changed.
+
+Java-specific findings R1/R3/R4/R5/R12/R16 are closed for the active repository because that implementation/configuration was removed; this does not claim credential rotation, fixes to archived code, or changes to an external deployment. R6 is closed by replacing the old workflow with the fail-fast C# runner and a single quoted tag branch. R8 active approval fixtures are independent and its legacy password lifecycle is explicitly deferred. R11's Node 20 job is replaced by Node 24. R10 is implemented with npm ci but awaits a real fresh hosted run; R14 still awaits hosted browser-install verification. R7/R9/R13 remain separate open improvements.
+
+Native final verification passed **100 .NET tests**, including two RecoveryBoundaryTests proving the retired recovery endpoints return 404 and leave hashes/approval/roles unchanged. Jest passed **185 cases with one skip** across 27 suites. Logs: `/private/tmp/todo-c18-final-native.log` and `/private/tmp/todo-c18-native-jest.log`. The complete headed API/four-viewport run is being collected in `/private/tmp/todo-c18-playwright.log`; final totals and cleanup are recorded below before commit.
+
+| Required skill | Outcome for staged C18 scope |
+| --- | --- |
+| Code review | Checked deletion callers, C#-only argument validation, default script dispatch, API/proxy consistency, retained CI entry points, archived Git restoration and preservation of ignored artifacts. No active Java/Maven/8081 references remain in launch/test/CI configuration. |
+| Test review | Retained the mapped C# unit/HTTP/lifetime and UI suites. Removed only Java-dependent coexistence tests with provenance preserved. C11 fixme annotations remain explicit; new negative HTTP checks prove recovery cannot bypass approval. |
+| Coverage review | Full native suite and Jest pass; final four-viewport/API execution is recorded separately. C14/C16/C13 evidence is reused only for unchanged lifetime/reminder behavior. R7 browser drag automation and R9 measured coverage remain open. No invented coverage percentage. |
+| Documentation review | Replaced active README with .NET startup/test/limits/rollback instructions, labeled Java/Azure proposals historical, and converted retired source links to archived Git paths. Recovery/shared-release limits and loss of memory data are explicit. Local IDE changes are not represented as tracked repository configuration. |
+| Test modernization | Retain pinned .NET/xUnit/Playwright and reproducible CI setup. Added a bounded Playwright global timeout below CI job timeout. Retiring Maven/Node20 jobs removes their active support gaps; hosted execution remains unverified. Official .NET/Playwright guidance was checked in C17. |
+| Security review | No SMTP code or secret added; unsafe Java recovery and hash-serializing controllers are removed from active source, while C# DTO and boundary tests remain. No new dependencies; reused unchanged NuGet advisory evidence. Historical Git material is not claimed sanitized or remotely rotated. CI retains read-only permission and bounded artifacts. |
+
+This completes local repository cutover/retirement, not hosted CI, Windows execution or a shared/production release. C11 remains the only deferred migration implementation milestone.
+
+
+<a id="r25"></a>
+### R25. Local Playwright worker stalls between viewport projects
+
+- **Priority/evidence** — P2 infrastructure reliability. C18's headed 104-case matrix completed API/ui/mobile/tablet (75 passes) then stalled before desktop. The Node worker remained alive without a corresponding owned Chrome process. Local stack: Node 26.13.1, installed Chrome 158, Playwright 1.55.0. No assertion failure was recorded; root cause is unconfirmed.
+- **Impact** — A combined local viewport command may fail to finish and must not be reported green based solely on its completed cases.
+- **Action/status** — Open. Interrupted only the owned supervisor, which exited 130 and finalized results. Preserved XML at `/private/tmp/todo-c18-partial-results.xml`; resumed only desktop in a fresh headed runner. Investigate teardown/reproducibility on the pinned CI stack before extending multi-viewport CI gating. No speculative dependency upgrade or retry was used.
+- **Acceptance** — The full multi-project command terminates cleanly with accurate results on its supported/pinned environment. A resumed pass does not close this finding.
+
+
+C18 final browser verification completed as **95 passed, zero assertion failures, nine skipped/deferred** across 104 unique cases. Seven skips are C11 recovery cases; two are the existing mobile/tablet registration exclusions. This is resumed evidence: the original supervisor was interrupted (exit 130) after 75 passes because of R25, then the fresh desktop run passed 20 cases with one C11 skip. Original and resumed logs are `/private/tmp/todo-c18-playwright.log` and `/private/tmp/todo-c18-desktop.log`. The original XML is `/private/tmp/todo-c18-partial-results.xml`; latest desktop XML is `tests-e2e/test-results/csharp/results.xml`. The explicitly labeled non-overlapping aggregation is `/private/tmp/todo-c18-combined-results.xml` (also in ignored `tests-e2e/test-results/csharp/combined-results.xml`), with desktop suites replaced rather than added twice. No clean single-command matrix pass is claimed, and R25 remains open.
+
+All test-owned browser processes and temporary verification hosts are closed. The task-owned frontend (saved C# defaults) and original C# host remain running, with its in-memory data preserved. Archive objects were verified present in Git; C17-only explicit Java wrappers also remain in commit `7fc7193`. Active README/migration-contract/test-map links were checked locally, all active workflow YAML parsed, and Bash/JavaScript syntax plus CRLF-aware diff checks passed. No hosted CI, Windows test run, production deployment, push, or email delivery occurred. The exact staged C18 scope includes the removals and replacements described above plus RecoveryBoundaryTests and the review/status record.
+
+
+<a id="r26"></a>
+### R26. Active code retains retired-backend terminology
+
+- **Priority/evidence** — P3. After C18, runner diagnostics still mentioned Java and its archive tag; authentication test names and fixture filename used Java terminology, and the development seeder comment named DefaultUserConfig.
+- **Action/status** — Removed those references from active source and scripts. Renamed the fixture to `auth-compatibility.json` and updated the test project/callers; SHA-256 equality confirmed its contents were unchanged. BCrypt/HS512 test names are language-neutral. Provenance and restoration information remain in documentation only. Closed locally, uncommitted.
+- **Acceptance** — No retired-backend references in tracked or untracked active non-documentation files, while authentication checks and fixture copying still work.
+
+## Post-retirement reference cleanup · December 9, 2026
+
+At the user's request, removed remaining retired-solution references from active scripts, backend configuration diagnostics, the development seed comment, test method names, and fixture paths. Kept the compatibility assertions and unchanged fixture values. The migration test document now identifies the neutral fixture path and records its historical provenance. Git history and documentation remain intact.
+
+Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-reference-cleanup-native.log`); Playwright configuration discovered all 20 API cases through the headed CLI entry point without executing browser tests; Bash syntax and CRLF-aware diff checks passed. A scan of tracked and untracked active non-documentation files found zero Java/Maven/Spring/JJWT/Lombok/retired-backend-path references. JavaScript dependency names are unrelated and unchanged. No dependency, application behavior or running host was changed. These cleanup changes have not been committed.
+
+
+<a id="r27"></a>
+### R27. Use descriptive names for created test data
+
+- **Priority and status** — P3 maintainability improvement. Open; explicitly requested for later implementation on December 9, 2026.
+- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend-dotnet/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
+- **Impact** — Created records and failure reports do not clearly identify an account's role, state, or scenario. This makes test intent and troubleshooting harder to understand.
+- **Action** — Define readable, role/scenario-based names for seeded and dynamically created users and Todo data, for example `active-task-owner`, `pending-approval-applicant`, and `weekly-planning-task`. Keep uniqueness suffixes where isolation requires them. Centralize shared names and update seeders, fixtures, page/spec references, and setup documentation together.
+- **Acceptance** — Names explain their purpose without requiring fixture lookup; dynamic records remain unique and independently identifiable; no stale generic-name references remain in active test setup; affected native/Jest/headed Playwright scenarios pass.
+- **Implementation boundary** — Tracking only in this change. Existing credentials, seed data, and test behavior are unchanged; do not silently rename existing accounts.
+
+
+<a id="r28"></a>
+### R28. Add focused project documentation and component READMEs
+
+- **Priority and status** — P3 documentation improvement. Open; requested for later on December 9, 2026. Review comment only; implementation explicitly deferred by the user.
+- **Reference** — Use the organization and navigation of `/Users/ravishankar/Documents/Learning/test-aut-fmw/complete-test-automation-fmw/docs` as inspiration. Its documentation index and guide headings were inspected read-only. Select topics relevant to this application rather than copying its complete document set or framework-specific content.
+- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend-dotnet`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
+- **Proposed action** — Add a focused documentation index and relevant guides covering getting started/troubleshooting, current application architecture and request/data/reminder flows, configuration/test/report reference, contribution workflow, and applicable security/data-lifetime guidance. Combine short topics where useful; only add separate diagrams or other guides when they help explain this application. Do not add unrelated plugin, mobile, sample-target or vendor-adapter documentation merely because the reference project has it.
+- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend-dotnet/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
+- **Acceptance** — Root README, documentation index and component READMEs provide clear navigation; commands and settings match the current C#/React implementation; ephemeral database/session/push identity behavior and deferred recovery are explicit; historical migration/backward-compatibility information is clearly separated from current setup. Relevant commands and links are verified, and unavailable platform/hosted checks are labeled accurately.
+- **Implementation boundary** — Do not create the proposed guides or READMEs in this change. This entry only records the future work.
+
+
+## Commit review: reference cleanup and deferred review items · December 9, 2026
+
+Reviewed the exact staged follow-up to `9c4e8ca` on `feat/csharp-migration`: script diagnostics (including Windows), backend-config diagnostic, development-seed comment, authentication fixture/method rename and project copy path, fixture provenance, R26 resolution and requested future items R27/R28. README/plan restoration examples now use the retained commit SHA, because the user requested pushing only the migration branch; the archive tag remains local. R27/R28 remain tracking-only, with no test-data rename or new guides implemented.
+
+| Required skill | Outcome |
+| --- | --- |
+| Code review | Checked all changed callers and fixture copy path. Byte-for-byte equality with the committed fixture confirmed. Only naming/comment/error-text changes; no new runtime behavior or correctness issue identified. |
+| Test review | Reused five passing AuthCompatibilityTests against this same source/fixture and 20-case API discovery; renamed methods retain all assertions. No browser execution or broader suite rerun claimed for this cleanup. |
+| Coverage review | Focused checks cover renamed fixture loading and all existing compatibility assertions. No behavioral change needing new tests; no measured coverage collected. Existing coverage follow-ups remain open. |
+| Documentation review | Verified fixture path, archive SHA availability, R27/R28 scope and reference-project existence. Rollback instructions work without publishing the local archive tag. Windows execution is explicitly unverified. |
+| Test modernization | Retain installed runners and neutral scenario naming. Checked current official MSBuild item/copy metadata and Playwright CLI discovery guidance online on December 9. No dependency/runtime upgrade proposed. |
+| Security review | Test fixture bytes and public fixture provenance unchanged; production does not load it. No credentials or dependency versions added. No additional security issue identified in this narrow diff; no fresh advisory scan or certification claim. |
+
+References: [MSBuild project items](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items?view=vs-2022), [Playwright CLI](https://playwright.dev/docs/test-cli). Bash syntax, CRLF-aware diff checks, fixture equality and the active-reference scan passed. R25 (local runner stall), C11 recovery, existing CI verification gaps, and planned R27/R28 remain open/deferred. Push scope is only `refs/heads/feat/csharp-migration`; no main or archive-tag update is included.

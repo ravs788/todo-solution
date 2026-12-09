@@ -107,7 +107,7 @@ const Login = ({ message, onLogin, switchToRegister, switchToForgot, onRender })
           <button type="button" onClick={switchToRegister} className="text-link-button">
             Need an account? <span className="text-underline">Register</span> here
           </button>
-          <button type="button" onClick={switchToForgot} className="text-link-button">
+          <button type="button" disabled title="Password recovery is currently unavailable" className="text-link-button">
             Forgot password?
           </button>
         </div>

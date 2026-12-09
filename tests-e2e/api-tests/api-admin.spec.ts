@@ -1,6 +1,7 @@
+import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import adminData from '../api-test-data/api-admin.json';
-import config from '../config.json';
+import { apiConfig as config } from '../backend-config';
 
 for (const admin of adminData) {
   test.describe(`Admin API tests for ${admin.username}`, () => {
@@ -43,28 +44,22 @@ for (const admin of adminData) {
     });
 
     test('should approve user by id', { tag: '@regression' }, async ({ request }) => {
-      // First get pending users to find a user ID to approve
-      const pendingResponse = await request.get(`${config.apiBaseUrl}/admin/pending-users`, {
-        headers: {
-          'Authorization': `Bearer ${authToken}`
-        }
+      const username = `admin-approval-${randomUUID()}`;
+      const registered = await request.post(`${config.apiBaseUrl}/auth/register`, {
+        data: { username, password: 'Synthetic-password-123' }
       });
+      expect(registered.status()).toBe(201);
+      const headers = { Authorization: `Bearer ${authToken}` };
+      const pendingResponse = await request.get(`${config.apiBaseUrl}/admin/pending-users`, { headers });
       expect(pendingResponse.ok()).toBeTruthy();
-      const pendingUsers = await pendingResponse.json();
-
-      if (pendingUsers.length > 0) {
-        const userToApprove = pendingUsers[0];
-        const approveResponse = await request.post(`${config.apiBaseUrl}/admin/approve-user/${userToApprove.id}`, {
-          headers: {
-            'Authorization': `Bearer ${authToken}`
-          }
-        });
-
-        expect(approveResponse.ok()).toBeTruthy();
-      } else {
-        // If no pending users, this test passes (no users to approve)
-        expect(true).toBeTruthy();
-      }
+      const user = (await pendingResponse.json()).find((item: any) => item.username === username);
+      expect(user, 'The test-owned pending fixture must exist').toBeTruthy();
+      const approved = await request.post(`${config.apiBaseUrl}/admin/approve-user/${user.id}`, { headers });
+      expect(approved.ok()).toBeTruthy();
+      const login = await request.post(`${config.apiBaseUrl}/auth/login`, {
+        data: { username, password: 'Synthetic-password-123' }
+      });
+      expect(login.ok()).toBeTruthy();
     });
   });
 }
