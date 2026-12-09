@@ -14,7 +14,7 @@ export class HomePage {
   readonly pagerPrevButton: Locator;
   readonly pagerNextButton: Locator;
   readonly pagerInfo: Locator;
-  readonly navBar: Locator;
+  readonly historyControls: Locator;
   readonly navUndoButton: Locator;
   readonly navRedoButton: Locator;
 
@@ -29,14 +29,14 @@ export class HomePage {
     this.pagerPrevButton = page.locator('button.btn-outline-primary.btn-sm:has-text("Prev")');
     this.pagerNextButton = page.locator('button.btn-outline-primary.btn-sm:has-text("Next")');
     this.pagerInfo = page.locator('span', { hasText: 'Page' });
-    // Navbar undo/redo button locators
-    this.navBar = page.locator('nav, [role="navigation"]').first();
-    this.navUndoButton = this.navBar.getByRole('button', { name: /undo/i }).first();
-    this.navRedoButton = this.navBar.getByRole('button', { name: /redo/i }).first();
+    // Workspace history controls (keeps existing page-object method names)
+    this.historyControls = page.getByRole('group', { name: 'Action history', exact: true });
+    this.navUndoButton = this.historyControls.getByRole('button', { name: /undo/i }).first();
+    this.navRedoButton = this.historyControls.getByRole('button', { name: /redo/i }).first();
   }
 
   /**
-   * Clicks the Undo button from the navbar.
+   * Clicks the Undo button from the workspace history controls.
    * Waits for button to be both visible and enabled.
    */
   async clickNavbarUndo() {
@@ -74,7 +74,7 @@ export class HomePage {
   }
 
   /**
-   * Clicks the Redo button from the navbar.
+   * Clicks the Redo button from the workspace history controls.
    * Waits for button to be both visible and enabled.
    */
   async clickNavbarRedo() {

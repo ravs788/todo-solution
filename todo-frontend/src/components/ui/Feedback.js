@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../css/ui.css';
 
 export default function Feedback({ tone = 'info', children, ...props }) {
   return (

@@ -2,7 +2,7 @@
 
 [Plan](ui-modernization-plan.md) · [Design direction](ui-modernization-design.md) · [Baseline](ui-modernization-baseline.md)
 
-Completed December 9, 2026 on `feat/ui-modernization-implementation`. U03 implements shared styling/controls and a live login-screen pilot. U04 will apply the same foundations to the authenticated shell. Remaining task/admin/form screens are not yet visually migrated.
+Completed December 9, 2026 on `feat/ui-modernization-implementation`. U03 implements shared styling/controls and a live login-screen pilot. The [U04 shell](ui-modernization-shell.md) subsequently applies the same foundations to authenticated navigation. Remaining task/admin/form screens are not yet visually migrated.
 
 ## Implemented
 
@@ -13,7 +13,7 @@ Completed December 9, 2026 on `feat/ui-modernization-implementation`. U03 implem
 - [Login](../../todo-frontend/src/components/Login.js) now has a named main landmark, compact original task mark, 16px fields, native autocomplete hints, visible keyboard focus, readable error feedback and an explicit recovery-unavailable note. Existing labels, IDs, required fields, login callbacks and register/recovery routes remain intact. There is no backend/authentication behavior change.
 - [Shared layout rules](../../todo-frontend/src/css/utilities/layout.css) now use supported literal media conditions at 768/1024/1440px. Task containers measure 720px at a 768px viewport and 960px at 1280px, replacing the unintended 540px cap. R34 remains open because task-specific narrow layout/pagination still needs U06.
 
-Import `css/ui.css` in a migrated feature before using these styles. Retain legacy styles for unmigrated screens; do not globally remap all old tokens or add a second component framework. Remove superseded styles only after their consumers migrate.
+Shared Button/Feedback now import `css/ui.css` themselves (U04). Import it in other migrated features when using the styles directly. Retain legacy styles for unmigrated screens; do not globally remap all old tokens or add a second component framework. Remove superseded styles only after their consumers migrate.
 
 ## Verification
 
@@ -31,4 +31,4 @@ Local screenshot/report output remains ignored. All owned exploratory/test brows
 
 ## Remaining scope
 
-R31 stays open. R33 (shell reachability/main/logout) belongs to U04, R34/R35 (task responsive/read states) to U06, and R36 (create submission/failure behavior) to U07. The new controls provide building blocks; they do not by themselves fix every consumer's async behavior. Registration, task forms and admin/settings will migrate incrementally in their planned milestones.
+R31 stays open. R33 (shell reachability/main/logout) was subsequently closed in U04; R34/R35 (task responsive/read states) to U06, and R36 (create submission/failure behavior) to U07. The new controls provide building blocks; they do not by themselves fix every consumer's async behavior. Registration, task forms and admin/settings will migrate incrementally in their planned milestones.

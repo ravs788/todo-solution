@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import TopBar from "./TopBar";
 import "../css/components/AdminPanel.css";
 
 // Fetches and allows admin to approve users, shows all users/statuses
@@ -137,7 +136,6 @@ const AdminPanel = () => {
 
   return (
     <>
-      <TopBar />
       <div
         className="admin-panel"
       style={{

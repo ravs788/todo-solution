@@ -21,10 +21,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R33 | P2 | Open | — | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
 | R34 | P2 | Open | — | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
 | R35 | P2 | Open | — | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
 | R36 | P2 | Open | — | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
+| R37 | P2 | Open | — | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
@@ -42,10 +42,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>31 closed items</summary>
+<summary>32 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R33 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
 | R32 | P3 | Closed locally | `docs/ui-modernization-review` (this change) | [Generated .NET output outside the current backend appears as untracked](#r32) | Repository / generated files |
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
@@ -1056,8 +1057,8 @@ Documentation-only exception applied: documentation-review checked the exact sta
 - **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
 - **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
 - **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
-- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U03 are complete, including the user-refined pastel login pilot; U04 is next and R31 remains open.
-- **Implementation boundary** — Incremental implementation is in progress on `feat/ui-modernization-implementation`; remaining screen and robustness work is tracked by the plan and R33–R36. No recovery, external integration or backend persistence scope added.
+- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U04 are complete, including pastel controls and the responsive shell; U05 is next and R31 remains open.
+- **Implementation boundary** — Incremental implementation is in progress on `feat/ui-modernization-implementation`; remaining screen and robustness work is tracked by the plan and R34–R37. No recovery, external integration or backend persistence scope added.
 
 ## R31 tracking review · December 9, 2026
 
@@ -1094,11 +1095,11 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 <a id="r33"></a>
 ### R33. Navigation overflows narrow screens and duplicates logout
 
-- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Priority/status** — P2; closed locally December 9, 2026 after U04; originally observed during U01.
 - **Evidence/impact** — At 375px, document width 539px and Logout extends to 539.33px; authenticated views have no main landmark; admin shows two Logout buttons. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Use one responsive shell with reachable navigation, one logout action, active route semantics and a main/skip target.
 - **Acceptance** — Verify signed-in USER and ADMIN navigation and keyboard focus at 375/768/1280px without page overflow.
-- **Planned milestone** — U04; findings remain open until the corresponding behavior is verified.
+- **Resolution** — [U04 shell](plans/ui-modernization-shell.md) uses a wrapping header, named main/skip target, active navigation and one logout flow. Eight headed owner/admin viewport checks and the full primary UI suite pass. The toolbar JSX edit regression was caught by parsing and fixed before commit; final handlers and undo/redo behavior are verified. Feature-specific content findings remain separate.
 
 
 <a id="r34"></a>
@@ -1167,3 +1168,27 @@ Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed 
 | documentation-review | Updated plan and component guide match the actual pastel scope, temporary headed preference and U04 next step. Build deltas/evidence provenance and unresolved consumer behavior remain explicit. |
 | test-modernization-skill | Reused December 9 primary design/WCAG/Playwright references and the directly checked [MDN media-query limitation](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties). Retained React/Bootstrap/Jest/Playwright and adopted native controls/scoped tokens; no package/tool migration. |
 | security-review | No new dependency/network destination, HTML injection, token handling or permission changes. SVG is static original markup. Generated CLI snapshots are ignored, not redacted or published; auth/owner/recovery boundaries remain unchanged. |
+
+
+<a id="r37"></a>
+### R37. Legacy admin table loses text contrast in dark mode
+
+- **Priority/status** — P2; open, observed during U04 screenshot review on December 9, 2026; planned U08.
+- **Evidence/impact** — In the dark admin view, the Username cell inherits pale text while the table keeps a hardcoded light background. Headed CLI inspection measured `rgb(243, 238, 248)` on `rgb(249, 251, 252)`, computed ratio **1.10:1** (`/private/tmp/todo-u04-admin-contrast.log`). The U01 dark admin image already showed the legacy light-table/pale-text mismatch. Usernames become difficult to read; passing header bounds does not establish nested-content readability. Source: `todo-frontend/src/components/AdminPanel.js`, its inline table styles and inherited theme text.
+- **Action** — During U08, migrate admin table/surface/text tokens together for both themes; preserve responsive visibility and approval semantics.
+- **Acceptance** — Verify readable usernames/status/action states in ACTIVE and PENDING views at the planned widths and both themes, with normal text contrast at least 4.5:1 and the existing approval/role scenarios passing. No full accessibility certification is implied by that specific check.
+
+## U04 responsive shell milestone review · December 9, 2026
+
+Exact scope: AppShell/App routing/logout integration, shared toolbar/button/feedback styling imports, removal of duplicate TopBar mounts, shell CSS, shell unit/browser checks, moved history locator and related test assertions, milestone evidence/plan/component guidance and this ledger. Six reviews applied to the staged change. U04 completes R33 on the same implementation branch; no push or external dependency added.
+
+Evidence: **190 Jest passed / 1 skip / 29 suites**; focused headed workflow **3 passed**; headed owner/admin viewport matrix **8 passed**; final primary headed UI **24 passed / 1 deferred recovery skip**, zero retries; production build passes at 95.66 kB JS / 37.72 kB CSS gzip. [Milestone details](plans/ui-modernization-shell.md) retain logs, screenshot locations and initial parser-failure provenance. R37 is newly logged for the unmigrated admin content; R31 and R34–R37 remain open. No native/backend, hosted CI, Windows or comprehensive accessibility result claimed.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed shared role condition, existing route paths, login/logout transition, clear-history/toast/auth order, focus target and preserved history handlers. An overly broad toolbar edit caused a parser failure; corrected before commit and covered by final tests under R33. No unresolved new shell defect identified. |
+| test-review | Shell unit checks use real routing/theme/history providers; browser checks assert role-appropriate links, active state, one logout/main, header bounds, keyboard focus and storage cleanup/relogin. History helper now targets the named action group. Inline-opacity checks were replaced by retained native disabled/action assertions plus headed visual evidence; no forced click or retry added. |
+| coverage-review | Primary routes/CRUD/history/approval and both account roles verified; eight shell cases cover four projects/two themes. Source/backend unchanged beyond frontend integration. No new line/branch percentage or proof of all nested content/readability claimed; R37 records the observed gap. |
+| documentation-review | Plan/status, U04 guide and component notes match implementation, executed results and user branch/headed preferences. R33 closure is separate from outstanding content work and R37. |
+| test-modernization-skill | December 9 primary [React Router v6 NavLink guidance](https://reactrouter.com/6.30.3/components/nav-link) and [W3C skip-link technique G1](https://www.w3.org/WAI/WCAG22/Techniques/general/G1) checked against retained v6/native controls. No router, component or test-stack upgrade required. |
+| security-review | Logout removes browser token/history through existing contexts, clears in-memory history/toasts and replaces the route; role visibility is not presented as backend authorization. No JWT/server permission, endpoint, dependency, token logging or artifact-publication change. R37 is a legibility defect, not an authorization bypass. |

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
 import TodoList from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
 import TodoUpdate from "./components/TodoUpdate";
@@ -10,22 +10,28 @@ import Login from "./components/Login";
 import Register from "./components/Register";
 import AdminPanel from "./components/AdminPanel";
 import RecoveryUnavailable from "./components/RecoveryUnavailable";
-import ThemeToggle from "./components/ThemeToggle";
-import HistoryControls from "./components/HistoryControls";
+import AppShell from "./components/AppShell";
 import ToastContainer from "./components/ToastContainer";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import { ToastProvider } from "./context/ToastContext";
-import { UndoRedoProvider } from "./context/UndoRedoContext";
-import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
+import { ToastProvider, useToast } from "./context/ToastContext";
+import { UndoRedoProvider, useUndoRedo } from "./context/UndoRedoContext";
 import AuthContext from "./context/AuthContext";
 
 function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLoginMessage }) {
-  const { user } = useContext(AuthContext) || {};
+  const { user, logout } = useContext(AuthContext) || {};
   const navigate = useNavigate();
 
-  // Enable keyboard shortcuts
-  useKeyboardShortcuts();
+  const { clear: clearHistory } = useUndoRedo();
+  const { clearToasts } = useToast();
+  const isAdmin = user && (user.role === "ADMIN" || user.authorities?.includes("ROLE_ADMIN"));
+  const logoutFromWorkspace = () => {
+    clearHistory();
+    clearToasts();
+    logout();
+    handleLogout();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <Routes>
@@ -45,98 +51,7 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
         <Route
           path="/*"
           element={
-            <div className="theme-text-primary" style={{
-              minHeight: '100vh',
-              color: 'var(--text-primary) !important'
-            }}>
-              <h1 className="theme-text-primary" style={{
-                marginBottom: '20px'
-              }}>Todo List App</h1>
-              <nav
-                style={{
-                  marginBottom: "28px",
-                  display: "flex",
-                  alignItems: "center",
-                  background: "var(--navbar-bg)",
-                  borderRadius: "10px",
-                  padding: "10px 30px 10px 16px",
-                  boxShadow: "0 2px 12px 0 var(--shadow-color)",
-                  fontSize: "1.11rem",
-                  color: "var(--navbar-text)",
-                  transition: "background 0.3s ease, box-shadow 0.3s ease",
-                }}
-              >
-                <Link
-                  to="/"
-                  style={{
-                    color: "var(--navbar-text)",
-                    fontWeight: 700,
-                    textDecoration: "none",
-                    marginRight: "24px",
-                    transition: "color 0.3s ease",
-                  }}
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/create"
-                  style={{
-                    color: "var(--navbar-text)",
-                    fontWeight: 500,
-                    textDecoration: "none",
-                    marginRight: "18px",
-                    transition: "color 0.3s ease",
-                  }}
-                >
-                  Create Todo
-                </Link>
-                <Link
-                  to="/settings"
-                  style={{
-                    color: "var(--navbar-text)",
-                    fontWeight: 500,
-                    textDecoration: "none",
-                    marginRight: "18px",
-                    transition: "color 0.3s ease",
-                  }}
-                >
-                  Settings
-                </Link>
-                {user && (user.role === "ADMIN" || (user.authorities && user.authorities.includes("ROLE_ADMIN"))) && (
-                  <Link
-                    to="/admin"
-                    style={{
-                      color: "var(--navbar-text)",
-                      fontWeight: 500,
-                      textDecoration: "none",
-                      marginRight: "18px",
-                      transition: "color 0.3s ease",
-                    }}
-                  >
-                    Admin Panel
-                  </Link>
-                )}
-                <span style={{ flexGrow: 1 }}></span>
-                <HistoryControls />
-                <ThemeToggle />
-                <button
-                  onClick={handleLogout}
-                  style={{
-                    background: "#fff",
-                    color: "#1976d2",
-                    fontWeight: 700,
-                    border: "none",
-                    borderRadius: "5px",
-                    padding: "8px 16px",
-                    marginLeft: "12px",
-                    cursor: "pointer",
-                    fontSize: "1rem",
-                    boxShadow: "0 2px 8px 0 rgba(30,50,70,0.08)",
-                  }}
-                >
-                  Logout
-                </button>
-              </nav>
+            <AppShell showAdmin={Boolean(isAdmin)} onLogout={logoutFromWorkspace}>
               <Routes>
                 <Route path="/" element={<TodoList />} />
                 <Route path="/create" element={<TodoForm />} />
@@ -144,11 +59,11 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
                 <Route path="/update/:id" element={<TodoUpdate />} />
                 <Route path="/delete/:id" element={<TodoDelete />} />
                 <Route path="/todo/:id" element={<TodoDetails />} />
-                {(user && (user.role === "ADMIN" || (user.authorities && user.authorities.includes("ROLE_ADMIN")))) && (
+                {isAdmin && (
                   <Route path="/admin" element={<AdminPanel />} />
                 )}
               </Routes>
-            </div>
+            </AppShell>
           }
         />
       ) : (
@@ -157,7 +72,10 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
           element={
             <Login
               message={loginMessage}
-              onLogin={handleLogin}
+              onLogin={token => {
+                handleLogin(token);
+                navigate("/", { replace: true });
+              }}
               switchToRegister={() => navigate("/register", { replace: false })}
               switchToForgot={() => navigate("/forgot-password", { replace: false })}
               onRender={() => setLoginMessage("")}

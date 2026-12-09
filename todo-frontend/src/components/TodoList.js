@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
-import TopBar from "./TopBar";
 import AuthContext from "../context/AuthContext";
 import ThemeContext from "../context/ThemeContext";
 import { useHistory } from "../hooks/useHistory";
@@ -187,7 +186,6 @@ const TodoList = () => {
   if (user && user.status === "PENDING") {
     return (
       <>
-        <TopBar />
         <div className="container mt-5 theme-bg-primary theme-text-primary">
           <h2
             style={{

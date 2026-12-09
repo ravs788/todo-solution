@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Button from './ui/Button';
 import { useUndoRedo } from '../context/UndoRedoContext';
 
 const HistoryControls = () => {
@@ -51,47 +52,11 @@ const HistoryControls = () => {
   };
 
   return (
-    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-      <button
-        onClick={handleUndo}
-        disabled={!canUndo || consecutiveUndos >= 2}
-        style={{
-          background: '#fff',
-          color: canUndo && consecutiveUndos < 2 ? 'var(--btn-primary)' : '#888',
-          border: '1.5px solid var(--btn-primary)',
-          borderRadius: '4px',
-          padding: '6px 14px',
-          fontSize: '1rem',
-          fontWeight: 600,
-          cursor: canUndo && consecutiveUndos < 2 ? 'pointer' : 'not-allowed',
-          opacity: canUndo && consecutiveUndos < 2 ? 1 : 0.5,
-          transition: 'all 0.2s ease'
-        }}
-        title="Undo (Ctrl+Z)"
-        aria-label="Undo last action"
-      >
-        ↶ Undo
-      </button>
-      <button
-        onClick={handleRedo}
-        disabled={!canRedo || consecutiveRedos >= 2}
-        style={{
-          background: '#fff',
-          color: canRedo && consecutiveRedos < 2 ? 'var(--btn-primary)' : '#888',
-          border: '1.5px solid var(--btn-primary)',
-          borderRadius: '4px',
-          padding: '6px 14px',
-          fontSize: '1rem',
-          fontWeight: 600,
-          cursor: canRedo && consecutiveRedos < 2 ? 'pointer' : 'not-allowed',
-          opacity: canRedo && consecutiveRedos < 2 ? 1 : 0.5,
-          transition: 'all 0.2s ease'
-        }}
-        title="Redo (Ctrl+Shift+Z)"
-        aria-label="Redo last undone action"
-      >
-        ↷ Redo
-      </button>
+    <div className="ui-history-controls" role="group" aria-label="Action history">
+      <Button variant="secondary" onClick={handleUndo} disabled={!canUndo || consecutiveUndos >= 2}
+        title="Undo (Ctrl+Z)" aria-label="Undo last action">↶ Undo</Button>
+      <Button variant="secondary" onClick={handleRedo} disabled={!canRedo || consecutiveRedos >= 2}
+        title="Redo (Ctrl+Shift+Z)" aria-label="Redo last undone action">↷ Redo</Button>
     </div>
   );
 };
