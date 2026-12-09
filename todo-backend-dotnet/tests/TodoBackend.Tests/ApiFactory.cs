@@ -1,0 +1,39 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using TodoBackend.Api.Data;
+using Xunit;
+
+namespace TodoBackend.Tests;
+
+public sealed class ApiFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Testing");
+
+    public async Task<HttpClient> CreateUserClient(string username, string role = "USER")
+    {
+        var client = CreateClient();
+        using var registration = await client.PostAsJsonAsync("/api/auth/register",
+            new { username, password = "synthetic-password" }, TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.Created, registration.StatusCode);
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            var user = await database.Users.SingleAsync(item => item.Username == username,
+                TestContext.Current.CancellationToken);
+            user.Status = "ACTIVE";
+            user.Role = role;
+            await database.SaveChangesAsync(TestContext.Current.CancellationToken);
+        }
+
+        using var login = await client.PostAsJsonAsync("/api/auth/login",
+            new { username, password = "synthetic-password" }, TestContext.Current.CancellationToken);
+        Assert.Equal(System.Net.HttpStatusCode.OK, login.StatusCode);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
+            await login.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        return client;
+    }
+}

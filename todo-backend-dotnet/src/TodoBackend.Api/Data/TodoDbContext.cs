@@ -17,6 +17,7 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
         user.HasKey(entity => entity.Id);
         user.Property(entity => entity.Id).HasColumnName("id").ValueGeneratedOnAdd();
         user.Property(entity => entity.Username).HasColumnName("username");
+        user.HasIndex(entity => entity.Username).IsUnique();
         user.Property(entity => entity.Password).HasColumnName("password");
         user.Property(entity => entity.Status).HasColumnName("status");
         user.Property(entity => entity.Role).HasColumnName("role");

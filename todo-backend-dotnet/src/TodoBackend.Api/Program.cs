@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication;
+using TodoBackend.Api.Features.Auth;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -31,6 +34,15 @@ builder.Services.AddSingleton(services =>
 builder.Services.AddDbContext<TodoDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
 
+builder.Services.AddSingleton<PasswordService>();
+builder.Services.AddSingleton(services => new TokenService(
+    Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));
+builder.Services.AddAuthentication("Bearer")
+    .AddScheme<AuthenticationSchemeOptions, DatabaseBearerHandler>("Bearer", options => { });
+builder.Services.AddAuthorization();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod()));
+
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
@@ -50,10 +62,27 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
     await database.Database.EnsureCreatedAsync();
+    var username = builder.Configuration["DevelopmentAdmin:Username"];
+    var password = builder.Configuration["DevelopmentAdmin:Password"];
+    if (app.Environment.IsDevelopment() && !string.IsNullOrWhiteSpace(username) &&
+        !string.IsNullOrWhiteSpace(password))
+    {
+        database.Users.Add(new TodoBackend.Api.Data.Entities.AppUser
+        {
+            Username = username,
+            Password = scope.ServiceProvider.GetRequiredService<PasswordService>().Hash(password),
+            Role = "ADMIN",
+            Status = "ACTIVE"
+        });
+        await database.SaveChangesAsync();
+    }
 }
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapHealthChecks("/health/live");
 app.MapControllers();

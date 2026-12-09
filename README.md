@@ -437,3 +437,16 @@ database. SQL Server and file persistence are outside the migration scope.
 
 Run the existing C# startup command to initialize an empty database. Feature
 APIs will be added in subsequent chunks.
+
+### C# registration and login preview
+
+C06 exposes /api/auth/register and /api/auth/login. New users are PENDING until
+approved. The host creates no default accounts. For local Development, supply
+DevelopmentAdmin__Username and DevelopmentAdmin__Password through environment
+variables or User Secrets to create an explicit admin at startup. These settings
+are ignored outside Development. Both accounts and signing keys reset on restart.
+
+The existing React app can target C# with a process-local
+REACT_APP_API_BASE_URL=http://localhost:8082 setting on port 3000. The saved
+frontend defaults continue to target Java. Other feature endpoints arrive in
+later milestones.

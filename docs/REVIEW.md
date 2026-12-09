@@ -273,6 +273,23 @@ The complete native suite passed 24 cases, zero failures or skips. TRX evidence 
 | Test modernization | Retain xUnit integration checks and synthetic cross-language fixtures alongside Java tests. Current package documentation supports the selected .NET-compatible libraries. [BCrypt package](https://www.nuget.org/packages/BCrypt.Net-Next) · [JWT package](https://www.nuget.org/packages/System.IdentityModel.Tokens.Jwt) |
 | Security review | New password hashing rejects values over BCrypt's 72-byte input boundary; signing requires at least 64 decoded bytes and tokens require HS512 and expiry. Public fixture keys are test-only. Runtime secrets and account checks are deferred to C06. |
 
+## C06 registration and login · December 9, 2026
+
+**Status** — Complete. C07 is next.
+
+Added registration, BCrypt login, ephemeral per-host signing keys, database-backed bearer principals, local React CORS, and explicit Development-only admin provisioning. Registration uses a database uniqueness constraint to handle duplicate usernames consistently under retries. Java remains unchanged.
+
+The final native run passed 35 cases. Headed Playwright verified the existing React form logged into the C# host as the synthetic Development admin and displayed authenticated navigation. Requests for future Todo endpoints returned errors, as those APIs are assigned to C08. Both test hosts and the browser were stopped. TRX is local at /private/tmp/todo-c06-results/c06.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated AuthControllerTest registration and login scenarios. The mocked user-disappears-after-authentication branch has no separate C# equivalent because authentication reads the account once; unknown-account and wrong-password HTTP cases cover rejection. Approval and recovery cases remain C07/C11. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>

@@ -104,7 +104,7 @@ Record method, route, authentication, request and response schema, content type,
 
 Work through these chunks in order. Each chunk is a separate implementation and verification checkpoint that can be reviewed and committed independently. Record its outcome in the review ledger before starting the next dependent chunk.
 
-**Current position** — C01–C05 complete. C06 is next. Java and C# coexist; C17 and C18 are deferred by user.
+**Current position** — C01–C06 complete. C07 is next. Java and C# coexist; C17 and C18 are deferred by user.
 
 ### Existing-solution preservation
 
@@ -121,7 +121,7 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 ### Chunks and completion checks
 
 **Last updated** — December 9, 2026
-**Progress** — 5 of 18 chunks complete. C06 is next; C17 and C18 are deferred.
+**Progress** — 6 of 18 chunks complete. C07 is next; C17 and C18 are deferred.
 
 Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
 
@@ -134,8 +134,8 @@ The dependency column names the preceding deliverables required to start the wor
 | C03 | [Complete](../REVIEW.md#c03-c-foundation-services--december-9-2026) | Add typed configuration, logging, exception handling, OpenAPI, and the C# test project. | C02 | Invalid required settings fail with useful diagnostics. A basic HTTP integration check passes. Public contract differences are recorded. |
 | C04 | [Complete](../REVIEW.md#c04-local-relational-persistence--december-9-2026) | Implement EF mappings and local SQLite persistence for users, todos, tags, joins, and subscriptions. | C03 | Relational round trips preserve IDs, nulls, enums, dates, and relationships in disposable storage. Java data is untouched. |
 | C05 | Complete | Implement and verify BCrypt and JWT compatibility. | C03 | Synthetic Java fixtures prove password verification and signing-key interpretation. Claim mapping, expiry, and the session-continuity decision are recorded. |
-| C06 | Planned — next | Implement registration and login with account-state rules and local-only demo seeding. | C04, C05 | Approved login, rejected credentials, pending accounts, duplicate users, and React claim consumption pass. R3 handling is documented. |
-| C07 | Planned | Implement Admin user lists, both approval routes, and role enforcement. | C06 | Anonymous and regular-user calls are denied. Admin lists omit passwords and approval persists. Compare against R2 acceptance criteria. |
+| C06 | Complete | Implement registration and login with account-state rules and local-only demo seeding. | C04, C05 | Approved login, rejected credentials, pending accounts, duplicate users, and React claim consumption pass. R3 handling is documented. |
+| C07 | Planned — next | Implement Admin user lists, both approval routes, and role enforcement. | C06 | Anonymous and regular-user calls are denied. Admin lists omit passwords and approval persists. Compare against R2 acceptance criteria. |
 | C08 | Planned | Implement owner-scoped Todo CRUD and field serialization. | C06 | Create, read, update, delete, rejected inputs, and cross-user access pass. React CRUD works with explicit C# configuration. |
 | C09 | Planned | Implement tag suggestions and Todo tag associations. | C08 | Matching, ordering, association updates, and applicable user scoping match the approved contracts. Existing tag UI scenarios pass. |
 | C10 | Planned | Implement reordering and validate frontend undo/redo. Resolve R5 through an explicit ordering contract. | C08, C09 | Atomic reorders, legacy ordering, page-two behavior, reload persistence, and undo/redo pass. Any React fix also passes against Java or is activated with the C# rollout. |
