@@ -7,7 +7,7 @@ Java/Maven were retired from the active tree in C18.
 ## Start locally
 
 Install the SDK pinned in `todo-backend-dotnet/global.json` and Node.js 24.
-Install JavaScript dependencies once:
+Select Node 24 (for example, `nvm use` reads `.nvmrc`). All Playwright entry points enforce this CI-matched major version. Install JavaScript dependencies once:
 
 ```sh
 npm ci --prefix todo-frontend
@@ -76,13 +76,13 @@ From the repository root:
 bash sh-scripts/run_all_tests.sh       # .NET and Jest
 bash sh-scripts/run_backend_tests.sh   # .NET only
 bash sh-scripts/run_frontend_tests.sh  # Jest only
-# Apps must already be running. Use installed Chrome on this workstation:
-PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
+# Apps must already be running; use the lockfile-matched bundled Chromium:
+bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
 # Full viewport matrix:
-PW_BROWSER_CHANNEL=chrome bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --project=ui-mobile --project=ui-tablet --project=ui-desktop
+bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --project=ui-mobile --project=ui-tablet --project=ui-desktop
 ```
 
-Omit `PW_BROWSER_CHANNEL=chrome` to use Playwright Chromium. Browser entry points
+`PW_BROWSER_CHANNEL=chrome` is an optional system-browser override; the reproducible baseline uses the bundled revision. Browser entry points
 run headed. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
 `E2E_ACTIVE_ONLY=true` excludes deferred recovery cases instead of reporting them
 as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
@@ -139,3 +139,8 @@ architecture proposals retain historical labels and are not operational setup.
 [Test migration map](docs/architecture/csharp-test-migration.md) ·
 [API contracts](docs/architecture/csharp-migration-contracts.md) ·
 [Review ledger](docs/REVIEW.md)
+
+If switching branches leaves webpack reporting a missing module that exists in the
+checkout, stop and restart only the frontend after selecting Node 24. Keep the
+backend running to preserve its in-memory data. See the shared guides for further
+troubleshooting as they are added.

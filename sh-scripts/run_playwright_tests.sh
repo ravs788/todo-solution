@@ -12,4 +12,4 @@ if [[ "${E2E_ACTIVE_ONLY:-false}" == true ]]; then
   echo 'C# PREVIEW: C11 recovery is deferred; @recovery cases explicitly excluded.'
 fi
 echo "Testing $E2E_BACKEND in headed mode; API override: ${E2E_API_BASE_URL:-backend default}"
-exec node node_modules/@playwright/test/cli.js test --headed "$@"
+exec node run-playwright.mjs "$@"

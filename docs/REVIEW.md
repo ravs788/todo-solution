@@ -17,11 +17,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>5 open items</summary>
+<summary>6 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R25 | P2 | Open | — | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
+| R29 | P2 | Open | — | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
+| R30 | P2 | Open | — | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
 | R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
@@ -42,11 +43,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>23 closed items</summary>
+<summary>24 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
+| R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
 | R23 | P3 | Closed locally | 2026-12-09 · `68646e4` | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
 | R22 | P2 | Closed locally | 2026-12-09 · `68646e4` | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
@@ -883,3 +885,36 @@ Verified with Release native collection (`/private/tmp/todo-r9-native.log`) and 
 | Documentation review | Checked working directories, VSTest runsettings, optional local commands, artifact paths, and disclosure that new CI wiring is locally verified but not yet pushed/executed remotely. |
 | Test modernization | Pinned coverlet.collector 10.1.1 after checking official NuGet/VSTest support; explicitly disables MTP integration for this VSTest collector. Retains current xUnit/SDK; no production dependency added. |
 | Security review | Collector is test-only PrivateAssets=all. Direct/transitive NuGet advisory query reported no vulnerabilities. Coverage artifacts retain the existing seven-day policy; no secret/configuration payload logging added. Windows execution deferred. |
+
+
+<a id="r29"></a>
+### R29. Todo API scenarios depend on earlier test state
+
+- **Priority/evidence** — P2. `api-todos.spec.ts` stored createdTodoId in one case and reused it in later cases; running get/update/delete alone used an undefined ID. List assertions also depended on earlier creation.
+- **Action** — Create a unique owned Todo in each scenario and clean up only IDs created by that test. Verify cases in isolation before enabling the flaky-test gate.
+- **Status/acceptance** — Open until its dedicated fix commit records execution; all cases must run independently and retain ownership/persistence assertions.
+
+<a id="r30"></a>
+### R30. Approval helper misses users beyond the current page
+
+- **Priority/evidence** — P2. The R25 four-viewport run terminated cleanly but its ui/ui-desktop approval cases failed. `AdminPanelPage.approveUser()` inspected only the visible pending page; existing accounts pushed the newly registered applicant to later pages. It also rechecked only the current active page after a paginated search.
+- **Action** — Search bounded by the UI's actual pagination, wait for page changes and real approval responses, and exercise the case with more than one pending page.
+- **Status/acceptance** — Open. A real UI registration/approval/login must pass when the owned applicant is beyond page one, without approving unrelated accounts.
+
+
+## R25 reproducible headed runtime and clean project termination · December 9, 2026
+
+Added .nvmrc (24), a shared Node24/headed runner for shell/batch/npm, and the actual five API/UI projects in place of empty browser projects. The wrapper preserves the child exit code and forwards interruption signals. Pinned Chromium was installed in an isolated cache for the four-project check, then its incomplete default-cache copy was repaired without removing other revisions. No system Chrome profiles were changed.
+
+The user's missing RecoveryUnavailable error came from the long-lived frontend process: the module existed and was tracked. Restarting only frontend with Node24 produced a successful compile and passing login checks; the C# host and memory data stayed running. The invalid initial frontend run is excluded from acceptance. `/private/tmp/todo-r25-ui-matrix.log` is the cleanly terminated four-viewport run. Its two R30 failures are retained as failures and tracked separately; they were not hidden with retries or counted as passes.
+
+Runtime verification includes actual continuation from tablet into desktop and natural runner exit. The resolution establishes a controlled environment and a passing teardown path; it does not assert a proven causal diagnosis of the historical intermittent hang.
+
+| Required skill | Outcome |
+| --- | --- |
+| Code review | Checked Node version enforcement, exact Node executable reuse, signal/exit propagation and consistent Bash/batch/npm entry points. Removed projects whose test directory did not exist. No new app/runtime endpoint. |
+| Test review | CI-matched Node 24.23.0 and pinned Chromium 140 build 1187 completed all four viewport projects in 10.5 minutes and exited 1 for two real R30 assertion failures, without a worker hang. 76 passed/six skipped; only those two cases need focused reruns. API setup had 17 passes before an interrupted stale-frontend run; that interruption is not counted as success. |
+| Coverage review | R25 termination path exercised across ui/mobile/tablet/desktop in one command. Positive and negative login and CRUD ran. No claim that one pass proves all future hangs impossible; the previous mixed Node26/systemChrome setup remains outside the reproducible baseline. |
+| Documentation review | Updated Node selection, bundled browser defaults and stale-dev-server troubleshooting. Windows runtime remains explicitly deferred. |
+| Test modernization | Align local runner to the already successful Node24 CI rather than upgrading Playwright without cause. Use the browser revision tied to the lockfile; a fresh isolated install plus repaired default cache replace the incomplete cached browser. Original root cause remains unconfirmed. |
+| Security review | No production dependencies/secrets changed. Installs used official Playwright CDN; cache repair skipped browser garbage collection and preserved user Chrome profiles/other revisions. Browser contexts remained owned by each run. |
