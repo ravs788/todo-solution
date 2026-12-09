@@ -17,10 +17,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>0 open items</summary>
+<summary>1 open item</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
 
@@ -1039,3 +1040,19 @@ Documentation-review verified all **88 local links/anchors**, **30 Bash script r
 R27 and R28 are now closed locally. This does not implement deferred C11 recovery or claim a pushed/hosted result.
 
 Documentation-only exception applied: documentation-review checked the exact staged Markdown scope against the referenced logs/configuration; no executable file changed. No new finding.
+
+
+<a id="r31"></a>
+### R31. Modernize visual design and interaction robustness
+
+- **Priority and status** — P3 product/maintainability improvement. Open; requested on December 9, 2026.
+- **Evidence** — User requested a more modern, polished and robust look and feel across the application. The current React views include `todo-frontend/src/components/TodoList.js`, `TodoForm.js` and `AdminPanel.js`, with component CSS and inline styling. This entry records a design initiative; it does not claim that a visual, usability or accessibility audit has already established specific defects.
+- **Impact** — A consistent visual language and predictable interaction states would improve navigation, readability and confidence when managing tasks, accounts and settings.
+- **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
+- **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
+- **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
+- **Implementation boundary** — Review tracking only. No application styling, behavior, dependencies or external integrations change in this commit.
+
+## R31 tracking review · December 9, 2026
+
+Scope: `docs/REVIEW.md` only. Documentation-review checked the new stable ID, open-item count, detail anchor, referenced component paths and consistency with current contribution/test guidance. R31 is explicitly a requested future design improvement, not a completed audit or implementation. External references/tooling are discovery inputs to evaluate later, with no selected dependency or research result implied. Markdown-only exception applied; the other five review skills are not required. No tests were run for this ledger-only update. Pre-existing untracked files were left untouched.
