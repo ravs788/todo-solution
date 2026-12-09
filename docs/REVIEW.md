@@ -1134,3 +1134,19 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 ## U01 baseline milestone review · December 9, 2026
 
 Exact scope: baseline/inventory Markdown, milestone status and this ledger. Documentation-review traced measurements to `/private/tmp/todo-u01-checks.log`, captures and build output. Recorded the exploratory Chrome version, source baseline, ignored/local artifact locations, capture-helper failures, remaining accessibility/performance limits, temporary headed execution preference and the single implementation branch. R33–R36 are reproducible product findings; no source fix or final acceptance is claimed. Milestone U01 is complete as a baseline/inventory, with later checks explicitly deferred. Markdown-only review exception applies; no new unit/native suite was run, and the production build is not described as test execution.
+
+
+## U02 design proposal milestone review · December 9, 2026
+
+Exact scope: standalone design-preview HTML, U02 design direction, plan status and this ledger. U02 is complete as a design composition and component/state proposal; application implementation begins in U03. No external package, asset, service or backend connection added. The whole modernization stays on `feat/ui-modernization-implementation`.
+
+Headed Playwright CLI/Chrome 158 rendered **30 combinations** across 1280/768/375px, both themes, task/form views and relevant ready/empty/error states. Every combination stayed within viewport width, and the form's preview-only feedback appeared on submit (`/private/tmp/todo-u02-preview.log`). Representative desktop-light and narrow-dark screenshots were visually inspected. Images remain ignored under `tests-e2e/test-results/ui-modernization/u02/`. The final state control explicitly restricts empty state to the task list; that transition received a focused check. These are prototype checks, not passing application acceptance, measured application coverage or full accessibility certification.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed local preview state transitions, semantic markup and responsive rules; preview-only actions cannot mutate the backend. Empty-list control cannot select an irrelevant form state. No unresolved new finding. |
+| test-review | Asserted visible screen/error/empty states, bounded overflow and preview form feedback through the CLI; disabled non-preview actions are explicit. |
+| coverage-review | 30 prototype combinations checked; application features/history/reorder and assistive technologies remain outside this prototype evidence. |
+| documentation-review | Design decisions, candidate references, mockup limitations and milestone dependency/status match source and validation. |
+| test-modernization-skill | Reused December 9 primary product/Primer/Carbon/WCAG/MDN references from planning and U01; retained existing React/testing stack. No framework adoption inferred from a pattern reference. |
+| security-review | No external requests, persistence, tokens, third-party scripts/assets or dependencies. Fixed preview state changes use no HTML injection; fixtures are synthetic display content. |
