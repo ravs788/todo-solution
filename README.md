@@ -249,6 +249,7 @@ These scripts handle changing to the right directory and (on Windows) also handl
 
   > **To use SQL Server instead of H2:**  
   By default, scripts run with the H2 profile for local development.
+  JWT authentication is enabled by default for both H2 and SQL Server.
   If you want to use SQL Server:
   1. Edit `todo-backend/src/main/resources/application.properties` and set your SQL Server JDBC settings (see file comments).
   2. Start the backend manually (not via script) without the H2 profile:

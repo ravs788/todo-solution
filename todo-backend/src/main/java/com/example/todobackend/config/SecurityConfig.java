@@ -51,7 +51,7 @@ public class SecurityConfig {
             http.authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/approve/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**", "/api/auth/approve/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/todos").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/todos/**").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/todos/**").authenticated()
@@ -62,6 +62,7 @@ public class SecurityConfig {
             .addFilterBefore(new JwtAuthenticationFilter(jwtTokenProvider, userDetailsService), UsernamePasswordAuthenticationFilter.class);
         } else {
             http.authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/admin/**", "/api/auth/approve/**").denyAll()
                 .anyRequest().permitAll()
             );
         }

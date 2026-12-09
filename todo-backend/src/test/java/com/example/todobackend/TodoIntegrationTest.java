@@ -10,13 +10,17 @@ import io.qameta.allure.Story;
 import com.example.todobackend.dto.LoginRequest;
 import com.example.todobackend.dto.TodoRequest;
 import com.example.todobackend.model.Todo;
+import com.example.todobackend.model.User;
 import com.example.todobackend.repository.TodoRepository;
 import com.example.todobackend.repository.UserRepository;
+import com.example.todobackend.security.JwtTokenProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -47,6 +51,9 @@ public class TodoIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
     // Holds the username used for test-specific user cleanup
     private String testUser;
 
@@ -58,6 +65,55 @@ public class TodoIntegrationTest {
                 throw new java.io.FileNotFoundException("test-data/" + fileName + " not found in classpath");
             return objectMapper.readValue(is, clazz);
         }
+    }
+
+    @Test
+    void adminRoutesRequireAdminAndOmitPasswords() {
+        User pending = new User();
+        pending.setUsername("pending-admin-test");
+        pending.setPassword("test-placeholder");
+        pending.setRole("USER");
+        pending.setStatus("PENDING");
+        Long pendingId = userRepository.save(pending).getId();
+        String approvalPath = "/api/admin/approve-user/" + pendingId;
+
+        HttpHeaders userHeaders = new HttpHeaders();
+        userHeaders.setBearerAuth(jwtTokenProvider.generateToken(saveActiveUser("regular-admin-test", "USER")));
+        HttpHeaders adminHeaders = new HttpHeaders();
+        adminHeaders.setBearerAuth(jwtTokenProvider.generateToken(saveActiveUser("privileged-admin-test", "ADMIN")));
+
+        for (String path : List.of("/api/admin/all-users", "/api/admin/pending-users")) {
+            Assertions.assertEquals(HttpStatus.FORBIDDEN, restTemplate.getForEntity(path, String.class).getStatusCode());
+            Assertions.assertEquals(HttpStatus.FORBIDDEN, restTemplate.exchange(
+                    path, HttpMethod.GET, new HttpEntity<>(userHeaders), String.class).getStatusCode());
+
+            var response = restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(adminHeaders),
+                    JsonNode.class);
+            Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+            var users = response.getBody();
+            Assertions.assertNotNull(users);
+            Assertions.assertTrue(users.isArray());
+            Assertions.assertTrue(users.size() > 0);
+            users.forEach(user -> Assertions.assertFalse(user.has("password")));
+        }
+
+        Assertions.assertEquals(HttpStatus.FORBIDDEN,
+                restTemplate.postForEntity(approvalPath, null, Void.class).getStatusCode());
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, restTemplate.postForEntity(
+                approvalPath, new HttpEntity<>(userHeaders), Void.class).getStatusCode());
+        Assertions.assertEquals("PENDING", userRepository.findById(pendingId).orElseThrow().getStatus());
+        Assertions.assertEquals(HttpStatus.OK, restTemplate.postForEntity(
+                approvalPath, new HttpEntity<>(adminHeaders), Void.class).getStatusCode());
+        Assertions.assertEquals("ACTIVE", userRepository.findById(pendingId).orElseThrow().getStatus());
+    }
+
+    private String saveActiveUser(String username, String role) {
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword("test-placeholder");
+        user.setRole(role);
+        user.setStatus("ACTIVE");
+        return userRepository.save(user).getUsername();
     }
 
     @Test
