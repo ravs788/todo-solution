@@ -11,7 +11,8 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    # Playwright 1.55 supports Ubuntu 24.04.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -85,9 +86,15 @@ jobs:
       # Run Playwright E2E tests and upload the HTML report
       - name: Run e2e tests (Playwright)
         working-directory: ./tests-e2e
+        env:
+          E2E_TAG: ${{ inputs.e2e_tag }}
         run: |
           npx playwright install --with-deps
-          [ -n "${{ inputs.e2e_tag }}" ] && npx playwright test --grep "${{ inputs.e2e_tag }}" || npx playwright test
+          if [ -n "$E2E_TAG" ]; then
+            npx playwright test --grep "$E2E_TAG"
+          else
+            npx playwright test
+          fi
 
       - name: Upload Playwright Report
         if: always()

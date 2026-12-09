@@ -4,7 +4,6 @@ import com.example.todobackend.model.User;
 import com.example.todobackend.repository.UserRepository;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,7 +11,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/admin")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
     private final UserRepository userRepository;
@@ -23,9 +21,9 @@ public class AdminController {
 
     // Get all users with status PENDING
     @GetMapping("/pending-users")
-    public ResponseEntity<List<User>> getPendingUsers() {
-        List<User> pending = userRepository.findByStatus("PENDING");
-        return ResponseEntity.ok(pending);
+    public ResponseEntity<List<UserSummary>> getPendingUsers() {
+        return ResponseEntity.ok(userRepository.findByStatus("PENDING").stream()
+                .map(UserSummary::from).toList());
     }
 
     // Approve a user by id
@@ -41,9 +39,15 @@ public class AdminController {
         return ResponseEntity.ok().build();
     }
 
-    // TEMP: List all users for debugging
     @GetMapping("/all-users")
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userRepository.findAll());
+    public ResponseEntity<List<UserSummary>> getAllUsers() {
+        return ResponseEntity.ok(userRepository.findAll().stream()
+                .map(UserSummary::from).toList());
+    }
+
+    public record UserSummary(Long id, String username, String status, String role) {
+        private static UserSummary from(User user) {
+            return new UserSummary(user.getId(), user.getUsername(), user.getStatus(), user.getRole());
+        }
     }
 }

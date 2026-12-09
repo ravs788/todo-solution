@@ -1,0 +1,33 @@
+# Repository instructions
+
+## Required reviews before every commit
+
+Run the applicable review skills before creating or amending a commit on any branch. A commit request also requests this review. Use the exact staged diff and read the surrounding implementation and configuration needed to assess its impact.
+
+| Skill | What it checks |
+| --- | --- |
+| `code-review` | Correctness, reliability, compatibility, and failure handling |
+| `test-review` | Assertion quality, isolation, determinism, and diagnostics |
+| `coverage-review` | Changed behaviors exercised by tests and gaps in scenario or measured coverage |
+| `documentation-review` | Accuracy of documentation, commands, and diagrams against the implementation |
+| `test-modernization-skill` | Fit with current upstream guidance and the repository’s pinned versions |
+| `security-review` | Dependency advisories, credentials, trust boundaries, and artifact publication |
+
+- **Markdown-only commits** require only `documentation-review`. Any staged non-Markdown file, including a deletion or a comment-only edit, requires all six skills.
+- Read and apply each required skill. Revisit affected findings if the staged content changes after review. Reuse verification evidence only when the relevant code, assertions, and environment still match.
+- Follow the active test execution instructions. Record execution, coverage, and upstream verification limits accurately. If a required skill or mandatory review step is unavailable, explain the blocker before committing. An explicit user exception can authorize proceeding.
+
+## Required review records
+
+- Record each applicable skill’s outcome in [docs/REVIEW.md](docs/REVIEW.md) and include the ledger update in the same commit or amendment. Include the review date, staged scope, verification performed, and any limits. For a skill with no findings or no applicable changes, record the outcome and reason.
+- Reuse existing finding IDs for tracked items and assign the next available ID to new findings. Record the priority, evidence, impact, action, status, and acceptance criteria. Attribute overlapping findings to the relevant skills and redact sensitive evidence.
+- Summarize the review outcomes and any remaining findings in the commit handoff. For Markdown-only commits, state that the documentation-only exception applied.
+
+## Repository workflow
+
+- Prefer targeted edits to existing files.
+- Prefer focused test cases when verifying a specific change.
+- In Jest tests that depend on mocked modules, declare mocks before loading the module under test. Use `require()` when import order would otherwise load the real module first.
+- If a file operation fails, verify that the file exists and that the path is correct before retrying.
+- Update relevant documentation after significant changes. Use clear commit messages when asked to commit.
+- Use shell syntax appropriate to the current platform.

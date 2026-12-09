@@ -1,0 +1,264 @@
+# Todo Solution Review
+
+[← Project README](../README.md)
+
+The December 9, 2026 review identified three release blockers for shared deployments involving account recovery, admin authorization, and seeded credentials.
+
+**Maintaining this ledger**
+
+- Record a dated summary for each commit or amendment review with the exact staged scope, outcomes by skill, and verification limits. Stage the summary and any finding updates with the reviewed changes. [Required reviews](../AGENTS.md#required-reviews-before-every-commit)
+- Keep IDs stable and give new items the next available ID.
+- Sort open and pending items by priority, then ID. Use **P1** for urgent issues, **P2** for significant issues, and **P3** for minor issues or incremental improvements.
+- Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
+- Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
+
+## Open review items
+
+<details open>
+<summary>10 open items</summary>
+
+| ID | Priority | Status | Closed in | Item | Area |
+|---|---|---|---|---|---|
+| R1 | P1 | Open | — | [Password recovery allows account takeover](#r1) | Security / authentication |
+| R3 | P1 | Open | — | [Startup reinstates a hard-coded admin password](#r3) | Security / credentials |
+| R5 | P2 | Open | — | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
+| R8 | P2 | Open | — | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
+| R11 | P2 | Open | — | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
+| R12 | P2 | Open | — | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
+| R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
+| R9 | P3 | Open | — | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
+| R10 | P3 | Open | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
+| R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
+
+</details>
+
+## Blocked or verification pending
+
+<details open>
+<summary>3 items pending verification</summary>
+
+| ID | Priority | Status | Closed in | Item | Area |
+|---|---|---|---|---|---|
+| R4 | P2 | Implemented (verification pending) | — | [The SQL Server setup disables JWT processing](#r4) | Code / setup |
+| R6 | P2 | Implemented (verification pending) | — | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
+| R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
+
+</details>
+
+## Closed review items
+
+<details>
+<summary>1 closed item</summary>
+
+| ID | Priority | Status | Closed in | Item | Area |
+|---|---|---|---|---|---|
+| R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
+
+</details>
+
+## Six-skill review · December 9, 2026
+
+The review covered the clean working tree at `ff14caa`, with extra attention to the drag-and-drop merge. Evidence came from static inspection of source, configuration, tests, CI, documentation and the checked-in Jest result, plus published vendor guidance. Headed Playwright CLI and Maven were unavailable, and neither local app port was listening. Runtime behavior, live deployment settings and dependency advisory scans remain unverified.
+
+| Skill | Outcome |
+|---|---|
+| Code review | Traced JWT handling, todo ordering and the workflow exit status. See [R4](#r4), [R5](#r5) and [R6](#r6). |
+| Security review | Found authorization, recovery and credential defects. See [R1](#r1), [R2](#r2) and [R3](#r3). |
+| Documentation review | Checked the SQL Server instructions and the drag-and-drop test command against the repository. See [R4](#r4) and [R7](#r7). |
+| Test review | Found an approval assertion that can pass without exercising approval, and password cases coupled by shared state. See [R8](#r8). |
+| Coverage review | Found browser, ordering edge case and authentication scenario gaps. Measured line and branch coverage was unavailable. See [R5](#r5), [R7](#r7), [R8](#r8) and [R9](#r9). |
+| Test modernization | Retain JUnit, React Testing Library and Playwright. Fix the smoke gate and test isolation first, then improve install and coverage reproducibility and pilot runtime upgrades. See [R9](#r9) through [R13](#r13). |
+
+## Fix verification · December 9, 2026
+
+Verified the uncommitted fixes on `main` based on `ff14caa`. Maven 3.9.9 packaged the backend and compiled the test sources on Java 21 with `-DskipTests`. Runtime checks used headed Chrome through Playwright CLI against disposable loopback instances. The test browser and both backend processes were closed after verification.
+
+| Item | Evidence | Status |
+|---|---|---|
+| [R2](#r2) | Both user-list routes and approval returned `403` for anonymous and regular users and `200` for admins. Both lists omitted password fields. Denied approvals left the fixture pending, and successful admin approval persisted the active status. | Closed with local runtime evidence. |
+| [R4](#r4) | Login, authenticated todo creation and listing, and user isolation passed under the H2 profile and under the base configuration with only the datasource and dialect replaced by H2 settings. Anonymous lists returned `403`. | SQL Server verification pending. |
+| [R6](#r6) | Workflow YAML and Bash syntax passed. A shell dry run with a stand-in for the Playwright command showed that a failing tagged run selected only the smoke suite and propagated exit `23`. Passing tagged and unfiltered runs each selected one suite and propagated exit `0`. | GitHub Actions execution pending. |
+
+## Commit review · December 9, 2026
+
+Reviewed the staged changes on `review-fixes-r2-r4-r6` against `ff14caa`. The scope includes the admin authorization and response changes, the JWT configuration and README, the admin integration case, the Playwright workflow, this ledger, the addition of `AGENTS.md`, and the removal of `.clinerules` and the old migration plan.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The route matchers protect the admin and auth approval groups. The Admin UI sends a bearer token and uses fields retained by the summary response. The base profile enables the same JWT filter as H2. |
+| Test review | The added integration case creates its own pending, regular and admin users in a reset H2 context. It checks denied and allowed calls, password omission and persisted approval. The existing R8 findings remain separate. |
+| Coverage review | The case covers the admin list and approval paths and checks the denied requests leave approval unchanged. SQL Server and hosted workflow execution remain pending. No measured coverage was collected for this snapshot. |
+| Documentation review | The README default matches both property files. No tracked references to the removed migration-plan path were found. The repository instructions link to this ledger. |
+| Test modernization | Keep the existing Playwright runner for R6. The explicit conditional invokes one suite and propagates its exit code. The pinned Playwright range supports the grep option. [Playwright CLI](https://playwright.dev/docs/test-cli) · [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) |
+| Security review | The admin URL rules enforce the role with JWT enabled and deny access when it is disabled. The response DTO omits the credential field. The workflow reads the filter through a quoted environment variable. No dependency advisory scan or deployment audit was performed. |
+
+The staged whitespace check passed with the existing CRLF convention. This review reused the recorded local build, headed Playwright and shell dry-run evidence above. No suites were rerun for the commit review.
+
+## Frontend startup commit review · December 9, 2026
+
+Reviewed the frontend package manifest and lockfile against `85d3ae6`. The change removes the unused self-dependency and restores the optional macOS `fsevents` entry required by npm. The generated Jest report remains local.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No frontend source imports the self-dependency. The manifest agrees with the lockfile and the startup script still invokes the installed `react-app-rewired` binary. |
+| Test review | The existing Jest suites ran with the repaired dependency tree. The headed startup check verified that the login form rendered. |
+| Coverage review | A clean npm install and browser startup directly exercised the repaired path. No coverage report was produced. Playwright E2E was outside this run. |
+| Documentation review | The README’s dependency installation and startup flow still applies. The repository’s shell script covers Maven and Jest. |
+| Test modernization | `npm ci` verified the lockfile without rewriting it. The existing CI migration remains tracked in [R10](#r10). [npm clean-install documentation](https://docs.npmjs.com/cli/commands/npm-ci/) |
+| Security review | The restored optional entry has a pinned version and integrity hash and adds no private registry URL. Existing third-party lockfile entries are unchanged. No dependency advisory scan was run. |
+
+Reused verification against the same package files on macOS with Node 26 and npm 11. A clean install succeeded, webpack compiled, and headed Chrome rendered the login form. The isolated `run_all_tests.sh` run passed with 114 backend and 184 frontend tests, with one skip in each. The startup check did not exercise backend login.
+
+## Generated Jest report commit review · December 9, 2026
+
+Reviewed the removal of `todo-frontend/test-results/junit.xml` from Git tracking against `6807be4`. The existing `.gitignore` rule covers the path and the local report remains on disk.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The staged deletion removes generated output. The Jest reporter and CI artifact upload still use the same output directory. |
+| Test review | Test definitions, assertions, and runner settings were inspected for impact and remain unchanged. |
+| Coverage review | The removed JUnit report contained test results. The open line and branch coverage gap remains tracked in [R9](#r9). |
+| Documentation review | The R9 evidence now links to the report in the prior commit. |
+| Test modernization | Retain the CI artifact upload for reports produced during each run. [GitHub Actions workflow artifacts](https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts) |
+| Security review | The staged changes add no test data, dependencies, credentials or artifact access changes. No advisory scan was needed for this scope. |
+
+Git confirmed that the local file is ignored and no longer staged as content. No suites were rerun because report generation and test execution are unaffected.
+
+## Ubuntu runner commit review · December 9, 2026
+
+Reviewed the shared workflow runner change against `bd2f5a3`. Both the pull-request smoke workflow and the merge regression workflow call the shared job.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The runner pin applies before the browser dependency install and keeps both callers on the same OS. See [R14](#r14). |
+| Test review | Suite selection, test definitions and assertions are unchanged. Parsed the workflow YAML and verified both caller paths. |
+| Coverage review | The suites are unchanged. A GitHub Actions run is needed to verify browser installation and that Playwright reaches execution. |
+| Documentation review | The workflow comment matches the locked Playwright version and its Ubuntu 24.04 support. |
+| Test modernization | Use the supported Ubuntu 24.04 image for the current lockfile. [GitHub runner labels](https://github.com/actions/runner-images#available-images) · [Playwright 1.55 dependencies](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/nativeDeps.ts) |
+| Security review | The job continues to use a GitHub-hosted runner. No dependencies, permissions or secret handling changed. No dependency scan was run. |
+
+Verification was static. Browser installation and suite execution on GitHub Actions remain pending.
+
+## Finding details
+
+<a id="r1"></a>
+### R1. Password recovery allows account takeover
+
+- **Priority and kind** — P1 security defect.
+- **Evidence** — Both recovery handlers change passwords without verifying account ownership. One marks the account `ACTIVE`, bypassing approval. [AuthController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AuthController.java#L105) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Action** — Require a short-lived, single-use token delivered through a verified recovery channel. Preserve account status and update the README’s recovery description. [OWASP recovery guidance](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) · [README](../README.md#L26)
+- **Acceptance** — Invalid, expired and reused recovery tokens leave credentials and status intact. Successful recovery changes the password and preserves pending approval.
+
+<a id="r2"></a>
+### R2. Admin routes expose privileged operations and password hashes
+
+- **Priority and kind** — P1 security defect.
+- **Evidence** — The filter chain protects the separate auth approval route and permits unmatched routes. The admin controller relies on method authorization without enabling it. User-list responses serialize the password field through the entity getter. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java#L13) · [User.java](../todo-backend/src/main/java/com/example/todobackend/model/User.java#L35)
+- **Action** — Enforce the admin role on all admin routes and return response DTOs containing only the fields the admin UI needs. [Spring Security method authorization](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html)
+- **Acceptance** — Anonymous and regular-user requests are denied. Admins can list and approve users, and responses omit password hashes.
+- **Implementation** — The HTTP filter chain requires an admin role on both admin route groups and denies those routes if JWT security is explicitly disabled. User-list responses use a password-free DTO. A backend integration case covers the role and response contracts. The acceptance criteria passed locally in headed Chrome. [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50) · [AdminController.java](../todo-backend/src/main/java/com/example/todobackend/controller/AdminController.java) · [TodoIntegrationTest.java](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java)
+
+<a id="r3"></a>
+### R3. Startup reinstates a hard-coded admin password
+
+- **Priority and kind** — P1 security defect.
+- **Evidence** — The unscoped startup hook overwrites the seeded admin password on every restart. Base configuration also contains literal database, JWT and VAPID credential material. [DefaultUserConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/DefaultUserConfig.java#L21) · [application.properties](../todo-backend/src/main/resources/application.properties#L5)
+- **Action** — Use an explicit local/test profile for demo users. Provision shared-environment admins separately, load secrets from environment-specific configuration, and rotate any deployed copies of committed credentials.
+- **Acceptance** — Starting or restarting outside the local/test profile neither creates demo users nor resets existing passwords. Shared environments use independently provisioned credentials.
+
+<a id="r4"></a>
+### R4. The SQL Server setup disables JWT processing
+
+- **Priority and kind** — P2 implementation and setup defect.
+- **Evidence** — The README’s SQL Server path uses the base configuration, which disables the JWT filter. Login can issue a token, but authenticated todo requests lose the user’s identity. CI uses H2 with security enabled. [README](../README.md#L250) · [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [H2 properties](../todo-backend/src/main/resources/application-h2.properties#L20) · [SecurityConfig.java](../todo-backend/src/main/java/com/example/todobackend/config/SecurityConfig.java#L50)
+- **Action** — Default both database paths to authentication enabled and document any explicit local-only override.
+- **Acceptance** — Login followed by an authenticated todo create and list works against both database configurations.
+- **Implementation** — The base configuration enables JWT authentication, matching H2. The SQL Server setup instructions now state the default. Local JWT checks passed with H2 under both configuration paths. SQL Server verification is pending. [Base properties](../todo-backend/src/main/resources/application.properties#L23) · [README](../README.md#L250)
+
+<a id="r5"></a>
+### R5. Reordering resets pagination and can create tied positions
+
+- **Priority and kind** — P2 correctness defect.
+- **Evidence** — Optimistic reorder changes the dependency that resets pagination. Partial server requests can assign positions already occupied by omitted rows, and reads have no secondary sort for ties. [TodoList.js](../todo-frontend/src/components/TodoList.js#L59) · [Pagination effect](../todo-frontend/src/components/TodoList.js#L173) · [TodoService.java](../todo-backend/src/main/java/com/example/todobackend/service/TodoService.java#L99) · [TodoRepository.java](../todo-backend/src/main/java/com/example/todobackend/repository/TodoRepository.java#L16)
+- **Action** — Preserve the active page on reorder, define and validate the request’s ordering contract, and add a stable tie-breaker for existing rows.
+- **Acceptance** — Dragging on page two keeps that page selected and the order persists after reload. Backend cases verify deterministic order for legacy null positions and well-defined handling of partial requests.
+
+<a id="r6"></a>
+### R6. A second run can mask a failed PR smoke suite
+
+- **Priority and kind** — P2 CI defect.
+- **Evidence** — The shell expression falls through to the full suite when the tagged suite fails. A successful full run can replace the smoke suite’s failing exit status. [Reusable CI workflow](../.github/workflows/reusable-test-template.yml#L85)
+- **Action** — Use explicit conditional selection that propagates the chosen suite’s exit status.
+- **Acceptance** — A deliberately failing smoke case fails the job without triggering the full suite. An unfiltered invocation still runs the full suite.
+- **Implementation** — The workflow passes the filter through an environment variable and selects one Playwright invocation with an explicit conditional. A local dry run verified command selection and exit propagation. CI execution is pending. [Reusable CI workflow](../.github/workflows/reusable-test-template.yml#L85)
+
+<a id="r7"></a>
+### R7. The documented drag-and-drop browser spec contains no tests
+
+- **Priority and kind** — P3 documentation defect and browser coverage gap.
+- **Evidence** — The README advertises a named headed scenario. The spec contains imports and a paging helper only. React tests exercise the request and rollback, and the backend integration test checks persistence for three todos. [README](../README.md#L330) · [Playwright spec](../tests-e2e/ui-tests/todo-drag-drop.spec.ts#L1) · [React tests](../todo-frontend/src/test/TodoList.dnd-filter.test.js#L96) · [Backend integration test](../todo-backend/src/test/java/com/example/todobackend/TodoIntegrationTest.java#L405)
+- **Action** — Implement the documented browser scenario and confirm the README command selects it.
+- **Acceptance** — The scenario performs a real drag and confirms the resulting order after reload in headed mode.
+
+<a id="r8"></a>
+### R8. Authentication tests give false confidence and share state
+
+- **Priority and kind** — P2 test design defect.
+- **Evidence** — The approval test passes on an empty pending-user list. Separate password tests mutate a shared account and depend on earlier cases to establish state. [Admin API tests](../tests-e2e/api-tests/api-admin.spec.ts#L45) · [Authentication API tests](../tests-e2e/api-tests/api-auth-full.spec.ts#L40)
+- **Action** — Give each test disposable data and put any dependent lifecycle steps in one test. Cover role denials, successful approval and verified recovery as part of [R1](#r1) and [R2](#r2).
+- **Acceptance** — Each test can run independently and retry with fresh data. The approval test fails if it cannot find or approve its fixture.
+
+<a id="r9"></a>
+### R9. CI lacks current line and branch coverage reports
+
+- **Priority and kind** — P3 verification gap.
+- **Evidence** — CI runs Maven through `test`, while JaCoCo generates reports at `verify`. The checked-in Jest XML records three cases and two failures from a historical run. It is a test result, and no current line or branch coverage report was available. [CI workflow](../.github/workflows/reusable-test-template.yml#L26) · [JaCoCo configuration](../todo-backend/pom.xml#L211) · [Historical Jest result](https://github.com/ravs788/todo-solution/blob/6807be4/todo-frontend/test-results/junit.xml#L2)
+- **Action** — Publish separate JaCoCo and Jest coverage artifacts associated with the reviewed commit.
+- **Acceptance** — A fresh run publishes suite-scoped line and branch measures for both components.
+
+Native coverage commands, recorded for a run with explicit authorization under the repository’s test execution rules.
+
+```sh
+mvn -f todo-backend/pom.xml clean verify -Dspring.profiles.active=h2
+npm --prefix todo-frontend test -- --ci --watchAll=false --coverage
+```
+
+<a id="r10"></a>
+### R10. CI installs can silently reconcile npm lockfiles
+
+- **Priority and kind** — P3 incremental modernization.
+- **Evidence** — Frontend and E2E CI steps use `npm install` despite committed lockfiles. [CI workflow](../.github/workflows/reusable-test-template.yml#L36) · [Frontend lockfile](../todo-frontend/package-lock.json) · [E2E lockfile](../tests-e2e/package-lock.json)
+- **Action** — Use `npm ci` in both directories. [npm CI documentation](https://docs.npmjs.com/cli/npm-ci/)
+- **Acceptance** — Fresh CI installs preserve both lockfiles and fail when manifests and lockfiles diverge.
+
+<a id="r11"></a>
+### R11. CI runs on end-of-life Node 20
+
+- **Priority and kind** — P2 support gap.
+- **Evidence** — The frontend and Playwright CI jobs select Node 20. The release line is end-of-life as of the assessment date. [CI workflow](../.github/workflows/reusable-test-template.yml#L30) · [Node.js release schedule](https://github.com/nodejs/release#release-schedule)
+- **Action** — Pilot Node 24 LTS with the existing application tooling and locked Playwright 1.55.
+- **Acceptance** — Clean installs, frontend startup, Jest and the current Playwright matrix pass on Node 24 before it replaces the CI runtime.
+
+<a id="r12"></a>
+### R12. Spring Boot 3.3 is outside open-source support
+
+- **Priority and kind** — P2 support gap.
+- **Evidence** — The application pins Spring Boot 3.3.0. Spring announced the end of open-source support for the 3.3 line with 3.3.13. [Backend POM](../todo-backend/pom.xml#L13) · [Spring Boot support announcement](https://spring.io/blog/2025/06/19/spring-boot-3-3-13-available-now/)
+- **Action** — Evaluate a supported Boot release in a separate branch. Verify springdoc and Allure compatibility alongside the database integrations. [Spring Boot migration guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide)
+- **Acceptance** — The backend builds, authenticated endpoints work against H2 and SQL Server, and OpenAPI and Allure reports still generate.
+
+<a id="r13"></a>
+### R13. Pilot a flaky-test gate after test data is isolated
+
+- **Priority and kind** — P3 optional modernization.
+- **Evidence** — Playwright retries failures twice. Shared authentication state can make retries change the outcome. [Playwright configuration](../tests-e2e/playwright.config.ts#L21) · [R8](#r8)
+- **Action** — After fixing [R8](#r8), pilot `failOnFlakyTests` in the installed Playwright 1.55 release. [Playwright configuration reference](https://playwright.dev/docs/api/class-testconfig#test-config-fail-on-flaky-tests)
+- **Acceptance** — A test that fails on its first attempt and passes on retry is reported as flaky and fails the pilot job. Track retry incidence before applying the gate more broadly.
+
+<a id="r14"></a>
+### R14. The Playwright CI runner moved to an unsupported Ubuntu release
+
+- **Priority and kind** — P2 CI compatibility defect.
+- **Evidence** — GitHub moved `ubuntu-latest` to Ubuntu 26.04. The job log shows Playwright 1.55.0 exiting during browser installation because the platform is unsupported. [GitHub runner releases](https://github.com/actions/runner-images/releases) · [Playwright lockfile](../tests-e2e/package-lock.json)
+- **Implementation** — Pin the shared GitHub Actions runner to Ubuntu 24.04, which Playwright 1.55.0 supports. [Reusable workflow](../.github/workflows/reusable-test-template.yml#L15) · [Playwright 1.55 browser registry](https://github.com/microsoft/playwright/blob/v1.55.0/packages/playwright-core/src/server/registry/index.ts)
+- **Acceptance** — The GitHub Actions job selects Ubuntu 24.04, completes browser installation, and starts the selected Playwright suite.
