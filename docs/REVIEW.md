@@ -93,6 +93,21 @@ Reviewed the staged changes on `review-fixes-r2-r4-r6` against `ff14caa`. The sc
 
 The staged whitespace check passed with the existing CRLF convention. This review reused the recorded local build, headed Playwright and shell dry-run evidence above. No suites were rerun for the commit review.
 
+## Frontend startup commit review · December 9, 2026
+
+Reviewed the frontend package manifest and lockfile against `85d3ae6`. The change removes the unused self-dependency and restores the optional macOS `fsevents` entry required by npm. The generated Jest report remains local.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No frontend source imports the self-dependency. The manifest agrees with the lockfile and the startup script still invokes the installed `react-app-rewired` binary. |
+| Test review | The existing Jest suites ran with the repaired dependency tree. The headed startup check verified that the login form rendered. |
+| Coverage review | A clean npm install and browser startup directly exercised the repaired path. No coverage report was produced. Playwright E2E was outside this run. |
+| Documentation review | The README’s dependency installation and startup flow still applies. The repository’s shell script covers Maven and Jest. |
+| Test modernization | `npm ci` verified the lockfile without rewriting it. The existing CI migration remains tracked in [R10](#r10). [npm clean-install documentation](https://docs.npmjs.com/cli/commands/npm-ci/) |
+| Security review | The restored optional entry has a pinned version and integrity hash and adds no private registry URL. Existing third-party lockfile entries are unchanged. No dependency advisory scan was run. |
+
+Reused verification against the same package files on macOS with Node 26 and npm 11. A clean install succeeded, webpack compiled, and headed Chrome rendered the login form. The isolated `run_all_tests.sh` run passed with 114 backend and 184 frontend tests, with one skip in each. The startup check did not exercise backend login.
+
 ## Finding details
 
 <a id="r1"></a>
