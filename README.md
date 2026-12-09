@@ -59,7 +59,7 @@ at a crash boundary; the service worker uses notification tags for replacement.
 disabled and direct recovery URLs show an unavailable page. No Gmail credentials
 or SMTP implementation are included. Recovery tests are reported as deferred,
 not passed. This is a local development migration; shared deployment and hosted
-CI acceptance have not been verified in this session.
+full regression acceptance are not implied by the verified hosted smoke run.
 
 ## Tests
 
@@ -94,7 +94,7 @@ Reports: native TRX in `todo-backend-dotnet/test-results/`, Jest XML in
 `tests-e2e/test-results/csharp/` and `tests-e2e/pw-html-report/csharp/`.
 CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headed Chromium under Xvfb.
 PR jobs filter smoke cases; main-branch jobs run primary API/UI acceptance.
-Windows scripts and hosted CI still need execution on their target systems.
+Hosted PR smoke CI passed on Ubuntu 24.04 (see the review ledger). Windows execution remains deferred; full viewport CI coverage is not claimed.
 
 Open the repository with C# Dev Kit, Jest and Playwright extensions for test
 discovery. The backend test project is

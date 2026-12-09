@@ -33,19 +33,17 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Blocked or verification pending
 
 <details open>
-<summary>2 items pending verification</summary>
+<summary>0 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R10 | P3 | Implemented (verification pending) | — | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
-| R14 | P2 | Implemented (verification pending) | — | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>20 closed items</summary>
+<summary>22 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -60,8 +58,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 | R17 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [C# lacks the legacy database-health route](#r17) | API / compatibility |
 | R16 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Push responses serialize user credentials](#r16) | Security / serialization |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
+| R14 | P2 | Closed locally | `fix/open-review-items` (this change) | [The Playwright CI runner moved to an unsupported Ubuntu release](#r14) | CI / compatibility |
 | R12 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Spring Boot 3.3 is outside open-source support](#r12) | Modernization / support |
 | R11 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [CI runs on end-of-life Node 20](#r11) | Modernization / support |
+| R10 | P3 | Closed locally | `fix/open-review-items` (this change) | [CI installs can silently reconcile npm lockfiles](#r10) | CI / reproducibility |
 | R8 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Authentication tests give false confidence and share state](#r8) | Tests / isolation |
 | R6 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [A second run can mask a failed PR smoke suite](#r6) | CI / reliability |
 | R5 | P2 | Closed — retired/replaced | C18 · `feat/csharp-migration` (uncommitted) | [Reordering resets pagination and can create tied positions](#r5) | Code / data integrity |
@@ -856,3 +856,12 @@ Reviewed the exact staged follow-up to `9c4e8ca` on `feat/csharp-migration`: scr
 | Security review | Test fixture bytes and public fixture provenance unchanged; production does not load it. No credentials or dependency versions added. No additional security issue identified in this narrow diff; no fresh advisory scan or certification claim. |
 
 References: [MSBuild project items](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items?view=vs-2022), [Playwright CLI](https://playwright.dev/docs/test-cli). Bash syntax, CRLF-aware diff checks, fixture equality and the active-reference scan passed. R25 (local runner stall), C11 recovery, existing CI verification gaps, and planned R27/R28 remain open/deferred. Push scope is only `refs/heads/feat/csharp-migration`; no main or archive-tag update is included.
+
+
+## R10/R14 hosted installation verification · December 9, 2026
+
+Closed R10 and R14 using the successful [PR #40 job](https://github.com/ravs788/todo-solution/actions/runs/48278496703/job/148214481978?pr=40), source `8704e1a`, whose workflow/lockfile inputs match this branch. The job API confirms frontend npm ci, E2E npm ci/browser installation, and headed acceptance succeeded. The original job log identifies Ubuntu 24.04 and two passing smoke cases. This verifies fresh CI installation and browser startup, not a full viewport regression run.
+
+An isolated copy with deliberately inconsistent Playwright manifest/lock versions was rejected by npm ci (exit 1, EUSAGE); the workspace files were untouched. Evidence: `/private/tmp/todo-review-lock-mismatch/verification.log` and `/private/tmp/todo-ci-job-148214481978.log`. Retained [npm ci semantics](https://docs.npmjs.com/cli/v11/commands/npm-ci/) and the existing Ubuntu pin. No test suite was rerun for this documentation-only verification commit; Windows execution remains deferred.
+
+Documentation-only exception applied: documentation-review checked the exact staged Markdown scope against the referenced logs/configuration; no executable file changed. No new finding.
