@@ -324,6 +324,23 @@ The native suite passed 57 cases, zero failures or skips. Evidence is local at /
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C09 tags and association test migration · December 9, 2026
+
+**Status** — Complete. C10 is next.
+
+Added both public tag suggestion routes with trimmed case-insensitive search, sorted results, and a ten-result limit. Todo associations normalize, reuse, replace, preserve on omission, and clear tag links through the transactional service.
+
+The native suite passed 63 cases, zero failures or skips. Evidence is local at /private/tmp/todo-c09-results/c09.trx. Six new controller/integration cases verify route aliases, blank search, matching, limits, tag reuse, repeated updates, and join cleanup. Global public tag suggestions preserve the Java contract.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated TagControllerTest and TodoUpdateTagsIntegrationTest scenarios through real HTTP and relational persistence. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>

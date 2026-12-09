@@ -14,9 +14,9 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | TodoRequestTest and TodoRequestEqualityTest | TodoHttpTests request serialization and field assertions | C08 | Migrated meaningful nullable/request field semantics; Lombok implementation checks replaced by wire and value assertions |
 | TodoServiceTest | TodoServiceTests | C08, C10 | Creation/indexing/tag normalization/owned deletion migrated; reorder pending C10 |
 | TodoControllerTest | TodoHttpTests | C08, C10 | CRUD, authorization, missing IDs, updates, and ownership migrated; reorder pending C10 |
-| TagControllerTest | Tag HTTP integration tests | C09 | Pending |
+| TagControllerTest | TagHttpTests | C09 | Migrated blank/missing search, aliases, matching, sorting, and limits |
 | TodoIntegrationTest | Cross-feature HTTP and browser tests | C06–C10, C15 | Pending; C04 relational behavior is separately verified |
-| TodoUpdateTagsIntegrationTest | Tag association integration tests | C09 | Pending |
+| TodoUpdateTagsIntegrationTest | TagHttpTests association lifecycle | C09 | Migrated replace/reuse/repeat/omit/clear behavior and join persistence |
 | PushNotificationControllerTest | Push HTTP integration tests | C12 | Pending |
 | PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | Push sender and subscription tests | C12, C13 | Pending |
 | DbHealthControllerTest | Database readiness integration tests | C15 | Pending; liveness is already covered in FoundationTests |
