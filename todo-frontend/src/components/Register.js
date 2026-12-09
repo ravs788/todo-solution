@@ -1,5 +1,7 @@
-import React, { useState } from "react";
-import "../css/components/AppCard.css";
+import React, { useRef, useState } from "react";
+import "../css/ui.css";
+import Button from "./ui/Button";
+import Feedback from "./ui/Feedback";
 import ThemeToggle from "./ThemeToggle";
 
 const Register = ({ onRegistered, switchToLogin }) => {
@@ -8,13 +10,16 @@ const Register = ({ onRegistered, switchToLogin }) => {
   const [passwordConfirm, setPasswordConfirm] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [pending, setPending] = useState(false);
+  const submitting = useRef(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting.current) return;
     setError("");
     setSuccess("");
 
-    if (!username || !password) {
+    if (!username.trim() || !password) {
       setError("Username and password are required.");
       return;
     }
@@ -23,6 +28,8 @@ const Register = ({ onRegistered, switchToLogin }) => {
       return;
     }
 
+    submitting.current = true;
+    setPending(true);
     try {
       const apiBase = process.env.REACT_APP_API_BASE_URL;
       const resp = await fetch(`${apiBase}/api/auth/register`, {
@@ -40,89 +47,49 @@ const Register = ({ onRegistered, switchToLogin }) => {
         setPasswordConfirm("");
         if (onRegistered) onRegistered();
       } else {
-        const data = await resp.json();
-        setError(data.message || "Registration failed.");
+        const data = await resp.json().catch(() => ({}));
+        setError(data.message || (resp.status === 409 ? "Username already exists. Choose a different username." : "Registration failed."));
       }
-    } catch (err) {
-      if (err && err.message) {
-        setError("Registration failed: " + err.message);
-      } else {
-        setError("Registration failed due to network or server error.");
-      }
+    } catch {
+      setError("Registration failed due to network or server error. Your input has been kept; try again.");
+    } finally {
+      submitting.current = false;
+      setPending(false);
     }
   };
 
   return (
-    <div className="app-gradient-bg">
-      <div className="container">
-        <div className="app-card">
-        <div className="app-card-actions">
-          <ThemeToggle colorVar="--text-primary" />
+    <main className="ui-auth-page" aria-labelledby="register-heading">
+      <section className="ui-auth-card">
+        <div className="ui-auth-tools">
+          <div className="ui-auth-brand"><img src="/todo-mark.svg" alt="Logo" className="ui-auth-logo" /><span>Todo List App</span></div>
+          <ThemeToggle />
         </div>
-        <img src="/logo192.png" alt="Logo" className="app-card-logo" />
-        <h2 className="app-card-title">Create Account</h2>
-        <div className="app-card-subtitle">Join and start managing your todos</div>
-        <form onSubmit={handleSubmit} className="app-form">
-          <div>
-            <label htmlFor="reg-username" className="app-label">
-              Username
-            </label>
-            <input
-              id="reg-username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              type="text"
-              required
-              className="app-input"
-              placeholder="Your username"
-            />
+        <h2 id="register-heading">Create Account</h2>
+        <p className="ui-auth-intro">Create your workspace account. An administrator must approve it before you can sign in.</p>
+        <form onSubmit={handleSubmit} noValidate aria-busy={pending} aria-describedby={error ? "registration-error" : undefined}>
+          <div className="ui-auth-field">
+            <label htmlFor="reg-username">Username</label>
+            <input id="reg-username" value={username} onChange={e => setUsername(e.target.value)}
+              required disabled={pending} autoComplete="username" className="ui-input" placeholder="Your username" />
           </div>
-          <div>
-            <label htmlFor="reg-password" className="app-label">
-              Password
-            </label>
-            <input
-              id="reg-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type="password"
-              required
-              className="app-input"
-              placeholder="Choose password"
-            />
+          <div className="ui-auth-field">
+            <label htmlFor="reg-password">Password</label>
+            <input id="reg-password" type="password" value={password} onChange={e => setPassword(e.target.value)}
+              required disabled={pending} autoComplete="new-password" className="ui-input" placeholder="Choose password" />
           </div>
-          <div>
-            <label htmlFor="reg-password-confirm" className="app-label">
-              Confirm Password
-            </label>
-            <input
-              id="reg-password-confirm"
-              value={passwordConfirm}
-              onChange={(e) => setPasswordConfirm(e.target.value)}
-              type="password"
-              required
-              className="app-input"
-              placeholder="Repeat password"
-            />
+          <div className="ui-auth-field">
+            <label htmlFor="reg-password-confirm">Confirm Password</label>
+            <input id="reg-password-confirm" type="password" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)}
+              required disabled={pending} autoComplete="new-password" className="ui-input" placeholder="Repeat password" />
           </div>
-          <button type="submit" className="app-button-primary">
-            Register
-          </button>
+          <Button type="submit" busy={pending} className="ui-auth-submit">Register</Button>
         </form>
-        {error && <div className="alert alert-error">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
-        <div className="app-links-container">
-          <button
-            type="button"
-            onClick={switchToLogin}
-            className="app-button-secondary"
-          >
-            ← Back to Login
-          </button>
-        </div>
-        </div>
-      </div>
-    </div>
+        {error && <Feedback id="registration-error" tone="danger">{error}</Feedback>}
+        {success && <Feedback tone="success">{success}</Feedback>}
+        <div className="ui-auth-links"><Button variant="secondary" onClick={switchToLogin} disabled={pending}>← Back to Login</Button></div>
+      </section>
+    </main>
   );
 };
 

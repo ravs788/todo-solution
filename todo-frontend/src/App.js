@@ -43,7 +43,10 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
         element={
           <Register
             switchToLogin={() => navigate("/", { replace: false })}
-            onRegistered={() => navigate("/", { replace: false })}
+            onRegistered={() => {
+              setLoginMessage("Registration successful. Your account needs to be approved by an admin before login.");
+              navigate("/", { replace: false });
+            }}
           />
         }
       />
@@ -77,8 +80,6 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
                 navigate("/", { replace: true });
               }}
               switchToRegister={() => navigate("/register", { replace: false })}
-              switchToForgot={() => navigate("/forgot-password", { replace: false })}
-              onRender={() => setLoginMessage("")}
             />
           }
         />
@@ -104,6 +105,7 @@ function App() {
 
   const handleLogin = (token) => {
     setAuthToken(token);
+    setLoginMessage("");
   };
 
   const handleLogout = () => {

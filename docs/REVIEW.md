@@ -42,10 +42,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>32 closed items</summary>
+<summary>33 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R38 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Authentication forms allow repeated submissions and lose approval feedback](#r38) | Frontend |
 | R33 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
 | R32 | P3 | Closed locally | `docs/ui-modernization-review` (this change) | [Generated .NET output outside the current backend appears as untracked](#r32) | Repository / generated files |
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
@@ -1192,3 +1193,26 @@ Evidence: **190 Jest passed / 1 skip / 29 suites**; focused headed workflow **3 
 | documentation-review | Plan/status, U04 guide and component notes match implementation, executed results and user branch/headed preferences. R33 closure is separate from outstanding content work and R37. |
 | test-modernization-skill | December 9 primary [React Router v6 NavLink guidance](https://reactrouter.com/6.30.3/components/nav-link) and [W3C skip-link technique G1](https://www.w3.org/WAI/WCAG22/Techniques/general/G1) checked against retained v6/native controls. No router, component or test-stack upgrade required. |
 | security-review | Logout removes browser token/history through existing contexts, clears in-memory history/toasts and replaces the route; role visibility is not presented as backend authorization. No JWT/server permission, endpoint, dependency, token logging or artifact-publication change. R37 is a legibility defect, not an authorization bypass. |
+
+
+<a id="r38"></a>
+### R38. Authentication forms allow repeated submissions and lose approval feedback
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Login/Register had no in-flight guard; Register redirected immediately, discarding its local approval message. Plain-text C# error responses could also fail JSON parsing.
+- **Action/resolution** — U05 adds synchronous request locks and busy states, preserves failed input, handles non-JSON errors safely, and carries registration approval guidance to the login view. No recovery service is enabled.
+- **Acceptance** — Deferred-request tests prove one request before completion, visible failure and safe explicit retry; real registration/approval/login passes.
+
+
+## U05 Authentication forms and feedback review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u05-jest.log`. Primary headed authentication/registration suite: 13 passed, `/private/tmp/todo-u05-ui.log`. Final headed desktop/mobile check: 7 passed / 1 existing narrow-registration skip, `/private/tmp/todo-u05-final-ui.log`; controlled failure/validation cases pass on mobile and desktop.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced C# login/register response shapes, synchronous locks, finally release, failed-input retention and registration redirect. R38 fixed before commit. |
+| test-review | Deferred promises verify duplicate suppression and explicit retry; browser interception covers controlled 503 responses separately from real registration/approval/login. Existing labels/placeholders retained. |
+| coverage-review | Normal, invalid/empty, mismatched, pending submission and failed paths covered. No measured line/branch coverage claimed. Recovery capability remains untested because unavailable. |
+| documentation-review | Milestone/status and R38 match implemented scope; native/backend code unchanged. Final evidence appended before commit. |
+| test-modernization-skill | December 9 official [MDN autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) and [Playwright network](https://playwright.dev/docs/network) guidance checked. Retained native inputs and installed Playwright 1.55 APIs; no package upgrades. |
+| security-review | No dependency, destination, backend authorization or recovery change. React renders messages as text; generic login rejection retained. Passwords/tokens are not added to diagnostics or persistent stores. No new advisory scan; scope is changed frontend behavior. |
