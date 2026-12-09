@@ -175,7 +175,7 @@ The existing shell runner passed in an isolated copy with 114 backend and 184 fr
 
 **Status** — Complete on `feat/csharp-migration`, based on `22bb371`. C03 is next.
 
-Added `todo-backend-dotnet/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
+Added `todo-backend/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
 
 Restore and build passed with SDK 10.0.404, zero warnings and errors. A dedicated headed Playwright CLI session verified C# returned HTTP 200 with `Healthy`. The existing Java shell launcher ran concurrently from the isolated C01 copy, with its database health returning HTTP 200 and the expected success text on 8081. The test browser and both verification hosts were stopped afterwards. The browser also requested an absent favicon, which returned 404.
 
@@ -683,7 +683,7 @@ C15 implementation and local verification are complete. Staged scope: Bash/Windo
 | Check | Evidence/result |
 | --- | --- |
 | Shared Java runner + Jest | `/private/tmp/todo-c15-java-jest.log`: 114 Java passes, one skip; 185 Jest passes, one skip across 27 suites |
-| Dedicated C# runner | 98 passes; `todo-backend-dotnet/test-results/dotnet.trx` |
+| Dedicated C# runner | 98 passes; `todo-backend/test-results/dotnet.trx` |
 | Headed C# preview via selector | 37 passes: 17 API and 20 UI; `tests-e2e/test-results/csharp/results.xml`. C11 cases explicitly excluded using the documented active-only switch |
 | Java discovery | All 20 API cases still discovered using the unchanged default backend |
 | Installation/configuration | Both npm lockfile `ci --dry-run --ignore-scripts` checks passed in isolated directories; no actual clean install claimed. Bash and readiness JavaScript syntax passed; workflow YAML parsed locally |
@@ -825,7 +825,7 @@ Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-referen
 ### R27. Use descriptive names for created test data
 
 - **Priority and status** — P3 maintainability improvement. Open; explicitly requested for later implementation on December 9, 2026.
-- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend-dotnet/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
+- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
 - **Impact** — Created records and failure reports do not clearly identify an account's role, state, or scenario. This makes test intent and troubleshooting harder to understand.
 - **Action** — Define readable, role/scenario-based names for seeded and dynamically created users and Todo data, for example `active-task-owner`, `pending-approval-applicant`, and `weekly-planning-task`. Keep uniqueness suffixes where isolation requires them. Centralize shared names and update seeders, fixtures, page/spec references, and setup documentation together.
 - **Acceptance** — Names explain their purpose without requiring fixture lookup; dynamic records remain unique and independently identifiable; no stale generic-name references remain in active test setup; affected native/Jest/headed Playwright scenarios pass.
@@ -837,9 +837,9 @@ Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-referen
 
 - **Priority and status** — P3 documentation improvement. Open; requested for later on December 9, 2026. Review comment only; implementation explicitly deferred by the user.
 - **Reference** — Use the organization and navigation of `/Users/ravishankar/Documents/Learning/test-aut-fmw/complete-test-automation-fmw/docs` as inspiration. Its documentation index and guide headings were inspected read-only. Select topics relevant to this application rather than copying its complete document set or framework-specific content.
-- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend-dotnet`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
+- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
 - **Proposed action** — Add a focused documentation index and relevant guides covering getting started/troubleshooting, current application architecture and request/data/reminder flows, configuration/test/report reference, contribution workflow, and applicable security/data-lifetime guidance. Combine short topics where useful; only add separate diagrams or other guides when they help explain this application. Do not add unrelated plugin, mobile, sample-target or vendor-adapter documentation merely because the reference project has it.
-- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend-dotnet/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
+- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
 - **Acceptance** — Root README, documentation index and component READMEs provide clear navigation; commands and settings match the current C#/React implementation; ephemeral database/session/push identity behavior and deferred recovery are explicit; historical migration/backward-compatibility information is clearly separated from current setup. Relevant commands and links are verified, and unavailable platform/hosted checks are labeled accurately.
 - **Implementation boundary** — Do not create the proposed guides or READMEs in this change. This entry only records the future work.
 
@@ -873,7 +873,7 @@ Documentation-only exception applied: documentation-review checked the exact sta
 
 Added a pinned VSTest coverage collector with API-assembly inclusion and a Jest runtime-source denominator that excludes only tests/setup. Test shell/batch wrappers forward coverage arguments. CI generates, checks and publishes both components' line/branch reports as the `code-coverage` artifact; missing reports fail verification instead of silently appearing successful.
 
-Verified with Release native collection (`/private/tmp/todo-r9-native.log`) and Jest (`/private/tmp/todo-r9-jest.log`). Backend XML is under `todo-backend-dotnet/test-results/9f7ca1cf-a268-4adf-b918-548531d1e25f/coverage.cobertura.xml`; frontend metrics are in `todo-frontend/coverage/coverage-summary.json`. Configuration YAML and report XML/JSON parsed successfully. Native scans: `/private/tmp/todo-review-coverage-advisories.json`. The full-suite baseline belongs to this working source state; no report is presented as generated by a future commit or hosted job.
+Verified with Release native collection (`/private/tmp/todo-r9-native.log`) and Jest (`/private/tmp/todo-r9-jest.log`). Backend XML is under `todo-backend/test-results/9f7ca1cf-a268-4adf-b918-548531d1e25f/coverage.cobertura.xml`; frontend metrics are in `todo-frontend/coverage/coverage-summary.json`. Configuration YAML and report XML/JSON parsed successfully. Native scans: `/private/tmp/todo-review-coverage-advisories.json`. The full-suite baseline belongs to this working source state; no report is presented as generated by a future commit or hosted job.
 
 [Collector guidance](https://www.nuget.org/packages/coverlet.collector), [VSTest integration](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/VSTestIntegration.md), and [Microsoft coverage guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-code-coverage) were checked on December 9. New CI artifact publication awaits a future authorized push.
 
@@ -974,3 +974,19 @@ Upstream research (December 9, 2026): [failOnFlakyTests](https://playwright.dev/
 | documentation-review | Verified root-CWD commands, expected exit codes, report paths, required running API for application tests and app-free pilot. Explicitly distinguishes local evidence, hosted CI and opt-in enforcement. |
 | test-modernization-skill | Current primary guidance above checked against installed 1.55 and CLI help. Minimal isolation/JSON/pilot changes adopted; broad gate enforcement deferred pending measured retry incidence. |
 | security-review | No dependency or application auth change. Tokens remain in request headers without explicit output. Owned-ID cleanup preserves unrelated Todos; local generated JSON is ignored and existing CI artifact retention applies. No new vulnerability claim or advisory scan. |
+
+
+## Backend directory rename · December 9, 2026
+
+Scope: move all 48 tracked C# backend files to `todo-backend/`; update Bash/Windows launcher and test-runner paths, hosted SDK/coverage/artifact paths, README and migration/review documentation. All moved backend files are byte-for-byte unchanged. Relative solution and project references remain valid. The ignored local `.vscode/settings.json` now selects `todo-backend/TodoBackend.slnx`; this machine-specific setting is not included in the commit.
+
+Verification: `bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings` built the solution and executed **100 passed, 0 failed, 0 skipped** using the previously authorized native .NET exception. Evidence: `/private/tmp/todo-backend-rename-tests.log`; new coverage XML: `todo-backend/test-results/ba8abf4c-8e79-4c49-bd35-908c5d45b397/coverage.cobertura.xml`, parsed with nonzero line/branch denominators. Bash syntax and CI YAML parsing passed. No remaining active tracked reference to the prior directory name. Existing app processes were not restarted, preserving the running in-memory data. No frontend/UI behavior changed, so the UI matrix was not repeated. Hosted CI and Windows execution were not run.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged rename/path scope checked against solution/project references, scripts and CI callers. All 48 backend files retain identical contents; no new unresolved finding. |
+| test-review | Native runner resolves the relocated solution, discovers and passes all 100 cases. Existing test semantics and isolation are unchanged; no redundant rename-only test added. |
+| coverage-review | New-path Cobertura collection succeeds with nonzero line/branch denominators. This verifies collection/artifact location locally, not a new hosted publication or changed-line coverage claim. |
+| documentation-review | Solution/SDK/test/report paths updated in root and migration documentation. Local editor selection updated without committing ignored workspace settings. Historical archived Java references retain their historical context. |
+| test-modernization-skill | December 9 primary [dotnet test guidance](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test) checked: .NET 10 retains VSTest selection and the existing collector configuration. Folder rename requires no SDK, runner or dependency upgrade; existing stack retained and validated. |
+| security-review | No package, credential, application trust-boundary or CI permission change. Backend-local ignore rules move with the source; generated bin/obj/test reports stay untracked. Existing dependency evidence reused only for unchanged package versions; no new advisory scan claimed. |

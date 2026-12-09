@@ -1,12 +1,12 @@
 # Todo solution
 
 React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
-The .NET solution is [TodoBackend.slnx](todo-backend-dotnet/TodoBackend.slnx).
+The .NET solution is [TodoBackend.slnx](todo-backend/TodoBackend.slnx).
 Java/Maven were retired from the active tree in C18.
 
 ## Start locally
 
-Install the SDK pinned in `todo-backend-dotnet/global.json` and Node.js 24.
+Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
 Select Node 24 (for example, `nvm use` reads `.nvmrc`). All Playwright entry points enforce this CI-matched major version. Install JavaScript dependencies once:
 
 ```sh
@@ -89,7 +89,7 @@ as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
 to the all-tests Bash command to include browser checks. The Windows all-tests
 batch file includes E2E by default, preserving its original behavior.
 
-Reports: native TRX in `todo-backend-dotnet/test-results/`, Jest XML in
+Reports: native TRX in `todo-backend/test-results/`, Jest XML in
 `todo-frontend/test-results/`, Playwright XML/HTML in
 `tests-e2e/test-results/csharp/` and `tests-e2e/pw-html-report/csharp/`.
 CI uses the pinned .NET SDK, Node 24, Ubuntu 24.04 and headed Chromium under Xvfb.
@@ -98,7 +98,7 @@ Hosted PR smoke CI passed on Ubuntu 24.04 (see the review ledger). Windows execu
 
 Open the repository with C# Dev Kit, Jest and Playwright extensions for test
 discovery. The backend test project is
-`todo-backend-dotnet/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
+`todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj`.
 
 ### Coverage
 
@@ -112,7 +112,7 @@ bash sh-scripts/run_frontend_tests.sh --coverage
 
 The backend collector uses VSTest and includes the API assembly. Frontend coverage
 includes runtime JS/JSX sources, excluding test files and test setup. Reports are
-`todo-backend-dotnet/test-results/**/coverage.cobertura.xml` and
+`todo-backend/test-results/**/coverage.cobertura.xml` and
 `todo-frontend/coverage/` (LCOV, Cobertura and JSON summary). CI verifies that line
 and branch denominators are nonzero. The measured baseline and its limits are in
 the review ledger; no arbitrary coverage threshold is imposed.

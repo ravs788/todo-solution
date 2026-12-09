@@ -27,7 +27,7 @@ For each migrated suite, record source scenarios, target tests, intentional diff
 
 ## C05 fixture provenance
 
-The active fixture is `todo-backend-dotnet/tests/TodoBackend.Tests/Fixtures/auth-compatibility.json`. Its language-neutral filename and test names preserve the same BCrypt/HS512 cases; its bytes are unchanged from the migration baseline. Historical generator details are recorded here rather than in active code or filenames.
+The active fixture is `todo-backend/tests/TodoBackend.Tests/Fixtures/auth-compatibility.json`. Its language-neutral filename and test names preserve the same BCrypt/HS512 cases; its bytes are unchanged from the migration baseline. Historical generator details are recorded here rather than in active code or filenames.
 
 The synthetic fixture file is generated with Spring Security Crypto 6.3.0 BCryptPasswordEncoder at work factor 4 and JJWT 0.11.5 using the repository's existing dependencies. It contains public test credentials and a public test signing key. Production code never loads it.
 

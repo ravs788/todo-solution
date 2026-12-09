@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
-          global-json-file: todo-backend-dotnet/global.json
+          global-json-file: todo-backend/global.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -31,7 +31,7 @@ jobs:
         run: |
           python3 - <<'PYCODE'
           import glob, json, xml.etree.ElementTree as ET
-          reports = glob.glob('todo-backend-dotnet/test-results/**/coverage.cobertura.xml', recursive=True)
+          reports = glob.glob('todo-backend/test-results/**/coverage.cobertura.xml', recursive=True)
           assert reports, 'Missing backend coverage report'
           for report in reports:
               root = ET.parse(report).getroot()
@@ -79,7 +79,7 @@ jobs:
         with:
           name: csharp-preview-results
           path: |
-            todo-backend-dotnet/test-results/
+            todo-backend/test-results/
             todo-frontend/test-results/
             tests-e2e/test-results/csharp/
             tests-e2e/pw-html-report/csharp/
@@ -90,7 +90,7 @@ jobs:
         with:
           name: code-coverage
           path: |
-            todo-backend-dotnet/test-results/**/coverage.cobertura.xml
+            todo-backend/test-results/**/coverage.cobertura.xml
             todo-frontend/coverage/
           if-no-files-found: error
           retention-days: 7
