@@ -96,7 +96,8 @@ const TodoList = () => {
       window.__undo_toast_id = showToast("Todo deleted successfully", "success", {
         action: "Undo",
         onAction: async () => {
-          await undo();
+          const restored = await undo();
+          if (!restored) throw new Error("Unable to restore todo");
           // Hide this toast immediately after successful undo click
           if (
             window.__undo_toast_id &&
@@ -112,7 +113,7 @@ const TodoList = () => {
           showToast("Todo deletion undone", "info", { duration: 2000 });
         },
         persistent: false,
-        duration: 1000, // Changed: only display 1 second, then close immediately
+        duration: 8000,
       });
     }
     } catch {

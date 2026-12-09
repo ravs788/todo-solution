@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { NavLink } from 'react-router-dom';
+import React, { useRef, useEffect } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
 import HistoryControls from './HistoryControls';
 import ThemeToggle from './ThemeToggle';
 import Button from './ui/Button';
@@ -8,6 +8,11 @@ import '../css/ui.css';
 
 export default function AppShell({ showAdmin = false, onLogout, children }) {
   const content = useRef(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    content.current?.focus({ preventScroll: true });
+    document.title = `${content.current?.querySelector("h2")?.textContent || "Workspace"} | Todo List App`;
+  }, [pathname, showAdmin]);
   useKeyboardShortcuts();
 
   return (

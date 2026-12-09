@@ -47,8 +47,8 @@ test('modern login preserves readable themes, keyboard focus and responsive task
   await page.getByLabel('Password', { exact: true }).fill(taskOwner.password);
   await login.click();
   await expect(page.locator('h2.todo-list-title')).toBeVisible();
-  // Shell/task-specific overflow remains tracked in R33/R34; check shared breakpoint behavior here.
-  const width = await page.locator('.container').first().evaluate(element => element.getBoundingClientRect().width);
+  // The migrated workspace remains useful above the narrow breakpoint.
+  const width = await page.locator('.ui-workspace').evaluate(element => element.getBoundingClientRect().width);
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
   if (page.viewportSize()!.width >= 768) expect(width).toBeGreaterThan(540);
 });

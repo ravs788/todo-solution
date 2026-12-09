@@ -17,11 +17,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>2 open items</summary>
+<summary>3 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R39 | P2 | Open | — | [Legacy UI CRUD scenarios can pass against unrelated records](#r39) | Frontend |
+| R44 | P2 | Open | — | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
@@ -39,10 +40,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>40 closed items</summary>
+<summary>41 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
 | R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
 | R41 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Delete undo loses metadata and redo repeats history registration](#r41) | Frontend |
 | R40 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task editors hide failure and offer unsupported edits](#r40) | Frontend |
@@ -1062,8 +1064,8 @@ Documentation-only exception applied: documentation-review checked the exact sta
 - **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
 - **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
 - **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
-- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U04 are complete, including pastel controls and the responsive shell; U05 is next and R31 remains open.
-- **Implementation boundary** — Incremental implementation is in progress on `feat/ui-modernization-implementation`; remaining screen and robustness work is tracked by the plan and R34–R37. No recovery, external integration or backend persistence scope added.
+- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U09 are complete, including pastel screens and responsive/accessibility checks; U10 is next and R31 remains open.
+- **Implementation boundary** — Incremental implementation is in progress on `feat/ui-modernization-implementation`; remaining final regression/history work is tracked by U10 and R39/R44. No recovery, external integration or backend persistence scope added.
 
 ## R31 tracking review · December 9, 2026
 
@@ -1308,3 +1310,35 @@ Scope: this milestone’s staged frontend, focused tests and documentation. 195 
 | documentation-review | Plan now follows the latest headless preference. U08 notes distinguish real API approval from controlled permission/transport tests and explain process-local push state. |
 | test-modernization-skill | December 9 [MDN Notifications guidance](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API) and [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) checked. Retained user-gesture permission requests and native controls; no framework upgrade. |
 | security-review | Bearer tokens now accompany owner-scoped push mutations to the same trusted configured backend target. Public key comes from its anonymous public-key endpoint. No new external host, secret, HTML injection or server permission change; provider delivery and dependency advisory scan remain unverified. |
+
+
+<a id="r43"></a>
+### R43. Cross-screen focus and notification feedback remain inconsistent
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Auth routes lacked an h1 and useful document titles; authenticated unknown routes showed blank content and route changes did not focus new content. Toasts used hardcoded colors, assertive announcements for ordinary status, undersized dismissal and an unguarded asynchronous action that dismissed before failure. Visual inspection also found dark date icons and muted tag placeholder, and creation defaulted a local date field from UTC.
+- **Action/resolution** — U09 adds route focus/title, semantic auth headings, unavailable-page feedback, accessible pastel toast controls with guarded actions and retained errors, reduced-motion rules, 24px checkbox/44px label targets, native color schemes and readable tag placeholder. Creation now defaults to local wall time; no API contract change.
+- **Acceptance** — Cross-screen labeled-control/main/heading/focus/target/contrast/reflow checks at 375/768/1280 and 320 CSS px, both themes, reduced motion and Asia/Kolkata time; native toast failure regression passes.
+
+
+<a id="r44"></a>
+### R44. Keyboard and toolbar history use different managers and allow overlapping commands
+
+- **Priority/status** — P2; open, December 9, 2026.
+- **Evidence/impact** — useKeyboardShortcuts calls useHistory() directly, creating an empty manager separate from UndoRedoProvider. TodoList also maintains local history for toast Undo. HistoryManager has no pending-operation guard, so repeated commands can overlap; completion after clear can repopulate cleared stacks.
+- **Action/resolution** — U10 will connect shortcut/list actions to shared history, serialize undo/redo and prevent an older operation from repopulating cleared history.
+- **Acceptance** — Real UI shortcut undo/redo persists the expected task; deferred unit cases prove one in-flight operation and clear invalidates its completion. Keep existing toolbar behavior and verify failures.
+
+
+## U09 Responsive and accessibility hardening review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 196 Jest passed / 1 existing skip (31 suites), `/private/tmp/todo-u09-jest-final.log`. Final headless matrix: 12 passed, `/private/tmp/todo-u09-verified.log`; the earlier 12-case run passed in `/private/tmp/todo-u09-final-matrix.log`. Visual review of narrow dark create forms drove palette/placeholder/local-date refinements; new matrix uses Asia/Kolkata explicitly. Initial native failures were outdated alert/inline-color assertions, replaced with polite-status/content assertions. Generated screenshots remain ignored. R44 is queued for U10; R39 is still open.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed route-title/focus dependencies including delayed admin role, fallbacks, native heading structure, toast async guard and failed Undo handling. R43 resolved. Inspection identified separate/overlapping history managers, logged as R44 for U10 before final closure. |
+| test-review | Cross-screen checks assert labels, one main/h1, real computed heading contrast, button target bounds, reduced motion, route focus, owner admin exclusion and no horizontal overflow. Toast rejection test verifies one invocation and retained actionable failure. Changed foundations locator follows the migrated workspace. |
+| coverage-review | Public login/register/recovery and workspace list/create/edit/details/delete/settings/admin/unavailable screens covered in both themes and configured widths, plus compact 320px. Heading contrast is sampled; control/token contrast has separate U03/U08 evidence. No full WCAG/screen-reader or measured coverage certification claimed. |
+| documentation-review | Plan/evidence describe actual headless checks, source palette/time refinements and outstanding U10 history/test work. Recovery remains disabled and backend source/contracts unchanged. |
+| test-modernization-skill | December 9 primary [W3C focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) checked against native controls. Retain installed stack; no new audit dependency added. |
+| security-review | No new network endpoint, permission, token persistence, dependency or HTML injection. Role-inaccessible routes reveal no admin data; server authorization remains authoritative. Synthetic screenshot evidence stays local/ignored. History lifecycle follow-up recorded R44; no new advisory scan. |

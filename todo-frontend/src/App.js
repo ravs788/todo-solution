@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from "react";
-import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import TodoList from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
 import TodoUpdate from "./components/TodoUpdate";
@@ -65,6 +65,7 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
                 {isAdmin && (
                   <Route path="/admin" element={<AdminPanel />} />
                 )}
+                <Route path="*" element={<section className="ui-panel"><h2>Page unavailable</h2><p>This page does not exist or is not available to your account.</p><Link className="ui-nav-link" to="/">Back to Todos</Link></section>} />
               </Routes>
             </AppShell>
           }

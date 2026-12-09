@@ -16,6 +16,7 @@ const Login = ({ message, onLogin, switchToRegister, onRender }) => {
 
 
   useEffect(() => {
+    document.title = "Sign in | Todo List App";
     if (typeof onRender === "function") {
       onRender();
     }
@@ -66,7 +67,7 @@ const Login = ({ message, onLogin, switchToRegister, onRender }) => {
           </div>
           <ThemeToggle colorVar="--ui-text" />
         </div>
-        <h2 id="login-heading">Welcome Back!</h2>
+        <h1 id="login-heading">Welcome Back!</h1>
         <p className="ui-auth-intro">Sign in to your account</p>
         <form onSubmit={handleSubmit} aria-busy={pending}>
           <div className="ui-auth-field">

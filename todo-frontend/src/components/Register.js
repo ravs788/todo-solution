@@ -1,10 +1,11 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import "../css/ui.css";
 import Button from "./ui/Button";
 import Feedback from "./ui/Feedback";
 import ThemeToggle from "./ThemeToggle";
 
 const Register = ({ onRegistered, switchToLogin }) => {
+  useEffect(() => { document.title = "Create account | Todo List App"; }, []);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
@@ -65,7 +66,7 @@ const Register = ({ onRegistered, switchToLogin }) => {
           <div className="ui-auth-brand"><img src="/todo-mark.svg" alt="Logo" className="ui-auth-logo" /><span>Todo List App</span></div>
           <ThemeToggle />
         </div>
-        <h2 id="register-heading">Create Account</h2>
+        <h1 id="register-heading">Create Account</h1>
         <p className="ui-auth-intro">Create your workspace account. An administrator must approve it before you can sign in.</p>
         <form onSubmit={handleSubmit} noValidate aria-busy={pending} aria-describedby={error ? "registration-error" : undefined}>
           <div className="ui-auth-field">

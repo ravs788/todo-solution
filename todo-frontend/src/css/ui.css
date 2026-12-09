@@ -1,5 +1,6 @@
 /* Modernization foundations. Namespaced until each legacy consumer migrates. */
 :root {
+  color-scheme: light;
   --ui-canvas: #faf8fc;
   --ui-surface: #fffefd;
   --ui-subtle: #f0ecf7;
@@ -21,6 +22,7 @@
   --ui-radius: var(--radius-lg, 14px);
 }
 [data-theme="dark"] {
+  color-scheme: dark;
   --ui-canvas: #1b1923;
   --ui-surface: #25222f;
   --ui-subtle: #322d40;
@@ -117,7 +119,7 @@
 .ui-auth-tools { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
 .ui-auth-brand { display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 700; }
 .ui-auth-logo { width: 40px; height: 40px; }
-.ui-auth-card h2 { margin: 0 0 8px; color: var(--ui-text); font-size: 28px; letter-spacing: -.035em; line-height: 1.25; }
+.ui-auth-card :is(h1, h2) { margin: 0 0 8px; color: var(--ui-text); font-size: 28px; letter-spacing: -.035em; line-height: 1.25; }
 .ui-auth-intro { margin: 0 0 28px; color: var(--ui-muted); font-size: 14px; }
 .ui-auth-field { margin-bottom: 20px; }
 .ui-auth-field label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
@@ -236,3 +238,20 @@
 .ui-settings-aside { display: grid; gap: 24px; }
 .ui-settings-grid h3 { color: var(--ui-text); font-size: 20px; margin-bottom: 16px; }
 @media (max-width: 760px) { .ui-settings-grid { grid-template-columns: minmax(0, 1fr); } .ui-admin { padding: 20px 12px; } .ui-admin-table th, .ui-admin-table td { padding: 12px 5px; } }
+
+/* Cross-screen keyboard, target and announcement consistency. */
+.ui-workspace :is(a, button, input, select, textarea):focus-visible, .ui-auth-page a:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+.ui-checkbox { min-height: 44px; }
+.ui-checkbox input { width: 24px; min-height: 24px; height: 24px; }
+.ui-toasts { position: fixed; z-index: 9999; bottom: 20px; right: 20px; width: min(400px, calc(100vw - 32px)); max-height: calc(100svh - 40px); overflow-y: auto; }
+.ui-toast { background: var(--ui-info-bg); color: var(--ui-info); border: 1px solid currentColor; border-radius: 12px; padding: 16px; margin-top: 10px; display: flex; align-items: flex-start; gap: 12px; box-shadow: var(--ui-shadow); }
+.ui-toast--error { background: var(--ui-danger-bg); color: var(--ui-danger); }
+.ui-toast--success { background: var(--ui-success-bg); color: var(--ui-success); }
+.ui-toast-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ui-toast-content p { margin: 0 0 8px; }
+.ui-toast-close { flex-shrink: 0; min-width: 44px; padding-inline: 10px; font-size: 20px; }
+.ui-toast-error { color: var(--ui-danger); }
+@media (prefers-reduced-motion: reduce) { .ui-shell *, .ui-toasts *, .ui-shell *::before, .ui-toasts *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (forced-colors: active) { .ui-button, .ui-input, .ui-chip { border: 1px solid ButtonText; } }
+
+.ui-editor .taginput-input::placeholder { color: var(--ui-muted); opacity: 1; }

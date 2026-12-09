@@ -242,7 +242,7 @@ describe('ToastContext', () => {
       jest.useRealTimers();
     });
 
-    it('defaults type to "info" when not provided (border color branch)', async () => {
+    it('defaults type to "info" when not provided as a polite status', async () => {
       render(
         <Providers>
           <Controls />
@@ -253,9 +253,8 @@ describe('ToastContext', () => {
       fireEvent.click(screen.getByTestId('show-default-type'));
 
       // Toast should appear
-      const alert = await screen.findByRole('alert');
-      // The "info/default" color path uses #007bff in border
-      expect(alert).toHaveStyle('border: 1px solid #007bff');
+      const status = await screen.findByRole('status');
+      expect(status).toHaveTextContent('Default Type Only');
     });
 
     it('uses provided numeric duration and auto-removes at that duration (duration ternary branch)', async () => {
@@ -372,8 +371,8 @@ describe('ToastContext', () => {
       );
 
       fireEvent.click(screen.getByTestId('default-type'));
-      const alert = await screen.findByRole('alert');
-      expect(alert).toHaveStyle('border: 1px solid #007bff'); // info/default color
+      const status = await screen.findByRole('status');
+      expect(status).toHaveTextContent('Default Type Only');
 
       fireEvent.click(screen.getByTestId('custom-duration'));
       await screen.findByText('Custom Duration');
