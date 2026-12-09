@@ -535,3 +535,13 @@ are in `tests-e2e/test-results/<backend>/` and
 and frontend tests plus explicit active-feature acceptance on Ubuntu 24.04,
 using a headed virtual display. Existing Java CI remains active. Hosted CI must
 still pass before cutover; local execution does not prove hosted behavior.
+
+### Coexistence and rollback rehearsal (C16)
+
+The local Java -> C# -> Java rehearsal passed with separate backend data. Java
+must stay alive to preserve its H2 in-memory fallback. `APP_REMINDERS_ENABLED=false`
+starts Java without its reminder scheduler; its default remains enabled. C# uses
+`Reminders__Enabled=false` for standby. Pick settings before creating data because
+restarting either in-memory host erases its state. See the migration plan's C16
+procedure for explicit headed rehearsal commands and remaining release gates.
+Recovery remains deferred. Default cutover and Java retirement have not occurred.

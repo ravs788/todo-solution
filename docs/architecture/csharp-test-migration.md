@@ -15,12 +15,12 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | TodoServiceTest | TodoServiceTests | C08, C10 | Creation/indexing/tag normalization/owned deletion migrated in C08; reorder migrated in C10 |
 | TodoControllerTest | TodoHttpTests | C08, C10 | CRUD migrated in C08; reorder authorization, no-op, persistence, and invalid-request cases migrated in C10 |
 | TagControllerTest | TagHttpTests | C09 | Migrated blank/missing search, aliases, matching, sorting, and limits |
-| TodoIntegrationTest | AuthHttpTests, AdminHttpTests, TodoHttpTests, ReorderTests, and headed checks | C06–C10, C15 | Auth, approval, CRUD, ownership, tags, ordering and history have migrated evidence; C15 native Java and C# suites, Jest, and 37 active C# API/UI checks pass; C16 owns the runtime fallback rehearsal |
+| TodoIntegrationTest | AuthHttpTests, AdminHttpTests, TodoHttpTests, ReorderTests, and headed checks | C06–C10, C15 | Auth, approval, CRUD, ownership, tags, ordering and history have migrated evidence; C15 native Java and C# suites, Jest, and 37 active C# API/UI checks pass; C16 Java → C# → Java frontend/data rehearsal passed |
 | TodoUpdateTagsIntegrationTest | TagHttpTests association lifecycle | C09 | Migrated replace/reuse/repeat/omit/clear behavior and join persistence |
 | PushNotificationControllerTest | PushTests | C12 | Migrated owned lifecycle, validation, redaction, and anonymous responses |
 | PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | PushTests and reminder tests | C12, C13 | Subscription/transport migrated in C12. ReminderTests migrate due/future/missing-user/success/failure/expired/retry/concurrency/cancellation cases in C13; live receipt verified in headed Chrome after enabling browser background networking |
 | DbHealthControllerTest | FoundationTests | C14 / C15 | Migrated anonymous success and database failure; C# failure uses sanitized HTTP 503 |
-| TestConfig and test-data resources | Per-test host/database factories and fixtures | All chunks | In progress; isolated WebApplicationFactory and SQLite fixtures are established |
+| TestConfig and test-data resources | Per-test host/database factories and fixtures | All chunks | Isolated hosts/fixtures established; C14 final-state reset/isolation and C16 separate-store rollback passed; recovery fixtures remain deferred |
 | Jest and Playwright | Existing suites against explicitly selected Java or C# host | Feature chunks / C15 | Retained with explicit backend selection and separate reports; C15 Java/Jest and active C# acceptance passed |
 
 For each migrated suite, record source scenarios, target tests, intentional differences, executed revision, results, and missing coverage in the review ledger. A milestone remains verification pending if required layer scenarios are unimplemented or unexecuted.

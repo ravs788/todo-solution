@@ -49,15 +49,17 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>7 closed items</summary>
+<summary>9 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R21 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
-| R20 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [C# preview README describes implemented features as future work](#r20) | Documentation |
-| R19 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
-| R18 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
-| R17 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [C# lacks the legacy database-health route](#r17) | API / compatibility |
+| R23 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
+| R22 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
+| R21 | P2 | Closed locally | 2026-12-09 · `9da9aa4` | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
+| R20 | P3 | Closed locally | 2026-12-09 · `c0248a4` | [C# preview README describes implemented features as future work](#r20) | Documentation |
+| R19 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Tablet edit verification misses the updated Todo](#r19) | E2E / investigation |
+| R18 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [Todo creation tests navigate before save completion](#r18) | Tests / synchronization |
+| R17 | P2 | Closed locally | 2026-12-09 · `c0248a4` | [C# lacks the legacy database-health route](#r17) | API / compatibility |
 | R15 | P2 | Closed | 2026-12-09 · `feat/csharp-migration` | [Shared SQLite connection across requests](#r15) | Persistence / concurrency |
 | R2 | P1 | Closed | 2026-12-09 · `review-fixes-r2-r4-r6` | [Admin routes expose privileged operations and password hashes](#r2) | Security / authorization |
 
@@ -687,3 +689,47 @@ C15 implementation and local verification are complete. Staged scope: Bash/Windo
 | Security review | Workflow has read-only contents permission, bounded execution, owned-process cleanup and seven-day report retention. Fixtures are public local credentials. Package versions unchanged; reused C14 NuGet advisory result. Hosted policy enforcement and fresh npm advisory scanning not claimed. |
 
 The test-owned Chrome processes closed after execution. The user's frontend and C# host remain running. Hosted CI cannot be verified until this branch is pushed and the workflow executes; this remains a cutover gate. Windows scripts are statically reviewed only. C11 remains deferred until email, and C17/C18 are not released.
+
+
+<a id="r22"></a>
+### R22. Java standby cannot opt out of reminder processing
+
+- **Priority/evidence** — P2. PushNotificationScheduler was always a component with a 30-second scheduled method and no opt-out, preventing a configured inactive standby during coexistence rehearsal.
+- **Impact** — Starting a fallback could also start its reminder processing unintentionally.
+- **Action/status** — Added startup `app.reminders.enabled` condition, default enabled for compatibility. `APP_REMINDERS_ENABLED=false` disables the scheduled bean. Default and explicit-off context tests pass. Closed locally in C16.
+- **Acceptance** — Default behavior remains enabled and the standby host has no reminder scheduler bean. Changing this startup flag on an existing memory host still requires restart/data-loss planning; no runtime pause endpoint was added.
+
+<a id="r23"></a>
+### R23. Rehearsal locator misses the accessible title prefix
+
+- **Priority/evidence** — P3. The new C16 Java-start case saved its witness, but exact text matching missed the title cell because the accessible text includes `Todo:`. Error-context confirmed the persisted row.
+- **Action/status** — Use the exact accessible table-cell name. Reran Java-start with a fresh fixture, then completed C# and rollback phases. Closed locally.
+- **Acceptance** — All three phases verify the intended row through the observed accessible table contract without weakening data-isolation assertions.
+
+## C16 coexistence rehearsal and release-gate review · December 9, 2026
+
+Staged scope: Java scheduler opt-out and ReminderOptOutTest, opt-in Playwright rehearsal config/spec, README, migration plan/test matrix, and this ledger. C16 local preview rehearsal is complete. C11 remains deferred after the user considered Gmail and then explicitly postponed email recovery. No SMTP implementation or secret was added and no recovery mail was sent.
+
+| Phase/check | Result and evidence |
+| --- | --- |
+| Java native suite after opt-out | 116 passed, one skipped (`/private/tmp/todo-c16-java-tests.log`, 117 total). Default and disabled scheduler-bean cases pass |
+| Java-start, frontend/API on 8081 | Passed, fresh witness persisted after reload (`/private/tmp/todo-c16-java-start-final.log`) |
+| C# switch, frontend/API on 8082 | Passed, Java witness absent, independent C# witness saved/reloaded (`/private/tmp/todo-c16-csharp.log`) |
+| Java rollback, Java host kept alive | Passed, original Java witness present and C# witness absent. Direct C# check confirmed its witness still existed; removed only that owned C# fixture (`/private/tmp/todo-c16-java-rollback.log`) |
+
+Per-phase XML is under `tests-e2e/test-results/rehearsal/`. The initial new-locator failure is retained in its original local log and superseded by the successful fresh-fixture run. A restoration smoke attempt used an over-anchored grep and selected no tests; it was corrected, not counted as a pass. C15's 37-pass execution remains in `/private/tmp/todo-c15-playwright.log`; its mutable backend-scoped XML path was superseded by that later discovery attempt.
+
+The Java standby used reminder opt-out. The existing C# processor stayed selected; no new external push was sent. Reused C13 transport/worker tests and headed receipt apply unchanged, and C14's 98 passing native cases cover C# memory loss and host/key isolation. No shared deployment, data import, production scheduler pause, or hosted-CI execution is claimed.
+
+| Required skill | Outcome on staged C16 scope |
+| --- | --- |
+| Code review | Conditional scheduler registration preserves missing-setting behavior. No new runtime/admin endpoint. Rehearsal preserves separate stores and never restarts the user's C# host. |
+| Test review | Two context cases establish default/on versus off. Three headed phases use fresh login, direct-request target checks, relative proxy checks, reload persistence, isolation and rollback. Fixed R23 and removed only an identified owned C# witness. |
+| Coverage review | Runtime Java fallback and separate-store behavior covered; native toggle cases passed. Reused prior C# lifecycle/reminder evidence; production restart, SMTP and hosted CI remain unverified. No measured line/branch claim. |
+| Documentation review | Added concrete memory-only rehearsal steps, standby flags, data-loss consequences, evidence paths, and C11/C17/C18 release gates. Removed the obsolete expectation of copying the C# memory database. |
+| Test modernization | Retain existing tools. Confirmed Spring Boot 3.3 ConditionalOnProperty semantics and Playwright configuration against official docs; no package/runtime upgrade. |
+| Security review | Toggle is operator startup configuration; defaults remain compatible. Rehearsal uses public local fixtures and only local services. No mail credentials, production data or SMTP traffic. Existing Java R1/R3/R12/R16 remain tracked. |
+
+Official references: [Spring Boot 3.3 conditional properties](https://docs.spring.io/spring-boot/3.3/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html) and [Playwright test configuration](https://playwright.dev/docs/test-configuration). Cutover/default switching and Java retirement remain blocked on recovery, hosted acceptance, and closure of the rollback window.
+
+C16 cleanup is complete: the disposable Java host and all owned test browsers are closed. Frontend port 3000 is restored to C# port 8082; a corrected headed login smoke passed (`/private/tmp/todo-c16-restored-smoke.log`). The existing C# host was not restarted and its other data was preserved. C14 is committed as `c0248a4`; C15 as `9da9aa4`. No commits were pushed.

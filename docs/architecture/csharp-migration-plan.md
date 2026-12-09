@@ -1,7 +1,7 @@
 # Java to C# backend migration plan
 
 **Prepared** — December 9, 2026
-**Status** — C01–C10 and C12–C15 complete. C11 remains deferred pending email. C16 next; C17–C18 are under renewed review with release gates unmet.
+**Status** — C01–C10 and C12–C16 complete. C11 is deferred by user; C17–C18 are under renewed review with release gates unmet.
 **Repository** — `todo-solution`
 **Baseline** — Include the review and CI fixes through `22bb371` before implementation.
 
@@ -104,7 +104,7 @@ Record method, route, authentication, request and response schema, content type,
 
 Work through these chunks in order. Each chunk is a separate implementation and verification checkpoint that can be reviewed and committed independently. Record its outcome in the review ledger before starting the next dependent chunk.
 
-**Current position** — C01–C10 and C12–C15 complete. C11 remains deferred pending email. Java and C# coexist; cutover and retirement are under review.
+**Current position** — C01–C10 and C12–C16 complete. C11 is deferred by user. Java and C# coexist; cutover and retirement are under review.
 
 ### Existing-solution preservation
 
@@ -121,7 +121,7 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 ### Chunks and completion checks
 
 **Last updated** — December 9, 2026
-**Progress** — 14 of 18 chunks complete. C11 remains deferred; C16 remains planned; C17–C18 release gates remain unmet.
+**Progress** — 15 of 18 chunks complete. C11 remains deferred; C17–C18 release gates remain unmet.
 
 Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
 
@@ -144,7 +144,7 @@ The dependency column names the preceding deliverables required to start the wor
 | C13 | Complete | Add reminder polling, persisted claims, retry rules, and shutdown handling. | C08, C12 | Due/future reminders, failures, restart, and competing-worker behavior pass in isolation. A test browser receives a reminder. Delivery guarantees are recorded. |
 | C14 | Complete | Verify in-memory reset, isolation, and data lifetime through the final feature set. | C04, C10, C13; C11 deferred | Restart and host-isolation scenarios pass. User-facing data-loss behavior is documented. |
 | C15 | Complete — hosted CI pending | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | Active C07–C14; C11 deferred | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
-| C16 | Planned | Rehearse cutover and rollback with the final candidate and separate backend data stores. No C# database copy is possible for memory-only storage. | C15 | Backend and reminder handover and Java fallback are exercised. Memory-only data loss is explicitly accepted. |
+| C16 | Complete — local preview rehearsal | Rehearse cutover and rollback with the final candidate and separate backend data stores. No C# database copy is possible for memory-only storage. | C15 | Backend and reminder handover and Java fallback are exercised. Memory-only data loss is explicitly accepted. |
 | C17 | Blocked — release gates | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
 | C18 | Blocked — cutover and rollback window | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
 
@@ -253,3 +253,33 @@ For each checkpoint, record the files changed, contracts affected, checks execut
 | Exact dependency versions | Stable compatible versions pinned at scaffolding | Complete package advisory, license, restore, and runner compatibility checks. |
 
 Begin with C01, the baseline and contract inventory. Complete C02 as the first independently runnable C# deliverable. Use the chunk queue to track implementation and the broader checkpoints to assess release readiness.
+
+## C16 local preview cutover and rollback procedure
+
+The December 9 rehearsal passed Java → C# → Java using disposable fixtures and the real React frontend on port 3000. The Java host stayed alive across switches so its H2 memory data survived. C# writes remained in its separate SQLite memory database. No database import or copy occurred. The frontend was restored to C# afterwards. These are local preview results; they do not release C17 or retire Java.
+
+1. Keep the saved frontend configuration and Java code available. Before using a new Java standby, set `APP_REMINDERS_ENABLED=false` when launching it. The new opt-out removes the scheduled bean; its missing-setting default remains enabled.
+2. Start a fresh C# preview with the explicit development seed option. Choose its `Reminders__Enabled` setting before creating data. Changing either host's startup settings requires a restart; restarting an in-memory host loses that host's data. Existing production Java hosts need a separately verified data-preserving pause/restore procedure before shared cutover.
+3. Stop frontend writes for the switch. Start the frontend with `REACT_APP_API_BASE_URL` pointing to the selected host; this sets both direct API calls and its development proxy. Reload clients and sign in again. Do not carry tokens or browser push subscriptions across host lifetimes.
+4. Verify health, login, role/ownership checks, CRUD, tags, ordering/history, and the selected reminder processor. Keep only the intended processor active for the candidate workload. Java reminder opt-out was exercised here; existing C13 tests and headed receipt remain the transport evidence. This rehearsal did not send a new external reminder.
+5. Roll back on authentication, ownership, missing/incorrect data, or critical CRUD failure: point the frontend back to the still-running Java host and sign in again. It has its own data, not the C# changes. If Java used H2 memory, stopping it invalidates this data-preserving rollback path. Stopping C# permanently loses its current memory writes, signing identities and subscriptions.
+
+The opt-in rehearsal uses a unique short fixture ID shared across its three phases. Each invocation creates its own headed browser and closes it on completion. Phase one and rollback require the frontend to target Java; the middle phase requires C#. Keep both backend processes alive until the final phase. The rollback phase removes only its owned C# witness; a disposable Java rehearsal host can be stopped afterwards.
+
+```sh
+# Phase one, with frontend -> Java8081:
+E2E_REHEARSAL_ID=unique-run E2E_REHEARSAL_PHASE=java-start PW_BROWSER_CHANNEL=chrome \
+  bash sh-scripts/run_playwright_tests.sh java --config playwright.rehearsal.config.ts
+# Restart only frontend with REACT_APP_API_BASE_URL=http://localhost:8082, then:
+E2E_REHEARSAL_ID=unique-run E2E_REHEARSAL_PHASE=csharp PW_BROWSER_CHANNEL=chrome \
+  bash sh-scripts/run_playwright_tests.sh csharp --config playwright.rehearsal.config.ts
+# Restart only frontend targeting Java8081, then:
+E2E_REHEARSAL_ID=unique-run E2E_REHEARSAL_PHASE=java-rollback PW_BROWSER_CHANNEL=chrome \
+  bash sh-scripts/run_playwright_tests.sh java --config playwright.rehearsal.config.ts
+```
+
+### Remaining release gates (C11, C17, C18)
+
+C11 email recovery remains deferred, reaffirmed after considering Gmail. No SMTP code, credentials or email delivery were added. When resumed, the user wants an editable configuration recipient; any development shared-inbox override must be rejected outside Development. Shared release still requires a verified recipient channel and expiring single-use recovery tokens.
+
+C17 requires that recovery gate, successful hosted CI for both backends, target deployment/window decisions, and final acceptance with the target data/notification configuration. Its default/port switch has not been applied. C18 follows C17, explicit closure of the rollback window, and a reviewable removal change covering Java/Maven/jobs/docs. Java must remain available until those conditions hold. Local preview readiness is not permission to discard the fallback.
