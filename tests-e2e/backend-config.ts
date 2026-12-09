@@ -3,7 +3,7 @@ import uiDefaults from '../config.json';
 
 export const backend = process.env.E2E_BACKEND || 'csharp';
 if (backend !== 'csharp') {
-  throw new Error('Java is retired. Use csharp; the coexistence source is in Git at archive/java-backend.');
+  throw new Error('Unsupported backend. Use csharp.');
 }
 export const apiConfig = {
   ...apiDefaults,

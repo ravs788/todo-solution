@@ -10,7 +10,7 @@ if (( $# )); then
 fi
 case "$backend" in
   csharp) bash sh-scripts/run_csharp_tests.sh ;;
-  *) echo 'Usage: run_all_tests.sh [csharp] [--e2e]; Java is retired (archive/java-backend)' >&2; exit 2 ;;
+  *) echo 'Usage: run_all_tests.sh [csharp] [--e2e]' >&2; exit 2 ;;
 esac
 bash sh-scripts/run_frontend_tests.sh
 if (( $# )); then

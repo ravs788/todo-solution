@@ -27,6 +27,8 @@ For each migrated suite, record source scenarios, target tests, intentional diff
 
 ## C05 fixture provenance
 
+The active fixture is `todo-backend-dotnet/tests/TodoBackend.Tests/Fixtures/auth-compatibility.json`. Its language-neutral filename and test names preserve the same BCrypt/HS512 cases; its bytes are unchanged from the migration baseline. Historical generator details are recorded here rather than in active code or filenames.
+
 The synthetic fixture file is generated with Spring Security Crypto 6.3.0 BCryptPasswordEncoder at work factor 4 and JJWT 0.11.5 using the repository's existing dependencies. It contains public test credentials and a public test signing key. Production code never loads it.
 
 The Java token uses HS512 with a Base64-decoded 64-byte key, subject fixture-user, role USER, and status ACTIVE. The fixture expires in 2100. C# token validation rejects expired tokens and wrong signatures. A separate local reciprocal probe verified a C# token with JJWT 0.11.5. New accounts in the memory-only C# runtime require registration and approval, even if an old Java token has a valid signature.

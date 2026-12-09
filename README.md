@@ -111,11 +111,11 @@ The complete coexistence revision is `68646e4`, also tagged locally as
 then create a separate branch/worktree from that revision. For example:
 
 ```sh
-git worktree add ../todo-java-reference archive/java-backend
+git worktree add ../todo-java-reference 68646e4
 ```
 
 That revision uses independent Java data; it cannot recover C# memory writes. It also retains the historical Java findings listed in the review ledger.
-The archive tag and migration commits have not been pushed. Old deployment and
+The archive tag is local. The migration branch retains the rollback commit in its history, so use the SHA above when the tag is unavailable. Old deployment and
 architecture proposals retain historical labels and are not operational setup.
 
 [Migration status and decisions](docs/architecture/csharp-migration-plan.md) ·

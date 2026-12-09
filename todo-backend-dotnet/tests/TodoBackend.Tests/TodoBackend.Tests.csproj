@@ -20,6 +20,6 @@
     <ProjectReference Include="../../src/TodoBackend.Api/TodoBackend.Api.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="Fixtures/java-auth.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/auth-compatibility.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

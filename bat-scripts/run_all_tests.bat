@@ -1,7 +1,7 @@
 @echo off
 setlocal
 if not "%~1"=="" if /I not "%~1"=="csharp" (
-  echo Usage: run_all_tests.bat [csharp]. Java is retired; see archive/java-backend.
+  echo Usage: run_all_tests.bat [csharp].
   exit /b 2
 )
 call "%~dp0run_backend_tests.bat"

@@ -6,7 +6,7 @@ namespace TodoBackend.Api.Data;
 
 public sealed class DevelopmentDataSeeder(TodoDbContext database, PasswordService passwords)
 {
-    // Public development fixtures matching the Java DefaultUserConfig.
+    // Public fixtures for explicitly enabled local development.
     public async Task Seed(CancellationToken cancellationToken = default)
     {
         await CreateIfMissing("admin", "password", "ADMIN", cancellationToken);

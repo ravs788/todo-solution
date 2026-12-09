@@ -17,7 +17,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>4 open items</summary>
+<summary>6 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -25,6 +25,8 @@ The December 9, 2026 review identified three release blockers for shared deploym
 | R7 | P3 | Open | — | [The documented drag-and-drop browser spec contains no tests](#r7) | Documentation / browser coverage |
 | R9 | P3 | Open | — | [CI lacks current line and branch coverage reports](#r9) | Coverage / reporting |
 | R13 | P3 | Open | — | [Pilot a flaky-test gate after test data is isolated](#r13) | Modernization / reliability |
+| R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
+| R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
 </details>
 
@@ -43,10 +45,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>19 closed items</summary>
+<summary>20 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
 | R23 | P3 | Closed locally | 2026-12-09 · `68646e4` | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
 | R22 | P2 | Closed locally | 2026-12-09 · `68646e4` | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
@@ -800,3 +803,56 @@ This completes local repository cutover/retirement, not hosted CI, Windows execu
 C18 final browser verification completed as **95 passed, zero assertion failures, nine skipped/deferred** across 104 unique cases. Seven skips are C11 recovery cases; two are the existing mobile/tablet registration exclusions. This is resumed evidence: the original supervisor was interrupted (exit 130) after 75 passes because of R25, then the fresh desktop run passed 20 cases with one C11 skip. Original and resumed logs are `/private/tmp/todo-c18-playwright.log` and `/private/tmp/todo-c18-desktop.log`. The original XML is `/private/tmp/todo-c18-partial-results.xml`; latest desktop XML is `tests-e2e/test-results/csharp/results.xml`. The explicitly labeled non-overlapping aggregation is `/private/tmp/todo-c18-combined-results.xml` (also in ignored `tests-e2e/test-results/csharp/combined-results.xml`), with desktop suites replaced rather than added twice. No clean single-command matrix pass is claimed, and R25 remains open.
 
 All test-owned browser processes and temporary verification hosts are closed. The task-owned frontend (saved C# defaults) and original C# host remain running, with its in-memory data preserved. Archive objects were verified present in Git; C17-only explicit Java wrappers also remain in commit `7fc7193`. Active README/migration-contract/test-map links were checked locally, all active workflow YAML parsed, and Bash/JavaScript syntax plus CRLF-aware diff checks passed. No hosted CI, Windows test run, production deployment, push, or email delivery occurred. The exact staged C18 scope includes the removals and replacements described above plus RecoveryBoundaryTests and the review/status record.
+
+
+<a id="r26"></a>
+### R26. Active code retains retired-backend terminology
+
+- **Priority/evidence** — P3. After C18, runner diagnostics still mentioned Java and its archive tag; authentication test names and fixture filename used Java terminology, and the development seeder comment named DefaultUserConfig.
+- **Action/status** — Removed those references from active source and scripts. Renamed the fixture to `auth-compatibility.json` and updated the test project/callers; SHA-256 equality confirmed its contents were unchanged. BCrypt/HS512 test names are language-neutral. Provenance and restoration information remain in documentation only. Closed locally, uncommitted.
+- **Acceptance** — No retired-backend references in tracked or untracked active non-documentation files, while authentication checks and fixture copying still work.
+
+## Post-retirement reference cleanup · December 9, 2026
+
+At the user's request, removed remaining retired-solution references from active scripts, backend configuration diagnostics, the development seed comment, test method names, and fixture paths. Kept the compatibility assertions and unchanged fixture values. The migration test document now identifies the neutral fixture path and records its historical provenance. Git history and documentation remain intact.
+
+Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-reference-cleanup-native.log`); Playwright configuration discovered all 20 API cases through the headed CLI entry point without executing browser tests; Bash syntax and CRLF-aware diff checks passed. A scan of tracked and untracked active non-documentation files found zero Java/Maven/Spring/JJWT/Lombok/retired-backend-path references. JavaScript dependency names are unrelated and unchanged. No dependency, application behavior or running host was changed. These cleanup changes have not been committed.
+
+
+<a id="r27"></a>
+### R27. Use descriptive names for created test data
+
+- **Priority and status** — P3 maintainability improvement. Open; explicitly requested for later implementation on December 9, 2026.
+- **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend-dotnet/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
+- **Impact** — Created records and failure reports do not clearly identify an account's role, state, or scenario. This makes test intent and troubleshooting harder to understand.
+- **Action** — Define readable, role/scenario-based names for seeded and dynamically created users and Todo data, for example `active-task-owner`, `pending-approval-applicant`, and `weekly-planning-task`. Keep uniqueness suffixes where isolation requires them. Centralize shared names and update seeders, fixtures, page/spec references, and setup documentation together.
+- **Acceptance** — Names explain their purpose without requiring fixture lookup; dynamic records remain unique and independently identifiable; no stale generic-name references remain in active test setup; affected native/Jest/headed Playwright scenarios pass.
+- **Implementation boundary** — Tracking only in this change. Existing credentials, seed data, and test behavior are unchanged; do not silently rename existing accounts.
+
+
+<a id="r28"></a>
+### R28. Add focused project documentation and component READMEs
+
+- **Priority and status** — P3 documentation improvement. Open; requested for later on December 9, 2026. Review comment only; implementation explicitly deferred by the user.
+- **Reference** — Use the organization and navigation of `/Users/ravishankar/Documents/Learning/test-aut-fmw/complete-test-automation-fmw/docs` as inspiration. Its documentation index and guide headings were inspected read-only. Select topics relevant to this application rather than copying its complete document set or framework-specific content.
+- **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend-dotnet`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
+- **Proposed action** — Add a focused documentation index and relevant guides covering getting started/troubleshooting, current application architecture and request/data/reminder flows, configuration/test/report reference, contribution workflow, and applicable security/data-lifetime guidance. Combine short topics where useful; only add separate diagrams or other guides when they help explain this application. Do not add unrelated plugin, mobile, sample-target or vendor-adapter documentation merely because the reference project has it.
+- **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend-dotnet/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
+- **Acceptance** — Root README, documentation index and component READMEs provide clear navigation; commands and settings match the current C#/React implementation; ephemeral database/session/push identity behavior and deferred recovery are explicit; historical migration/backward-compatibility information is clearly separated from current setup. Relevant commands and links are verified, and unavailable platform/hosted checks are labeled accurately.
+- **Implementation boundary** — Do not create the proposed guides or READMEs in this change. This entry only records the future work.
+
+
+## Commit review: reference cleanup and deferred review items · December 9, 2026
+
+Reviewed the exact staged follow-up to `9c4e8ca` on `feat/csharp-migration`: script diagnostics (including Windows), backend-config diagnostic, development-seed comment, authentication fixture/method rename and project copy path, fixture provenance, R26 resolution and requested future items R27/R28. README/plan restoration examples now use the retained commit SHA, because the user requested pushing only the migration branch; the archive tag remains local. R27/R28 remain tracking-only, with no test-data rename or new guides implemented.
+
+| Required skill | Outcome |
+| --- | --- |
+| Code review | Checked all changed callers and fixture copy path. Byte-for-byte equality with the committed fixture confirmed. Only naming/comment/error-text changes; no new runtime behavior or correctness issue identified. |
+| Test review | Reused five passing AuthCompatibilityTests against this same source/fixture and 20-case API discovery; renamed methods retain all assertions. No browser execution or broader suite rerun claimed for this cleanup. |
+| Coverage review | Focused checks cover renamed fixture loading and all existing compatibility assertions. No behavioral change needing new tests; no measured coverage collected. Existing coverage follow-ups remain open. |
+| Documentation review | Verified fixture path, archive SHA availability, R27/R28 scope and reference-project existence. Rollback instructions work without publishing the local archive tag. Windows execution is explicitly unverified. |
+| Test modernization | Retain installed runners and neutral scenario naming. Checked current official MSBuild item/copy metadata and Playwright CLI discovery guidance online on December 9. No dependency/runtime upgrade proposed. |
+| Security review | Test fixture bytes and public fixture provenance unchanged; production does not load it. No credentials or dependency versions added. No additional security issue identified in this narrow diff; no fresh advisory scan or certification claim. |
+
+References: [MSBuild project items](https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-items?view=vs-2022), [Playwright CLI](https://playwright.dev/docs/test-cli). Bash syntax, CRLF-aware diff checks, fixture equality and the active-reference scan passed. R25 (local runner stall), C11 recovery, existing CI verification gaps, and planned R27/R28 remain open/deferred. Push scope is only `refs/heads/feat/csharp-migration`; no main or archive-tag update is included.

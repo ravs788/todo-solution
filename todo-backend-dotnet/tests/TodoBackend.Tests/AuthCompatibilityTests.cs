@@ -8,10 +8,10 @@ namespace TodoBackend.Tests;
 public sealed class AuthCompatibilityTests
 {
     private static JsonDocument ReadFixtures() =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/java-auth.json")));
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/auth-compatibility.json")));
 
     [Fact]
-    public void JavaBcryptPrefixesAndUnicodePasswordsVerify()
+    public void BcryptPrefixesAndUnicodePasswordsVerify()
     {
         using var fixture = ReadFixtures();
         var passwords = new PasswordService();
@@ -35,7 +35,7 @@ public sealed class AuthCompatibilityTests
     }
 
     [Fact]
-    public void JavaHs512TokenUsesBase64KeyBytesAndUnmappedClaims()
+    public void Hs512TokenUsesBase64KeyBytesAndUnmappedClaims()
     {
         using var fixture = ReadFixtures();
         var service = new TokenService(fixture.RootElement.GetProperty("base64Key").GetString()!,
