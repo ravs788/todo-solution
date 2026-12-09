@@ -9,8 +9,8 @@ Each milestone must migrate the relevant Java assertions at their layer and add 
 | JwtTokenProviderTest | AuthCompatibilityTests | C05 | Migrated generation, subject parsing, valid and malformed token behavior; added cross-language, wrong-key, expiry, and key-size checks |
 | BCryptPasswordEncoder behavior used by AuthController | AuthCompatibilityTests with Java fixtures | C05 | Verified 2a/2b/2y prefixes, Unicode, 72-byte values, wrong passwords; new password hashing rejects inputs above 72 UTF-8 bytes |
 | ModelPojoTests | PersistenceTests | C04 / feature chunks | Persistence and relationship assertions covered; Java Lombok builder/toString implementation details have no C# equivalent |
-| AuthControllerTest | AuthHttpTests and future approval/recovery tests | C06, C07, C11 | Registration and login migrated in C06; approval and recovery pending |
-| AdminControllerTest | Admin HTTP integration tests | C07 | Pending |
+| AuthControllerTest | AuthHttpTests and future approval/recovery tests | C06, C07, C11 | Registration/login migrated in C06 and approval in C07; recovery pending |
+| AdminControllerTest | AdminHttpTests | C07 | Migrated lists, password redaction, ID approval, missing users, role denial, and current-account enforcement |
 | TodoRequestTest and TodoRequestEqualityTest | DTO validation and serialization tests | C08 | Pending; justify Java-generated equality assertions against the selected C# DTO representation |
 | TodoServiceTest | Todo service tests | C08, C10 | Pending |
 | TodoControllerTest | Todo HTTP integration tests | C08, C10 | Pending |

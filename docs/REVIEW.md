@@ -290,6 +290,23 @@ The final native run passed 35 cases. Headed Playwright verified the existing Re
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C07 administration and approvals · December 9, 2026
+
+**Status** — Complete. C08 is next.
+
+Added ADMIN-only user summaries, pending-user lists, ID-based approval, and username-based approval. Preserved the existing difference between repeat ID approval (200) and repeat username approval (409). Every authenticated request reloads current account role/status from the database.
+
+The native suite passed 42 tests, zero failures or skips. Seven new HTTP cases cover list authorization and redaction, both approval routes, missing targets, and demotion/inactivation after token issuance. Evidence is local at /private/tmp/todo-c07-results/c07.trx.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated AdminControllerTest and the approval scenarios in AuthControllerTest, with additional real middleware and persistence assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>
