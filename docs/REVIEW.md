@@ -139,6 +139,45 @@ Reviewed the shared workflow runner change against `bd2f5a3`. Both the pull-requ
 
 Verification was static. Browser installation and suite execution on GitHub Actions remain pending.
 
+## Java to C# migration plan · December 9, 2026
+
+**Status** — C01 and C02 complete. C03 is next.
+
+The [detailed C# migration plan](architecture/csharp-migration-plan.md) records the proposed solution structure, libraries and rationale, API and data compatibility checks, implementation checkpoints, an ordered C01–C18 work queue, existing-solution preservation checks, validation gates, and rollback approach. Include the review fixes through `22bb371` in the migration baseline.
+
+## C01 migration baseline · December 9, 2026
+
+**Status** — Complete at source revision `22bb371`. C02 is next.
+
+The [contract inventory](architecture/csharp-migration-contracts.md) records all controller routes, source-level database mappings, frontend and automation consumers, and deliberate behavior changes. The [migration plan](architecture/csharp-migration-plan.md) tracks the remaining chunks.
+
+The existing shell runner passed in an isolated copy with 114 backend and 184 frontend tests, one skip per suite, and 27 passing Jest suites. Runtime application code and configuration were unchanged. Browser E2E, measured coverage, SQL Server schema validation, token compatibility fixtures, and live push delivery remain outside this baseline run.
+
+## C02 C# foundation · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`, based on `22bb371`. C03 is next.
+
+Added `todo-backend-dotnet/TodoBackend.slnx`, the .NET 10 API project, SDK pin, loopback port 8082 configuration, and built-in liveness health check at `/health/live`. Added local build-output exclusions and README startup commands.
+
+Restore and build passed with SDK 10.0.404, zero warnings and errors. A dedicated headed Playwright CLI session verified C# returned HTTP 200 with `Healthy`. The existing Java shell launcher ran concurrently from the isolated C01 copy, with its database health returning HTTP 200 and the expected success text on 8081. The test browser and both verification hosts were stopped afterwards. The browser also requested an absent favicon, which returned 404.
+
+No Java or React application code, default launcher, database schema, dependency manifest, or CI behavior changed in C02. Native .NET suites and C# database persistence are pending later chunks. The existing native baseline remains recorded under C01.
+
+## Migration checkpoint commit review · December 9, 2026
+
+Reviewed the staged C01/C02 documents, README commands, and C# scaffold against `22bb371` on `feat/csharp-migration`. The branch includes the earlier review, frontend startup, generated-report, and Ubuntu runner fixes through that revision.
+
+| Skill | Outcome |
+|---|---|
+| Code review | The API registers a built-in liveness check and binds by default to loopback port 8082. Existing application code, launchers, and CI are unaffected. |
+| Test review | The headed CLI health assertions verified status and body for both hosts. The C01 shell run checked the existing native suites. A C# test project belongs to C03. |
+| Coverage review | Build, startup, C# liveness, and Java coexistence have direct evidence. Native baseline counts are recorded under C01. No measured coverage is claimed. |
+| Documentation review | Checked local link targets and startup commands. Updated chunk status to match C02 delivery. Runtime contract details remain identified as source-level evidence. |
+| Test modernization | The scaffold targets .NET 10 LTS and pins the installed 10.0.404 SDK feature band with patch roll-forward. No third-party package selection is introduced in C02. [Microsoft support policy](https://dotnet.microsoft.com/en-us/platform/support/policy) |
+| Security review | The only endpoint is liveness on loopback by default. No credentials or external package references are added. SDK and installed runtime servicing require review before deployment; no advisory scan or production-readiness claim is made. |
+
+Reused C01 native baseline and C02 build and headed coexistence results because the relevant implementation is unchanged. Application behavior beyond the scaffold remains assigned to later chunks. Local editor configuration and generated artifacts are ignored by existing rules.
+
 ## Finding details
 
 <a id="r1"></a>

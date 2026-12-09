@@ -391,3 +391,19 @@ PRs and suggestions are welcome! Please open issues or submit pull requests. Run
 ## 📄 License
 
 MIT
+
+## C# backend migration preview
+
+The C02 scaffold provides a liveness endpoint at http://localhost:8082/health/live.
+Use .NET SDK 10.0.404 or a compatible patch in the pinned feature band.
+
+Run these commands from the repository root.
+
+```sh
+cd todo-backend-dotnet
+dotnet build TodoBackend.slnx
+dotnet run --no-build --project src/TodoBackend.Api
+```
+
+The C# host currently exposes liveness only. Java remains the default backend for the React application.
+Follow the [migration plan](docs/architecture/csharp-migration-plan.md) for subsequent chunks.
