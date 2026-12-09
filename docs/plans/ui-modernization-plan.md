@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md) · [R31 review item](../REVIEW.md#r31) · [Architecture](../ARCHITECTURE.md)
 
-Prepared December 9, 2026. **Status: plan prepared; implementation not started.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 stays open until the implementation and acceptance checks are complete.
+Prepared December 9, 2026. **Status: U01 baseline complete; U02 next.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 stays open until the implementation and acceptance checks are complete.
 
 ## Outcome and scope
 
@@ -69,11 +69,11 @@ No new package or external integration is selected by this document. Avoid addin
 
 ## Delivery milestones
 
-All implementation milestones below are **Not started**. Update the status and evidence in this table after each milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Continue on an appropriate feature branch without pushing unless requested.
+U01 is complete; remaining milestones are **Not started**. Update the status and evidence in this table after each milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Keep the entire implementation on `feat/ui-modernization-implementation`, with a commit after every milestone and no push unless requested.
 
 | ID | Status | Milestone | Work and deliverable | Exit criteria | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| U01 | Not started | Baseline and UI inventory | Inventory routes, roles, shared styles/components and critical tasks. Capture both themes at the existing viewport sizes; inspect keyboard flow, loading/error states and representative data. Record specific findings and baseline bundle/performance observations where useful. | Reproducible screen/state checklist, dated evidence and prioritized findings; distinguish observed defects from preferences. | None |
+| U01 | Complete — [baseline](ui-modernization-baseline.md) | Baseline and UI inventory | Inventory routes, roles, shared styles/components and critical tasks. Capture both themes at the existing viewport sizes; inspect keyboard flow, loading/error states and representative data. Record specific findings and baseline bundle/performance observations where useful. | Reproducible screen/state checklist, dated evidence and prioritized findings; distinguish observed defects from preferences. | None |
 | U02 | Not started | References and design proposal | Compare the reference patterns above; prepare task-list, form and narrow-screen mockups with key states. Document layout, theme, density and navigation choices and alternatives. | Concrete mockups plus rationale and a small component/state inventory that U03 can implement. | U01 |
 | U03 | Not started | Tokens and shared controls | Consolidate theme/spacing/type tokens and implement the smallest reused controls/feedback primitives. Pilot on one existing screen before wider use. | Both themes, focus/disabled/loading states and relevant component tests pass; other screens remain usable. | U02 |
 | U04 | Not started | Shell and navigation | Update TopBar/page shell, heading/action hierarchy, navigation behavior and theme toggle. | All current routes and role-specific navigation remain reachable at desktop and narrow widths; keyboard/focus checks pass. | U03 |
@@ -103,7 +103,7 @@ These are acceptance scenarios to investigate, not claims that every correspondi
 
 ## Verification and acceptance
 
-Use the [existing test commands](../REFERENCE.md#test-commands-and-reports). Default browser execution is headless; use `--headed`/`--debug` for local investigation. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
+Use the [existing test commands](../REFERENCE.md#test-commands-and-reports). The repository default is headless; the user has temporarily requested **headed execution for current modernization checks**, so pass `--headed` explicitly. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
 
 | Evidence | Per related change | Final acceptance |
 | --- | --- | --- |
@@ -123,4 +123,4 @@ Keep old shared styles until all known consumers of the replaced rule are migrat
 
 Update R31 with milestone progress, source references, decisions, before/after evidence and remaining findings. Follow [the repository review requirements](../../AGENTS.md) before each implementation commit. Close R31 only after U10's evidence supports the agreed scope, not merely when new styling ships. No push, deployment, package installation or application redesign is performed by preparing this plan.
 
-**Next step:** U01 — inspect the running application and record the baseline/inventory. U02 then makes the visual direction concrete before shared styling is propagated.
+**Next step:** U02 — turn the captured baseline and external references into a concrete design proposal before changing shared styling.

@@ -17,10 +17,14 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>1 open item</summary>
+<summary>5 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R33 | P2 | Open | — | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
+| R34 | P2 | Open | — | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
+| R35 | P2 | Open | — | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
+| R36 | P2 | Open | — | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
@@ -1085,3 +1089,48 @@ Exact staged scope: `.gitignore` and this ledger.
 ## R31 modernization plan documentation review · December 9, 2026
 
 Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and R31's plan link/status in this ledger. Documentation-review checked source/manifest/theme/layout references, U01–U10 dependency order, headless test defaults, existing backend/recovery boundaries and local links/anchors. Primary public references from Todoist, Linear, Primer, Carbon, W3C, Radix and React were opened on December 9. They support candidate patterns/guidance, not an authenticated app audit or a dependency selection. The plan distinguishes inspected source, historical test evidence and proposed future verification. All implementation milestones remain not started; R31 stays open. Validated 27 local links/anchors across the plan/index and 10 unique ordered milestones; staged whitespace checks passed. Markdown-only exception applies; no application tests were run for this planning change.
+
+
+<a id="r33"></a>
+### R33. Navigation overflows narrow screens and duplicates logout
+
+- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Evidence/impact** — At 375px, document width 539px and Logout extends to 539.33px; authenticated views have no main landmark; admin shows two Logout buttons. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Use one responsive shell with reachable navigation, one logout action, active route semantics and a main/skip target.
+- **Acceptance** — Verify signed-in USER and ADMIN navigation and keyboard focus at 375/768/1280px without page overflow.
+- **Planned milestone** — U04; findings remain open until the corresponding behavior is verified.
+
+
+<a id="r34"></a>
+### R34. Task layout and breakpoint rules prevent readable responsive views
+
+- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Use supported breakpoint conditions, a useful desktop content width and a task layout/pager that remains readable and operable on narrow screens.
+- **Acceptance** — Verify long-title rows, all actions and paging at all three widths in both themes; a desktop-only width change is insufficient.
+- **Planned milestone** — U03/U06; findings remain open until the corresponding behavior is verified.
+
+
+<a id="r35"></a>
+### R35. Failed or pending task loads appear as an empty list
+
+- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Evidence/impact** — A mocked GET /api/todos 503 produces No todos found. with zero alerts/error feedback; a held response also shows an empty-state message. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Represent loading, empty/filter-empty and failure separately and offer an explicit retry after a failed read.
+- **Acceptance** — Controlled delayed, failed, successful and empty reads show the correct state; retry restores data without losing the intended view.
+- **Planned milestone** — U06; findings remain open until the corresponding behavior is verified.
+
+
+<a id="r36"></a>
+### R36. Task creation can submit twice and hides request failures
+
+- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Evidence/impact** — With POST /api/todos mocked to 503, double-clicking Create Todo sends two POSTs, leaves the button enabled and shows no error. Input remains present. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Guard pending submission, expose progress/error state, preserve input and provide safe explicit retry without blindly replaying writes.
+- **Acceptance** — A delayed double-click sends one request; failure preserves fields and announces the problem; a successful explicit retry follows the existing navigation flow.
+- **Planned milestone** — U07; findings remain open until the corresponding behavior is verified.
+
+
+## U01 baseline milestone review · December 9, 2026
+
+Exact scope: baseline/inventory Markdown, milestone status and this ledger. Documentation-review traced measurements to `/private/tmp/todo-u01-checks.log`, captures and build output. Recorded the exploratory Chrome version, source baseline, ignored/local artifact locations, capture-helper failures, remaining accessibility/performance limits, temporary headed execution preference and the single implementation branch. R33–R36 are reproducible product findings; no source fix or final acceptance is claimed. Milestone U01 is complete as a baseline/inventory, with later checks explicitly deferred. Markdown-only review exception applies; no new unit/native suite was run, and the production build is not described as test execution.
