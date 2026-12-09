@@ -17,11 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>2 open items</summary>
+<summary>1 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R27 | P3 | Open — scheduled for later | — | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
 </details>
@@ -39,12 +38,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>28 closed items</summary>
+<summary>29 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
+| R27 | P3 | Closed locally | `fix/open-review-items` (this change) | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
 | R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
 | R24 | P2 | Closed locally | 2026-12-09 · `7fc7193` | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
@@ -824,12 +824,12 @@ Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-referen
 <a id="r27"></a>
 ### R27. Use descriptive names for created test data
 
-- **Priority and status** — P3 maintainability improvement. Open; explicitly requested for later implementation on December 9, 2026.
+- **Priority and status** — P3 maintainability improvement. Closed locally on December 9, 2026; implemented when the user requested the final two items.
 - **Evidence** — Development seeding and shared E2E fixtures use opaque names such as `testuser262501`, `newuser123`, and `passwordtestuser`. Examples: `todo-backend/src/TodoBackend.Api/Data/DevelopmentDataSeeder.cs`, `tests-e2e/test-data/login-users.json`, and `tests-e2e/api-test-data/api-auth-full.json`.
 - **Impact** — Created records and failure reports do not clearly identify an account's role, state, or scenario. This makes test intent and troubleshooting harder to understand.
 - **Action** — Define readable, role/scenario-based names for seeded and dynamically created users and Todo data, for example `active-task-owner`, `pending-approval-applicant`, and `weekly-planning-task`. Keep uniqueness suffixes where isolation requires them. Centralize shared names and update seeders, fixtures, page/spec references, and setup documentation together.
 - **Acceptance** — Names explain their purpose without requiring fixture lookup; dynamic records remain unique and independently identifiable; no stale generic-name references remain in active test setup; affected native/Jest/headed Playwright scenarios pass.
-- **Implementation boundary** — Tracking only in this change. Existing credentials, seed data, and test behavior are unchanged; do not silently rename existing accounts.
+- **Implementation boundary** — Implemented through a shared public fixture and readable scenario names. Existing running accounts are not renamed or deleted. See the R27 verification below.
 
 
 <a id="r28"></a>
@@ -990,3 +990,23 @@ Verification: `bash sh-scripts/run_csharp_tests.sh --configuration Release --col
 | documentation-review | Solution/SDK/test/report paths updated in root and migration documentation. Local editor selection updated without committing ignored workspace settings. Historical archived Java references retain their historical context. |
 | test-modernization-skill | December 9 primary [dotnet test guidance](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test) checked: .NET 10 retains VSTest selection and the existing collector configuration. Folder rename requires no SDK, runner or dependency upgrade; existing stack retained and validated. |
 | security-review | No package, credential, application trust-boundary or CI permission change. Backend-local ignore rules move with the source; generated bin/obj/test reports stay untracked. Existing dependency evidence reused only for unchanged package versions; no new advisory scan claimed. |
+
+
+## R27 descriptive shared development data · December 9, 2026
+
+Scope: shared `test-data/development-accounts.json`, embedded C# seeder resource and seed tests, Playwright account resolver/scenario fixtures/spec references, three Jest test files and setup documentation. `active-task-owner` identifies the shared USER; `admin` remains the administrator. Both seeder and browser fixtures resolve the same public definitions. Scenario files select account roles, dynamic registrations use readable purpose prefixes plus UUIDs, and task titles describe planning/review/maintenance activities. Removed unused duplicated credentials from URL config files. Immutable authentication compatibility vectors remain byte-for-byte unchanged.
+
+The current in-memory backend was preserved. An explicit temporary Playwright provisioning check added and approved the readable task owner alongside existing users (1 passed, `/private/tmp/todo-r27-local-fixture.log`); the temporary spec was removed after use. A fresh seeded host creates only the configured public accounts. Production still ignores DevelopmentData and repeated seeding preserves existing credentials/status/roles.
+
+Verification: **4 native seed tests passed** (`/private/tmp/todo-r27-native.log`); **29 Jest tests across 3 affected suites passed** (`/private/tmp/todo-r27-jest.log`); **17 API passed, 3 recovery cases skipped** (`/private/tmp/todo-r27-api.log`). Headed primary UI selection: six cases passed initially; two admin setup cases caught an implementation-time `administrator` import/local-response name collision. Both locals were renamed `adminLogin`, and those two cases then passed (`/private/tmp/todo-r27-ui-corrected.log`). This fixed-before-commit finding is recorded under R27's account-resolver integration. Across the final relevant evidence, all eight selected login/CRUD/drag/completion/regular activity/tags/history/approval flows pass without retries. Initial failures remain in `/private/tmp/todo-r27-ui.log`; this is not represented as a single clean eight-case run. No full viewport repeat or fresh coverage percentage is claimed.
+
+Static checks found no old generic account names or `Test Todo` titles in active C#/Playwright setup. Shared JSON roles resolve to declared accounts, and removed config credential keys had no consumers. No dependency versions changed.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged account-resource wiring, relative embed path, resolver consumers and preserved data lifetimes checked. Fixed the import/local identifier collision before commit; no unresolved new finding. |
+| test-review | Fixture roles/credentials resolve centrally without overriding negative login inputs. Unique dynamic prefixes retained. Native seed gate/idempotence, affected Jest, API and eight relevant headed UI flows verified; recovery remains deferred. |
+| coverage-review | 4 native, 29 Jest, 17 active API plus eight selected UI scenarios cover seed environment gates and changed fixture consumers. Smaller viewports and new percentages were not measured; compatibility-vector bytes unchanged. |
+| documentation-review | Root credentials table and fixture-source links match the single JSON definition. Distinguishes fresh seeding, existing in-memory accounts and the explicit local provision step. |
+| test-modernization-skill | December 9 current primary guidance checked: [MSBuild resource logical names](https://learn.microsoft.com/en-us/dotnet/core/resources/manifest-file-names#logicalname-metadata) and [Playwright isolation](https://playwright.dev/docs/best-practices#make-tests-as-isolated-as-possible). Retained existing toolchain; a shared resource removes drift without a configuration service or package upgrade. |
+| security-review | Fixture secrets were already public local development data; shared embedding does not enable seeding in Production. No token output or dependency changes. Preserved existing users/credentials, immutable signed fixtures and ignored diagnostics. No new advisory scan claimed. |

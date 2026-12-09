@@ -1,3 +1,4 @@
+import { withAccount } from '../fixtures/accounts';
 import { test, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
 import { CreateTodoPage } from "../pages/CreateTodoPage";
@@ -6,7 +7,7 @@ import { HomePage } from "../pages/HomePage";
 import { uiConfig as config } from '../backend-config';
 import todoOpsData from "../test-data/todo-other-operations.json";
 
-const testUser = todoOpsData.users[0];
+const testUser = withAccount(todoOpsData.users[0]);
 
 test.beforeEach(async ({ page }) => {
   await page.goto(config.baseUrl);
@@ -22,7 +23,7 @@ test.describe("Todo Other Operations", () => {
     page,
   }) => {
     // Create a new unique todo
-    const todoTitle = "Complete me Test Todo " + Date.now();
+    const todoTitle = "Complete release checklist " + Date.now();
     const createTodoPage = new CreateTodoPage(page, config.baseUrl);
     await createTodoPage.goto();
     await createTodoPage.createTodo(
@@ -54,7 +55,7 @@ test.describe("Todo Other Operations", () => {
     page,
   }) => {
     // Create a Regular Activity todo
-    const todoTitle = "Regular Activity Todo " + Date.now();
+    const todoTitle = "Weekly maintenance routine " + Date.now();
     const createTodoPage = new CreateTodoPage(page, config.baseUrl);
     await createTodoPage.goto();
     await createTodoPage.createTodo(

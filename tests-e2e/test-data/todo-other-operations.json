@@ -1,16 +1,15 @@
 {
   "users": [
     {
-      "username": "testuser262501",
-      "password": "password123",
       "todos": [
         {
-          "title": "OtherOps Todo A"
+          "title": "Complete release readiness review"
         },
         {
-          "title": "OtherOps Todo B"
+          "title": "Plan weekly maintenance"
         }
-      ]
+      ],
+      "account": "taskOwner"
     }
   ]
 }

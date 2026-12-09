@@ -1,3 +1,4 @@
+import { taskOwner } from '../fixtures/accounts';
 import { test, expect } from '@playwright/test';
 import { uiConfig as config } from '../backend-config';
 import { LoginPage } from '../pages/LoginPage';
@@ -13,7 +14,7 @@ test.describe('Undo/Redo E2E using Page Objects', () => {
 
     const loginPage = new LoginPage(page, config.baseUrl);
     await loginPage.goto();
-    const loginSuccess = await loginPage.login('testuser262501', 'password123');
+    const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
     expect(loginSuccess).toBe(true);
     // Ensure landing page loads
     const homePage = new HomePage(page, config.baseUrl);

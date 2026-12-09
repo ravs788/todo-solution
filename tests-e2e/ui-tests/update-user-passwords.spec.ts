@@ -1,10 +1,12 @@
+import { withAccount } from '../fixtures/accounts';
 import { test, expect } from '@playwright/test';
 import usersData from '../test-data/users-todo-actions.json';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { LoginPage } from '../pages/LoginPage';
 import { uiConfig as config } from '../backend-config';
 
-for (const user of usersData) {
+for (const fixture of usersData) {
+  const user = withAccount(fixture);
   test(`should reset password operation`, { tag: '@recovery' }, async ({ page }) => {
     test.fixme(true, 'C11 email recovery is deferred and its UI entry points are disabled.');
     const resetPage = new ResetPasswordPage(page, config.baseUrl);

@@ -1,0 +1,12 @@
+{
+  "administrator": {
+    "username": "admin",
+    "password": "password",
+    "role": "ADMIN"
+  },
+  "taskOwner": {
+    "username": "active-task-owner",
+    "password": "password123",
+    "role": "USER"
+  }
+}

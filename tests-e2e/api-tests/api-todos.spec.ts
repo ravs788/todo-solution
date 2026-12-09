@@ -1,9 +1,11 @@
+import { withAccount } from '../fixtures/accounts';
 import { randomUUID } from 'crypto';
 import { test, expect, APIRequestContext } from '@playwright/test';
 import todoData from '../api-test-data/api-todos.json';
 import { apiConfig as config } from '../backend-config';
 
-for (const userData of todoData) {
+for (const fixture of todoData) {
+  const userData = withAccount(fixture);
   test.describe(`Todo API tests for ${userData.username}`, () => {
     let headers: { Authorization: string };
     let ownedIds: number[];

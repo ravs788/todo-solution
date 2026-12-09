@@ -1,3 +1,4 @@
+import { withAccount } from '../fixtures/accounts';
 import { test, expect } from '@playwright/test';
 import loginUsers from '../test-data/login-users.json';
 import { uiConfig as config } from '../backend-config';
@@ -11,7 +12,7 @@ import { UpdateTodoPage } from '../pages/UpdateTodoPage';
  * E2E test: verify adding & replacing tags on an existing Todo using the TagInput UI.
  * Re-uses the first predefined test user in login-users.json.
  */
-const user = loginUsers[0];
+const user = withAccount(loginUsers[0]);
 
 test.describe('Todo – update tags flow', () => {
   test('existing user can add & replace tags on a todo', async ({ page }) => {
@@ -26,7 +27,7 @@ test.describe('Todo – update tags flow', () => {
 
     /* 2) Create a todo without tags (unique title) */
     const uniqueSuffix = Date.now().toString().slice(-6);
-    const baseTitle    = `Tag Update Todo ${uniqueSuffix}`;
+    const baseTitle    = `Review release labels ${uniqueSuffix}`;
 
     await createPage.goto();
     await createPage.createTodo(baseTitle, 'definite', false, new Date().toISOString().slice(0,16));

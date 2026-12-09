@@ -1,3 +1,4 @@
+import { administrator } from '../fixtures/accounts';
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
@@ -20,11 +21,11 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
   const password = 'Ordering-owner-password';
   const registration = await request.post(`${apiConfig.apiBaseUrl}/auth/register`, { data: { username, password } });
   expect(registration.status()).toBe(201);
-  const administrator = await request.post(`${apiConfig.apiBaseUrl}/auth/login`, {
-    data: { username: 'admin', password: 'password' }
+  const adminLogin = await request.post(`${apiConfig.apiBaseUrl}/auth/login`, {
+    data: administrator
   });
-  expect(administrator.ok()).toBeTruthy();
-  const adminHeaders = { Authorization: `Bearer ${await administrator.text()}` };
+  expect(adminLogin.ok()).toBeTruthy();
+  const adminHeaders = { Authorization: `Bearer ${await adminLogin.text()}` };
   const pending = await request.get(`${apiConfig.apiBaseUrl}/admin/pending-users`, { headers: adminHeaders });
   expect(pending.ok()).toBeTruthy();
   const applicant = (await pending.json()).find((user: any) => user.username === username);

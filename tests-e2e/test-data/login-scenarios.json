@@ -1,37 +1,36 @@
 [
   {
     "scenario": "valid_login",
-    "username": "testuser262501",
-    "password": "password123",
     "expectedSuccess": true,
-    "expectedText": "todo list"
+    "expectedText": "todo list",
+    "account": "taskOwner"
   },
   {
     "scenario": "invalid_password",
-    "username": "testuser262501",
     "password": "wrongpassword",
     "expectedSuccess": false,
-    "expectedError": "invalid|incorrect|wrong"
+    "expectedError": "invalid|incorrect|wrong",
+    "account": "taskOwner"
   },
   {
     "scenario": "non_existent_user",
-    "username": "nonexistentuser",
-    "password": "password123",
+    "username": "unregistered-applicant",
     "expectedSuccess": false,
-    "expectedError": "invalid|not found|does not exist"
+    "expectedError": "invalid|not found|does not exist",
+    "account": "taskOwner"
   },
   {
     "scenario": "empty_username",
     "username": "",
-    "password": "password123",
     "expectedSuccess": false,
-    "expectedError": "username|required|empty"
+    "expectedError": "username|required|empty",
+    "account": "taskOwner"
   },
   {
     "scenario": "empty_password",
-    "username": "testuser262501",
     "password": "",
     "expectedSuccess": false,
-    "expectedError": "password|required|empty"
+    "expectedError": "password|required|empty",
+    "account": "taskOwner"
   }
 ]

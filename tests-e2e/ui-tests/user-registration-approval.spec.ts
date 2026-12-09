@@ -1,3 +1,4 @@
+import { administrator } from '../fixtures/accounts';
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import { RegisterUserPage } from '../pages/RegisterUserPage';
@@ -25,11 +26,11 @@ test('should register a new user, approve using admin, and login as the new user
   const viewport = page.viewportSize();
   test.skip(!!viewport && viewport.width <= 768, 'This registration navigation scenario currently covers desktop viewports.');
   ownedApplicants.clear();
-  const administrator = await request.post(`${apiConfig.apiBaseUrl}/auth/login`, {
-    data: { username: testData.adminUsername, password: testData.adminPassword }
+  const adminLogin = await request.post(`${apiConfig.apiBaseUrl}/auth/login`, {
+    data: { username: administrator.username, password: administrator.password }
   });
-  expect(administrator.ok()).toBeTruthy();
-  adminHeaders = { Authorization: `Bearer ${await administrator.text()}` };
+  expect(adminLogin.ok()).toBeTruthy();
+  adminHeaders = { Authorization: `Bearer ${await adminLogin.text()}` };
   // A fresh backend must also exercise pagination, regardless of pre-existing accounts.
   for (let index = 1; index <= 6; index++) {
     const username = `queued-applicant-${index}-${randomUUID()}`;
@@ -45,7 +46,7 @@ test('should register a new user, approve using admin, and login as the new user
   await login.goto();
   await login.clickRegister();
   await new RegisterUserPage(page, uiConfig.baseUrl).register(username, testData.newUserPassword, testData.newUserPassword);
-  expect(await login.login(testData.adminUsername, testData.adminPassword)).toBe(true);
+  expect(await login.login(administrator.username, administrator.password)).toBe(true);
   const admin = new AdminPanelPage(page, uiConfig.baseUrl);
   await admin.goto();
   await admin.setView('PENDING');

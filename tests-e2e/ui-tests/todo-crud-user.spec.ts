@@ -1,3 +1,4 @@
+import { taskOwner } from '../fixtures/accounts';
 import { test, expect, Page } from '@playwright/test';
 import usersData from '../test-data/users-todo-actions.json';
 import { LoginPage } from '../pages/LoginPage';
@@ -52,7 +53,7 @@ test('should add, edit, and delete todos', { tag: '@regression' }, async ({ page
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Add todos using the new CreateTodoPage fields
@@ -92,7 +93,7 @@ test('should create todos with different activity types', { tag: '@regression' }
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Create definite activity todo
@@ -133,7 +134,7 @@ test('should create and manage completed todos', { tag: '@regression' }, async (
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Create a completed todo
@@ -170,7 +171,7 @@ test('should filter and search todos', { tag: '@regression' }, async ({ page }) 
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Create multiple todos with different titles
@@ -233,7 +234,7 @@ test('should handle todo validation and edge cases', { tag: '@regression' }, asy
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Test creating todo with very long title
@@ -266,7 +267,7 @@ test('should handle bulk todo operations', { tag: '@regression' }, async ({ page
 
   // Login as user
   await loginPage.goto();
-  const loginSuccess = await loginPage.login('testuser262501', 'password123');
+  const loginSuccess = await loginPage.login(taskOwner.username, taskOwner.password);
   expect(loginSuccess).toBe(true);
 
   // Create multiple todos

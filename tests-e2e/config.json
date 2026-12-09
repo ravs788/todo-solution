@@ -1,10 +1,4 @@
 {
   "baseUrl": "http://localhost:3000",
-  "apiBaseUrl": "http://localhost:8082/api",
-  "users": {
-    "validUser": {
-      "username": "testuser",
-      "password": "password"
-    }
-  }
+  "apiBaseUrl": "http://localhost:8082/api"
 }

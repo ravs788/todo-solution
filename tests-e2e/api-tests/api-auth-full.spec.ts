@@ -1,3 +1,4 @@
+import { account } from '../fixtures/accounts';
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import authData from '../api-test-data/api-auth-full.json';
@@ -5,10 +6,11 @@ import { apiConfig as config } from '../backend-config';
 
 const API_BASE_URL = config.apiBaseUrl;
 
-for (const testData of authData) {
+for (const fixture of authData) {
+  const testData = { ...fixture, login: account(fixture.login), admin: account(fixture.admin) };
   test.describe('Complete Authentication API Tests', () => {
     test('should register a new user', { tag: '@regression' }, async ({ request }) => {
-      const uniqueUsername = `newuser${randomUUID()}`;
+      const uniqueUsername = `${testData.register.username}-${randomUUID()}`;
       const response = await request.post(`${API_BASE_URL}/auth/register`, {
         data: {
           username: uniqueUsername,
@@ -82,7 +84,7 @@ for (const testData of authData) {
     test.describe('Admin user approval flow', () => {
       // Every test owns its registration, approval, and login state, including retries.
       async function registerPendingUser(request: import('@playwright/test').APIRequestContext) {
-        const username = `approval${randomUUID()}`;
+        const username = `pending-approval-applicant-${randomUUID()}`;
         const registration = await request.post(`${API_BASE_URL}/auth/register`, {
           data: { username, password: testData.register.password }
         });

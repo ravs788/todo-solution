@@ -179,7 +179,7 @@ describe('useCommands', () => {
   describe('deleteTodoCommand', () => {
     it('should delete a todo and restore on undo', async () => {
       const todoId = 1;
-      const todoData = { id: 1, title: 'Test Todo' };
+      const todoData = { id: 1, title: 'Prepare release notes' };
 
       axiosModule.__mockDelete.mockResolvedValue({});
       axiosModule.__mockPost.mockResolvedValue({ data: todoData });
@@ -197,7 +197,7 @@ describe('useCommands', () => {
 
       expect(axiosModule.__mockPost).toHaveBeenCalledWith(
         '/todos',
-        expect.objectContaining({ title: 'Test Todo' })
+        expect.objectContaining({ title: 'Prepare release notes' })
       );
     });
 
@@ -287,7 +287,7 @@ describe('useCommands', () => {
 
     it('should handle undo errors', async () => {
       const todoId = 1;
-      const todoData = { id: 1, title: 'Test Todo' };
+      const todoData = { id: 1, title: 'Prepare release notes' };
 
       axiosModule.__mockDelete.mockResolvedValue({});
       axiosModule.__mockPost.mockRejectedValue(new Error('Undo failed'));

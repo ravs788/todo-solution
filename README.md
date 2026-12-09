@@ -33,7 +33,11 @@ The explicit Development seed option creates these public local fixtures:
 | Username | Password | Role |
 | --- | --- | --- |
 | admin | password | ADMIN |
-| testuser262501 | password123 | USER |
+| active-task-owner | password123 | USER |
+
+Shared public fixture definitions live in [development-accounts.json](test-data/development-accounts.json), embedded by the C# seeder and resolved by Playwright's [account helper](tests-e2e/fixtures/accounts.ts). Scenario JSON selects `taskOwner` or `administrator`; dynamic applicants/ordering owners use a purpose prefix plus UUID. These are local fixtures, not deployment secrets. The immutable authentication compatibility vector is historical test evidence, not a created runtime account, and is kept unchanged.
+
+A fresh seeded host creates the names above. Existing running hosts are not renamed or reset automatically; add/approve the new task-owner account explicitly when keeping old in-memory data, or use the new fixtures after your next intentional backend restart.
 
 Without the option, startup creates no demo users. Production ignores it.
 Registration creates a PENDING account; an admin must approve it before login.

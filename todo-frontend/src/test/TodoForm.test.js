@@ -46,7 +46,7 @@ describe("TodoForm", () => {
     const createButton = screen.getByText(/Create Todo/i, { selector: "button" });
 
     // Enter todo details
-    fireEvent.change(titleInput, { target: { value: "Test Todo with tags" } });
+    fireEvent.change(titleInput, { target: { value: "Plan weekly review with tags" } });
     fireEvent.change(startDateInput, { target: { value: "2023-08-13T12:00" } });
 
     // Add a new tag
@@ -160,7 +160,7 @@ describe("TodoForm", () => {
     );
 
     fireEvent.change(screen.getByPlaceholderText(/Enter todo title/i), {
-      target: { value: "Test Todo" },
+      target: { value: "Plan weekly review" },
     });
     fireEvent.change(screen.getByLabelText(/Start Date/i), {
       target: { value: "2023-08-13T12:00" },
@@ -190,7 +190,7 @@ describe("TodoForm", () => {
     );
 
     fireEvent.change(screen.getByPlaceholderText(/Enter todo title/i), {
-      target: { value: "Test Todo with Reminder" },
+      target: { value: "Prepare weekly review reminder" },
     });
     fireEvent.change(screen.getByLabelText(/Start Date/i), {
       target: { value: "2023-08-13T12:00" },
@@ -224,7 +224,7 @@ describe("TodoForm", () => {
     );
 
     fireEvent.change(screen.getByPlaceholderText(/Enter todo title/i), {
-      target: { value: "Test Todo without Reminder" },
+      target: { value: "Prepare unscheduled weekly review" },
     });
     fireEvent.change(screen.getByLabelText(/Start Date/i), {
       target: { value: "2023-08-13T12:00" },

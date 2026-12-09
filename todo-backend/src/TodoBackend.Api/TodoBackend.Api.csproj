@@ -15,4 +15,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../../../test-data/development-accounts.json" LogicalName="TodoBackend.DevelopmentAccounts.json" />
+  </ItemGroup>
+
 </Project>

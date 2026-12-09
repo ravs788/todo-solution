@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TodoBackend.Api.Data.Entities;
 using TodoBackend.Api.Features.Auth;
@@ -9,9 +10,19 @@ public sealed class DevelopmentDataSeeder(TodoDbContext database, PasswordServic
     // Public fixtures for explicitly enabled local development.
     public async Task Seed(CancellationToken cancellationToken = default)
     {
-        await CreateIfMissing("admin", "password", "ADMIN", cancellationToken);
-        await CreateIfMissing("testuser262501", "password123", "USER", cancellationToken);
+        using var resource = typeof(DevelopmentDataSeeder).Assembly
+            .GetManifestResourceStream("TodoBackend.DevelopmentAccounts.json")
+            ?? throw new InvalidOperationException("Missing public development account resource.");
+        var accounts = JsonSerializer.Deserialize<Dictionary<string, SeedAccount>>(resource,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            ?? throw new InvalidOperationException("Invalid public development account resource.");
+        foreach (var account in accounts.Values)
+        {
+            await CreateIfMissing(account.Username, account.Password, account.Role, cancellationToken);
+        }
     }
+
+    private sealed record SeedAccount(string Username, string Password, string Role);
 
     private async Task CreateIfMissing(string username, string password, string role,
         CancellationToken cancellationToken)

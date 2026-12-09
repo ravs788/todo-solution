@@ -1,9 +1,3 @@
 {
-  "baseUrl": "http://localhost:3000",
-  "users": {
-    "validUser": {
-      "username": "testuser",
-      "password": "password"
-    }
-  }
+  "baseUrl": "http://localhost:3000"
 }
