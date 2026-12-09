@@ -43,3 +43,7 @@ todo-frontend/coverage/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Ignore generated .NET build output in all projects
+**/bin/
+**/obj/
