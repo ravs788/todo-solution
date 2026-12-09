@@ -6,6 +6,7 @@ import { uiConfig as config } from '../backend-config';
 
 for (const user of usersData) {
   test(`should reset password operation`, { tag: '@recovery' }, async ({ page }) => {
+    test.fixme(true, 'C11 email recovery is deferred and its UI entry points are disabled.');
     const resetPage = new ResetPasswordPage(page, config.baseUrl);
     await resetPage.goto();
     await page.getByPlaceholder('Enter your username').waitFor({ state: 'visible', timeout: 5000 });

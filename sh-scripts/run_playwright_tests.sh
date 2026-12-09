@@ -3,7 +3,7 @@
 set -euo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root/tests-e2e"
-export E2E_BACKEND="${1:-${E2E_BACKEND:-java}}"
+export E2E_BACKEND="${1:-${E2E_BACKEND:-csharp}}"
 if (( $# )); then shift; fi
 case "$E2E_BACKEND" in java|csharp) ;; *) echo 'Backend must be java or csharp' >&2; exit 2 ;; esac
 [[ -f node_modules/@playwright/test/cli.js ]] || { echo 'Run npm ci in tests-e2e, then npx playwright install.' >&2; exit 2; }

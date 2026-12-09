@@ -1,7 +1,7 @@
 # Java to C# backend migration plan
 
 **Prepared** — December 9, 2026
-**Status** — C01–C10 and C12–C16 complete. C11 is deferred by user; C17–C18 are under renewed review with release gates unmet.
+**Status** — C01–C10 and C12–C17 complete for local development. C11 is deferred; C18 retirement is authorized and next. Shared deployment/hosted acceptance remain unverified.
 **Repository** — `todo-solution`
 **Baseline** — Include the review and CI fixes through `22bb371` before implementation.
 
@@ -9,7 +9,7 @@
 
 Replace the Spring Boot backend with an ASP.NET Core backend that supports the existing React application. Migrate authentication, registration and approval, Todo CRUD and ordering, tag suggestions, push subscriptions, reminders, and database health. Verify the API and data contracts at each checkpoint.
 
-**Coexistence decision, December 9, 2026** — Keep Java and C# available side by side. Default switching and retirement are deferred until separately requested.
+**Coexistence decision, December 9, 2026** — Keep Java and C# available side by side. Default switching and retirement were initially deferred. The user has now explicitly requested C17 and C18; the local scope decision below supersedes that deferral.
 
 **Database decision, December 9, 2026** — The user selected SQLite in-memory only and removed SQL Server migration from scope. Every application restart creates an empty database. Existing Java data is outside the C# cutover. This decision supersedes the original existing-data migration assumptions.
 
@@ -121,7 +121,7 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 ### Chunks and completion checks
 
 **Last updated** — December 9, 2026
-**Progress** — 15 of 18 chunks complete. C11 remains deferred; C17–C18 release gates remain unmet.
+**Progress** — 16 of 18 chunks complete for the local development scope. C11 remains deferred; C18 is next. Shared release checks remain separate.
 
 Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
 
@@ -145,8 +145,8 @@ The dependency column names the preceding deliverables required to start the wor
 | C14 | Complete | Verify in-memory reset, isolation, and data lifetime through the final feature set. | C04, C10, C13; C11 deferred | Restart and host-isolation scenarios pass. User-facing data-loss behavior is documented. |
 | C15 | Complete — hosted CI pending | Add selectable C# launch/test scripts and additive CI jobs. Reuse existing React and Playwright suites for the candidate. | Active C07–C14; C11 deferred | Existing Java commands and checks pass. Explicit C# commands work. Both backends have accurately attributed reports and critical regression evidence. |
 | C16 | Complete — local preview rehearsal | Rehearse cutover and rollback with the final candidate and separate backend data stores. No C# database copy is possible for memory-only storage. | C15 | Backend and reminder handover and Java fallback are exercised. Memory-only data loss is explicitly accepted. |
-| C17 | Blocked — release gates | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
-| C18 | Blocked — cutover and rollback window | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
+| C17 | Complete — local development | Switch the default backend during the agreed cutover window and verify acceptance. | C16 | The target environment passes login, approval, ownership, CRUD, tags, ordering, recovery, and reminder checks. Java remains available for the rollback window. |
+| C18 | In progress — user authorized | Retire Java and obsolete Maven configuration after accepting the C# release. | C17 and closure of rollback window | Remove Java-specific code and configuration in a separate change. Supported startup, tests, CI, documentation, and restore procedures pass. |
 
 C01 and C02 were completed on December 9, 2026 and committed in `c778711`. C01 records the API and data inventory with 114 passing backend tests and 184 passing frontend tests, one skip per suite. C02 records a clean .NET build and headed verification of the C# liveness response alongside the Java database health response.
 
@@ -283,3 +283,9 @@ E2E_REHEARSAL_ID=unique-run E2E_REHEARSAL_PHASE=java-rollback PW_BROWSER_CHANNEL
 C11 email recovery remains deferred, reaffirmed after considering Gmail. No SMTP code, credentials or email delivery were added. When resumed, the user wants an editable configuration recipient; any development shared-inbox override must be rejected outside Development. Shared release still requires a verified recipient channel and expiring single-use recovery tokens.
 
 C17 requires that recovery gate, successful hosted CI for both backends, target deployment/window decisions, and final acceptance with the target data/notification configuration. Its default/port switch has not been applied. C18 follows C17, explicit closure of the rollback window, and a reviewable removal change covering Java/Maven/jobs/docs. Java must remain available until those conditions hold. Local preview readiness is not permission to discard the fallback.
+
+## C17/C18 local scope decision · December 9, 2026
+
+The user explicitly requested finishing C17/C18 while keeping C11 deferred. These milestones now mean the local repository default switch and source retirement, not a shared or production deployment. Local C17 acceptance excludes recovery: the login action is disabled and direct recovery URLs show an unavailable page; legacy recovery cases report deferred rather than expecting unsafe password resets. Hosted CI and shared-deployment acceptance remain unverified and must not be represented as passed. This decision supersedes earlier instructions to block all local default/removal work on C11.
+
+C# keeps port 8082, already validated by the frontend and tests. Java port 8081 is not repurposed. Generic Bash/Windows backend and test commands, saved frontend direct API and proxy, default test targeting, and PR/merge CI now select C#. Explicit Java commands remain for the C17 snapshot only. C18 will retain `68646e4` as the complete coexistence rollback revision before removing Java from the active tree. Git history is the rollback mechanism after retirement; stopping a memory host still loses its data.

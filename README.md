@@ -1,3 +1,7 @@
+# Current default: C# backend
+
+C17 switches generic launch/test commands, the saved frontend API/proxy, and PR/merge CI to C# on port 8082. Use `bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true` for local demo users. SQLite data and sessions reset when the host stops. Recovery is disabled while C11 remains deferred. Older Java instructions below are historical during the C18 retirement checkpoint; explicit `run_java_backend`/`run_java_tests` launchers remain until C18. Shared deployment and hosted CI are not verified by this local cutover.
+
 # Todo Solution
 
 <!-- 

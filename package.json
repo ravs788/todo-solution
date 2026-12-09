@@ -2,8 +2,8 @@
   "name": "e2e-layer",
   "private": true,
   "scripts": {
-    "e2e:init": "playwright install --with-deps",
-    "e2e:test": "playwright test"
+    "e2e:init": "npm --prefix tests-e2e exec -- playwright install --with-deps",
+    "e2e:test": "npm --prefix tests-e2e run test:headed --"
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",

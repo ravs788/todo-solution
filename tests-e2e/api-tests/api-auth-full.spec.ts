@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { test, expect } from '@playwright/test';
 import authData from '../api-test-data/api-auth-full.json';
-import { apiConfig as config } from '../backend-config';
+import { backend, apiConfig as config } from '../backend-config';
 
 const API_BASE_URL = config.apiBaseUrl;
 
@@ -37,6 +37,7 @@ for (const testData of authData) {
     });
 
     test('should reset password for existing user', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
+      test.fixme(backend === 'csharp', 'C11 email recovery is deferred; no insecure reset endpoint is migrated.');
       const response = await request.post(`${API_BASE_URL}/auth/reset-password`, {
         data: {
           username: testData.login.username,
@@ -50,6 +51,7 @@ for (const testData of authData) {
     });
 
     test('should login with new password after reset', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
+      test.fixme(backend === 'csharp', 'C11 email recovery is deferred; no insecure reset endpoint is migrated.');
       const response = await request.post(`${API_BASE_URL}/auth/login`, {
         data: {
           username: testData.login.username,
@@ -64,6 +66,7 @@ for (const testData of authData) {
     });
 
     test('should reset password back to original', { tag: ['@regression', '@recovery'] }, async ({ request }) => {
+      test.fixme(backend === 'csharp', 'C11 email recovery is deferred; no insecure reset endpoint is migrated.');
       const response = await request.post(`${API_BASE_URL}/auth/reset-password`, {
         data: {
           username: testData.login.username,

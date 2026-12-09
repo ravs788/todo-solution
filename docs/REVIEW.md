@@ -49,10 +49,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>9 closed items</summary>
+<summary>10 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R24 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Root E2E command drops forwarded arguments](#r24) | Scripts / test selection |
 | R23 | P3 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Rehearsal locator misses the accessible title prefix](#r23) | Tests / locators |
 | R22 | P2 | Closed locally | 2026-12-09 · `feat/csharp-migration` (uncommitted) | [Java standby cannot opt out of reminder processing](#r22) | Coexistence / scheduling |
 | R21 | P2 | Closed locally | 2026-12-09 · `9da9aa4` | [Test launchers mask earlier failures](#r21) | Scripts / reliability |
@@ -733,3 +734,32 @@ The Java standby used reminder opt-out. The existing C# processor stayed selecte
 Official references: [Spring Boot 3.3 conditional properties](https://docs.spring.io/spring-boot/3.3/api/java/org/springframework/boot/autoconfigure/condition/ConditionalOnProperty.html) and [Playwright test configuration](https://playwright.dev/docs/test-configuration). Cutover/default switching and Java retirement remain blocked on recovery, hosted acceptance, and closure of the rollback window.
 
 C16 cleanup is complete: the disposable Java host and all owned test browsers are closed. Frontend port 3000 is restored to C# port 8082; a corrected headed login smoke passed (`/private/tmp/todo-c16-restored-smoke.log`). The existing C# host was not restarted and its other data was preserved. C14 is committed as `c0248a4`; C15 as `9da9aa4`. No commits were pushed.
+
+
+## C17 local default cutover · December 9, 2026
+
+The user explicitly requested C17/C18 after reaffirming C11 deferral. Scope is local development/repository retirement, not a claim of shared release acceptance. C# remains on 8082. Staged scope includes generic and explicit Java launch/test scripts, frontend API/proxy defaults, root E2E dispatch, Playwright target/recovery annotations, disabled Login and unavailable recovery routes, the existing CI reusable template, README, plan and this ledger. Java remains in this C17 snapshot for C18 to remove separately.
+
+The default all-tests shell command passed 98 .NET tests and 185 Jest tests (one Jest skip), logged at `/private/tmp/todo-c17-native-jest.log`. The generic backend launcher started an isolated C# host on 8083 and the existing headed health scenario passed (`/private/tmp/todo-c17-launcher-health.log`). The user's frontend was restarted without an API override, using saved C# settings; the user's C# 8082 host/data was not restarted. Primary headed API/UI acceptance is being collected in `/private/tmp/todo-c17-playwright.log`; its final totals are recorded below before commit.
+
+| Required skill | Outcome on staged C17 scope |
+| --- | --- |
+| Code review | Traced default command dispatch and preserved explicit Java fallback; frontend direct and proxy URLs agree; new recovery routes cannot submit unsupported resets. Generic launcher argument forwarding was exercised on 8083. |
+| Test review | Existing unsafe recovery expectations are explicitly marked deferred for C#. Login acceptance now verifies disabled recovery and direct unavailable route. Existing active API/UI assertions remain unchanged. |
+| Coverage review | Native/Jest and primary headed acceptance cover default selection and recovery boundary. Reuse C14/C16 lifetime/rollback and C13 reminder evidence. No measured line/branch or shared-release claim. |
+| Documentation review | Updated current-default banner, local-only completion criteria, retained 8082 port, recovery deferral and Git rollback revision. C18 will replace historical primary setup guidance. |
+| Test modernization | Reused official GitHub setup-dotnet and Playwright headed/Xvfb guidance checked online on December 9. Retain installed tool versions and explicit skips; PR/merge template now invokes C# jobs with quoted tag filtering. |
+| Security review | No new credential/dependency. Recovery entry points are disabled, not replaced with insecure username resets. CI permissions remain read-only. Reused unchanged NuGet advisory evidence; Java risks remain only until C18. |
+
+Official references: [GitHub .NET CI](https://docs.github.com/en/actions/tutorials/build-and-test-code/net) and [Playwright CI](https://playwright.dev/docs/ci). Hosted CI, Windows runtime and shared target deployment remain unverified. The user's repeated C17/C18 request authorizes local retirement; it does not establish those external checks.
+
+
+<a id="r24"></a>
+### R24. Root E2E command drops forwarded arguments
+
+- **Priority/evidence** — P2. The first root npm dispatch used nested `npm run` without a `--` separator. A discovery request was consumed as npm options and unintentionally started all cases, exposing the broken bundled Chromium cache again.
+- **Impact** — Requested filters/discovery can become an unintended full run.
+- **Action/status** — Added the nested argument separator. Stopped only the unintended runner. Corrected root discovery reports 20 API cases without executing them. Closed locally before C17 commit.
+- **Acceptance** — Root CLI arguments reach Playwright, including `--list`, project and reporter selection.
+
+C17 final primary acceptance passed **37 cases with four C11 deferrals** (`/private/tmp/todo-c17-playwright.log`). The separately started default-launcher health check passed, and its temporary 8083 host was stopped. The unintended root-dispatch run is excluded from acceptance evidence. Both root dispatch and default runner syntax were rechecked after R24. Local default cutover is complete; shared/hosted acceptance is not claimed. The frontend remains on saved C# defaults and the existing C# host/data remain running.
