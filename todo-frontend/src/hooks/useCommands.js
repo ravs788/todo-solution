@@ -160,15 +160,16 @@ export const createCommands = (setTodos, showToast) => {
   // DELETE TODO COMMAND
   const deleteTodoCommand = (todoId, todoData) => {
     let cmd;
+    let registered = false;
 const doDelete = async () => {
       // Try to use new restored id from meta (if present after undo)
       const idToDelete = cmd && cmd.meta && cmd.meta.todoId ? cmd.meta.todoId : todoId;
       try {
         await api.delete(`/todos/${idToDelete}`);
 
-        setTodos(prevTodos => prevTodos.filter(todo => todo.id !== todoId));
+        setTodos(prevTodos => prevTodos.filter(todo => todo.id !== idToDelete));
         // Do NOT show a toast here; it should be handled explicitly in handleDelete in TodoList.js, to avoid duplicates.
-        if (push) push(cmd);
+        if (push && !registered) { push(cmd); registered = true; }
 
       } catch (error) {
         console.error('Failed to delete todo:', error);
@@ -194,6 +195,8 @@ const doDelete = async () => {
           title,
           completed,
           startDate,
+          priority: todoData?.priority,
+          reminderAt: todoData?.reminderAt,
           // Optional fields: only include if present
           endDate: endDate || undefined,
           activityType: todoData && todoData.activityType ? todoData.activityType : undefined,

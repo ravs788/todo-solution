@@ -1,271 +1,70 @@
-import React, { useState, useEffect, useContext } from "react";
-import axios from "axios";
-import { useParams, useNavigate } from "react-router-dom";
-import AuthContext from "../context/AuthContext";
-import TagInput from "./TagInput";
-import "../css/components/TodoUpdate.css";
+import React, { useState, useContext, useRef, useEffect } from 'react';
+import axios from 'axios';
+import { useNavigate, useParams } from 'react-router-dom';
+import AuthContext from '../context/AuthContext';
+import Button from './ui/Button';
+import Feedback from './ui/Feedback';
+import TodoFields from './TodoFields';
+import '../css/ui.css';
 
-const TodoUpdate = () => {
-  const { id } = useParams();
+export default function TodoUpdate() {
   const navigate = useNavigate();
+  const { id } = useParams();
   const { user } = useContext(AuthContext);
-  const [title, setTitle] = useState("");
-  const [activityType, setActivityType] = useState("definite");
-  const [completed, setCompleted] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [reminderAt, setReminderAt] = useState("");
-  const [tags, setTags] = useState([]);
-  const [priority, setPriority] = useState("MEDIUM");
-
+  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: '', reminderAt: '', tags: [], priority: 'MEDIUM' });
+  const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [reload, setReload] = useState(0);
+  const apiBase = process.env.REACT_APP_API_BASE_URL;
+  const headers = () => ({ Authorization: localStorage.getItem('jwtToken') ? `Bearer ${localStorage.getItem('jwtToken')}` : '' });
   useEffect(() => {
-    const token = localStorage.getItem("jwtToken");
-    const apiBase = process.env.REACT_APP_API_BASE_URL;
-    axios
-      .get(`${apiBase}/api/todos/${id}`, {
-        headers: {
-          Authorization: token ? `Bearer ${token}` : "",
-        }
-      })
-      .then((response) => {
-        setTitle(response.data.title);
-        setActivityType(response.data.activityType || "definite");
-        setCompleted(response.data.completed || false);
-        const formattedDate = response.data.startDate
-          ? response.data.startDate.slice(0, 16)
-          : "";
-        setStartDate(formattedDate);
-        const formattedReminder = response.data.reminderAt
-          ? response.data.reminderAt.slice(0, 16)
-          : "";
-        setReminderAt(formattedReminder);
-        if (response.data.tags) {
-          setTags(response.data.tags.map(tag => tag.name));
-        }
-        setPriority(response.data.priority || "MEDIUM");
-      })
-      .catch((error) => {
-        // Error fetching todo
-      });
-  }, [id]);
+    if (!true) return;
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    axios.get(`${apiBase}/api/todos/${id}`, { headers: headers() }).then(({ data }) => {
+      if (!active) return;
+      setValues({ title: data.title || '', activityType: data.activityType || 'definite', completed: !!data.completed, startDate: data.startDate?.slice(0, 16) || '', reminderAt: data.reminderAt?.slice(0, 16) || '', tags: (data.tags || []).map(tag => typeof tag === 'string' ? tag : tag.name), priority: data.priority || 'MEDIUM' });
+    }).catch(() => { if (active) setLoadError('Unable to load this todo. It may have been removed, or your session may have expired.'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [id, apiBase, reload]);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const token = localStorage.getItem("jwtToken");
-    const apiBase = process.env.REACT_APP_API_BASE_URL;
-    let endDate = null;
-    if (activityType === "definite" && completed) {
-      endDate = new Date().toISOString();
-    }
-
-    // Convert the date-time-local value to full ISO string
-    const isoStart = new Date(startDate).toISOString();
-
-    const payload = {
-      title,
-      activityType,
-      startDate: isoStart,
-    };
-
-    if (activityType === "definite") {
-      payload.completed = completed;
-      payload.endDate = endDate;
-    } else {
-      payload.completed = false;
-      payload.endDate = null;
-    }
-
-    payload.tags = tags;
-    payload.priority = priority;
-    if (reminderAt) {
-      payload.reminderAt = reminderAt;
-    }
-    axios
-      .put(
-        `${apiBase}/api/todos/${id}`,
-        payload,
-        {
-          headers: {
-            Authorization: token ? `Bearer ${token}` : "",
-          },
-        }
-      )
-      .then(() => {
-        navigate("/");
-      })
-      .catch((error) => {
-        // Error updating todo
-      });
+  const handleSubmit = async event => {
+    event.preventDefault();
+    if (lock.current || loading || loadError) return;
+    if (!values.title.trim() || !values.startDate || Number.isNaN(new Date(values.startDate).getTime())) { setError('Enter a title and a valid start date.'); return; }
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    const completed = values.activityType === 'definite' && values.completed;
+    const payload = { title: values.title, activityType: values.activityType, completed, startDate: new Date(values.startDate).toISOString(), endDate: completed ? new Date().toISOString() : null, tags: values.tags, priority: values.priority };
+    if (values.reminderAt) payload.reminderAt = values.reminderAt;
+    else payload.reminderAt = null;
+    try {
+      await axios.put(`${apiBase}/api/todos/${id}`, payload, { headers: headers() });
+      if (mounted.current) navigate('/');
+    } catch (failure) {
+      const status = failure.response?.status;
+      setError(status === 401 || status === 403 ? 'Your session cannot save this todo. Sign in again or contact your administrator. Your input has been kept.' : 'Unable to save todo. Your input has been kept. Check the task list before retrying if the connection was interrupted.');
+    } finally { lock.current = false; setBusy(false); }
   };
-
-  const handleBack = () => {
-    navigate("/");
-  };
-
-  if (user && user.status === "PENDING") {
-    return (
-      <div className="todoupdate-fullscreen-bg">
-        <div className="todoupdate-pending-block">
-          <h2 className="todoupdate-pending-heading">Account Pending Approval</h2>
-          <p className="todoupdate-text">
-            Your registration is successful but your account is pending approval by an admin.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="todoupdate-fullscreen-bg">
-      {/* Minimalist sticky header for mobile */}
-      <div
-        style={{
-          width: "100%",
-          background: "#fff",
-          boxShadow: "0 2px 10px 0 #e2e2e2",
-          padding: "12px 0 8px 0",
-          textAlign: "center",
-          zIndex: 50,
-          position: "sticky",
-          top: 0,
-          marginBottom: "16px",
-          display: window.innerWidth <= 700 ? "block" : "none"
-        }}
-      >
-        <h2 style={{
-          fontSize: "1.2rem",
-          margin: 0,
-          letterSpacing: "0.02em"
-        }}>
-          Update Todo
-        </h2>
-      </div>
-      <div className="todoupdate-container" style={{
-        marginTop: window.innerWidth <= 700 ? 0 : undefined,
-        padding: window.innerWidth <= 700 ? "13px 6vw" : undefined
-      }}>
-        {/* Hide logo on mobile for maximal space */}
-        {window.innerWidth > 700 && (
-          <div className="todoupdate-logo-section">
-            <img
-              src="/logo192.png"
-              alt="Logo"
-              className="todoupdate-logo-img"
-            />
-          </div>
-        )}
-        {/* Only show full "Update Todo" heading on desktop/tablet, mobile sees sticky+short */}
-        {window.innerWidth > 700 && (
-          <h2 className="todoupdate-heading">Update Todo</h2>
-        )}
-        <form
-          onSubmit={handleSubmit}
-          className="todoupdate-form"
-        >
-          <div>
-            <label className="todoupdate-label">
-              Title
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                required
-                className="todoupdate-input"
-              />
-            </label>
-          </div>
-          <div>
-            <label className="todoupdate-label">
-              Activity Type
-              <select
-                className="todoupdate-select"
-                value={activityType}
-                onChange={(e) => setActivityType(e.target.value)}
-              >
-                <option value="definite">Definite End</option>
-                <option value="regular">Regular Activity</option>
-              </select>
-            </label>
-          </div>
-          {activityType === "definite" && (
-            <div className="todoupdate-checkbox-row">
-              <input
-                type="checkbox"
-                checked={completed}
-                onChange={(e) => setCompleted(e.target.checked)}
-                id="completedUpdateInput"
-                className="todoupdate-checkbox"
-              />
-              <label htmlFor="completedUpdateInput" className="todoupdate-checkbox-label">
-                Completed
-              </label>
-            </div>
-          )}
-          <div>
-            <label className="todoupdate-label">
-              Start Date
-              <input
-                type="datetime-local"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
-                className="todoupdate-date"
-              />
-            </label>
-          </div>
-          <div>
-            <label className="todoupdate-label">
-              Reminder At (optional)
-              <input
-                type="datetime-local"
-                value={reminderAt}
-                onChange={(e) => setReminderAt(e.target.value)}
-                className="todoupdate-date"
-              />
-            </label>
-          </div>
-          <div>
-            <label className="todoupdate-label">
-              Tags
-              <TagInput
-                value={tags}
-                onChange={setTags}
-                apiBase={process.env.REACT_APP_API_BASE_URL}
-              />
-            </label>
-          </div>
-          <div>
-            <label className="todoupdate-label">
-              Priority
-              <select
-                className="todoupdate-select"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-              >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-              </select>
-            </label>
-          </div>
-          <div className="todoupdate-button-row">
-            <button
-              type="submit"
-              className="todoupdate-btn-primary"
-            >
-              Update Todo
-            </button>
-            <button
-              type="button"
-              onClick={handleBack}
-              className="todoupdate-btn-secondary"
-            >
-              Back
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-};
-
-export default TodoUpdate;
+  if (user?.status === 'PENDING') return <section className="ui-panel"><h2>Account Pending Approval</h2><Feedback>Your registration is successful but your account is pending approval by an admin.</Feedback></section>;
+  return <section className="ui-panel ui-editor" aria-labelledby="task-form-heading">
+    <h2 id="task-form-heading">Update Todo</h2>
+    <p className="ui-muted">Give this task a clear name, then add the details that help you follow through.</p>
+    {loading && <Feedback>Loading todo…</Feedback>}
+    {loadError && <Feedback tone="danger">{loadError} <Button variant="secondary" onClick={() => setReload(n => n + 1)}>Retry loading todo</Button></Feedback>}
+    {!loading && !loadError && <form onSubmit={handleSubmit} aria-busy={busy} aria-describedby={error ? 'todo-save-error' : undefined}>
+      <TodoFields values={values} set={set} editing={true} busy={busy} />
+      {error && <Feedback id="todo-save-error" tone="danger">{error}</Feedback>}
+      <div className="ui-row-actions ui-form-actions"><Button type="submit" busy={busy}>Update Todo</Button><Button variant="secondary" disabled={busy} onClick={() => navigate('/')}>Back</Button></div>
+    </form>}
+  </section>;
+}

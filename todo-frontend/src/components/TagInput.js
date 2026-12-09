@@ -11,15 +11,19 @@ const TagInput = ({ value, onChange, apiBase }) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
     async function fetchSuggestions() {
       if (inputValue.trim().length === 0) {
         setSuggestions([]);
         setShowSuggestions(false);
+        setLoading(false);
         return;
       }
       setLoading(true);
+      setShowSuggestions(false);
       try {
         const response = await axios.get(`${apiBase}/api/tags?search=${encodeURIComponent(inputValue.trim())}`);
+        if (!active) return;
         if (response && response.data) {
           setSuggestions(response.data.filter(tag => !value.includes(tag)));
           setShowSuggestions(true);
@@ -27,12 +31,13 @@ const TagInput = ({ value, onChange, apiBase }) => {
           setSuggestions([]);
         }
       } catch (error) {
-        setSuggestions([]);
+        if (active) setSuggestions([]);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     fetchSuggestions();
+    return () => { active = false; };
   }, [inputValue, apiBase, value]);
 
   // Keyboard and outside click
@@ -91,14 +96,13 @@ const TagInput = ({ value, onChange, apiBase }) => {
             className="taginput-tag"
           >
             {tag}
-            <span
+            <button type="button"
               className="taginput-remove"
               onClick={() => removeTag(tag)}
               aria-label={`Remove ${tag}`}
-              tabIndex={0}
             >
               ×
-            </span>
+            </button>
           </span>
         ))}
         <input
@@ -118,32 +122,22 @@ const TagInput = ({ value, onChange, apiBase }) => {
             inputValue.trim().length > 0 &&
             !suggestions.includes(inputValue.trim()) &&
             !value.includes(inputValue.trim()) && (
-              <div
+              <button type="button"
                 key="create-new"
-                tabIndex={0}
-                role="button"
-                onClick={() => handleSuggestionClick(inputValue.trim())}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") handleSuggestionClick(inputValue.trim());
-                }}
+                  onClick={() => handleSuggestionClick(inputValue.trim())}
                 className="taginput-suggestion-item taginput-create-item"
               >
                 Create “{inputValue.trim()}”
-              </div>
+              </button>
             )}
           {suggestions.map((tag) => (
-            <div
+            <button type="button"
               key={tag}
-              tabIndex={0}
-              role="button"
               onClick={() => handleSuggestionClick(tag)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleSuggestionClick(tag);
-              }}
               className="taginput-suggestion-item"
             >
               {tag}
-            </div>
+            </button>
           ))}
         </div>
       )}

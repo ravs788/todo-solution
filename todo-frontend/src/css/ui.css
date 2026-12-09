@@ -200,3 +200,26 @@
   .ui-task-table td[data-label]::before { content: attr(data-label); font-weight: 600; color: var(--ui-muted); font-size: 12px; }
   .ui-tasks .ui-task-table .ui-empty { display: block; }
 }
+
+/* Task editors, details and tag entry share the workspace palette. */
+.ui-editor { max-width: 760px; margin-inline: auto; }
+.ui-editor h2 { color: var(--ui-text); font-size: 28px; letter-spacing: -.025em; }
+.ui-form-fields { min-width: 0; border: 0; padding: 0; margin: 24px 0 0; }
+.ui-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ui-checkbox { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.ui-checkbox input { width: 22px; min-height: 22px; height: 22px; accent-color: var(--ui-link); }
+.ui-field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.ui-form-actions { margin-top: 24px; }
+.ui-details { margin-top: 24px; display: grid; gap: 20px; }
+.ui-details dt { color: var(--ui-muted); font-size: 13px; margin-bottom: 6px; }
+.ui-details dd, .ui-delete-title { margin: 0; overflow-wrap: anywhere; }
+.ui-delete-title { font-weight: 600; padding: 16px; border-radius: 8px; background: var(--ui-subtle); }
+.ui-editor .taginput-tag-list { background: var(--ui-surface); border-color: var(--ui-control-border); padding: 8px; gap: 8px; }
+.ui-editor .taginput-tag { background: var(--ui-subtle); color: var(--ui-text); max-width: 100%; overflow-wrap: anywhere; padding: 4px 8px; }
+.ui-editor .taginput-input { min-width: 100px; color: var(--ui-text); }
+.ui-editor .taginput-input:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+.ui-editor .taginput-remove { background: transparent; color: var(--ui-danger); border: 0; min-width: 44px; }
+.ui-editor .taginput-suggestions { background: var(--ui-surface); border-color: var(--ui-border); max-width: 100%; }
+.ui-editor .taginput-suggestion-item { background: var(--ui-surface); color: var(--ui-link); border: 0; display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
+.ui-editor .taginput-suggestion-item:focus-visible, .ui-editor .taginput-remove:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
+@media (max-width: 600px) { .ui-form-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } .ui-editor { padding: 20px 16px; } }

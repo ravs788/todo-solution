@@ -37,6 +37,8 @@ const TodoList = () => {
   const [loadError, setLoadError] = useState("");
   const [reorderError, setReorderError] = useState("");
   const [reordering, setReordering] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+  const [deleteError, setDeleteError] = useState("");
   const reorderLock = useRef(false);
   const requestVersion = useRef(0);
   const [reload, setReload] = useState(0);
@@ -68,7 +70,13 @@ const TodoList = () => {
 
 
   const handleDelete = async (todo) => {
+    if (reorderLock.current) return;
+    reorderLock.current = true;
+    setDeletingId(todo.id);
+    setDeleteError("");
+    try {
     const command = commands.deleteTodoCommand(todo.id, {
+      ...todo,
       title: todo.title,
       description: todo.description || "",
       completed: todo.completed,
@@ -107,6 +115,9 @@ const TodoList = () => {
         duration: 1000, // Changed: only display 1 second, then close immediately
       });
     }
+    } catch {
+      setDeleteError("Unable to delete todo. Check the task list before retrying if the connection was interrupted.");
+    } finally { reorderLock.current = false; setDeletingId(null); }
   };
 
   useReminderScheduler();
@@ -154,6 +165,7 @@ const TodoList = () => {
       </section>
       {loading && <Feedback>Loading todos…</Feedback>}
       {loadError && <Feedback tone="danger">{loadError} <Button variant="secondary" onClick={() => setReload(n => n + 1)}>Retry loading todos</Button></Feedback>}
+      {deleteError && <Feedback tone="danger">{deleteError}</Feedback>}
       {reorderError && <Feedback tone="danger">{reorderError}</Feedback>}
       {reordering && <Feedback>Saving task order…</Feedback>}
       <p className="ui-muted ui-reorder-note">Drag tasks or use Move up / Move down to arrange them. Clear filters to reorder the full list.</p>
@@ -166,7 +178,7 @@ const TodoList = () => {
               const index = todos.findIndex(item => item.id === todo.id);
               const diff = todo.reminderAt ? new Date(todo.reminderAt) - new Date() : null;
               const reminder = diff === null ? "none" : diff < 0 ? "overdue" : diff <= 86400000 ? "due soon" : diff <= 604800000 ? "due this week" : "upcoming";
-              const canMove = !reordering && !titleFilter && !completedFilter;
+              const canMove = !reordering && deletingId === null && !titleFilter && !completedFilter;
               return <tr key={todo.id} role="row" aria-label={`Todo: ${todo.title}, ${todo.completed ? "completed" : "not completed"}, reminder ${reminder}`}
                 draggable={canMove} onDragStart={() => setDragId(todo.id)} onDragEnd={() => setDragId(null)} onDragOver={e => e.preventDefault()}
                 onDrop={() => { moveTodo(dragId, todo.id); setDragId(null); }}>
@@ -180,7 +192,7 @@ const TodoList = () => {
                   <Link to={`/todo/${todo.id}`} className="ui-button ui-button--secondary">Details</Link>
                   {user && <>
                     {todo.completed ? <span className="ui-button ui-button--secondary" aria-disabled="true">Update</span> : <Link to={`/update/${todo.id}`} className="ui-button ui-button--secondary">Update</Link>}
-                    <Button variant="danger" disabled={todo.completed || reordering} onClick={() => handleDelete(todo)}>Delete</Button>
+                    <Button variant="danger" busy={deletingId === todo.id} disabled={todo.completed || reordering || deletingId !== null} onClick={() => handleDelete(todo)}>Delete</Button>
                     <Button variant="secondary" disabled={!canMove || index === 0} aria-label={`Move up: ${todo.title}`} onClick={() => moveTodo(todo.id, todos[index - 1]?.id)}>↑</Button>
                     <Button variant="secondary" disabled={!canMove || index === todos.length - 1} aria-label={`Move down: ${todo.title}`} onClick={() => moveTodo(todo.id, todos[index + 1]?.id)}>↓</Button>
                   </>}

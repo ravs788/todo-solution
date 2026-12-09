@@ -123,7 +123,7 @@ export class UpdateTodoPage {
         await this.completedCheckbox.click();
       }
     }
-    if (req.startDate) {
+    if (req.startDate && await this.startDateInput.isEditable()) {
       await this.startDateInput.fill(req.startDate);
     }
 

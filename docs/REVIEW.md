@@ -17,11 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>4 open items</summary>
+<summary>3 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R36 | P2 | Open | — | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
 | R37 | P2 | Open | — | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
 | R39 | P2 | Open | — | [Legacy UI CRUD scenarios can pass against unrelated records](#r39) | Frontend |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
@@ -41,11 +40,14 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>35 closed items</summary>
+<summary>38 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R41 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Delete undo loses metadata and redo repeats history registration](#r41) | Frontend |
+| R40 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task editors hide failure and offer unsupported edits](#r40) | Frontend |
 | R38 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Authentication forms allow repeated submissions and lose approval feedback](#r38) | Frontend |
+| R36 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
 | R35 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
 | R34 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
 | R33 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
@@ -1134,12 +1136,14 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 
 ### R36. Task creation can submit twice and hides request failures
 
-- **Priority/status** — P2; open, observed December 9, 2026 during U01.
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
 - **Evidence/impact** — With POST /api/todos mocked to 503, double-clicking Create Todo sends two POSTs, leaves the button enabled and shows no error. Input remains present. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Guard pending submission, expose progress/error state, preserve input and provide safe explicit retry without blindly replaying writes.
 - **Acceptance** — A delayed double-click sends one request; failure preserves fields and announces the problem; a successful explicit retry follows the existing navigation flow.
 - **Planned milestone** — U07; findings remain open until the corresponding behavior is verified.
 
+
+- **Verified resolution** — U07 synchronous locks and busy controls prevent repeated create/edit/delete requests. Failed writes retain form input and announce the failure with explicit guidance to check the list before retrying ambiguous network outcomes. Ten final headed desktop/mobile cases and real task workflows verify the behavior.
 
 ## U01 baseline milestone review · December 9, 2026
 
@@ -1246,3 +1250,35 @@ Scope: this milestone’s staged frontend, focused tests and documentation. 192 
 | documentation-review | Plan and U06 guide match source and evidence. R34/R35 closure excludes upcoming form/admin work and R39. API and startup docs require no change. |
 | test-modernization-skill | December 9 [React effect cleanup](https://react.dev/reference/react/useEffect#fetching-data-with-effects) and [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) checked. Retained React 19-compatible hooks, native table controls and pinned Playwright; no package change. |
 | security-review | No new endpoint, dependency, token storage or HTML injection. Role/ownership enforcement stays on C#; controlled fixtures intercept list responses only. Screenshots use synthetic task text and remain ignored; no new advisory scan. |
+
+
+<a id="r40"></a>
+### R40. Task editors hide failure and offer unsupported edits
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — TodoUpdate swallowed load/save failures and could show a blank editor after failed reads; delete paths could reject without feedback; Details used an unscoped global fallback for delete data. Tag removal used a focusable span without keyboard activation. C# compatibility tests intentionally ignore start-date updates despite the old editable field.
+- **Action/resolution** — U07 adds guarded create/update/delete states, blocks failed-load edits, safe retry guidance, full navigation-state handoff and native tag buttons. Update Start Date is now read-only with an explanation; the backend contract is retained.
+- **Acceptance** — Controlled desktop/mobile tests cover failures, retained input, duplicate suppression, read-only start date, tag Space activation and no redirect after leaving a pending save.
+
+
+<a id="r41"></a>
+### R41. Delete undo loses metadata and redo repeats history registration
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Delete command recreation omitted priority/reminderAt; redo filtered by the original ID even after recreation assigned a new ID, and each do() registered again in shared history.
+- **Action/resolution** — U07 carries the full list/details payload, restores priority/reminderAt, removes the current command ID and registers the deletion once. Global stale delete fallback removed.
+- **Acceptance** — Unit regression exercises delete/undo/redo, preserved metadata and removed restored-ID state without another history push; real headed undo/redo remains successful.
+
+
+## U07 Task forms and mutation robustness review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u07-jest-pass.log`. Ten real headed CRUD/completion/tags/history workflows passed, `/private/tmp/todo-u07-real-ui.log`. Final headed desktop/mobile mutation checks: 10 passed, `/private/tmp/todo-u07-final.log`. Initial Jest failures were obsolete global-fallback/async-navigation expectations; corrected tests now assert actual router state and visible failures. The initial browser mutation run used an incorrect URL glob and was stopped; corrected item-route interception is explicit. A candidate start-date backend change failed its compatibility test and was reverted; no backend change is staged. The temporary backend invocation first used the wrong solution extension before the verified `.slnx` path.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed controllers, shared fields, load/write lifecycles, mounted-save guard, list deletion lock and command recreation. R36/R40/R41 resolved. C# compatibility preserved after checking its existing start-date test. |
+| test-review | Deferred requests assert one write, retained fields/error and explicit retry; real API workflows remain separate from intercepted failures. Router handoff uses actual location state; history regression checks restored ID/metadata and one registration. Existing test quality finding R39 remains for U10. |
+| coverage-review | Create/edit/direct-delete delayed/failure/retry, failed edit load, keyboard tag removal and save-after-navigation covered on desktop/mobile. No measured branch/line percentage. Physical keyboard/screen-reader and ambiguous server commit reconciliation remain outside these browser assertions. |
+| documentation-review | Plan and U07 notes reflect immutable start date, no API changes, actual successful runs and initial failed verification provenance. Recovery remains unavailable. |
+| test-modernization-skill | December 9 official [native button](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button) and [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) guidance checked against the current controls; retained React/Jest/Playwright stack and native semantics. |
+| security-review | No dependency, server endpoint/authorization, token persistence or HTML-injection change. Removing global delete fallback avoids cross-record stale payloads. Error UI does not expose response internals; no new advisory scan. Ignore-only generated diagnostics retained locally. |
