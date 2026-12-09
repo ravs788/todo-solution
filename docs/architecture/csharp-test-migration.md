@@ -1,0 +1,32 @@
+# Java to C# test migration
+
+**Updated** — December 9, 2026
+
+Each milestone must migrate the relevant Java assertions at their layer and add integration evidence for the C# entry points. Keep the Java suites while both backends coexist. Track scenario equivalence and justified differences rather than matching only test counts.
+
+| Java suite or layer | C# destination | Milestone | Status |
+|---|---|---|---|
+| JwtTokenProviderTest | AuthCompatibilityTests | C05 | Migrated generation, subject parsing, valid and malformed token behavior; added cross-language, wrong-key, expiry, and key-size checks |
+| BCryptPasswordEncoder behavior used by AuthController | AuthCompatibilityTests with Java fixtures | C05 | Verified 2a/2b/2y prefixes, Unicode, 72-byte values, wrong passwords; new password hashing rejects inputs above 72 UTF-8 bytes |
+| ModelPojoTests | PersistenceTests | C04 / feature chunks | Persistence and relationship assertions covered; Java Lombok builder/toString implementation details have no C# equivalent |
+| AuthControllerTest | Auth feature and HTTP integration tests | C06, C07, C11 | Pending |
+| AdminControllerTest | Admin HTTP integration tests | C07 | Pending |
+| TodoRequestTest and TodoRequestEqualityTest | DTO validation and serialization tests | C08 | Pending; justify Java-generated equality assertions against the selected C# DTO representation |
+| TodoServiceTest | Todo service tests | C08, C10 | Pending |
+| TodoControllerTest | Todo HTTP integration tests | C08, C10 | Pending |
+| TagControllerTest | Tag HTTP integration tests | C09 | Pending |
+| TodoIntegrationTest | Cross-feature HTTP and browser tests | C06–C10, C15 | Pending; C04 relational behavior is separately verified |
+| TodoUpdateTagsIntegrationTest | Tag association integration tests | C09 | Pending |
+| PushNotificationControllerTest | Push HTTP integration tests | C12 | Pending |
+| PushNotificationServiceTest, PushNotificationServiceTests, PushNotificationExtraTests | Push sender and subscription tests | C12, C13 | Pending |
+| DbHealthControllerTest | Database readiness integration tests | C15 | Pending; liveness is already covered in FoundationTests |
+| TestConfig and test-data resources | Per-test host/database factories and fixtures | All chunks | In progress; isolated WebApplicationFactory and SQLite fixtures are established |
+| Jest and Playwright | Existing suites against explicitly selected Java or C# host | Feature chunks / C15 | Retained; record candidate results per backend |
+
+For each migrated suite, record source scenarios, target tests, intentional differences, executed revision, results, and missing coverage in the review ledger. A milestone remains verification pending if required layer scenarios are unimplemented or unexecuted.
+
+## C05 fixture provenance
+
+The synthetic fixture file is generated with Spring Security Crypto 6.3.0 BCryptPasswordEncoder at work factor 4 and JJWT 0.11.5 using the repository's existing dependencies. It contains public test credentials and a public test signing key. Production code never loads it.
+
+The Java token uses HS512 with a Base64-decoded 64-byte key, subject fixture-user, role USER, and status ACTIVE. The fixture expires in 2100. C# token validation rejects expired tokens and wrong signatures. A separate local reciprocal probe verified a C# token with JJWT 0.11.5. New accounts in the memory-only C# runtime require registration and approval, even if an old Java token has a valid signature.

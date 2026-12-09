@@ -256,6 +256,23 @@ The user selected SQLite in-memory only and removed SQL Server migration from sc
 
 The previous C04 file-database results describe the earlier implementation. The replacement suite has 19 passing cases, zero failures or skips, recorded in `/private/tmp/todo-inmemory-results/inmemory.trx`.
 
+## C05 authentication compatibility · December 9, 2026
+
+**Status** — Complete. C06 is next. Java and C# remain available; default switching and Java retirement are deferred by user.
+
+Added BCrypt.Net-Next 4.2.0 password verification and bounded hashing, and System.IdentityModel.Tokens.Jwt 8.25.0 HS512 issuance and validation. Synthetic fixtures generated with existing Java dependencies verify BCrypt prefixes, Unicode, 72-byte passwords, and the Base64 signing-key convention. Java JJWT independently accepted a token issued by the C# service. No Java application changes were made.
+
+The complete native suite passed 24 cases, zero failures or skips. TRX evidence is at `/private/tmp/todo-c05-results/c05.trx`. See the [test migration matrix](architecture/csharp-test-migration.md) for Java-layer provenance and remaining suites.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Verified key decoding, HS512 allowlist, raw claim names, expiry enforcement, wrong-key rejection, and malformed-token handling. Account reload and authorization remain C06/C07. |
+| Test review | Synthetic fixtures are public and isolated from runtime configuration. Both token directions were exercised. Java token tests have scenario equivalents. |
+| Coverage review | The five new cases exercise compatibility, invalid passwords, malformed hashes, key sizes, wrong signatures, and expiry. No measured coverage is claimed. |
+| Documentation review | Updated memory-only scope, coexistence decisions, per-layer test migration, and C05 status. |
+| Test modernization | Retain xUnit integration checks and synthetic cross-language fixtures alongside Java tests. Current package documentation supports the selected .NET-compatible libraries. [BCrypt package](https://www.nuget.org/packages/BCrypt.Net-Next) · [JWT package](https://www.nuget.org/packages/System.IdentityModel.Tokens.Jwt) |
+| Security review | New password hashing rejects values over BCrypt's 72-byte input boundary; signing requires at least 64 decoded bytes and tokens require HS512 and expiry. Public fixture keys are test-only. Runtime secrets and account checks are deferred to C06. |
+
 ## Finding details
 
 <a id="r1"></a>
