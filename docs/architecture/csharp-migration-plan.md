@@ -1,7 +1,7 @@
 # Java to C# backend migration plan
 
 **Prepared** — December 9, 2026
-**Status** — C01–C03 complete. C04–C18 planned. Library choices remain subject to their adoption checks.
+**Status** — C01–C04 complete. C05–C18 planned. Library choices remain subject to their adoption checks.
 **Repository** — `todo-solution`
 **Baseline** — Include the review and CI fixes through `22bb371` before implementation.
 
@@ -106,7 +106,7 @@ Record method, route, authentication, request and response schema, content type,
 
 Work through these chunks in order. Each chunk is a separate implementation and verification checkpoint that can be reviewed and committed independently. Record its outcome in the review ledger before starting the next dependent chunk.
 
-**Current position** — C01–C03 complete. The [baseline and contract inventory](csharp-migration-contracts.md) records the Java reference. The C# foundation includes validated options, JSON logging, Problem Details, Development OpenAPI, and eight passing integration tests. C04 is next.
+**Current position** — C01–C04 complete. The [baseline and contract inventory](csharp-migration-contracts.md) records the Java reference. The C# foundation now includes EF Core SQLite persistence and 21 passing integration cases. C05 is next.
 
 ### Existing-solution preservation
 
@@ -123,7 +123,7 @@ Work through these chunks in order. Each chunk is a separate implementation and 
 ### Chunks and completion checks
 
 **Last updated** — December 9, 2026
-**Progress** — 3 of 18 chunks complete. C04 is next.
+**Progress** — 4 of 18 chunks complete. C05 is next.
 
 Update each row as work advances. Use **Planned**, **In progress**, **Verification pending**, **Blocked**, or **Complete**. Mark a chunk Complete after its acceptance checks pass and link its evidence in the review ledger. A future dependency alone keeps a chunk Planned.
 
@@ -134,8 +134,8 @@ The dependency column names the preceding deliverables required to start the wor
 | C01 | [Complete](../REVIEW.md#c01-migration-baseline--december-9-2026) | Establish the migration branch and baseline. Inventory API routes, consumers, status codes, JSON, authentication, and current data mappings. | Planning | A contract matrix and baseline results identify current behavior, known defects, and missing evidence. No runtime behavior changes. |
 | C02 | [Complete](../REVIEW.md#c02-c-foundation--december-9-2026) | Add the .NET solution, API project, SDK pin, and basic liveness endpoint. | C01 | Restore, build, and explicit startup on 8082 pass. Existing Java startup still works on 8081. |
 | C03 | [Complete](../REVIEW.md#c03-c-foundation-services--december-9-2026) | Add typed configuration, logging, exception handling, OpenAPI, and the C# test project. | C02 | Invalid required settings fail with useful diagnostics. A basic HTTP integration check passes. Public contract differences are recorded. |
-| C04 | Planned — next | Implement EF mappings and local SQLite persistence for users, todos, tags, joins, and subscriptions. | C03 | Relational round trips preserve IDs, nulls, enums, dates, and relationships in disposable storage. Java data is untouched. |
-| C05 | Planned | Implement and verify BCrypt and JWT compatibility. | C03 | Synthetic Java fixtures prove password verification and signing-key interpretation. Claim mapping, expiry, and the session-continuity decision are recorded. |
+| C04 | [Complete](../REVIEW.md#c04-local-relational-persistence--december-9-2026) | Implement EF mappings and local SQLite persistence for users, todos, tags, joins, and subscriptions. | C03 | Relational round trips preserve IDs, nulls, enums, dates, and relationships in disposable storage. Java data is untouched. |
+| C05 | Planned — next | Implement and verify BCrypt and JWT compatibility. | C03 | Synthetic Java fixtures prove password verification and signing-key interpretation. Claim mapping, expiry, and the session-continuity decision are recorded. |
 | C06 | Planned | Implement registration and login with account-state rules and local-only demo seeding. | C04, C05 | Approved login, rejected credentials, pending accounts, duplicate users, and React claim consumption pass. R3 handling is documented. |
 | C07 | Planned | Implement Admin user lists, both approval routes, and role enforcement. | C06 | Anonymous and regular-user calls are denied. Admin lists omit passwords and approval persists. Compare against R2 acceptance criteria. |
 | C08 | Planned | Implement owner-scoped Todo CRUD and field serialization. | C06 | Create, read, update, delete, rejected inputs, and cross-user access pass. React CRUD works with explicit C# configuration. |

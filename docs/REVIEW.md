@@ -141,7 +141,7 @@ Verification was static. Browser installation and suite execution on GitHub Acti
 
 ## Java to C# migration plan · December 9, 2026
 
-**Status** — C01–C03 complete. C04 is next.
+**Status** — C01–C04 complete. C05 is next.
 
 The [detailed C# migration plan](architecture/csharp-migration-plan.md) records the proposed solution structure, libraries and rationale, API and data compatibility checks, implementation checkpoints, an ordered C01–C18 work queue, existing-solution preservation checks, validation gates, and rollback approach. Include the review fixes through `22bb371` in the migration baseline.
 
@@ -204,6 +204,41 @@ Reviewed the staged foundation changes, package pins, eight integration cases, R
 | Security review | Production OpenAPI exclusion and exception redaction have integration evidence. No secrets were added. Reused the C03 nuget.org transitive advisory result, which reported no vulnerable packages. No deployment security assessment was performed. |
 
 Reused the successful C03 native test run against the same implementation and package files. The TRX records eight executed and passed, with zero failures and skips. No suites were rerun for this commit review. Hosted CI and provider-specific database behavior remain outside C03.
+
+## C04 local relational persistence · December 9, 2026
+
+**Status** — Complete on `feat/csharp-migration`. C05 is next.
+
+Added EF Core SQLite 10.0.16, scoped `TodoDbContext`, explicit local table and column mappings, and entities for users, todos, tags, and push subscriptions. The model preserves long user/subscription IDs, integer Todo/tag IDs, optional Java fields, string enum storage, local DateTime values, tag uniqueness, and join relationships. Todo ownership remains a username value.
+
+Added validated SQLite connection settings. Schema initialization requires both Development and `Database:InitializeSchema=true`; the default is false. Foreign keys are enabled in application-created connections. Local schema creation uses `EnsureCreated` on fresh development databases. Schema upgrades and actual SQL Server naming, types, collation, and constraints remain C14 work.
+
+The authorized native run passed 21 tests, comprising the eight C03 cases and thirteen C04 cases, with zero failures or skips. Evidence is local at `/private/tmp/todo-c04-results/c04.trx`. A clean build also passed with zero warnings and errors.
+
+| Review area | Evidence and limits |
+|---|---|
+| Correctness | Round trips verified values after clearing tracking, identities including a user ID above Int32, nullable fields, enum SQL storage, dates, join cleanup, and retained shared tags. |
+| Test quality | Each relational case owns its SQLite connection. Host cases use unique temporary file databases with pooling disabled and dispose the host before deleting the directory. |
+| Constraints | Duplicate tags, missing required title, orphan subscriptions, and deletion of a referenced user fail at the database boundary. |
+| Startup integration | Host cases verified schema creation only for explicit Development opt-in, no file creation otherwise, and persistence across scoped contexts. Invalid connection settings fail startup without echoing the tested secret marker. |
+| Compatibility | Java, React, scripts, and CI were unchanged. Physical SQL Server schema and provider behavior remain unverified. The existing C01 baseline applies to unchanged code. |
+
+The NuGet transitive advisory check reported no vulnerable packages for either project from nuget.org on this run. No actionable C04 review finding was identified in the inspected scope. No measured coverage or SQL Server execution is claimed.
+
+## C04 commit review · December 9, 2026
+
+Reviewed the staged SQLite provider, configuration, EF entities and mappings, startup initialization, thirteen new tests, ignore patterns, migration status, README, and review-logging instruction against `b390def`.
+
+| Skill | Outcome |
+|---|---|
+| Code review | No blocking defect identified in scoped context registration, connection validation, foreign-key enforcement, enum conversion, relationship mapping, or initialization gating. SQL Server compatibility remains assigned to C14. |
+| Test review | Each test owns its database and disposes resources. Assertions read persisted state after clearing tracking or creating a new scope. Constraint cases require database exceptions. Test discovery and execution succeeded with the pinned runner. |
+| Coverage review | The existing TRX records all 21 cases passing. Normal persistence, nulls, identities, constraints, and initialization boundaries have scenario evidence. Measured line and branch coverage, file reopening after process restart, and SQL Server checks remain unavailable. |
+| Documentation review | Checked setting names, explicit initialization command, working-directory behavior, and ignores. Clarified that EnsureCreated databases are disposable and need a deliberate transition before EF migrations. |
+| Test modernization | Retain real SQLite relational tests for local behavior and separate SQL Server acceptance. The owned open connection follows Microsoft's in-memory testing guidance. [SQLite testing](https://learn.microsoft.com/en-us/ef/core/testing/testing-without-the-database#sqlite-in-memory) · [Schema initialization limits](https://learn.microsoft.com/en-us/ef/core/managing-schemas/ensure-created) |
+| Security review | The configured application connection enforces foreign keys. Validation messages omit tested connection values. Initialization is explicitly gated and local database files are ignored. Reused the C04 transitive NuGet scan, which reported no vulnerable packages from nuget.org. |
+
+No actionable finding was identified in this staged scope. Reused the C04 build, 21-test run, and advisory evidence because the implementation, package pins, and tests match. The commit also includes the requested AGENTS.md instruction to log actionable findings. No application source changed during commit review.
 
 ## Finding details
 

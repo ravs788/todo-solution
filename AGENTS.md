@@ -19,6 +19,8 @@ Run the applicable review skills before creating or amending a commit on any bra
 
 ## Required review records
 
+- Log every actionable review finding in `docs/REVIEW.md` when it is identified, including findings discovered during implementation or fixed before a commit. Keep its evidence, action, status, and acceptance criteria so the resolution can be verified. Reuse an existing finding ID when the issue is already tracked.
+
 - Record each applicable skill’s outcome in [docs/REVIEW.md](docs/REVIEW.md) and include the ledger update in the same commit or amendment. Include the review date, staged scope, verification performed, and any limits. For a skill with no findings or no applicable changes, record the outcome and reason.
 - Reuse existing finding IDs for tracked items and assign the next available ID to new findings. Record the priority, evidence, impact, action, status, and acceptance criteria. Attribute overlapping findings to the relevant skills and redact sensitive evidence.
 - Summarize the review outcomes and any remaining findings in the commit handoff. For Markdown-only commits, state that the documentation-only exception applied.
