@@ -1,0 +1,56 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace TodoBackend.Api.Features.Todos;
+
+[ApiController]
+[Authorize]
+[Route("api/todos")]
+public sealed class TodoController(TodoService service) : ControllerBase
+{
+    [HttpGet]
+    public async Task<IReadOnlyList<TodoResponse>> List(CancellationToken cancellationToken) =>
+        (await service.List(User.Identity!.Name!, cancellationToken)).Select(TodoResponse.From).ToList();
+
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> Find(int id, CancellationToken cancellationToken)
+    {
+        var todo = await service.Find(id, User.Identity!.Name!, cancellationToken);
+        return todo is null ? NotFound() : Ok(TodoResponse.From(todo));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(TodoRequest request, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title))
+        {
+            return BadRequest();
+        }
+        try
+        {
+            return Ok(TodoResponse.From(await service.Create(request, User.Identity!.Name!, cancellationToken)));
+        }
+        catch (ArgumentException)
+        {
+            return BadRequest("Priority must be HIGH, MEDIUM, or LOW.");
+        }
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, TodoRequest request, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var todo = await service.Update(id, request, User.Identity!.Name!, cancellationToken);
+            return todo is null ? NotFound() : Ok(TodoResponse.From(todo));
+        }
+        catch (ArgumentException)
+        {
+            return BadRequest("Priority must be HIGH, MEDIUM, or LOW.");
+        }
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken) =>
+        await service.Delete(id, User.Identity!.Name!, cancellationToken) ? NoContent() : NotFound();
+}

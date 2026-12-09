@@ -1,3 +1,4 @@
+using TodoBackend.Api.Features.Todos;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
 using TodoBackend.Api.Features.Auth;
@@ -34,6 +35,8 @@ builder.Services.AddSingleton(services =>
 builder.Services.AddDbContext<TodoDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
 
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<TodoService>();
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton(services => new TokenService(
     Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));

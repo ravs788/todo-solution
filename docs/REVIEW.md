@@ -307,6 +307,23 @@ The native suite passed 42 tests, zero failures or skips. Seven new HTTP cases c
 | Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
 | Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
 
+## C08 Todo CRUD and layer test migration · December 9, 2026
+
+**Status** — Complete. C09 is next.
+
+Added owner-scoped Todo create, list, find, update, and delete, explicit response DTOs, nullable request fields, local dates, priority conversion, and transaction-wrapped create/update. Initial tag association support is exercised more deeply in C09. Invalid priorities return 400 and roll back partial changes, an intentional correction to the unhandled Java enum error.
+
+The native suite passed 57 cases, zero failures or skips. Evidence is local at /private/tmp/todo-c08-results/c08.trx. Existing Java and React application source is unchanged. Browser cross-feature checks remain scheduled for C15.
+
+| Required review | Outcome |
+|---|---|
+| Code review | Traced the new feature through HTTP binding, feature logic, persistence, and failure handling as applicable. No unrecorded blocking finding remains in this milestone scope. |
+| Test review | Reviewed isolated hosts, disposal, assertions, and fixture setup in the delivered tests. Migrated DTO serialization/nullable-field semantics, TodoService creation/indexing/tag normalization/deletion, and controller CRUD success, missing IDs, invalid titles, authentication, and ownership. Reorder scenarios remain C10. Java Lombok builder/equality implementation checks are replaced by C# request serialization and persisted-value assertions. |
+| Coverage review | Recorded scenario evidence from the native suite. Measured line and branch coverage remains unavailable. |
+| Documentation review | Updated milestone status, test migration matrix, and relevant startup or API guidance. Existing Java paths remain available. |
+| Test modernization | Retained the proven xUnit/VSTest stack and real SQLite integration tests. [Microsoft integration-test guidance](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0) |
+| Security review | Reviewed authentication, authorization, credential exposure, and user scoping relevant to this change. No new unrecorded finding remains. Package scan results are recorded separately when executed. |
+
 ## Finding details
 
 <a id="r1"></a>
