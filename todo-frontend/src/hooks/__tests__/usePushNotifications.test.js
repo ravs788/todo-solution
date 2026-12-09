@@ -1,6 +1,5 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import usePushNotifications from "../usePushNotifications";
 
 // Mock the singleton pushService
 jest.mock("../../services/pushService", () => ({
@@ -19,6 +18,8 @@ jest.mock("../../services/pushService", () => ({
     getSubscription: jest.fn()
   }
 }));
+
+const usePushNotifications = require("../usePushNotifications").default;
 
 const pushService = require("../../services/pushService").default;
 

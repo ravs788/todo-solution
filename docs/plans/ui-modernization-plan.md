@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md) · [R31 review item](../REVIEW.md#r31) · [Architecture](../ARCHITECTURE.md)
 
-Prepared December 9, 2026. **Status: U01–U07 complete; U08 next.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 stays open until the implementation and acceptance checks are complete.
+Prepared December 9, 2026. **Status: U01–U08 complete; U09 next.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 stays open until the implementation and acceptance checks are complete.
 
 ## Outcome and scope
 
@@ -69,7 +69,7 @@ No new package or external integration is selected by this document. Avoid addin
 
 ## Delivery milestones
 
-U01–U07 are complete; remaining milestones are **Not started**. Update the status and evidence in this table after each milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Keep the entire implementation on `feat/ui-modernization-implementation`, with a commit after every milestone and no push unless requested.
+U01–U08 are complete; remaining milestones are **Not started**. Update the status and evidence in this table after each milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Keep the entire implementation on `feat/ui-modernization-implementation`, with a commit after every milestone and no push unless requested.
 
 | ID | Status | Milestone | Work and deliverable | Exit criteria | Depends on |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ U01–U07 are complete; remaining milestones are **Not started**. Update the sta
 | U05 | Complete — [evidence](ui-modernization-u05.md) | Login and registration | Modernize auth forms, validation, pending-approval explanation and unavailable recovery page. | Valid/invalid/empty inputs, pending account, submission failure and successful routing behave correctly; no recovery capability implied. | U04 |
 | U06 | Complete — [evidence](ui-modernization-u06.md) | Task list and organization | Modernize rows, metadata, filters, pagination, details access and reorder affordances. Preserve history controls and stable page/filter state. | Create/read/filter/page/order/history flows pass; long content, empty results and keyboard reorder alternative are verified. | U04 |
 | U07 | Complete — [evidence](ui-modernization-u07.md) | Task forms and mutation robustness | Modernize create/edit/details/delete and tag/reminder fields. Preserve input on failure, suppress duplicate submission, handle stale/failed responses and make optimistic rollback understandable. | Relevant successful, delayed, failed and repeated-action cases pass without losing user input or presenting failed writes as saved. | U03, U06 |
-| U08 | Not started | Admin and settings | Apply shared patterns to pending/active users, approval pagination, settings and push/reminder states. | Later-page approval, role boundaries, permission denied/unsupported push and backend-restart guidance remain clear and correct. | U04, U07 |
+| U08 | Complete — [evidence](ui-modernization-u08.md) | Admin and settings | Apply shared patterns to pending/active users, approval pagination, settings and push/reminder states. | Later-page approval, role boundaries, permission denied/unsupported push and backend-restart guidance remain clear and correct. | U04, U07 |
 | U09 | Not started | Responsive and accessibility hardening | Complete cross-screen reflow, both-theme contrast, keyboard/focus, touch target, reduced-motion and status/error announcement checks. Fix findings in focused slices. | Evidence matrix covers agreed screens/states; critical issues resolved, remaining limits explicit. | U05–U08 |
 | U10 | Not started | Final regression and cleanup | Run primary functional suites and affected viewport cases; review visual baselines and compare measured build impact. Remove only superseded styles/components and update docs. | Acceptance matrix complete, no unintended functional regressions, review ledger/evidence current; R31 eligible for closure. | U09 |
 
@@ -123,4 +123,4 @@ Keep old shared styles until all known consumers of the replaced rule are migrat
 
 Update R31 with milestone progress, source references, decisions, before/after evidence and remaining findings. Follow [the repository review requirements](../../AGENTS.md) before each implementation commit. Close R31 only after U10's evidence supports the agreed scope, not merely when new styling ships. No push, deployment, package installation or application redesign is performed by preparing this plan.
 
-**Next step:** U08 — admin, settings and push/reminder capability feedback.
+**Next step:** U09 — cross-screen responsive and accessibility hardening.

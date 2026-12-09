@@ -2,8 +2,8 @@ import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import Settings from "../components/Settings";
 import AuthContext from "../context/AuthContext";
+import { ThemeProvider } from "../context/ThemeContext";
 
 // Mock the push notifications hook to control all states/handlers
 jest.mock("../hooks/usePushNotifications", () => ({
@@ -11,15 +11,17 @@ jest.mock("../hooks/usePushNotifications", () => ({
   default: jest.fn()
 }));
 
+const Settings = require("../components/Settings").default;
+
 const mockUsePushNotifications = require("../hooks/usePushNotifications").default;
 
 const renderWithProviders = (ui, { user = { status: "ACTIVE" } } = {}) => {
   return render(
-    <MemoryRouter>
+    <ThemeProvider><MemoryRouter>
       <AuthContext.Provider value={{ user }}>
         {ui}
       </AuthContext.Provider>
-    </MemoryRouter>
+    </MemoryRouter></ThemeProvider>
   );
 };
 

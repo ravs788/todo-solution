@@ -6,20 +6,25 @@ const usePushNotifications = () => {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [permission, setPermission] = useState('default');
   const [isLoading, setIsLoading] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
   const [error, setError] = useState(null);
 
   // Initialize push notifications on mount
   useEffect(() => {
+    let active = true;
     const initPushNotifications = async () => {
       setIsSupported(pushService.isSupported);
 
       if (!pushService.isSupported) {
+        setIsInitializing(false);
         return;
       }
 
+      setPermission(pushService.getPermissionStatus());
       try {
         // Initialize service worker
         const initialized = await pushService.init();
+        if (!active) return;
         if (!initialized) {
           setError('Failed to initialize push notifications');
           return;
@@ -31,11 +36,12 @@ const usePushNotifications = () => {
 
       } catch (err) {
         console.error('Error initializing push notifications:', err);
-        setError(err.message);
-      }
+        if (active) setError(err.message);
+      } finally { if (active) setIsInitializing(false); }
     };
 
     initPushNotifications();
+    return () => { active = false; };
   }, []);
 
   // Enable push notifications
@@ -64,6 +70,7 @@ const usePushNotifications = () => {
       setIsSubscribed(true);
       
     } catch (err) {
+      setPermission(pushService.getPermissionStatus());
       setError(err.message);
       throw err;
     } finally {
@@ -87,6 +94,7 @@ const usePushNotifications = () => {
       
     } catch (err) {
       console.error('Failed to disable push notifications:', err);
+      setPermission(pushService.getPermissionStatus());
       setError(err.message);
       throw err;
     } finally {
@@ -108,6 +116,7 @@ const usePushNotifications = () => {
 
   return {
     isSupported,
+    isInitializing,
     isSubscribed,
     permission,
     isLoading,

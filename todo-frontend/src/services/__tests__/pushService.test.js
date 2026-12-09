@@ -13,8 +13,11 @@ describe("pushService - feature support and init()", () => {
   const origWindow = global.window;
   const origNotification = global.Notification;
   const origFetch = global.fetch;
+  const origApiBase = process.env.REACT_APP_API_BASE_URL;
 
   beforeEach(() => {
+    process.env.REACT_APP_API_BASE_URL = "";
+    localStorage.clear();
     jest.resetModules();
     // Provide base window and navigator with required minimal stubs
     global.window = { ...origWindow };
@@ -34,6 +37,7 @@ describe("pushService - feature support and init()", () => {
   });
 
   afterEach(() => {
+    if (origApiBase === undefined) delete process.env.REACT_APP_API_BASE_URL; else process.env.REACT_APP_API_BASE_URL = origApiBase;
     jest.restoreAllMocks();
     global.navigator = origNavigator;
     global.window = origWindow;
@@ -174,7 +178,7 @@ describe("pushService - feature support and init()", () => {
     await expect(pushService.registerWithBackend()).rejects.toThrow("bad");
   });
 
-  test("unregisterFromBackend posts endpoint; tolerates non-ok", async () => {
+  test("unregisterFromBackend posts endpoint; rejects non-ok without claiming success", async () => {
     makeSupportedEnv();
     const pushService = require("../../services/pushService").default;
     await pushService.init();
@@ -188,9 +192,41 @@ describe("pushService - feature support and init()", () => {
       expect.objectContaining({ method: "POST" })
     );
 
-    // Non-ok should not throw
+    // A failed server removal must remain a visible failure.
     global.fetch.mockResolvedValueOnce({ ok: false, json: async () => ({ error: "nope" }) });
-    await expect(pushService.unregisterFromBackend()).resolves.toBeUndefined();
+    await expect(pushService.unregisterFromBackend()).rejects.toThrow("nope");
+  });
+
+  test("uses the configured host, owner authorization and current public identity", async () => {
+    process.env.REACT_APP_API_BASE_URL = "https://api.example.test/";
+    localStorage.setItem('jwtToken', 'owner-token');
+    const service = require('../../services/pushService').default;
+    global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ publicKey: 'current-host-key' }) });
+    expect(await service.getVapidPublicKey()).toBe('current-host-key');
+    expect(global.fetch).toHaveBeenLastCalledWith('https://api.example.test/api/push/public-key', {});
+    service.subscription = { toJSON: () => ({ endpoint: 'https://push.example.test/owned' }) };
+    global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+    await service.registerWithBackend();
+    expect(global.fetch).toHaveBeenLastCalledWith('https://api.example.test/api/push/subscribe', expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer owner-token' }) }));
+  });
+
+  test("recreates a browser subscription when the current host key changes", async () => {
+    const { pushManager } = makeSupportedEnv();
+    const service = require('../../services/pushService').default;
+    await service.init();
+    const previous = { options: { applicationServerKey: new Uint8Array([1, 2, 3]).buffer }, unsubscribe: jest.fn().mockResolvedValue(true) };
+    service.subscription = previous;
+    await service.subscribe('BAUG');
+    expect(previous.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ applicationServerKey: new Uint8Array([4, 5, 6]) }));
+  });
+
+  test("failed browser removal retains the subscription and rejects", async () => {
+    const service = require('../../services/pushService').default;
+    const previous = { unsubscribe: jest.fn().mockResolvedValue(false) };
+    service.subscription = previous;
+    await expect(service.unsubscribe()).rejects.toThrow('could not be removed');
+    expect(service.subscription).toBe(previous);
   });
 
   test("urlB64ToUint8Array converts base64url -> Uint8Array", async () => {

@@ -1,188 +1,47 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import usePushNotifications from '../hooks/usePushNotifications';
+import Button from './ui/Button';
+import Feedback from './ui/Feedback';
+import ThemeToggle from './ThemeToggle';
+import '../css/ui.css';
 
-const Settings = () => {
+export default function Settings() {
   const { user } = useContext(AuthContext);
-  const {
-    isSupported,
-    isSubscribed,
-    permission,
-    isLoading,
-    error,
-    enableNotifications,
-    disableNotifications
-  } = usePushNotifications();
-
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
-
-  const handleEnableNotifications = async () => {
+  const { isSupported, isSubscribed, permission, isInitializing = false, isLoading, error, enableNotifications, disableNotifications } = usePushNotifications();
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
+  const changeNotifications = async enabled => {
+    if (lock.current || isLoading) return;
+    lock.current = true; setBusy(true); setMessage('');
     try {
-      await enableNotifications();
-      setSuccessMessage('Push notifications enabled successfully!');
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    } catch (err) {
-      // Error is handled by the hook
-    }
+      await (enabled ? enableNotifications() : disableNotifications());
+      setMessage(enabled ? 'Push notifications enabled successfully!' : 'Push notifications disabled successfully!');
+    } catch { /* The hook exposes the error; retain a useful screen without a success notice. */ }
+    finally { lock.current = false; setBusy(false); }
   };
-
-  const handleDisableNotifications = async () => {
-    try {
-      await disableNotifications();
-      setSuccessMessage('Push notifications disabled successfully!');
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    } catch (err) {
-      // Error is handled by the hook
-    }
-  };
-
-  if (user && user.status === "PENDING") {
-    return (
-      <div className="container mt-5 theme-bg-primary theme-text-primary">
-        <h2 style={{ color: "orange", transition: 'color 0.3s ease' }}>
-          Account Pending Approval
-        </h2>
-        <p className="theme-text-secondary">
-          Your registration is successful but your account is pending approval by an admin.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="container mt-5 theme-bg-primary theme-text-primary">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="theme-text-primary mb-0">Settings</h2>
-        <Link to="/" className="btn btn-secondary">
-          Back to Todos
-        </Link>
-      </div>
-
-      {showSuccess && (
-        <div className="alert alert-success mb-4" role="alert">
-          {successMessage}
-        </div>
-      )}
-
-      {error && (
-        <div className="alert alert-danger mb-4" role="alert">
-          <strong>Error:</strong> {error}
-        </div>
-      )}
-
-      <div className="row">
-        <div className="col-md-8">
-          {/* Push Notifications Section */}
-          <div className="card mb-4 theme-bg-secondary">
-            <div className="card-header theme-bg-secondary theme-text-primary">
-              <h5 className="mb-0">Push Notifications</h5>
-            </div>
-            <div className="card-body">
-              {!isSupported ? (
-                <div className="alert alert-warning">
-                  <strong>Not Supported:</strong> Push notifications are not supported in this browser.
-                  Try using a modern browser like Chrome, Firefox, or Edge.
-                </div>
-              ) : (
-                <>
-                  <p className="mb-3">
-                    Receive push notifications for todo reminders even when the app is closed.
-                  </p>
-
-                  <div className="mb-3">
-                    <strong>Status:</strong>{' '}
-                    {isSubscribed ? (
-                      <span className="text-success">Enabled</span>
-                    ) : (
-                      <span className="text-muted">Disabled</span>
-                    )}
-                  </div>
-
-                  <div className="mb-3">
-                    <strong>Permission:</strong>{' '}
-                    {permission === 'granted' && (
-                      <span className="text-success">Granted</span>
-                    )}
-                    {permission === 'denied' && (
-                      <span className="text-danger">Denied</span>
-                    )}
-                    {permission === 'default' && (
-                      <span className="text-warning">Not requested</span>
-                    )}
-                  </div>
-
-                  {permission === 'denied' && (
-                    <div className="alert alert-info">
-                      <strong>Permission Denied:</strong> You've denied notification permission.
-                      You can re-enable it in your browser settings.
-                    </div>
-                  )}
-
-                  <div className="d-flex gap-2">
-                    {!isSubscribed ? (
-                      <button
-                        className="btn btn-primary"
-                        onClick={handleEnableNotifications}
-                        disabled={isLoading || permission === 'denied'}
-                      >
-                        {isLoading ? 'Enabling...' : 'Enable Notifications'}
-                      </button>
-                    ) : (
-                      <button
-                        className="btn btn-outline-danger"
-                        onClick={handleDisableNotifications}
-                        disabled={isLoading}
-                      >
-                        {isLoading ? 'Disabling...' : 'Disable Notifications'}
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-
-          {/* Theme Settings */}
-          <div className="card theme-bg-secondary">
-            <div className="card-header theme-bg-secondary theme-text-primary">
-              <h5 className="mb-0">Appearance</h5>
-            </div>
-            <div className="card-body">
-              <p className="mb-3">
-                Theme settings are managed in the navigation bar.
-              </p>
-              <Link to="/" className="btn btn-outline-primary">
-                Go to Navigation
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-md-4">
-          {/* Info Panel */}
-          <div className="card theme-bg-secondary">
-            <div className="card-header theme-bg-secondary theme-text-primary">
-              <h6 className="mb-0">About Push Notifications</h6>
-            </div>
-            <div className="card-body">
-              <small className="text-muted">
-                <ul className="list-unstyled mb-0">
-                  <li>• Get notified of todo reminders</li>
-                  <li>• Works even when app is closed</li>
-                  <li>• Customizable notification sounds</li>
-                  <li>• Click to open todo details</li>
-                </ul>
-              </small>
-            </div>
-          </div>
-        </div>
+  if (user?.status === 'PENDING') return <section className="ui-panel"><h2>Account Pending Approval</h2><Feedback>Your registration is successful but your account is pending approval by an admin.</Feedback></section>;
+  const pending = busy || isLoading || isInitializing;
+  return <section aria-labelledby="settings-heading">
+    <div className="ui-page-heading"><div><h2 id="settings-heading">Settings</h2><p className="ui-muted">Make this workspace feel right for you.</p></div><Link className="ui-button ui-button--secondary" to="/">Back to Todos</Link></div>
+    {message && <Feedback tone="success">{message}</Feedback>}
+    {error && <Feedback tone="danger"><strong>Error:</strong> {error}</Feedback>}
+    <div className="ui-settings-grid">
+      <section className="ui-panel" aria-labelledby="push-heading"><h3 id="push-heading">Push Notifications</h3>
+        {!isSupported ? <Feedback><strong>Not Supported:</strong> Push notifications are not supported in this browser. In-app reminders remain available while the task list is open.</Feedback> : <>
+          <p className="ui-muted">Receive supported browser notifications for scheduled reminders. Browser permission and a connection to this backend are required.</p>
+          <p><strong>Status:</strong> {isSubscribed ? 'Enabled in this browser' : 'Disabled'}</p>
+          <p><strong>Permission:</strong> {permission === 'granted' ? 'Granted' : permission === 'denied' ? 'Denied' : 'Not requested'}</p>
+          {permission === 'denied' && <Feedback><strong>Permission Denied:</strong> Change notification permission in your browser settings, then reload this page.</Feedback>}
+          <div className="ui-row-actions ui-form-actions">{!isSubscribed ? <Button busy={pending} disabled={permission === 'denied'} onClick={() => changeNotifications(true)}>{isInitializing ? 'Checking notifications...' : pending ? 'Enabling...' : 'Enable Notifications'}</Button> : <><Button variant="danger" busy={pending} onClick={() => changeNotifications(false)}>{pending ? 'Disabling...' : 'Disable Notifications'}</Button><Button variant="secondary" disabled={pending || permission === 'denied'} onClick={() => changeNotifications(true)}>Reconnect notifications</Button></>}</div>
+        </>}
+      </section>
+      <div className="ui-settings-aside">
+        <section className="ui-panel"><h3>Appearance</h3><p className="ui-muted">Choose a comfortable light or dark theme. Your choice is saved in this browser.</p><ThemeToggle /></section>
+        <section className="ui-panel"><h3>Reminder delivery</h3><p className="ui-muted">This backend stores data and push identities in memory. After a backend restart, sign in again and reconnect notifications. A browser subscription alone does not confirm server registration or delivery.</p><p className="ui-muted">Delivery depends on browser support, permission and connectivity. Custom notification sounds are not configured here.</p></section>
       </div>
     </div>
-  );
-};
-
-export default Settings;
+  </section>;
+}

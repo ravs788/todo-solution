@@ -70,6 +70,10 @@ class PushNotificationService {
       // Convert VAPID key to Uint8Array
       const applicationServerKey = this.urlB64ToUint8Array(vapidPublicKey);
 
+      const previousKey = this.subscription?.options?.applicationServerKey;
+      if (this.subscription && previousKey && (new Uint8Array(previousKey).length !== applicationServerKey.length || new Uint8Array(previousKey).some((value, index) => value !== applicationServerKey[index]))) {
+        await this.unsubscribe();
+      }
       // Subscribe to push notifications
       this.subscription = await this.registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -92,6 +96,7 @@ class PushNotificationService {
 
     try {
       const result = await this.subscription.unsubscribe();
+      if (!result) throw new Error('Browser subscription could not be removed.');
       this.subscription = null;
       return result;
     } catch (error) {
@@ -115,59 +120,26 @@ class PushNotificationService {
     return Notification.permission;
   }
 
-  // Send subscription to backend
-  async registerWithBackend() {
-    if (!this.subscription) {
-      throw new Error('No active subscription');
-    }
-
-    try {
-      const response = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(this.subscription.toJSON())
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to register subscription');
-      }
-
-      const result = await response.json();
-      return result;
-    } catch (error) {
-      console.error('Failed to register subscription with backend:', error);
-      throw error;
-    }
+  async backendRequest(path, body) {
+    const apiBase = (process.env.REACT_APP_API_BASE_URL || '').replace(/\/$/, '');
+    const token = localStorage.getItem('jwtToken');
+    const response = await fetch(`${apiBase}/api/push/${path}`, body === undefined ? {} : {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body)
+    });
+    let data = {};
+    try { data = await response.json(); } catch { /* Non-JSON failure responses use a safe message. */ }
+    if (!response.ok) throw new Error(data.error || 'Unable to update push notifications. Check your session and connection.');
+    return data;
   }
 
-  // Remove subscription from backend
+  async registerWithBackend() {
+    if (!this.subscription) throw new Error('No active subscription');
+    return this.backendRequest('subscribe', this.subscription.toJSON());
+  }
+
   async unregisterFromBackend() {
-    if (!this.subscription) {
-      return;
-    }
-
-    try {
-      const response = await fetch('/api/push/unsubscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          endpoint: this.subscription.endpoint
-        })
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        console.warn('Failed to unregister from backend:', error.error);
-      } else {
-      }
-    } catch (error) {
-      console.error('Failed to unregister from backend:', error);
-    }
+    if (!this.subscription) return;
+    await this.backendRequest('unsubscribe', { endpoint: this.subscription.endpoint });
   }
 
   // Utility function to convert VAPID key
@@ -186,12 +158,12 @@ class PushNotificationService {
     return outputArray;
   }
 
-  // Get VAPID public key from backend (for development, we'll use a hardcoded key)
   async getVapidPublicKey() {
-    // In production, you might want to fetch this from the backend
-    // For now, we'll use the development key from application.properties
-    return 'BKxY5F8q6tK7q6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y6y';
+    const data = await this.backendRequest('public-key');
+    if (typeof data.publicKey !== 'string' || !data.publicKey) throw new Error('Push identity is unavailable. Try reconnecting later.');
+    return data.publicKey;
   }
+
 }
 
 // Export singleton instance

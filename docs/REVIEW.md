@@ -17,11 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>3 open items</summary>
+<summary>2 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R37 | P2 | Open | — | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
 | R39 | P2 | Open | — | [Legacy UI CRUD scenarios can pass against unrelated records](#r39) | Frontend |
 | R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
@@ -40,13 +39,15 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>38 closed items</summary>
+<summary>40 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
 | R41 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Delete undo loses metadata and redo repeats history registration](#r41) | Frontend |
 | R40 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task editors hide failure and offer unsupported edits](#r40) | Frontend |
 | R38 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Authentication forms allow repeated submissions and lose approval feedback](#r38) | Frontend |
+| R37 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
 | R36 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
 | R35 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
 | R34 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
@@ -1185,10 +1186,12 @@ Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed 
 <a id="r37"></a>
 ### R37. Legacy admin table loses text contrast in dark mode
 
-- **Priority/status** — P2; open, observed during U04 screenshot review on December 9, 2026; planned U08.
+- **Priority/status** — P2; closed locally, observed during U04 screenshot review on December 9, 2026; planned U08.
 - **Evidence/impact** — In the dark admin view, the Username cell inherits pale text while the table keeps a hardcoded light background. Headed CLI inspection measured `rgb(243, 238, 248)` on `rgb(249, 251, 252)`, computed ratio **1.10:1** (`/private/tmp/todo-u04-admin-contrast.log`). The U01 dark admin image already showed the legacy light-table/pale-text mismatch. Usernames become difficult to read; passing header bounds does not establish nested-content readability. Source: `todo-frontend/src/components/AdminPanel.js`, its inline table styles and inherited theme text.
 - **Action** — During U08, migrate admin table/surface/text tokens together for both themes; preserve responsive visibility and approval semantics.
 - **Acceptance** — Verify readable usernames/status/action states in ACTIVE and PENDING views at the planned widths and both themes, with normal text contrast at least 4.5:1 and the existing approval/role scenarios passing. No full accessibility certification is implied by that specific check.
+
+- **Verified resolution** — U08 replaces hardcoded admin colors with surface/text/status tokens. Nine headless desktop/mobile/tablet cases verify ACTIVE/PENDING username contrast ≥4.5:1 in both themes, no document overflow and later-page approval failure/recovery; screenshots retained locally.
 
 ## U04 responsive shell milestone review · December 9, 2026
 
@@ -1282,3 +1285,26 @@ Scope: this milestone’s staged frontend, focused tests and documentation. 192 
 | documentation-review | Plan and U07 notes reflect immutable start date, no API changes, actual successful runs and initial failed verification provenance. Recovery remains unavailable. |
 | test-modernization-skill | December 9 official [native button](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button) and [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) guidance checked against the current controls; retained React/Jest/Playwright stack and native semantics. |
 | security-review | No dependency, server endpoint/authorization, token persistence or HTML-injection change. Removing global delete fallback avoids cross-record stale payloads. Error UI does not expose response internals; no new advisory scan. Ignore-only generated diagnostics retained locally. |
+
+
+<a id="r42"></a>
+### R42. Push settings use a stale identity and misreport failed removal
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — pushService used a hardcoded VAPID public key, relative endpoints without bearer authorization and swallowed unregister errors. Browser unsubscribe false still cleared local state. Settings advertised custom sounds and reliable closed-app delivery without establishing those capabilities; denied permission was not refreshed after failure.
+- **Action/resolution** — U08 fetches the current backend public key, uses the configured API target and bearer authorization for mutations, recreates subscriptions when keys change and propagates removal failures. Settings keeps failed state, prevents repeated actions, refreshes permission and explains unsupported/denied/restart/delivery boundaries.
+- **Acceptance** — Service tests verify target/key/auth headers, key rotation and failed browser removal; settings tests verify denial/unsupported/error/success states. No live provider delivery claim.
+
+
+## U08 Admin and settings review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 195 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u08-jest-final.log`. Final headless matrix: 9 passed, `/private/tmp/todo-u08-ui-final.log`; both themes and ACTIVE/PENDING contrast ≥4.5:1, later-page approval and denied/unsupported settings. Screenshots under `tests-e2e/test-results/ui-modernization/u08/matrix/`. Live headless registration/approval/workspace: 3 passed, `/private/tmp/todo-u08-real-ui.log`. Initial Jest checks required a real ThemeProvider and a role-scoped Approve locator; corrected before commit. Initial headed admin test used an over-specific label query, was stopped, then corrected to its observed combobox role/name. The user switched remaining execution to headless during this milestone.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced fetch cleanup, approval lock/page clamp, initialization, permission refresh and all push service calls against C# PushController. R37/R42 resolved. No server contract change. |
+| test-review | Controlled browser cases assert failure/recovery and exact later-page account; contrast reads actual computed styles. Service tests check authorization, configured target, live key and removal errors; no real subscription is sent to a provider. Live approval remains separate. |
+| coverage-review | Admin ACTIVE/PENDING, both themes, desktop/mobile/tablet, later-page failure/retry and unsupported/denied settings covered; existing unit cases cover enabled/disabled/loading/error. No measured line/branch coverage or real provider delivery proof. |
+| documentation-review | Plan now follows the latest headless preference. U08 notes distinguish real API approval from controlled permission/transport tests and explain process-local push state. |
+| test-modernization-skill | December 9 [MDN Notifications guidance](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API) and [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) checked. Retained user-gesture permission requests and native controls; no framework upgrade. |
+| security-review | Bearer tokens now accompany owner-scoped push mutations to the same trusted configured backend target. Public key comes from its anonymous public-key endpoint. No new external host, secret, HTML injection or server permission change; provider delivery and dependency advisory scan remain unverified. |

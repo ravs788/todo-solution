@@ -223,3 +223,16 @@
 .ui-editor .taginput-suggestion-item { background: var(--ui-surface); color: var(--ui-link); border: 0; display: block; width: 100%; text-align: left; overflow-wrap: anywhere; }
 .ui-editor .taginput-suggestion-item:focus-visible, .ui-editor .taginput-remove:focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 2px; }
 @media (max-width: 600px) { .ui-form-grid { grid-template-columns: minmax(0, 1fr); gap: 0; } .ui-editor { padding: 20px 16px; } }
+
+.ui-admin-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-weight: 600; margin-bottom: 24px; }
+.ui-admin-filter select { width: auto; max-width: 100%; }
+.ui-admin-table { table-layout: fixed; width: 100%; border-collapse: collapse; color: var(--ui-text); background: var(--ui-surface); margin-top: 20px; font-size: 14px; }
+.ui-admin-table th, .ui-admin-table td { padding: 14px 10px; border-bottom: 1px solid var(--ui-border); vertical-align: middle; overflow-wrap: anywhere; }
+.ui-admin-table th { color: var(--ui-muted); background: var(--ui-subtle); text-align: left; }
+.ui-admin-table th:first-child { width: 45%; }
+.ui-admin-table th:last-child { width: 29%; }
+.ui-admin-table .ui-button { padding-inline: 10px; font-size: 14px; }
+.ui-settings-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 24px; margin-top: 24px; }
+.ui-settings-aside { display: grid; gap: 24px; }
+.ui-settings-grid h3 { color: var(--ui-text); font-size: 20px; margin-bottom: 16px; }
+@media (max-width: 760px) { .ui-settings-grid { grid-template-columns: minmax(0, 1fr); } .ui-admin { padding: 20px 12px; } .ui-admin-table th, .ui-admin-table td { padding: 12px 5px; } }
