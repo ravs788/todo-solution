@@ -76,7 +76,7 @@ export class UpdateTodoPage {
     const originalTitle = req._uiOldTitle || req.title;
     const displayOriginal = originalTitle && originalTitle.length > 40 ? originalTitle.slice(0, 40) : originalTitle;
     // Filter by the todo title before locating the row
-    let filterInput = this.page.locator('input.form-control[placeholder="Filter by Title"]');
+    let filterInput = this.page.getByLabel('Filter by Title', { exact: true });
     await filterInput.fill(originalTitle || "");
     // Ensure the filtering and table update is complete
     await this.page.waitForLoadState('networkidle');
@@ -86,7 +86,7 @@ export class UpdateTodoPage {
       has: this.page.locator('td').first().filter({ hasText: displayOriginal }),
     });
     await row.waitFor({ state: 'visible', timeout: 7000 });
-    const updateLink = row.locator('a.btn.btn-sm.btn-primary.me-2');
+    const updateLink = row.getByRole('link', { name: 'Update', exact: true });
     await updateLink.waitFor({ state: 'visible', timeout: 5000 });
     await updateLink.scrollIntoViewIfNeeded();
     try {
@@ -123,7 +123,7 @@ export class UpdateTodoPage {
         await this.completedCheckbox.click();
       }
     }
-    if (req.startDate) {
+    if (req.startDate && await this.startDateInput.isEditable()) {
       await this.startDateInput.fill(req.startDate);
     }
 
@@ -256,14 +256,14 @@ export class UpdateTodoPage {
   async completeTodo(title: string) {
     // Filter by the todo title before locating the row
     const displayTitle = title && title.length > 40 ? title.slice(0, 40) : title;
-    const filterInput = this.page.locator('input.form-control[placeholder="Filter by Title"]');
+    const filterInput = this.page.getByLabel('Filter by Title', { exact: true });
     await filterInput.fill(title);
     // Find row and click update
     const row = this.page.locator('table.custom-table tbody tr').filter({
       has: this.page.locator('td').first().filter({ hasText: displayTitle }),
     });
     await row.waitFor({ state: 'visible', timeout: 7000 });
-    const updateLink = row.locator('a.btn.btn-sm.btn-primary.me-2');
+    const updateLink = row.getByRole('link', { name: 'Update', exact: true });
     await updateLink.waitFor({ state: 'visible', timeout: 5000 });
     await updateLink.scrollIntoViewIfNeeded();
     try {
@@ -404,7 +404,7 @@ export class UpdateTodoPage {
         }
       }
     }
-    let filterInput2 = this.page.locator('input.form-control[placeholder="Filter by Title"]');
+    let filterInput2 = this.page.getByLabel('Filter by Title', { exact: true });
     await filterInput2.waitFor({ state: 'visible', timeout: 10000 });
     await filterInput2.fill(title);
 

@@ -2,7 +2,7 @@
 
 [Documentation index](../README.md) · [R31 review item](../REVIEW.md#r31) · [Architecture](../ARCHITECTURE.md)
 
-Prepared December 9, 2026. **Status: plan prepared; implementation not started.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 stays open until the implementation and acceptance checks are complete.
+Prepared December 9, 2026. **Status: U01–U10 complete.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 is closed locally with the U10 evidence and the explicit verification limits below.
 
 ## Outcome and scope
 
@@ -14,7 +14,7 @@ Keep the C# backend, route/API contracts, authentication/ownership rules, SQLite
 
 ## Current baseline and discovery limits
 
-The current source uses React 19, React Router 6, Bootstrap 5, react-app-rewired/react-scripts, CSS variables, light/dark theme context, shared layout CSS, component CSS and inline styling. Inspect the [manifest](../../todo-frontend/package.json), [theme rules](../../todo-frontend/src/css/theme.css), [layout utilities](../../todo-frontend/src/css/utilities/layout.css), [TopBar](../../todo-frontend/src/components/TopBar.js), [TodoList](../../todo-frontend/src/components/TodoList.js), [TodoForm](../../todo-frontend/src/components/TodoForm.js) and [AdminPanel](../../todo-frontend/src/components/AdminPanel.js).
+The current source uses React 19, React Router 6, Bootstrap 5, react-app-rewired/react-scripts, CSS variables, light/dark theme context, shared layout CSS, component CSS and inline styling. Inspect the [manifest](../../todo-frontend/package.json), [theme rules](../../todo-frontend/src/css/theme.css), [layout utilities](../../todo-frontend/src/css/utilities/layout.css), [AppShell](../../todo-frontend/src/components/AppShell.js), [TodoList](../../todo-frontend/src/components/TodoList.js), [TodoForm](../../todo-frontend/src/components/TodoForm.js) and [AdminPanel](../../todo-frontend/src/components/AdminPanel.js).
 
 Existing design foundations should be consolidated rather than recreated in parallel. Static inspection establishes where styles and behavior live; it does not establish usability, accessibility or performance defects. U01 must inspect the running screens, both themes and failure states before assigning specific defects or claiming improvements.
 
@@ -38,7 +38,7 @@ External design tools are optional. Repository screenshots and mockups are suffi
 
 ## Proposed design direction
 
-Start with a restrained task workspace: neutral surfaces, clear text hierarchy, a single primary accent, compact but readable task rows and generous spacing around forms. Treat this as a starting proposal to compare with U02 mockups, not a final visual specification.
+Start with a restrained task workspace: soft pastel lavender/sage/blush accents, warm neutral surfaces, clear text hierarchy, compact but readable task rows and generous spacing around forms. Treat this as a starting proposal to compare with U02 mockups, not a final visual specification.
 
 | Area | Proposed direction | Observable result |
 | --- | --- | --- |
@@ -69,20 +69,20 @@ No new package or external integration is selected by this document. Avoid addin
 
 ## Delivery milestones
 
-All implementation milestones below are **Not started**. Update the status and evidence in this table after each milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Continue on an appropriate feature branch without pushing unless requested.
+U01–U10 are complete; evidence is linked for every milestone. Use a separate commit for each completed related slice; larger milestones can use smaller named substeps. Keep the entire implementation on `feat/ui-modernization-implementation`, with a commit after every milestone and no push unless requested.
 
 | ID | Status | Milestone | Work and deliverable | Exit criteria | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| U01 | Not started | Baseline and UI inventory | Inventory routes, roles, shared styles/components and critical tasks. Capture both themes at the existing viewport sizes; inspect keyboard flow, loading/error states and representative data. Record specific findings and baseline bundle/performance observations where useful. | Reproducible screen/state checklist, dated evidence and prioritized findings; distinguish observed defects from preferences. | None |
-| U02 | Not started | References and design proposal | Compare the reference patterns above; prepare task-list, form and narrow-screen mockups with key states. Document layout, theme, density and navigation choices and alternatives. | Concrete mockups plus rationale and a small component/state inventory that U03 can implement. | U01 |
-| U03 | Not started | Tokens and shared controls | Consolidate theme/spacing/type tokens and implement the smallest reused controls/feedback primitives. Pilot on one existing screen before wider use. | Both themes, focus/disabled/loading states and relevant component tests pass; other screens remain usable. | U02 |
-| U04 | Not started | Shell and navigation | Update TopBar/page shell, heading/action hierarchy, navigation behavior and theme toggle. | All current routes and role-specific navigation remain reachable at desktop and narrow widths; keyboard/focus checks pass. | U03 |
-| U05 | Not started | Login and registration | Modernize auth forms, validation, pending-approval explanation and unavailable recovery page. | Valid/invalid/empty inputs, pending account, submission failure and successful routing behave correctly; no recovery capability implied. | U04 |
-| U06 | Not started | Task list and organization | Modernize rows, metadata, filters, pagination, details access and reorder affordances. Preserve history controls and stable page/filter state. | Create/read/filter/page/order/history flows pass; long content, empty results and keyboard reorder alternative are verified. | U04 |
-| U07 | Not started | Task forms and mutation robustness | Modernize create/edit/details/delete and tag/reminder fields. Preserve input on failure, suppress duplicate submission, handle stale/failed responses and make optimistic rollback understandable. | Relevant successful, delayed, failed and repeated-action cases pass without losing user input or presenting failed writes as saved. | U03, U06 |
-| U08 | Not started | Admin and settings | Apply shared patterns to pending/active users, approval pagination, settings and push/reminder states. | Later-page approval, role boundaries, permission denied/unsupported push and backend-restart guidance remain clear and correct. | U04, U07 |
-| U09 | Not started | Responsive and accessibility hardening | Complete cross-screen reflow, both-theme contrast, keyboard/focus, touch target, reduced-motion and status/error announcement checks. Fix findings in focused slices. | Evidence matrix covers agreed screens/states; critical issues resolved, remaining limits explicit. | U05–U08 |
-| U10 | Not started | Final regression and cleanup | Run primary functional suites and affected viewport cases; review visual baselines and compare measured build impact. Remove only superseded styles/components and update docs. | Acceptance matrix complete, no unintended functional regressions, review ledger/evidence current; R31 eligible for closure. | U09 |
+| U01 | Complete — [baseline](ui-modernization-baseline.md) | Baseline and UI inventory | Inventory routes, roles, shared styles/components and critical tasks. Capture both themes at the existing viewport sizes; inspect keyboard flow, loading/error states and representative data. Record specific findings and baseline bundle/performance observations where useful. | Reproducible screen/state checklist, dated evidence and prioritized findings; distinguish observed defects from preferences. | None |
+| U02 | Complete — [design](ui-modernization-design.md) | References and design proposal | Compare the reference patterns above; prepare task-list, form and narrow-screen mockups with key states. Document layout, theme, density and navigation choices and alternatives. | Concrete mockups plus rationale and a small component/state inventory that U03 can implement. | U01 |
+| U03 | Complete — [foundations](ui-modernization-foundations.md) | Tokens and shared controls | Consolidate theme/spacing/type tokens and implement the smallest reused controls/feedback primitives. Pilot on one existing screen before wider use. | Both themes, focus/disabled/loading states and relevant component tests pass; other screens remain usable. | U02 |
+| U04 | Complete — [shell](ui-modernization-shell.md) | Shell and navigation | Update TopBar/page shell, heading/action hierarchy, navigation behavior and theme toggle. | All current routes and role-specific navigation remain reachable at desktop and narrow widths; keyboard/focus checks pass. | U03 |
+| U05 | Complete — [evidence](ui-modernization-u05.md) | Login and registration | Modernize auth forms, validation, pending-approval explanation and unavailable recovery page. | Valid/invalid/empty inputs, pending account, submission failure and successful routing behave correctly; no recovery capability implied. | U04 |
+| U06 | Complete — [evidence](ui-modernization-u06.md) | Task list and organization | Modernize rows, metadata, filters, pagination, details access and reorder affordances. Preserve history controls and stable page/filter state. | Create/read/filter/page/order/history flows pass; long content, empty results and keyboard reorder alternative are verified. | U04 |
+| U07 | Complete — [evidence](ui-modernization-u07.md) | Task forms and mutation robustness | Modernize create/edit/details/delete and tag/reminder fields. Preserve input on failure, suppress duplicate submission, handle stale/failed responses and make optimistic rollback understandable. | Relevant successful, delayed, failed and repeated-action cases pass without losing user input or presenting failed writes as saved. | U03, U06 |
+| U08 | Complete — [evidence](ui-modernization-u08.md) | Admin and settings | Apply shared patterns to pending/active users, approval pagination, settings and push/reminder states. | Later-page approval, role boundaries, permission denied/unsupported push and backend-restart guidance remain clear and correct. | U04, U07 |
+| U09 | Complete — [evidence](ui-modernization-u09.md) | Responsive and accessibility hardening | Complete cross-screen reflow, both-theme contrast, keyboard/focus, touch target, reduced-motion and status/error announcement checks. Fix findings in focused slices. | Evidence matrix covers agreed screens/states; critical issues resolved, remaining limits explicit. | U05–U08 |
+| U10 | Complete — [evidence](ui-modernization-u10.md) | Final regression and cleanup | Run primary functional suites and affected viewport cases; review visual baselines and compare measured build impact. Remove only superseded styles/components and update docs. | Acceptance matrix complete, no unintended functional regressions, review ledger/evidence current; R31 eligible for closure. | U09 |
 
 Accessibility and failure handling apply from U03 onward; U09 verifies consistency across screens rather than postponing them until the end. U05 and U06 can be delivered independently after the shared shell is stable. Estimated calendar dates should follow U01's measured scope; this plan does not invent a delivery deadline.
 
@@ -103,7 +103,7 @@ These are acceptance scenarios to investigate, not claims that every correspondi
 
 ## Verification and acceptance
 
-Use the [existing test commands](../REFERENCE.md#test-commands-and-reports). Default browser execution is headless; use `--headed`/`--debug` for local investigation. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
+Use the [existing test commands](../REFERENCE.md#test-commands-and-reports). The repository default is headless; the user has temporarily requested **headed execution for current modernization checks**, so pass `--headed` explicitly. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
 
 | Evidence | Per related change | Final acceptance |
 | --- | --- | --- |
@@ -123,4 +123,4 @@ Keep old shared styles until all known consumers of the replaced rule are migrat
 
 Update R31 with milestone progress, source references, decisions, before/after evidence and remaining findings. Follow [the repository review requirements](../../AGENTS.md) before each implementation commit. Close R31 only after U10's evidence supports the agreed scope, not merely when new styling ships. No push, deployment, package installation or application redesign is performed by preparing this plan.
 
-**Next step:** U01 — inspect the running application and record the baseline/inventory. U02 then makes the visual direction concrete before shared styling is propagated.
+**Next step:** Complete — U01–U10 finished and committed separately; no further modernization milestone is queued. Recovery remains deferred.

@@ -151,7 +151,7 @@ describe("TodoDelete Component", () => {
         headers: expect.objectContaining({ Authorization: "Bearer TOKEN" })
       })
     );
-    expect(navigateSpy).toHaveBeenCalledWith("/");
+    await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith("/"));
   });
 
   test("fallback path: 403 from axios redirects to /login", async () => {

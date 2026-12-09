@@ -44,7 +44,7 @@ export class DeleteTodoPage {
    */
   async deleteTodo(title: string) {
     // Filter by the todo title before locating the row
-    const filterInput = this.page.locator('input.form-control[placeholder="Filter by Title"]');
+    const filterInput = this.page.getByLabel('Filter by Title', { exact: true });
     await filterInput.fill(title || "");
     // Wait for the table to update (row appears)
     const row = this.tableRowWithTitle(title);

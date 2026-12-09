@@ -81,7 +81,7 @@ describe('ToastContext additional branch coverage', () => {
     jest.useRealTimers();
   });
 
-  test('defaults type to "info" when not provided (border color branch)', async () => {
+  test('defaults type to "info" when not provided as a polite status', async () => {
     render(
       <Providers>
         <Controls />
@@ -92,9 +92,9 @@ describe('ToastContext additional branch coverage', () => {
     fireEvent.click(screen.getByTestId('show-default-type'));
 
     // Toast should appear
-    const alert = await screen.findByRole('alert');
+    const status = await screen.findByRole('status');
     // The "info/default" color path uses #007bff in border
-    expect(alert).toHaveStyle('border: 1px solid #007bff');
+    expect(status).toHaveTextContent('Default Type Only');
   });
 
   test('uses provided numeric duration and auto-removes at that duration (duration ternary branch)', async () => {

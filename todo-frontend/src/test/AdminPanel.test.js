@@ -75,7 +75,7 @@ it("renders a list of pending users with approve buttons", async () => {
         target: { value: "PENDING" }
       });
       expect(await screen.findByText(/pendinguser/i)).toBeInTheDocument();
-      expect(screen.getByText(/Approve/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Approve", exact: true })).toBeInTheDocument();
     });
 
 it("shows loading while fetching", async () => {

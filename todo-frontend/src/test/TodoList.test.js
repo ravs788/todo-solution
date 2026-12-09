@@ -3,6 +3,7 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AuthContext from "../context/AuthContext";
 import { ThemeProvider } from "../context/ThemeContext";
+import { UndoRedoProvider } from "../context/UndoRedoContext";
 import { ToastProvider } from "../context/ToastContext";
 
 // Mock data
@@ -72,7 +73,7 @@ describe("TodoList", () => {
         <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
           <ToastProvider>
             <MemoryRouter>
-              <TodoList />
+              <UndoRedoProvider><TodoList /></UndoRedoProvider>
             </MemoryRouter>
           </ToastProvider>
         </AuthContext.Provider>
@@ -112,7 +113,7 @@ describe("TodoList", () => {
         <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
           <ToastProvider>
             <MemoryRouter>
-              <TodoList />
+              <UndoRedoProvider><TodoList /></UndoRedoProvider>
             </MemoryRouter>
           </ToastProvider>
         </AuthContext.Provider>
@@ -172,7 +173,7 @@ describe("TodoList", () => {
         <ToastProvider>
           <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
             <MemoryRouter>
-              <TodoList />
+              <UndoRedoProvider><TodoList /></UndoRedoProvider>
             </MemoryRouter>
           </AuthContext.Provider>
         </ToastProvider>

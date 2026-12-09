@@ -1,113 +1,33 @@
-# Undo/Redo Design
+# Undo/redo behavior
 
-## Overview
-Provide robust Undo/Redo for common todo operations to protect against accidental edits/deletes. Implemented purely on the frontend using a command/history pattern with minimal backend impact. Works on desktop and mobile.
+[Architecture](../ARCHITECTURE.md) · [Frontend](../../todo-frontend/README.md) · [Modernization plan](../plans/ui-modernization-plan.md)
 
-## Goals
-- Undo/Redo for: create, update (title, description, due date, tags), toggle complete, delete, restore.
-- Keyboard shortcuts and UI buttons.
-- Session-scoped persistence to survive soft reloads.
-- Clear toasts after destructive actions with "Undo" CTA.
+This describes the active implementation after UI modernization. Earlier broader proposals are retained in Git history; they are not claims about currently exposed actions.
 
-## Non-Goals
-- Global time travel across sessions/users.
-- Server-side audit/history in this phase.
-- Undo of admin-only operations (outside todo owner scope).
+## Supported behavior
 
-## User Stories & Acceptance Criteria
-- As a user, I can press Ctrl+Z (Cmd+Z on Mac) to undo my last change; Ctrl+Shift+Z (Cmd+Shift+Z) to redo it.
-- After deleting a todo, I see a toast "Todo deleted" with an Undo button; clicking Undo restores it.
-- Undo reverts the exact prior state (title, tags, dueDate, completed).
-- Redo reapplies the reverted change.
-- History persists across soft reloads in the same session, capped at 50 steps.
-- Mobile: on small viewports, Undo/Redo buttons are available in the toolbar menu; keyboard shortcuts work when focus is not in an input.
+Deleting a Todo through the list or the details confirmation registers a reversible command. Undo recreates the owned Todo through the API, preserving supported activity/completion/date/tag/priority/reminder fields. The backend assigns a new ID and appends the recreated task to its order. Redo deletes that recreated ID. A failed operation reports an error and keeps the command available for an explicit retry; inspect the task list first when a connection failure leaves the server outcome uncertain.
 
-## UX Spec
-- Toolbar: Add "Undo" and "Redo" buttons with disabled states and tooltips (Undo (Ctrl+Z), Redo (Ctrl+Shift+Z)).
-- Shortcuts:
-  - Ctrl/Cmd+Z → Undo (if target is not an input OR when in input, only when no IME/selection interfering).
-  - Ctrl/Cmd+Shift+Z → Redo.
-- Toasts: After delete/update, show toast with Undo; time out after 5-8s.
-- Visual feedback: briefly highlight updated row on undo/redo.
+The command factory also contains create/update/toggle implementations, but the current create and edit forms save directly through HTTP. They do not expose create/edit Undo. Administration is outside task history.
 
-## Architecture
-### Command Pattern
-Define a Command interface for each reversible action:
-```ts
-interface Command {
-  id: string; // uuid
-  kind: 'create'|'update'|'toggle'|'delete'|'restore'|'tags-update'|...;
-  do(): Promise<void> | void;   // perform action
-  undo(): Promise<void> | void; // revert action
-  // minimal payload to perform inverse ops, e.g. previous snapshot
-  meta?: { createdAt: number; merged?: boolean; };
-}
-```
+## Shared state and controls
 
-### History Manager
-- Stacks: `undoStack: Command[]`, `redoStack: Command[]`, cap = 50.
-- API: `push(cmd)`, `undo()`, `redo()`, `clear()`, `canUndo`, `canRedo`.
-- Persistence: serialize small metadata to `sessionStorage` (reconstruct safely on load; drop commands that cannot be safely replayed).
-- Merging: collapse rapid successive `update` commands on the same todo within 1-2s to a single command (reduce noise).
-- Error handling: if an API call fails during undo/redo, show toast and roll back stack pointer (no stack corruption).
+[UndoRedoProvider](../../todo-frontend/src/context/UndoRedoContext.js) owns one [HistoryManager](../../todo-frontend/src/hooks/useHistory.js). The toolbar, list toast action and [keyboard shortcuts](../../todo-frontend/src/hooks/useKeyboardShortcuts.js) use that shared context across client-side route changes.
 
-### Integration Points
-- State: integrate with existing React Context/Reducer (AuthContext, Todo list state).
-- Each mutating action creates a command with an inverse:
-  - create → undo: delete; redo: create again.
-  - update → undo: patch with previous snapshot; redo: patch with new snapshot.
-  - toggle complete → inverse toggle.
-  - delete → undo: re-create item with previous snapshot (new id if server generates ids).
-- ID considerations:
-  - If backend has soft delete/restore, prefer it.
-  - If not, undo delete will re-create a new todo with same content; acceptable trade-off (doc this behavior).
+- Ctrl/Cmd+Z performs Undo outside editable fields; Ctrl/Cmd+Shift+Z or Ctrl+Y performs Redo.
+- Native input, textarea, select and content-editable text retain their own editing shortcuts.
+- The toolbar retains its existing two-consecutive-action limit. Keyboard actions operate on available history.
+- The manager caps the stack at 50 commands and allows one pending Undo/Redo operation. The toolbar is disabled while history is updating.
+- Successful history actions refresh the current list. A completed operation cannot repopulate stacks cleared during logout. A delete completing after an account change does not register history or update the new session's list/toasts.
 
-### Keyboard & Buttons
-- Global hotkeys at app shell level with focus guards.
-- Buttons wired to `HistoryManager.undo/redo`.
+## Lifetime and failure boundaries
 
-### Persistence & Lifecycle
-- Write stack heads + compressed command metadata to `sessionStorage`.
-- Clear stacks on logout or when user switches account.
-- Prune to cap; discard non-replayable commands on rehydrate (e.g., missing snapshot).
+History survives React route changes while the provider stays mounted. It is cleared on logout and full page reload. Serialized metadata cannot recreate executable commands; saved metadata is discarded on mount rather than enabling a no-op Undo. There is no durable server history or cross-user replay.
 
-## Data & API Impact
-- No schema changes required.
-- Continue using existing create/update/delete endpoints.
-- For undo delete, re-create via `POST /todos` with previous snapshot.
+A failed Undo/Redo returns the command to its original stack if that history generation is still current. A new login or backend restart is an independent session. API ownership and authorization remain server responsibilities.
 
-## Accessibility
-- Buttons are keyboard focusable; tooltips have ARIA labels.
-- Toasts announce via ARIA live region.
-- Shortcuts do not interfere when user is typing in a field (scope/guards).
+The [toast container](../../todo-frontend/src/components/ToastContainer.js) awaits actions, suppresses repeated clicks and retains an error when an action rejects. Ordinary notices use polite status announcements; errors use alerts. The UI gives explicit retry guidance and does not provide backend idempotency or prove the outcome of an interrupted write.
 
-## Performance
-- Commands store minimal snapshots (previous and next).
-- Cap stacks to avoid memory growth.
-- Debounce merge for continuous typing updates.
+## Verification
 
-## Testing Strategy
-- Unit:
-  - HistoryManager push/undo/redo, cap, merge, persistence (serialize/rehydrate), error paths.
-  - Command implementations for each action.
-- Integration (React):
-  - Reducer + commands interplay; ensure UI reflects undo/redo states.
-- E2E (Playwright):
-  - Undo delete restores item; Redo deletes again.
-  - Undo update reverts title/tags/due date; Redo reapplies.
-  - Keyboard shortcuts on desktop and mobile (where supported).
-  - Toast with Undo CTA reverts as expected.
-  - Ensure behavior with small viewport and in inputs (no accidental undo while typing).
-
-## Rollout
-- Feature flag (simple env/config toggle) optional; default enabled.
-- Update README and `advanced-features.md` status with "In progress" → "Done" once merged.
-
-## Tasks
-- [ ] HistoryManager + Command types + persistence
-- [ ] Wire commands for create/update/toggle/delete
-- [ ] UI: toolbar buttons + tooltips + disabled states
-- [ ] Keyboard hooks + guards for inputs
-- [ ] Toast integration for destructive actions
-- [ ] Tests (unit, integration, Playwright)
-- [ ] Docs update
+Unit checks cover successful/failing history, shared context, pending-operation exclusion, clearing during completion, reload behavior and session-change guards. Browser checks exercise actual C# deletion, shortcut Undo after route changes, toolbar Redo, restored metadata and reload-disabled history. See the modernization plan's milestone evidence for run results and limits.

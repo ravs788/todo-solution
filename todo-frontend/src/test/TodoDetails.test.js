@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import AuthContext from "../context/AuthContext";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation } from "react-router-dom";
 
 // Mock react-router-dom hooks, but keep real components like MemoryRouter/Link
 jest.mock("react-router-dom", () => {
@@ -24,6 +24,8 @@ jest.mock("axios", () => ({
     create: (...args) => mockAxiosCreate(...args)
   }
 }));
+
+function RouteProbe() { const location = useLocation(); return <output data-testid="route-state">{JSON.stringify(location)}</output>; }
 
 describe("TodoDetails Component", () => {
   const OLD_ENV = process.env;
@@ -55,6 +57,7 @@ describe("TodoDetails Component", () => {
       <MemoryRouter>
         <AuthContext.Provider value={{ user }}>
           {ui}
+          <RouteProbe />
         </AuthContext.Provider>
       </MemoryRouter>
     );
@@ -102,7 +105,7 @@ describe("TodoDetails Component", () => {
     expect(screen.getByRole("link", { name: /Delete/i })).toBeInTheDocument();
   });
 
-  test("sets __recentTodoDelete when Delete link is clicked", async () => {
+  test("passes the complete todo in navigation state without a stale global fallback", async () => {
     const todo = {
       id: "99",
       title: "Deletable",
@@ -123,15 +126,8 @@ describe("TodoDetails Component", () => {
 
     fireEvent.click(screen.getByRole("link", { name: /Delete/i }));
 
-    await waitFor(() => {
-      expect(window.__recentTodoDelete).toEqual({
-        title: "Deletable",
-        completed: true,
-        startDate: "2024-03-01T00:00:00.000Z",
-        endDate: "2024-03-05T00:00:00.000Z",
-        tags: ["alpha", { name: "beta" }]
-      });
-    });
+    await waitFor(() => expect(JSON.parse(screen.getByTestId('route-state').textContent)).toMatchObject({ pathname: '/delete/99', state: { todoData: todo } }));
+    expect(window.__recentTodoDelete).toBeUndefined();
   });
 
   test("shows error message when loading fails", async () => {

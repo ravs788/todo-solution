@@ -166,9 +166,8 @@ describe("TodoUpdate", () => {
     renderUpdate();
     await screen.findByDisplayValue("Task 1");
     fireEvent.click(screen.getByRole("button", { name: "Update Todo" }));
-    // The catch prints to console, but consider extending the component to show a visible error message for better UX and testability
-    // Example (uncomment if you add error UI): expect(await screen.findByText(/Error updating/i)).toBeInTheDocument();
-    // For now, just check PUT was called:
-    expect(axios.put).toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unable to save todo');
+    expect(screen.getByLabelText('Title')).toHaveValue('Task 1');
+    expect(screen.getByRole('button', { name: 'Update Todo' })).toBeEnabled();
   });
 });

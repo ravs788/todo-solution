@@ -4,6 +4,10 @@
 
 React 19 application using React Router, react-app-rewired and React Testing Library/Jest. Components provide login/registration, Todo editing/list/filters, admin approval, settings and push interaction. Hooks implement command history/undo/redo and notification behavior; `src/test` and colocated hook/service tests cover client behavior.
 
+The UI uses soft pastel surfaces in light and dark themes, responsive task rows, shared controls under `src/components/ui` and scoped tokens in `src/css/ui.css`. [The modernization plan](../docs/plans/ui-modernization-plan.md) links milestone evidence. Registration requires administrator approval; unavailable recovery routes remain explicit. Task edits preserve failed input and block repeated submissions. Start Date is fixed after creation under the existing API contract.
+
+[Undo/redo behavior](../docs/architecture/undo-redo-design.md) describes supported delete restoration, shared keyboard/toolbar history and reload limits. Settings uses the configured C# host for authenticated push registration and its current public identity; browser permission/subscription alone does not establish delivery.
+
 ## Run, build and test
 
 Use Node 24. From `todo-frontend`:

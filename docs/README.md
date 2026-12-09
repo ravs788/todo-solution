@@ -11,7 +11,7 @@ These guides describe the current C#/React application. Choose a guide by task:
 | Find settings, test commands and reports | [Reference](REFERENCE.md) |
 | Change code, fixtures or tests | [Contributing](CONTRIBUTING.md) |
 | Understand local identities and diagnostic data | [Security and data handling](SECURITY.md) |
-| Plan the modern UI and interaction improvements | [UI modernization plan](plans/ui-modernization-plan.md) |
+| Understand the modern UI and its verification | [Modernization plan](plans/ui-modernization-plan.md) · [Final evidence](plans/ui-modernization-u10.md) |
 
 Component entry points: [Backend](../todo-backend/README.md) · [Frontend](../todo-frontend/README.md) · [Playwright](../tests-e2e/README.md).
 

@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "../context/ThemeContext";
+import { UndoRedoProvider } from "../context/UndoRedoContext";
 import { ToastProvider } from "../context/ToastContext";
 import AuthContext from "../context/AuthContext";
 
@@ -50,7 +51,7 @@ describe("TodoList - filters and drag-and-drop branches", () => {
         <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
           <ToastProvider>
             <MemoryRouter>
-              <TodoList />
+              <UndoRedoProvider><TodoList /></UndoRedoProvider>
             </MemoryRouter>
           </ToastProvider>
         </AuthContext.Provider>

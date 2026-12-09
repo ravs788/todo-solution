@@ -112,7 +112,7 @@ describe("Register Component", () => {
 
     fillAndSubmit({ username: "u", password: "p", confirm: "p" });
 
-    expect(await screen.findByText(/Registration failed: Network down/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Registration failed due to network or server error/i)).toBeInTheDocument();
   });
 
   test("Back to Login button triggers switchToLogin handler", () => {

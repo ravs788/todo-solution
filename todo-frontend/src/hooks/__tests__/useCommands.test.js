@@ -1,5 +1,4 @@
 import { renderHook } from '@testing-library/react';
-import { createCommands } from "../useCommands";
 
 /**
  * Mock axios instance created in useCommands via axios.create(...)
@@ -29,14 +28,16 @@ jest.mock("axios", () => {
   };
 });
 
+const mockHistoryPush = jest.fn();
 // Mock useUndoRedo to avoid invalid hook calls during test execution
 jest.mock('../../context/UndoRedoContext', () => ({
   useUndoRedo: () => ({
-    push: jest.fn() // Dummy push for global undo/redo, not used in unit test context
+    push: mockHistoryPush
   })
 }));
 
 const { createCommands: createCommandsMain } = require('../useCommands');
+const createCommands = createCommandsMain;
 
 describe('useCommands', () => {
   let mockSetTodos;
@@ -218,6 +219,8 @@ describe('useCommands', () => {
       const initialId = 33;
       const todoData = {
         title: "Original",
+        priority: 'HIGH',
+        reminderAt: '2026-12-10T12:00:00',
         completed: false,
         startDate: "2023-08-12T10:00:00Z",
         tags: ["t1", { name: "t2" }],
@@ -225,17 +228,38 @@ describe('useCommands', () => {
 
       const cmd = createCommandsMain(setTodos, showToast).deleteTodoCommand(initialId, todoData);
 
+      axiosModule.__mockDelete.mockResolvedValue({});
+      await cmd.do();
+      expect(mockHistoryPush).toHaveBeenCalledTimes(1);
       // Simulate undo (recreate)
       const result = await cmd.undo();
       expect(result).toEqual(restored);
       expect(state).toEqual([restored]);
       expect(showToast).toHaveBeenCalledWith("Todo deletion undone", "info", { persistent: true });
 
+      expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ priority: 'HIGH', reminderAt: '2026-12-10T12:00:00' }));
+      mockHistoryPush.mockClear();
       // Now do the delete again; it should use restored.id (777), not initialId (33)
       axiosModule.__mockDelete.mockResolvedValueOnce({});
       await cmd.do();
       expect(axiosModule.__mockDelete).toHaveBeenCalledWith(`/todos/${restored.id}`);
+      expect(state).toEqual([]);
+      expect(mockHistoryPush).not.toHaveBeenCalled();
     });
+  });
+
+  test('a pending deletion from a cleared session cannot register history for another login', async () => {
+    let resolve;
+    axiosModule.__mockDelete.mockReturnValueOnce(new Promise(done => { resolve = done; }));
+    localStorage.setItem('jwtToken', 'first-session');
+    const changed = jest.fn();
+    const command = createCommandsMain(changed, showToast).deleteTodoCommand(11, { title: 'Release checklist' });
+    const pending = command.do();
+    localStorage.setItem('jwtToken', 'second-session');
+    resolve({});
+    await pending;
+    expect(changed).not.toHaveBeenCalled();
+    expect(mockHistoryPush).not.toHaveBeenCalled();
   });
 
   describe('toggleCompleteCommand', () => {

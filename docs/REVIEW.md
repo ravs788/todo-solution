@@ -17,11 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>1 open item</summary>
+<summary>0 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R31 | P3 | Open — planned improvement | — | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 
 </details>
 
@@ -38,11 +37,24 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>31 closed items</summary>
+<summary>44 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R44 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
+| R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
+| R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
+| R41 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Delete undo loses metadata and redo repeats history registration](#r41) | Frontend |
+| R40 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task editors hide failure and offer unsupported edits](#r40) | Frontend |
+| R39 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Legacy UI CRUD scenarios can pass against unrelated records](#r39) | Frontend |
+| R38 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Authentication forms allow repeated submissions and lose approval feedback](#r38) | Frontend |
+| R37 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Legacy admin table loses text contrast in dark mode](#r37) | Frontend / theme / admin |
+| R36 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task creation can submit twice and hides request failures](#r36) | Frontend / mutation feedback |
+| R35 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Failed or pending task loads appear as an empty list](#r35) | Frontend / load feedback |
+| R34 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Task layout and breakpoint rules prevent readable responsive views](#r34) | Frontend / responsive layout |
+| R33 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Navigation overflows narrow screens and duplicates logout](#r33) | Frontend / shell |
 | R32 | P3 | Closed locally | `docs/ui-modernization-review` (this change) | [Generated .NET output outside the current backend appears as untracked](#r32) | Repository / generated files |
+| R31 | P3 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Modernize visual design and interaction robustness](#r31) | Frontend / UX / accessibility |
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
 | R28 | P3 | Closed locally | `fix/open-review-items` (this change) | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
@@ -1046,14 +1058,16 @@ Documentation-only exception applied: documentation-review checked the exact sta
 <a id="r31"></a>
 ### R31. Modernize visual design and interaction robustness
 
-- **Priority and status** — P3 product/maintainability improvement. Open; requested on December 9, 2026.
+- **Priority and status** — P3 product/maintainability improvement. Closed locally after U10 on December 9, 2026.
 - **Evidence** — User requested a more modern, polished and robust look and feel across the application. The current React views include `todo-frontend/src/components/TodoList.js`, `TodoForm.js` and `AdminPanel.js`, with component CSS and inline styling. This entry records a design initiative; it does not claim that a visual, usability or accessibility audit has already established specific defects.
 - **Impact** — A consistent visual language and predictable interaction states would improve navigation, readability and confidence when managing tasks, accounts and settings.
 - **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
 - **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
 - **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
-- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. Implementation has not started; R31 remains open.
-- **Implementation boundary** — Planning/documentation only. No application styling, behavior, dependencies or external integrations change in this update.
+- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U10 are complete, including final regression and cleanup; R31 is closed locally.
+- **Implementation boundary** — U01–U10 implementation is complete on `feat/ui-modernization-implementation`; R39/R44 are resolved. No recovery, external integration or backend persistence scope added.
+
+- **Verified resolution** — U01–U10 are complete with pastel light/dark screens, preserved C# contracts, robust form/read feedback, responsive navigation/list/admin/settings, shared working history and targeted accessibility checks. Final native, primary API/UI, affected viewport and build evidence is recorded in the U10 milestone. R33–R44 are resolved locally. Recovery remains disabled/deferred; no hosted deployment, real notification-delivery or full accessibility certification claimed.
 
 ## R31 tracking review · December 9, 2026
 
@@ -1085,3 +1099,268 @@ Exact staged scope: `.gitignore` and this ledger.
 ## R31 modernization plan documentation review · December 9, 2026
 
 Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and R31's plan link/status in this ledger. Documentation-review checked source/manifest/theme/layout references, U01–U10 dependency order, headless test defaults, existing backend/recovery boundaries and local links/anchors. Primary public references from Todoist, Linear, Primer, Carbon, W3C, Radix and React were opened on December 9. They support candidate patterns/guidance, not an authenticated app audit or a dependency selection. The plan distinguishes inspected source, historical test evidence and proposed future verification. All implementation milestones remain not started; R31 stays open. Validated 27 local links/anchors across the plan/index and 10 unique ordered milestones; staged whitespace checks passed. Markdown-only exception applies; no application tests were run for this planning change.
+
+
+<a id="r33"></a>
+### R33. Navigation overflows narrow screens and duplicates logout
+
+- **Priority/status** — P2; closed locally December 9, 2026 after U04; originally observed during U01.
+- **Evidence/impact** — At 375px, document width 539px and Logout extends to 539.33px; authenticated views have no main landmark; admin shows two Logout buttons. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Use one responsive shell with reachable navigation, one logout action, active route semantics and a main/skip target.
+- **Acceptance** — Verify signed-in USER and ADMIN navigation and keyboard focus at 375/768/1280px without page overflow.
+- **Resolution** — [U04 shell](plans/ui-modernization-shell.md) uses a wrapping header, named main/skip target, active navigation and one logout flow. Eight headed owner/admin viewport checks and the full primary UI suite pass. The toolbar JSX edit regression was caught by parsing and fixed before commit; final handlers and undo/redo behavior are verified. Feature-specific content findings remain separate.
+
+
+<a id="r34"></a>
+### R34. Task layout and breakpoint rules prevent readable responsive views
+
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
+- **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Use supported breakpoint conditions, a useful desktop content width and a task layout/pager that remains readable and operable on narrow screens.
+- **Acceptance** — Verify long-title rows, all actions and paging at all three widths in both themes; a desktop-only width change is insufficient.
+- **Progress** — U03 corrects the invalid media query conditions; headed checks verify 720/960px task containers at 768/1280px. At U03, narrow task/paging layout remained pending; U06 completes that work.
+- **Planned milestone** — U03/U06; now verified locally.
+
+
+- **Verified resolution** — U06 uses readable stacked rows below 1000px, wrapping long content, pastel status/tag tokens and flow-based pagination. Twelve headed state/viewport cases pass. A legacy table-header position override was caught by visual review and fixed using scoped specificity; new mobile accessible-name test selectors were corrected before commit. U03 had already corrected invalid media conditions.
+
+<a id="r35"></a>
+
+### R35. Failed or pending task loads appear as an empty list
+
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
+- **Evidence/impact** — A mocked GET /api/todos 503 produces No todos found. with zero alerts/error feedback; a held response also shows an empty-state message. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Represent loading, empty/filter-empty and failure separately and offer an explicit retry after a failed read.
+- **Acceptance** — Controlled delayed, failed, successful and empty reads show the correct state; retry restores data without losing the intended view.
+- **Planned milestone** — U06; now verified locally.
+
+
+- **Verified resolution** — U06 distinguishes loading, read failure with explicit Retry, empty workspace and empty filter results. Version checks ignore older overlapping reads and unmounted responses. Controlled headed tests verify delay/failure/retry/stale responses across all four projects.
+
+<a id="r36"></a>
+
+### R36. Task creation can submit twice and hides request failures
+
+- **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
+- **Evidence/impact** — With POST /api/todos mocked to 503, double-clicking Create Todo sends two POSTs, leaves the button enabled and shows no error. Input remains present. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Action** — Guard pending submission, expose progress/error state, preserve input and provide safe explicit retry without blindly replaying writes.
+- **Acceptance** — A delayed double-click sends one request; failure preserves fields and announces the problem; a successful explicit retry follows the existing navigation flow.
+- **Planned milestone** — U07; findings remain open until the corresponding behavior is verified.
+
+
+- **Verified resolution** — U07 synchronous locks and busy controls prevent repeated create/edit/delete requests. Failed writes retain form input and announce the failure with explicit guidance to check the list before retrying ambiguous network outcomes. Ten final headed desktop/mobile cases and real task workflows verify the behavior.
+
+## U01 baseline milestone review · December 9, 2026
+
+Exact scope: baseline/inventory Markdown, milestone status and this ledger. Documentation-review traced measurements to `/private/tmp/todo-u01-checks.log`, captures and build output. Recorded the exploratory Chrome version, source baseline, ignored/local artifact locations, capture-helper failures, remaining accessibility/performance limits, temporary headed execution preference and the single implementation branch. R33–R36 are reproducible product findings; no source fix or final acceptance is claimed. Milestone U01 is complete as a baseline/inventory, with later checks explicitly deferred. Markdown-only review exception applies; no new unit/native suite was run, and the production build is not described as test execution.
+
+
+## U02 design proposal milestone review · December 9, 2026
+
+Exact scope: standalone design-preview HTML, U02 design direction, plan status and this ledger. U02 is complete as a design composition and component/state proposal; application implementation begins in U03. No external package, asset, service or backend connection added. The whole modernization stays on `feat/ui-modernization-implementation`.
+
+Headed Playwright CLI/Chrome 158 rendered **30 combinations** across 1280/768/375px, both themes, task/form views and relevant ready/empty/error states. Every combination stayed within viewport width, and the form's preview-only feedback appeared on submit (`/private/tmp/todo-u02-preview.log`). Representative desktop-light and narrow-dark screenshots were visually inspected. Images remain ignored under `tests-e2e/test-results/ui-modernization/u02/`. The final state control explicitly restricts empty state to the task list; that transition received a focused check. These are prototype checks, not passing application acceptance, measured application coverage or full accessibility certification.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed local preview state transitions, semantic markup and responsive rules; preview-only actions cannot mutate the backend. Empty-list control cannot select an irrelevant form state. No unresolved new finding. |
+| test-review | Asserted visible screen/error/empty states, bounded overflow and preview form feedback through the CLI; disabled non-preview actions are explicit. |
+| coverage-review | 30 prototype combinations checked; application features/history/reorder and assistive technologies remain outside this prototype evidence. |
+| documentation-review | Design decisions, candidate references, mockup limitations and milestone dependency/status match source and validation. |
+| test-modernization-skill | Reused December 9 primary product/Primer/Carbon/WCAG/MDN references from planning and U01; retained existing React/testing stack. No framework adoption inferred from a pattern reference. |
+| security-review | No external requests, persistence, tokens, third-party scripts/assets or dependencies. Fixed preview state changes use no HTML injection; fixtures are synthetic display content. |
+
+
+## U03 pastel foundations milestone review · December 9, 2026
+
+Exact scope: scoped UI CSS, Button/Feedback primitives and busy-button test, original public SVG task mark, Login presentation/error assertion, literal shared breakpoints, focused UI-foundation spec, updated pastel design preview/direction, frontend guide, plan/status/foundations evidence, generated CLI ignore rule and this ledger. U03 is complete; user requests for soft pastel colors, one branch, milestone commits and temporarily headed checks are reflected. No dependency, backend contract, login callback or default test-mode change.
+
+Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed UI **21 passed / 1 recovery skip**, zero retries; final pastel foundation check **4 projects passed**, both themes, with rendered contrast/focus/width assertions. Production build passes: gzip 95.28 kB JS and 37.30 kB CSS. [U03 evidence](plans/ui-modernization-foundations.md) distinguishes pre-refinement functional evidence from final pastel checks and records the source/log/report paths. Native backend, hosted CI and full accessibility/physical-device checks were not run. R34 is partially addressed by supported breakpoints, not closed; R31 and R33–R36 remain open.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed staged control props, native button type/disabled/busy composition, feedback semantics, preserved login side effects and stylesheet scope. Literal queries align with existing breakpoint values; no untracked diagnostics staged. No new unresolved finding. |
+| test-review | Existing login failure now asserts an announced alert. Busy-control test checks form submission/blocked activation rather than CSS classes. UI checks use rendered opaque colors, reduced motion, explicit theme waits and real login; no fixed sleeps or retries added. |
+| coverage-review | Busy/ready native button semantics, login success/failure and existing workflows exercised; final color/focus/width checks cover four projects. No new line/branch percentage or full contrast/a11y certification claimed. |
+| documentation-review | Updated plan and component guide match the actual pastel scope, temporary headed preference and U04 next step. Build deltas/evidence provenance and unresolved consumer behavior remain explicit. |
+| test-modernization-skill | Reused December 9 primary design/WCAG/Playwright references and the directly checked [MDN media-query limitation](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties). Retained React/Bootstrap/Jest/Playwright and adopted native controls/scoped tokens; no package/tool migration. |
+| security-review | No new dependency/network destination, HTML injection, token handling or permission changes. SVG is static original markup. Generated CLI snapshots are ignored, not redacted or published; auth/owner/recovery boundaries remain unchanged. |
+
+
+<a id="r37"></a>
+### R37. Legacy admin table loses text contrast in dark mode
+
+- **Priority/status** — P2; closed locally, observed during U04 screenshot review on December 9, 2026; planned U08.
+- **Evidence/impact** — In the dark admin view, the Username cell inherits pale text while the table keeps a hardcoded light background. Headed CLI inspection measured `rgb(243, 238, 248)` on `rgb(249, 251, 252)`, computed ratio **1.10:1** (`/private/tmp/todo-u04-admin-contrast.log`). The U01 dark admin image already showed the legacy light-table/pale-text mismatch. Usernames become difficult to read; passing header bounds does not establish nested-content readability. Source: `todo-frontend/src/components/AdminPanel.js`, its inline table styles and inherited theme text.
+- **Action** — During U08, migrate admin table/surface/text tokens together for both themes; preserve responsive visibility and approval semantics.
+- **Acceptance** — Verify readable usernames/status/action states in ACTIVE and PENDING views at the planned widths and both themes, with normal text contrast at least 4.5:1 and the existing approval/role scenarios passing. No full accessibility certification is implied by that specific check.
+
+- **Verified resolution** — U08 replaces hardcoded admin colors with surface/text/status tokens. Nine headless desktop/mobile/tablet cases verify ACTIVE/PENDING username contrast ≥4.5:1 in both themes, no document overflow and later-page approval failure/recovery; screenshots retained locally.
+
+## U04 responsive shell milestone review · December 9, 2026
+
+Exact scope: AppShell/App routing/logout integration, shared toolbar/button/feedback styling imports, removal of duplicate TopBar mounts, shell CSS, shell unit/browser checks, moved history locator and related test assertions, milestone evidence/plan/component guidance and this ledger. Six reviews applied to the staged change. U04 completes R33 on the same implementation branch; no push or external dependency added.
+
+Evidence: **190 Jest passed / 1 skip / 29 suites**; focused headed workflow **3 passed**; headed owner/admin viewport matrix **8 passed**; final primary headed UI **24 passed / 1 deferred recovery skip**, zero retries; production build passes at 95.66 kB JS / 37.72 kB CSS gzip. [Milestone details](plans/ui-modernization-shell.md) retain logs, screenshot locations and initial parser-failure provenance. R37 is newly logged for the unmigrated admin content; R31 and R34–R37 remain open. No native/backend, hosted CI, Windows or comprehensive accessibility result claimed.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed shared role condition, existing route paths, login/logout transition, clear-history/toast/auth order, focus target and preserved history handlers. An overly broad toolbar edit caused a parser failure; corrected before commit and covered by final tests under R33. No unresolved new shell defect identified. |
+| test-review | Shell unit checks use real routing/theme/history providers; browser checks assert role-appropriate links, active state, one logout/main, header bounds, keyboard focus and storage cleanup/relogin. History helper now targets the named action group. Inline-opacity checks were replaced by retained native disabled/action assertions plus headed visual evidence; no forced click or retry added. |
+| coverage-review | Primary routes/CRUD/history/approval and both account roles verified; eight shell cases cover four projects/two themes. Source/backend unchanged beyond frontend integration. No new line/branch percentage or proof of all nested content/readability claimed; R37 records the observed gap. |
+| documentation-review | Plan/status, U04 guide and component notes match implementation, executed results and user branch/headed preferences. R33 closure is separate from outstanding content work and R37. |
+| test-modernization-skill | December 9 primary [React Router v6 NavLink guidance](https://reactrouter.com/6.30.3/components/nav-link) and [W3C skip-link technique G1](https://www.w3.org/WAI/WCAG22/Techniques/general/G1) checked against retained v6/native controls. No router, component or test-stack upgrade required. |
+| security-review | Logout removes browser token/history through existing contexts, clears in-memory history/toasts and replaces the route; role visibility is not presented as backend authorization. No JWT/server permission, endpoint, dependency, token logging or artifact-publication change. R37 is a legibility defect, not an authorization bypass. |
+
+
+<a id="r38"></a>
+### R38. Authentication forms allow repeated submissions and lose approval feedback
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Login/Register had no in-flight guard; Register redirected immediately, discarding its local approval message. Plain-text C# error responses could also fail JSON parsing.
+- **Action/resolution** — U05 adds synchronous request locks and busy states, preserves failed input, handles non-JSON errors safely, and carries registration approval guidance to the login view. No recovery service is enabled.
+- **Acceptance** — Deferred-request tests prove one request before completion, visible failure and safe explicit retry; real registration/approval/login passes.
+
+
+## U05 Authentication forms and feedback review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u05-jest.log`. Primary headed authentication/registration suite: 13 passed, `/private/tmp/todo-u05-ui.log`. Final headed desktop/mobile check: 7 passed / 1 existing narrow-registration skip, `/private/tmp/todo-u05-final-ui.log`; controlled failure/validation cases pass on mobile and desktop.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced C# login/register response shapes, synchronous locks, finally release, failed-input retention and registration redirect. R38 fixed before commit. |
+| test-review | Deferred promises verify duplicate suppression and explicit retry; browser interception covers controlled 503 responses separately from real registration/approval/login. Existing labels/placeholders retained. |
+| coverage-review | Normal, invalid/empty, mismatched, pending submission and failed paths covered. No measured line/branch coverage claimed. Recovery capability remains untested because unavailable. |
+| documentation-review | Milestone/status and R38 match implemented scope; native/backend code unchanged. Final evidence appended before commit. |
+| test-modernization-skill | December 9 official [MDN autocomplete](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete) and [Playwright network](https://playwright.dev/docs/network) guidance checked. Retained native inputs and installed Playwright 1.55 APIs; no package upgrades. |
+| security-review | No dependency, destination, backend authorization or recovery change. React renders messages as text; generic login rejection retained. Passwords/tokens are not added to diagnostics or persistent stores. No new advisory scan; scope is changed frontend behavior. |
+
+
+<a id="r39"></a>
+### R39. Legacy UI CRUD scenarios can pass against unrelated records
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — todo-crud-user.spec.ts bulk scenario catches edit errors, counts arbitrary rows and reuses fixed titles; cleanup can silently leave records. New loading behavior exposed immediate count races. These checks do not prove each advertised operation on owned records.
+- **Action/resolution** — U06 replaces obsolete style selectors and awaits rendered data. U10 will finish replacing weak legacy CRUD cases with independently owned records and asserted cleanup.
+- **Acceptance** — Each advertised create/edit/filter/completion/bulk behavior must fail on unsuccessful actions, use unique owned records and clean those exact IDs.
+
+
+- **Verified resolution** — U10 rewrites all six legacy CRUD scenarios with unique purpose-based names, independently authenticated browser contexts, exact owned IDs and asserted cleanup. Create/edit/delete wait for and assert the corresponding HTTP result plus UI state. Type, completion restrictions, filtering, validation/details and bulk edits/deletes have explicit assertions; no swallowed operation/cleanup failures or forced clicks. Six cases pass in primary and all three viewport projects.
+
+## U06 Task list and read feedback review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u06-jest.log`. Final headed state/viewport matrix: 12 passed, `/private/tmp/todo-u06-matrix-pass.log`, both themes in the long-content/layout case. Preserved screenshots: `tests-e2e/test-results/ui-modernization/u06/matrix/`. Real persisted drag/page-two and history checks passed in `/private/tmp/todo-u06-regression.log`; its initial CRUD failures were obsolete Bootstrap locators/immediate row counts, corrected before commit. Final CRUD: 6 passed, `/private/tmp/todo-u06-crud-final.log`.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced list fetch/cleanup/versioning, filtered pagination clamps, complete-ID reorder payload and rollback. Closed R34/R35. Scoped mobile table-header rule fixes the legacy position override caught visually. Delete mutation hardening remains U07. |
+| test-review | New tests separate controlled read/reorder failures from real C# persistence. Corrected initial cell-name selectors after inspecting mobile labels and scoped them to the named row. Migrated old style-based helpers and awaited data; weak existing bulk/cleanup behavior logged R39 for U10. Initial failed logs retained. |
+| coverage-review | Four viewport projects cover loading/failure/retry/stale results, long content, filters, pagination and keyboard ordering; both themes checked. Real drag persistence/page retention and history also exercised. No measured coverage percentage or complete assistive-technology claim. |
+| documentation-review | Plan and U06 guide match source and evidence. R34/R35 closure excludes upcoming form/admin work and R39. API and startup docs require no change. |
+| test-modernization-skill | December 9 [React effect cleanup](https://react.dev/reference/react/useEffect#fetching-data-with-effects) and [W3C reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) checked. Retained React 19-compatible hooks, native table controls and pinned Playwright; no package change. |
+| security-review | No new endpoint, dependency, token storage or HTML injection. Role/ownership enforcement stays on C#; controlled fixtures intercept list responses only. Screenshots use synthetic task text and remain ignored; no new advisory scan. |
+
+
+<a id="r40"></a>
+### R40. Task editors hide failure and offer unsupported edits
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — TodoUpdate swallowed load/save failures and could show a blank editor after failed reads; delete paths could reject without feedback; Details used an unscoped global fallback for delete data. Tag removal used a focusable span without keyboard activation. C# compatibility tests intentionally ignore start-date updates despite the old editable field.
+- **Action/resolution** — U07 adds guarded create/update/delete states, blocks failed-load edits, safe retry guidance, full navigation-state handoff and native tag buttons. Update Start Date is now read-only with an explanation; the backend contract is retained.
+- **Acceptance** — Controlled desktop/mobile tests cover failures, retained input, duplicate suppression, read-only start date, tag Space activation and no redirect after leaving a pending save.
+
+
+<a id="r41"></a>
+### R41. Delete undo loses metadata and redo repeats history registration
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Delete command recreation omitted priority/reminderAt; redo filtered by the original ID even after recreation assigned a new ID, and each do() registered again in shared history.
+- **Action/resolution** — U07 carries the full list/details payload, restores priority/reminderAt, removes the current command ID and registers the deletion once. Global stale delete fallback removed.
+- **Acceptance** — Unit regression exercises delete/undo/redo, preserved metadata and removed restored-ID state without another history push; real headed undo/redo remains successful.
+
+
+## U07 Task forms and mutation robustness review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 192 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u07-jest-pass.log`. Ten real headed CRUD/completion/tags/history workflows passed, `/private/tmp/todo-u07-real-ui.log`. Final headed desktop/mobile mutation checks: 10 passed, `/private/tmp/todo-u07-final.log`. Initial Jest failures were obsolete global-fallback/async-navigation expectations; corrected tests now assert actual router state and visible failures. The initial browser mutation run used an incorrect URL glob and was stopped; corrected item-route interception is explicit. A candidate start-date backend change failed its compatibility test and was reverted; no backend change is staged. The temporary backend invocation first used the wrong solution extension before the verified `.slnx` path.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed controllers, shared fields, load/write lifecycles, mounted-save guard, list deletion lock and command recreation. R36/R40/R41 resolved. C# compatibility preserved after checking its existing start-date test. |
+| test-review | Deferred requests assert one write, retained fields/error and explicit retry; real API workflows remain separate from intercepted failures. Router handoff uses actual location state; history regression checks restored ID/metadata and one registration. Existing test quality finding R39 remains for U10. |
+| coverage-review | Create/edit/direct-delete delayed/failure/retry, failed edit load, keyboard tag removal and save-after-navigation covered on desktop/mobile. No measured branch/line percentage. Physical keyboard/screen-reader and ambiguous server commit reconciliation remain outside these browser assertions. |
+| documentation-review | Plan and U07 notes reflect immutable start date, no API changes, actual successful runs and initial failed verification provenance. Recovery remains unavailable. |
+| test-modernization-skill | December 9 official [native button](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button) and [readonly](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/readonly) guidance checked against the current controls; retained React/Jest/Playwright stack and native semantics. |
+| security-review | No dependency, server endpoint/authorization, token persistence or HTML-injection change. Removing global delete fallback avoids cross-record stale payloads. Error UI does not expose response internals; no new advisory scan. Ignore-only generated diagnostics retained locally. |
+
+
+<a id="r42"></a>
+### R42. Push settings use a stale identity and misreport failed removal
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — pushService used a hardcoded VAPID public key, relative endpoints without bearer authorization and swallowed unregister errors. Browser unsubscribe false still cleared local state. Settings advertised custom sounds and reliable closed-app delivery without establishing those capabilities; denied permission was not refreshed after failure.
+- **Action/resolution** — U08 fetches the current backend public key, uses the configured API target and bearer authorization for mutations, recreates subscriptions when keys change and propagates removal failures. Settings keeps failed state, prevents repeated actions, refreshes permission and explains unsupported/denied/restart/delivery boundaries.
+- **Acceptance** — Service tests verify target/key/auth headers, key rotation and failed browser removal; settings tests verify denial/unsupported/error/success states. No live provider delivery claim.
+
+
+## U08 Admin and settings review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 195 Jest passed / 1 existing skip (30 suites), `/private/tmp/todo-u08-jest-final.log`. Final headless matrix: 9 passed, `/private/tmp/todo-u08-ui-final.log`; both themes and ACTIVE/PENDING contrast ≥4.5:1, later-page approval and denied/unsupported settings. Screenshots under `tests-e2e/test-results/ui-modernization/u08/matrix/`. Live headless registration/approval/workspace: 3 passed, `/private/tmp/todo-u08-real-ui.log`. Initial Jest checks required a real ThemeProvider and a role-scoped Approve locator; corrected before commit. Initial headed admin test used an over-specific label query, was stopped, then corrected to its observed combobox role/name. The user switched remaining execution to headless during this milestone.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced fetch cleanup, approval lock/page clamp, initialization, permission refresh and all push service calls against C# PushController. R37/R42 resolved. No server contract change. |
+| test-review | Controlled browser cases assert failure/recovery and exact later-page account; contrast reads actual computed styles. Service tests check authorization, configured target, live key and removal errors; no real subscription is sent to a provider. Live approval remains separate. |
+| coverage-review | Admin ACTIVE/PENDING, both themes, desktop/mobile/tablet, later-page failure/retry and unsupported/denied settings covered; existing unit cases cover enabled/disabled/loading/error. No measured line/branch coverage or real provider delivery proof. |
+| documentation-review | Plan now follows the latest headless preference. U08 notes distinguish real API approval from controlled permission/transport tests and explain process-local push state. |
+| test-modernization-skill | December 9 [MDN Notifications guidance](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API) and [W3C status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) checked. Retained user-gesture permission requests and native controls; no framework upgrade. |
+| security-review | Bearer tokens now accompany owner-scoped push mutations to the same trusted configured backend target. Public key comes from its anonymous public-key endpoint. No new external host, secret, HTML injection or server permission change; provider delivery and dependency advisory scan remain unverified. |
+
+
+<a id="r43"></a>
+### R43. Cross-screen focus and notification feedback remain inconsistent
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — Auth routes lacked an h1 and useful document titles; authenticated unknown routes showed blank content and route changes did not focus new content. Toasts used hardcoded colors, assertive announcements for ordinary status, undersized dismissal and an unguarded asynchronous action that dismissed before failure. Visual inspection also found dark date icons and muted tag placeholder, and creation defaulted a local date field from UTC.
+- **Action/resolution** — U09 adds route focus/title, semantic auth headings, unavailable-page feedback, accessible pastel toast controls with guarded actions and retained errors, reduced-motion rules, 24px checkbox/44px label targets, native color schemes and readable tag placeholder. Creation now defaults to local wall time; no API contract change.
+- **Acceptance** — Cross-screen labeled-control/main/heading/focus/target/contrast/reflow checks at 375/768/1280 and 320 CSS px, both themes, reduced motion and Asia/Kolkata time; native toast failure regression passes.
+
+
+<a id="r44"></a>
+### R44. Keyboard and toolbar history use different managers and allow overlapping commands
+
+- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Evidence/impact** — useKeyboardShortcuts calls useHistory() directly, creating an empty manager separate from UndoRedoProvider. TodoList also maintains local history for toast Undo. HistoryManager has no pending-operation guard, so repeated commands can overlap; completion after clear can repopulate cleared stacks.
+- **Action/resolution** — U10 will connect shortcut/list actions to shared history, serialize undo/redo and prevent an older operation from repopulating cleared history.
+- **Acceptance** — Real UI shortcut undo/redo persists the expected task; deferred unit cases prove one in-flight operation and clear invalidates its completion. Keep existing toolbar behavior and verify failures.
+
+
+- **Verified resolution** — U10 connects shortcut/list actions to UndoRedoProvider, serializes pending Undo/Redo, invalidates completions after clear/new writes and blocks list mutation controls during history work. Session-token guards prevent an older deletion from registering history in another login. Stored metadata no longer enables no-op commands after reload. Native deferred-operation/session tests pass; real shortcut Undo after route changes, toolbar Redo, restored fields and reload-disabled history pass across primary/mobile/tablet/desktop.
+
+## U09 Responsive and accessibility hardening review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. 196 Jest passed / 1 existing skip (31 suites), `/private/tmp/todo-u09-jest-final.log`. Final headless matrix: 12 passed, `/private/tmp/todo-u09-verified.log`; the earlier 12-case run passed in `/private/tmp/todo-u09-final-matrix.log`. Visual review of narrow dark create forms drove palette/placeholder/local-date refinements; new matrix uses Asia/Kolkata explicitly. Initial native failures were outdated alert/inline-color assertions, replaced with polite-status/content assertions. Generated screenshots remain ignored. R44 is queued for U10; R39 is still open.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed route-title/focus dependencies including delayed admin role, fallbacks, native heading structure, toast async guard and failed Undo handling. R43 resolved. Inspection identified separate/overlapping history managers, logged as R44 for U10 before final closure. |
+| test-review | Cross-screen checks assert labels, one main/h1, real computed heading contrast, button target bounds, reduced motion, route focus, owner admin exclusion and no horizontal overflow. Toast rejection test verifies one invocation and retained actionable failure. Changed foundations locator follows the migrated workspace. |
+| coverage-review | Public login/register/recovery and workspace list/create/edit/details/delete/settings/admin/unavailable screens covered in both themes and configured widths, plus compact 320px. Heading contrast is sampled; control/token contrast has separate U03/U08 evidence. No full WCAG/screen-reader or measured coverage certification claimed. |
+| documentation-review | Plan/evidence describe actual headless checks, source palette/time refinements and outstanding U10 history/test work. Recovery remains disabled and backend source/contracts unchanged. |
+| test-modernization-skill | December 9 primary [W3C focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) and [MDN reduced motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion) checked against native controls. Retain installed stack; no new audit dependency added. |
+| security-review | No new network endpoint, permission, token persistence, dependency or HTML injection. Role-inaccessible routes reveal no admin data; server authorization remains authoritative. Synthetic screenshot evidence stays local/ignored. History lifecycle follow-up recorded R44; no new advisory scan. |
+
+
+## U10 Final regression and cleanup review · December 9, 2026
+
+Scope: this milestone’s staged frontend, focused tests and documentation. The available `bash sh-scripts/run_all_tests.sh csharp` script passes: **100 C# tests; 185 Jest passed / 1 existing skip (28 suites)**, `/private/tmp/todo-u10-native-final.log`. Production build passes: **95 kB JS / 37.75 kB CSS gzip**, `/private/tmp/todo-u10-build-final.log`; against the U01 baseline (94.76 / 36.08 kB), JS grows about 0.24 kB and CSS about 1.67 kB. These are comparable Node 24 build sizes, not page-load measurements. Initial source before the last small history guard passed primary API/UI **60 passed / 4 deferred recovery skips**, zero retries, `/private/tmp/todo-u10-acceptance.log`; the final guard is covered by native tests and the final **36-pass** viewport run below. Final headless mobile/tablet/desktop matrix covers the changed CRUD/history/approval flows, all-screen layout/focus/themes, and additional 320px reflow, `/private/tmp/todo-u10-matrix.log`. Final session/unmount callback checks: **3 passed**, `/private/tmp/todo-u10-session-final.log`; list and dialog delete responses cannot redirect or announce success after logout. Initial focused CRUD/shared-history: 7 passed, `/private/tmp/todo-u10-focused.log`. Reports are preserved under `tests-e2e/test-results/ui-modernization/u10/`. The earlier U10 Jest run exposed a missing shared provider in the dedicated list test harness; fixed before the final all-tests run. Build emits inherited Node/Browserslist notices; no dependency freshness, security audit or hosted CI result is inferred.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed the exact staged history lifecycle, generation/operation guard, session-token boundary, shared context, list/dialog completion callbacks and deletion metadata flow; verified deleted source has no active imports. R39/R44 resolved. No unresolved actionable modernization defect remains in the reviewed scope. |
+| test-review | Replaced false-positive/swallowed-error CRUD cases with actual user actions, awaited response/UI assertions, unique names and exact owned cleanup. Tests exercise shared shortcut/toolbar behavior after route changes, pending/clear/new-write/session races and reload semantics. Removed only 15 tests for removed unmounted components; added four meaningful history/session cases during U10. No retry or forced-click escape added. |
+| coverage-review | Final native 100 C#/185 Jest pass; primary API/UI 60 pass plus four explicit recovery skips; final changed-behavior viewport matrix 36 pass. Previous unchanged read/error/permission matrices remain linked per milestone. Counts overlap across viewports and are not unique-scenario or measured line/branch percentages. Real push-provider delivery, physical devices and comprehensive assistive-technology checks remain unverified. |
+| documentation-review | Frontend/history/architecture/contract notes match current supported actions and reload/immutable-date/recovery limits. Milestone plan/status, R31 acceptance matrix and ledger closures are updated. Local path/anchor and script-reference checks are recorded before commit; historical guides retain their dated evidence. |
+| test-modernization-skill | December 9 official [Playwright best practices](https://playwright.dev/docs/best-practices) and [fixtures](https://playwright.dev/docs/test-fixtures) checked. Adopted isolated data and native semantic controls with installed Playwright 1.55-compatible APIs. Retained the stack and headless default; no unsupported claims about latest packages or new framework. |
+| security-review | Reviewed token/session transitions, cleared-history invalidation, React text rendering and scoped API cleanup. No new dependency, credential, external destination, permissions, backend API or artifact-publication change. Generated screenshots/reports remain ignored. Existing shared-environment/recovery boundaries remain documented; no advisory scan or delivery certification claimed. |
+
+Final U10 documentation check: **255 local links/anchors**, **34 Bash script references**, balanced fences across **24 documents**. Seventeen historical source line fragments were checked for file existence only; their dated line contents were not revalidated. Ledger tables reconcile to **0 open / 44 closed** items. No generated reports/build output are staged.

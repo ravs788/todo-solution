@@ -86,7 +86,7 @@ H2 is in-memory with create-drop. The base SQL Server configuration uses Hiberna
 | Login, Register, AuthContext | Text responses, raw token, JWT claims, PENDING/ACTIVE flow |
 | AdminPanel | Password-free user summaries and ID-based approval |
 | TodoForm, TodoList, command and history hooks | Todo objects, tags, date fields, CRUD and reorder effects; paging and undo/redo also live in React |
-| ForgotPassword, ResetPassword | Current username/newPassword request must change with R1's verified recovery flow |
+| RecoveryUnavailable | Active recovery routes explain deferral; U10 removed the unused older ForgotPassword/ResetPassword components. A future verified recovery flow needs a new contract. |
 | pushService and service worker | Relative /api/push URLs, subscription keys, VAPID identity, notification payload |
 | Development setup | React's configured API base URL and package.json proxy both target Java on 8081 |
 | Jest, backend JUnit, Playwright API and UI suites | Reuse appropriate assertions, isolate stateful fixtures, verify actual test discovery |
