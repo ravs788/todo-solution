@@ -17,11 +17,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>1 open items</summary>
+<summary>0 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R28 | P3 | Open — requested for later | — | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 
 </details>
 
@@ -38,12 +37,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>29 closed items</summary>
+<summary>30 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R30 | P2 | Closed locally | `fix/open-review-items` (this change) | [Approval helper misses users beyond the current page](#r30) | Tests / pagination |
 | R29 | P2 | Closed locally | `fix/open-review-items` (this change) | [Todo API scenarios depend on earlier test state](#r29) | Tests / isolation |
+| R28 | P3 | Closed locally | `fix/open-review-items` (this change) | [Add focused project documentation and component READMEs](#r28) | Documentation / onboarding |
 | R27 | P3 | Closed locally | `fix/open-review-items` (this change) | [Use descriptive names for created test data](#r27) | Tests / readability |
 | R26 | P3 | Closed locally | `feat/csharp-migration` (uncommitted) | [Active code retains retired-backend terminology](#r26) | References / maintainability |
 | R25 | P2 | Closed locally | `fix/open-review-items` (this change) | [Local Playwright worker stalls between viewport projects](#r25) | Tests / runtime teardown |
@@ -835,13 +835,13 @@ Verification: all five AuthCompatibilityTests passed (`/private/tmp/todo-referen
 <a id="r28"></a>
 ### R28. Add focused project documentation and component READMEs
 
-- **Priority and status** — P3 documentation improvement. Open; requested for later on December 9, 2026. Review comment only; implementation explicitly deferred by the user.
+- **Priority and status** — P3 documentation improvement. Closed locally on December 9, 2026 after the user requested the final two items.
 - **Reference** — Use the organization and navigation of `/Users/ravishankar/Documents/Learning/test-aut-fmw/complete-test-automation-fmw/docs` as inspiration. Its documentation index and guide headings were inspected read-only. Select topics relevant to this application rather than copying its complete document set or framework-specific content.
 - **Evidence and impact** — Current `docs/` mainly contains the review ledger, migration records and undo/redo design. There is no documentation index or component-level README in `todo-frontend`, `todo-backend`, or `tests-e2e`. Contributors must piece together setup, configuration, architecture and test instructions from the root README and historical migration notes.
 - **Proposed action** — Add a focused documentation index and relevant guides covering getting started/troubleshooting, current application architecture and request/data/reminder flows, configuration/test/report reference, contribution workflow, and applicable security/data-lifetime guidance. Combine short topics where useful; only add separate diagrams or other guides when they help explain this application. Do not add unrelated plugin, mobile, sample-target or vendor-adapter documentation merely because the reference project has it.
 - **Component READMEs** — Add `todo-frontend/README.md`, `todo-backend/README.md`, and `tests-e2e/README.md`. Cover each component's purpose and structure, prerequisites, working directory, startup/build/test commands, configuration, ports/dependencies, reports and troubleshooting as applicable. Link back to the root README and shared guides instead of duplicating detailed instructions.
 - **Acceptance** — Root README, documentation index and component READMEs provide clear navigation; commands and settings match the current C#/React implementation; ephemeral database/session/push identity behavior and deferred recovery are explicit; historical migration/backward-compatibility information is clearly separated from current setup. Relevant commands and links are verified, and unavailable platform/hosted checks are labeled accurately.
-- **Implementation boundary** — Do not create the proposed guides or READMEs in this change. This entry only records the future work.
+- **Implementation boundary** — Implemented the focused current guides and component READMEs; historical migration/backward-compatibility notes remain separate. See the R28 documentation verification below.
 
 
 ## Commit review: reference cleanup and deferred review items · December 9, 2026
@@ -1026,3 +1026,16 @@ Verification: primary UI suite through the normal default entry point, Node 24 /
 | documentation-review | README/status/debug alias match the new default and explicit debugging flags. Prior headed execution records remain historical evidence. |
 | test-modernization-skill | Current [Playwright CLI guidance](https://playwright.dev/docs/test-cli) and installed 1.55 CLI help support explicit headed/debug overrides. Retained Chromium/toolchain and removed only unnecessary display wrapping from CI. |
 | security-review | No new dependency, permission, credential, network target or artifact scope. Headless mode does not change application authorization or report sensitivity; existing retention/ignore rules remain. |
+
+
+## R28 current project guides and component READMEs · December 9, 2026
+
+Scope: root README navigation, `docs/README.md`, GETTING_STARTED, ARCHITECTURE, REFERENCE, CONTRIBUTING, SECURITY, all three component READMEs and this ledger. Added only application-relevant topics inspired by the reference framework's documentation index. Migration/backward-compatibility records remain a clearly labeled historical section; no unrelated plugin/mobile-framework guide was copied.
+
+The guides cover full-checkout/SDK/Node prerequisites, install and working directories, launch/build/test commands, public shared fixtures, configuration/env precedence, ports/CORS, owner/auth/reminder flows, in-memory data/JWT/VAPID lifetime, reports/coverage, CI selection/retention, local diagnostics, contribution reviews and deferred recovery. They reflect the user's new headless default and explicit headed/debug overrides. No application/configuration/test source changes in this commit.
+
+Documentation-review verified all **88 local links/anchors**, **30 Bash script references** and balanced fences across the ten root/new documents (`/private/tmp/check_todo_docs.py`). Cross-checked commands/settings against the launcher/test scripts, manifests, solution/SDK pin, shared fixture, Program/controllers/services/worker and current reusable workflow; Ruby Psych parsed CI YAML. Build/run command targets were inspected rather than executed for prose verification. Reused current R27 native/Jest/API evidence and the subsequent 21-pass/1-deferred headless primary UI run only where behavior remains unchanged. No extra UI run was needed. Windows execution, fresh hosted CI and real external push delivery remain explicitly unverified. No new actionable documentation defect remained after checking.
+
+R27 and R28 are now closed locally. This does not implement deferred C11 recovery or claim a pushed/hosted result.
+
+Documentation-only exception applied: documentation-review checked the exact staged Markdown scope against the referenced logs/configuration; no executable file changed. No new finding.

@@ -1,0 +1,25 @@
+# Security and data handling
+
+[Documentation](README.md) · [Configuration](REFERENCE.md)
+
+## Local identities and storage
+
+This application currently targets local development with ephemeral storage. The opt-in accounts in [the shared fixture](../test-data/development-accounts.json) are public examples, including their passwords. Production ignores the DevelopmentData flag; this does not make the app a verified production deployment. For a personal local bootstrap admin, use DevelopmentAdmin environment variables or .NET User Secrets rather than committing credentials. The bootstrap preserves an existing account instead of resetting its password or role.
+
+The database and JWT/VAPID signing identities live only for one backend process. Restarting discards data and invalidates old login/push state. There is no durability or recovery guarantee. Email/password recovery is explicitly deferred: the frontend disables entry points and the backend provides no recovery workflow. Do not rely on an unauthenticated reset endpoint or put SMTP/Gmail credentials into frontend configuration.
+
+## Request boundaries
+
+Password storage uses BCrypt with a 72-byte UTF-8 input limit. Protected requests validate signed JWTs and reload ACTIVE status/current role from the database. Todo and push operations scope access to the authenticated owner; admin approval requires ADMIN. Response DTOs omit password hashes and subscription key material. These are implementation controls, not a compliance certification or a complete security assessment.
+
+The browser stores its bearer token in localStorage, so script access to that origin can access the token. Keep frontend dependencies and content trustworthy and avoid inserting untrusted executable HTML. API credentials belong in authorization headers, not URLs or diagnostic output. The local HTTP URLs and single development CORS origin are not a shared deployment security design.
+
+WebPush accepts supported provider HTTPS endpoints and validates subscription keys. The HTTP sender disallows redirects. Delivery depends on provider availability, browser permission and a valid subscription; native fake-sender tests do not prove real external delivery. Reminder payloads contain task titles, so use non-sensitive task data when testing browser notifications.
+
+## Diagnostics, source control and CI
+
+Generated logs, coverage, TRX, Jest XML, Playwright reports and build folders are ignored by Git. Ignoring files prevents accidental staging; it does not redact existing artifacts or control who can read them. Screenshots, traces, assertion failures and JSON reports may contain task data or authenticated browser state. Inspect and redact before sharing; do not log tokens/passwords or enable extra diagnostic capture without considering its contents.
+
+The reusable GitHub job requests read-only repository contents access and configures seven-day report/coverage artifact retention. Access to hosted artifacts is governed by GitHub/repository settings, which local source inspection does not verify. Windows runtime checks and current unpushed hosted workflow execution remain separate verification limits.
+
+Use the [review ledger](REVIEW.md) for evidence-backed defects and resolution status. Dependency versions and lockfiles are checked in; changing them requires review and appropriate advisory/compatibility checks. Documentation of a control is not proof of its enforcement in an external deployment.

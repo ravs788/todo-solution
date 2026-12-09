@@ -1,0 +1,35 @@
+# Todo backend
+
+[Project overview](../README.md) · [Documentation](../docs/README.md) · [Configuration](../docs/REFERENCE.md)
+
+ASP.NET Core API with EF Core/SQLite in-memory storage, authentication, admin approval, Todos/tags/order, WebPush and reminder processing. [TodoBackend.slnx](TodoBackend.slnx) contains the API and xUnit integration/unit tests. Use the SDK pin in [global.json](global.json) and keep the full checkout: the API embeds the root shared development-account fixture at build time.
+
+## Structure
+
+| Path | Purpose |
+| --- | --- |
+| `src/TodoBackend.Api/Features` | HTTP boundaries and feature services |
+| `src/TodoBackend.Api/Data` | EF model, data lifetime and optional development seeding |
+| `src/TodoBackend.Api/BackgroundServices` | Reminder polling and processing |
+| `tests/TodoBackend.Tests` | Native HTTP, feature, persistence, auth and lifecycle tests |
+
+## Run, build and test
+
+Start from the repository root so the launcher selects the backend directory/SDK and defaults to Development:
+
+```bash
+bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
+```
+
+API: http://localhost:8082. It expects the frontend origin http://localhost:3000. Public fixtures and registration/approval steps are in [getting started](../docs/GETTING_STARTED.md). Stopping this process destroys data and JWT/VAPID identities; restarting the frontend alone does not.
+
+For native build/test commands, set the working directory to `todo-backend`:
+
+```bash
+dotnet build TodoBackend.slnx --configuration Release
+dotnet test TodoBackend.slnx --configuration Release
+```
+
+For the standard TRX/coverage output, run the [root backend script](../sh-scripts/run_backend_tests.sh) as described in the [test reference](../docs/REFERENCE.md#test-commands-and-reports). Native tests create isolated app hosts and do not require the separately running backend. Email/password recovery remains deferred.
+
+Health: `/health/live`, `/api/db-health`. OpenAPI: `/openapi/v1.json` in Development only. For startup/environment issues, use [troubleshooting](../docs/GETTING_STARTED.md#troubleshooting); direct `dotnet run` does not inherit the Bash launcher's environment default.

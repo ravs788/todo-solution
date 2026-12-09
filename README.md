@@ -4,6 +4,12 @@ React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
 The .NET solution is [TodoBackend.slnx](todo-backend/TodoBackend.slnx).
 Java/Maven were retired from the active tree in C18.
 
+## Documentation
+
+Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentation index](docs/README.md) for architecture, configuration/test reference, contribution and security/data-lifetime guidance.
+
+Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
+
 ## Start locally
 
 Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
@@ -146,8 +152,7 @@ architecture proposals retain historical labels and are not operational setup.
 
 If switching branches leaves webpack reporting a missing module that exists in the
 checkout, stop and restart only the frontend after selecting Node 24. Keep the
-backend running to preserve its in-memory data. See the shared guides for further
-troubleshooting as they are added.
+backend running to preserve its in-memory data. See [troubleshooting](docs/GETTING_STARTED.md#troubleshooting) for other setup issues.
 
 ### Focused ordering regression
 
