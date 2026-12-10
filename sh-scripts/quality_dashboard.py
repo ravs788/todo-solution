@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Render validated quality history as one offline HTML dashboard."""
+import argparse
+import base64
+from datetime import datetime, timezone
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+import re
+
+import quality_metrics as metrics
+
+ASSETS = metrics.ROOT / 'quality-dashboard'
+
+
+def esc(value):
+    return escape(str(value), quote=True)
+
+
+def score(record):
+    return f"{record['value']:.2f}%" if record else 'Not available'
+
+
+def date(value):
+    return datetime.fromisoformat(metrics.timestamp(value)).strftime('%Y-%m-%d %H:%M:%S UTC')
+
+
+def run_link(record, label=None):
+    series, run = record['series'], record['run']
+    url = f"https://github.com/{series['repository']}/actions/runs/{run['id']}/attempts/{run['attempt']}"
+    return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(label or "#" + run["id"])}</a>'
+
+
+def trend(recent, index):
+    ordered = list(reversed(recent))
+    points, lines, previous = [], [], None
+    for i, record in enumerate(ordered):
+        x = 28 + (i * 280 / (len(ordered) - 1) if len(ordered) > 1 else 140)
+        if record['status'] == 'valid':
+            y = 90 - record['value'] * .72
+            if previous:
+                lines.append(f'<line x1="{previous[0]:.2f}" y1="{previous[1]:.2f}" x2="{x:.2f}" y2="{y:.2f}" stroke="currentColor" stroke-width="2"/>')
+            points.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" fill="currentColor"><title>{esc(score(record))} · run {esc(record["run"]["id"])}</title></circle>')
+            previous = (x, y)
+        else:
+            points.append(f'<text x="{x:.2f}" y="57" text-anchor="middle">gap<title>{esc(record["status"])} · {esc(record["reason"])}</title></text>')
+            previous = None
+    return f'<svg class="trend" viewBox="0 0 330 108" role="img" aria-labelledby="trend-{index}"><title id="trend-{index}">Last {len(ordered)} runs, oldest to newest. Scores range from zero to 100 percent; missing scores are gaps.</title><line class="guide" x1="28" y1="18" x2="310" y2="18"/><line class="guide" x1="28" y1="90" x2="310" y2="90"/><text x="0" y="21">100</text><text x="15" y="94">0</text>{"".join(lines + points)}</svg>'
+
+
+
+def source_details(record, now=None):
+    now = now or datetime.now(timezone.utc)
+    started = datetime.fromisoformat(metrics.timestamp(record['run']['startedAt']))
+    days = max(0, (now - started).total_seconds() / 86400)
+    age = f'Source snapshot is stale ({days:.1f} days old)' if days > 8 else f'Source snapshot age: {days:.1f} days'
+    text = esc(age) + ' · as of report generation.'
+    provenance = record['provenance']
+    if provenance.get('artifactExpiresAt'):
+        expires = datetime.fromisoformat(metrics.timestamp(provenance['artifactExpiresAt']))
+        if expires <= now:
+            text += '<br>Source artifact expired ' + esc(date(provenance['artifactExpiresAt'])) + '; historical metrics retained.'
+        else:
+            text += '<br>Source artifact expires ' + esc(date(provenance['artifactExpiresAt'])) + '.'
+            if provenance.get('artifactId'):
+                url = f"https://github.com/{record['series']['repository']}/actions/runs/{record['run']['id']}/artifacts/{provenance['artifactId']}"
+                text += f' <a class="artifact-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer">Raw source artifact</a>'
+    else:
+        text += '<br>Source artifact retention not recorded for this import.'
+    if provenance.get('runtimeVersion'):
+        text += '<br>Source runtime: ' + esc(provenance['runtimeVersion'])
+    return text
+
+
+
+def execution_summary(record):
+    details = (record['counts'] or {}).get('details')
+    if not details:
+        return '<p class="subtle">Execution counts unavailable for the latest run.</p>'
+    fields = [('Passed', details['passed']), ('Failed', details['failed']), ('Skipped', details['skipped']),
+              ('Flaky', details['flaky']), ('Retry attempts', details['retryAttempts']), ('Duration', f"{details['durationMs']/1000:.1f}s")]
+    content = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in fields)
+    extras = ' · '.join(f'{label}: {details[key]}' for key, label in [('expectedFailed', 'Expected failures'), ('timedOut', 'Timed out'), ('interrupted', 'Interrupted'), ('notRun', 'Not run'), ('unexpectedPassed', 'Unexpected passes')] if details[key])
+    return '<dl class="execution-summary">' + content + '</dl>' + (f'<p class="subtle">{extras}</p>' if extras else '')
+
+
+def card(series, index):
+    identity = series['series']
+    latest = series['latest']
+    recent = series['recent']
+    newest = recent[0]
+    execution = identity['metric'] == 'passRate'
+    title = f"Playwright {identity['layer'].upper()} pass rate" if execution else f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
+    attributes = ' '.join(f'data-{key}="{esc(identity[key])}"' for key in ['repository', 'ref', 'layer', 'metric', 'profile', 'environment'])
+    status = 'Latest run valid' if newest['status'] == 'valid' else f"Latest run {newest['status']}"
+    warning = newest['status'] != 'valid'
+    if execution and not warning:
+        results = newest['counts']['details']
+        warning = bool(results['failed'] or results['flaky'])
+        status = f"Latest run: {results['failed']} failed" if results['failed'] else f"Latest run: {results['flaky']} flaky" if results['flaky'] else 'Latest run passed'
+    delta = f"{series['delta']:+.2f} pp vs previous valid run" if series['delta'] is not None else 'More valid runs needed for a change'
+    latest_text = f"{latest['counts']['covered']} / {latest['counts']['total']} · {date(latest['run']['startedAt'])} · {run_link(latest)}" if latest else 'No eligible score recorded'
+    if newest['status'] != 'valid':
+        latest_text += f'<br>Latest attempt: {esc(newest["reason"])} · {run_link(newest)}'
+    extrema = []
+    for key, label in [('minimum', 'Historical minimum'), ('maximum', 'Historical maximum')]:
+        record = series[key]
+        detail = f"{run_link(record)} · {esc(date(record['run']['startedAt']))}" if record else 'No valid samples'
+        extrema.append(f'<div class="stat"><dt>{label}</dt><dd>{score(record)}<small>{detail}</small></dd></div>')
+    rows = []
+    for record in recent:
+        counts = record['counts']
+        raw_score = score(record) if record['status'] == 'valid' else '—'
+        count_text = f"{counts['covered']}/{counts['total']}" if counts is not None else 'No score'
+        if execution and counts:
+            results = counts['details']
+            count_text += f" executed · {results['passed']} passed · {results['failed']} failed · {results['skipped']} skipped · {results['flaky']} flaky"
+        rows.append(f'<tr><td>{run_link(record)}<small>Attempt {record["run"]["attempt"]} · {esc(record["run"]["conclusion"])}</small></td><td>{raw_score}<small>{count_text}</small></td><td>{esc(record["status"])}<small>{esc(record["reason"] or "")}</small></td><td>{esc(date(record["run"]["startedAt"]))}</td></tr>')
+    details = f'<p>Profile: {esc(identity["profile"])} · {esc(identity["tool"])} · {esc(identity["suite"])}</p><p>Environment: {esc(identity["environment"])} · {esc(identity["repository"])} · {esc(identity["ref"])}</p>'
+    for record in recent:
+        details += f'<p>{run_link(record)} · tested commit {esc(record["run"]["commit"])} · workflow {esc(record["run"]["workflow"])}<br>Provenance: {esc(json.dumps(record["provenance"], sort_keys=True))}'
+        if record['counts'] and 'details' in record['counts']:
+            details += ('<br>Execution summary: ' if execution else '<br>Mutant statuses: ') + esc(json.dumps(record['counts']['details'], sort_keys=True))
+        details += '</p>'
+    return f'''<article class="card" {attributes} aria-labelledby="card-{index}">
+<div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
+<p class="score">{score(latest)}</p>{execution_summary(newest) if execution else ''}<p class="delta">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
+<p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
+{trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p>
+<details class="details"><summary>Scope and provenance</summary>{details}</details></article>'''
+
+
+def render(history, default_ref='refs/heads/main'):
+    summaries = metrics.summarize(metrics.document(history))
+    css = (ASSETS / 'dashboard.css').read_text()
+    js = (ASSETS / 'dashboard.js').read_text()
+    hashes = {kind: base64.b64encode(hashlib.sha256(content.encode()).digest()).decode() for kind, content in [('style', css), ('script', js)]}
+    refs = sorted({s['series']['ref'] for s in summaries})
+    selected_ref = default_ref if default_ref in refs else (refs[0] if refs else '')
+    notice = 'Showing default-branch history initially.' if selected_ref == default_ref else 'No default-branch history imported; showing an available ref. Use filters to compare only compatible series.'
+    filters = []
+    for key, title in [('repository', 'Repository'), ('ref', 'Branch / PR'), ('layer', 'Layer'), ('metric', 'Metric'), ('profile', 'Scope profile'), ('environment', 'Environment')]:
+        options = ['<option value="">All</option>']
+        for value in sorted({s['series'][key] for s in summaries}):
+            selected = ' selected' if key == 'ref' and value == selected_ref else ''
+            label = {'passRate': 'Test pass rate', 'api': 'Playwright API', 'ui': 'Playwright UI'}.get(value, value)
+            options.append(f'<option value="{esc(value)}"{selected}>{esc(label)}</option>')
+        filters.append(f'<label>{title}<select data-filter="{key}">{"".join(options)}</select></label>')
+    replacements = {
+        'CSP': f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",
+        'STYLE': css, 'SCRIPT': js, 'CARDS': ''.join(card(s, i) for i, s in enumerate(summaries)), 'FILTERS': ''.join(filters),
+        'SUMMARY': f'{len(summaries)} metric series · {len(history["records"])} retained metric records',
+        'REF_NOTICE': esc(notice), 'GENERATED': esc(date(datetime.now(timezone.utc).isoformat()))}
+    # One substitution pass prevents record content from being interpreted as another template token.
+    template = (ASSETS / 'template.html').read_text()
+    return re.sub(r'@@([A-Z_]+)@@', lambda match: replacements[match[1]], template)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('history')
+    parser.add_argument('--output', default='artifacts/quality-dashboard/index.html')
+    parser.add_argument('--default-ref', default='refs/heads/main')
+    args = parser.parse_args()
+    try:
+        output = Path(args.output)
+        metrics.require(output.resolve() != Path(args.history).resolve(), 'HTML output must not overwrite input history')
+        html = render(metrics.load(args.history), args.default_ref)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(html, encoding='utf-8')
+        print(output.resolve())
+    except (ValueError, KeyError, TypeError, AttributeError, OSError) as error:
+        parser.exit(1, f'Quality dashboard: {error}\n')
+
+
+if __name__ == '__main__':
+    main()

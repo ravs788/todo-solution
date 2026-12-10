@@ -1,0 +1,302 @@
+"""CI provenance, hostile artifacts and concurrent durable-history regressions."""
+import base64
+import copy
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock, patch
+import zipfile
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS))
+import quality_ci as ci
+import quality_metrics as metrics
+
+REPOSITORY = {'id': 1, 'full_name': 'ravs788/todo-solution', 'default_branch': 'main'}
+
+
+def zip_bytes(entries):
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as archive:
+        for name, value in entries:
+            archive.writestr(name, value)
+    return stream.getvalue()
+
+
+def record(run_id='100', value=80):
+    return {'schemaVersion': 1,
+            'series': {'repository': REPOSITORY['full_name'], 'ref': 'refs/heads/main', 'environment': 'ubuntu-24.04',
+                       'profile': 'frontend-coverage-v1', 'metric': 'line', 'layer': 'frontend', 'suite': 'jest-full', 'tool': 'jest@30.5.2', 'scope': 'Synthetic test fixture'},
+            'run': {'id': run_id, 'workflow': 'merge-tests.yml', 'attempt': 1, 'startedAt': '2026-12-10T10:00:00Z', 'commit': 'a'*40, 'conclusion': 'success'},
+            'status': 'valid', 'reason': None, 'counts': {'covered': value, 'total': 100}, 'value': value,
+            'provenance': {'reportSha256': 'b'*64}}
+
+
+def document(*records):
+    return {'schemaVersion': 1, 'records': list(records)}
+
+
+class SourceAPI:
+    repository = REPOSITORY['full_name']
+
+    def __init__(self):
+        self.run = {'id': 100, 'workflow_id': 2, 'path': '.github/workflows/merge-tests.yml', 'name': 'Merge Regression Suite',
+                    'repository': {'id': 1}, 'head_repository': {'id': 1}, 'head_branch': 'main', 'event': 'push',
+                    'status': 'completed', 'conclusion': 'success', 'head_sha': 'a'*40, 'run_attempt': 1, 'run_started_at': '2026-12-10T10:00:00Z'}
+        xml = b'<coverage lines-covered="3" lines-valid="4" branches-covered="1" branches-valid="2"/>'
+        frontend = json.dumps({'total': {'lines': {'covered': 3, 'total': 4}, 'branches': {'covered': 1, 'total': 2}}}).encode()
+        def playwright(project):
+            return json.dumps({'config': {'version': '1.55.1', 'metadata': {'backend': 'csharp'}, 'shard': None, 'projects': [{'name': project, 'repeatEach': 1}]},
+                'errors': [], 'suites': [{'specs': [{'id': 'case-one', 'tests': [{'projectName': project, 'projectId': project, 'expectedStatus': 'passed', 'status': 'expected', 'results': [{'retry': 0, 'status': 'passed'}]}]}]}],
+                'stats': {'expected': 1, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'duration': 100.5}}).encode()
+        self.zips = {1: zip_bytes([('one/coverage.cobertura.xml', xml), ('copy/coverage.cobertura.xml', xml)]),
+                     2: zip_bytes([('coverage-summary.json', frontend)]),
+                     3: zip_bytes([('csharp/results.json', playwright('api'))]), 4: zip_bytes([('csharp/results.json', playwright('ui'))])}
+        self.jobs = [{'name': 'run-regression-tests / backend-tests', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / frontend-build', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / Acceptance (api)', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / Acceptance (ui)', 'conclusion': 'success'}]
+        self.artifacts = []
+        for index, layer in [(1, 'backend'), (2, 'frontend'), (3, 'api'), (4, 'ui')]:
+            self.artifacts.append({'id': index, 'name': f'code-coverage-{layer}' if index <= 2 else f'csharp-preview-results-{layer}', 'size_in_bytes': len(self.zips[index]),
+                'expired': False, 'created_at': '2026-12-10T10:01:00Z', 'expires_at': '2026-12-17T10:01:00Z',
+                'digest': 'sha256:' + hashlib.sha256(self.zips[index]).hexdigest(),
+                'workflow_run': {'id': 100, 'repository_id': 1, 'head_repository_id': 1, 'head_sha': 'a'*40}})
+
+    def request(self, path, method='GET', body=None, raw=False):
+        if path == '' or path == '/repo':
+            return REPOSITORY
+        if path.startswith('/actions/runs/100'):
+            return self.run
+        if path.startswith('/actions/workflows/'):
+            return {'id': 2, 'path': '.github/workflows/merge-tests.yml', 'name': 'Merge Regression Suite'}
+        if path.startswith('/actions/artifacts/'):
+            return self.zips[int(path.split('/')[3])]
+        raise AssertionError(path)
+
+    def pages(self, path, field):
+        return self.jobs if field == 'jobs' else self.artifacts
+
+    def source(self, commit, name):
+        return (metrics.ROOT / name).read_bytes()
+
+
+class CollectionTests(unittest.TestCase):
+    def collect(self, api):
+        return ci.collect_run(api, api.run, 'merge-tests.yml', REPOSITORY)
+
+    def test_authentic_shapes_reconcile_and_identical_native_copies_are_not_summed(self):
+        output, issues = self.collect(SourceAPI())
+        self.assertEqual(issues, [])
+        self.assertEqual([r['value'] for r in output['records']], [75, 50, 75, 50, 100, 100])
+        self.assertEqual(output['records'][0]['counts']['total'], 4)
+        self.assertEqual(output['records'][0]['provenance']['artifactId'], '1')
+        self.assertIn('policyFingerprint', output['records'][0]['provenance'])
+
+    def test_fork_pr_wrong_workflow_and_incomplete_runs_are_rejected(self):
+        for key, value in [('event', 'pull_request'), ('head_branch', 'feature'), ('status', 'in_progress'),
+                           ('path', '.github/workflows/other/merge-tests.yml'), ('head_repository', {'id': 2})]:
+            api = SourceAPI()
+            api.run[key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                ci.verify_run(api, '100', REPOSITORY)
+
+    def test_dynamic_run_title_does_not_replace_registered_workflow_identity(self):
+        api = SourceAPI()
+        api.run['name'] = 'An arbitrary display title'
+        self.assertEqual(ci.verify_run(api, '100', REPOSITORY)[1], 'merge-tests.yml')
+
+    def test_expired_missing_and_skipped_layers_stay_gaps(self):
+        api = SourceAPI()
+        api.artifacts[0]['expired'] = True
+        api.artifacts = api.artifacts[:1]
+        api.jobs[1]['conclusion'] = 'skipped'
+        output, issues = self.collect(api)
+        self.assertFalse(issues)
+        self.assertEqual([r['status'] for r in output['records']], ['unavailable', 'unavailable', 'skipped', 'skipped', 'unavailable', 'unavailable'])
+        self.assertTrue(all(r['value'] is None for r in output['records']))
+
+    def test_partial_rerun_does_not_reuse_unexecuted_layer(self):
+        api = SourceAPI()
+        api.jobs.pop()
+        output, _ = self.collect(api)
+        self.assertEqual(output['records'][-1]['status'], 'skipped')
+        self.assertIn('not executed', output['records'][-1]['reason'])
+
+    def test_artifacts_from_old_attempt_cannot_supply_current_scores(self):
+        api = SourceAPI()
+        api.run.update(run_attempt=2, run_started_at='2026-12-11T10:00:00Z')
+        output, issues = self.collect(api)
+        self.assertTrue(all(r['status'] == 'unavailable' for r in output['records']))
+        self.assertFalse(issues)
+
+    def test_forged_origins_archive_hashes_and_profiles_produce_invalid_gaps(self):
+        for alteration in ['origin', 'digest', 'profile']:
+            api = SourceAPI()
+            if alteration == 'origin': api.artifacts[0]['workflow_run']['head_repository_id'] = 2
+            if alteration == 'digest': api.artifacts[0]['digest'] = 'sha256:' + '0'*64
+            if alteration == 'profile': api.source = lambda *args: b'changed config'
+            with self.subTest(alteration=alteration):
+                output, issues = self.collect(api)
+                self.assertTrue(issues)
+                self.assertEqual(output['records'][0]['status'], 'invalid')
+                self.assertIsNone(output['records'][0]['value'])
+
+    def test_malformed_native_xml_becomes_an_explicit_invalid_gap(self):
+        api = SourceAPI()
+        api.zips[1] = zip_bytes([('coverage.cobertura.xml', b'<coverage')])
+        api.artifacts[0]['digest'] = 'sha256:' + hashlib.sha256(api.zips[1]).hexdigest()
+        output, issues = self.collect(api)
+        self.assertTrue(issues)
+        self.assertEqual(output['records'][0]['status'], 'invalid')
+
+    def test_nonidentical_native_copies_are_ambiguous(self):
+        raw = zip_bytes([('a/coverage.xml', b'first'), ('b/coverage.xml', b'second')])
+        with ci.read_zip(raw) as archive, self.assertRaises(ValueError):
+            ci.member(archive, 'coverage.xml')
+
+    def test_only_selected_report_members_are_decompressed_and_bounded(self):
+        with ci.read_zip(zip_bytes([('report.json', b'{}'), ('large.log', b'log')])) as archive:
+            archive.getinfo('large.log').file_size = metrics.MAX_BYTES * 100
+            self.assertEqual(ci.member(archive, 'report.json'), b'{}')
+            archive.getinfo('report.json').file_size = metrics.MAX_BYTES + 1
+            with self.assertRaises(ValueError):
+                ci.member(archive, 'report.json')
+
+    def test_unsafe_archive_paths_are_rejected_without_extraction(self):
+        for name in ['../history.json', '/absolute.json', 'back\\slash.json']:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                ci.read_zip(zip_bytes([(name, b'payload')]))
+
+    def test_reviewed_workflow_aliases_share_one_execution_policy(self):
+        api = SourceAPI()
+        first = ci.policy(api, 'a'*40, 'playwright-api-regression-v1')
+        original = api.source
+        block = b'      - name: Check Bash and batch launcher mapping\n        run: python3 -B sh-scripts/check_script_mapping.py\n'
+        api.source = lambda commit, name: original(commit, name).replace(block, b'') if name == '.github/workflows/reusable-test-template.yml' else original(commit, name)
+        self.assertEqual(ci.policy(api, 'a'*40, 'playwright-api-regression-v1'), first)
+
+    def test_policy_changes_cannot_silently_reuse_the_same_series(self):
+        first, later = record('100'), record('101')
+        first['provenance']['policyFingerprint'] = 'a'*64
+        later['provenance']['policyFingerprint'] = 'b'*64
+        with self.assertRaises(ValueError):
+            metrics.merge(document(first, later))
+
+    def test_new_execution_series_do_not_refetch_expired_retained_coverage(self):
+        api = SourceAPI()
+        original, _ = self.collect(api)
+        retained = original['records'][:4]
+        for artifact in api.artifacts[:2]: artifact['expired'] = True
+        output, issues = ci.collect_run(api, api.run, 'merge-tests.yml', REPOSITORY, retained)
+        self.assertFalse(issues)
+        self.assertEqual(output['records'][:4], retained)
+        self.assertEqual([r['value'] for r in output['records'][-2:]], [100, 100])
+
+    def test_retained_scores_survive_raw_artifact_expiry_and_replay(self):
+        api = SourceAPI()
+        saved, _ = self.collect(api)
+        for artifact in api.artifacts:
+            artifact['expired'] = True
+        with tempfile.TemporaryDirectory() as directory, patch.object(ci.HistoryStore, 'read', return_value=('a'*40, 'tree', saved)), patch.object(ci, 'collect_run', side_effect=AssertionError('Must not re-download recorded attempt')), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ci.synchronize(api, ['100'], directory), 0)
+            restored = metrics.load(Path(directory)/'history.json')
+        self.assertEqual(restored, metrics.merge(saved))
+        self.assertTrue(all(r['status'] == 'valid' for r in restored['records']))
+
+    def test_ci_pr_context_cannot_enter_history_writer(self):
+        env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': REPOSITORY['full_name'],
+               'GITHUB_REF': 'refs/pull/10/merge', 'GITHUB_EVENT_NAME': 'pull_request'}
+        with patch.dict(ci.os.environ, env), self.assertRaises(ValueError):
+            ci.persist_guard(REPOSITORY, SourceAPI())
+        env.update(GITHUB_REF='refs/heads/main', GITHUB_EVENT_NAME='workflow_run')
+        with patch.dict(ci.os.environ, env):
+            ci.persist_guard(REPOSITORY, SourceAPI())
+
+
+class GitAPI:
+    repository = REPOSITORY['full_name']
+
+    def __init__(self, conflicts=0):
+        self.calls, self.counter, self.conflicts = [], 0, conflicts
+        self.latest = None
+
+    def request(self, path, method='GET', body=None):
+        self.calls.append((path, method, body))
+        if path in ['/git/blobs', '/git/trees', '/git/commits']:
+            self.counter += 1
+            self.latest = f'{self.counter:040x}'
+            return {'sha': self.latest}
+        if method in ['PATCH', 'POST']:
+            if self.conflicts:
+                self.conflicts -= 1
+                raise ci.APIError(422, path)
+            return {'object': {'sha': self.latest}}
+        raise AssertionError(path)
+
+
+class HistoryTests(unittest.TestCase):
+    def test_compare_and_swap_conflict_reloads_and_retains_both_writers(self):
+        api = GitAPI(conflicts=1)
+        store = ci.HistoryStore(api)
+        store.read = Mock(side_effect=[('a'*40, 'tree1', document(record('100'))),
+                                      ('b'*40, 'tree2', document(record('100'), record('102', 90)))])
+        with patch.object(ci.time, 'sleep'):
+            _, output, changed = store.update(document(record('101', 85)))
+        self.assertTrue(changed)
+        self.assertEqual({r['run']['id'] for r in output['records']}, {'100', '101', '102'})
+        updates = [body for path, method, body in api.calls if method == 'PATCH']
+        self.assertTrue(all(body['force'] is False for body in updates))
+        commits = [body for path, method, body in api.calls if path == '/git/commits']
+        self.assertEqual(commits[-1]['parents'], ['b'*40])
+
+    def test_identical_replay_does_not_write_a_commit(self):
+        api = GitAPI()
+        store = ci.HistoryStore(api)
+        store.read = Mock(return_value=('a'*40, 'tree', document(record())))
+        _, _, changed = store.update(document(record()))
+        self.assertFalse(changed)
+        self.assertEqual(api.calls, [])
+
+    def test_conflicting_immutable_attempt_is_not_overwritten(self):
+        api = GitAPI()
+        store = ci.HistoryStore(api)
+        store.read = Mock(return_value=('a'*40, 'tree', document(record())))
+        with self.assertRaises(ValueError):
+            store.update(document(record(value=90)))
+        self.assertFalse(api.calls)
+
+    def test_only_missing_ref_initializes_empty_history(self):
+        for status in [403, 404, 500]:
+            api = GitAPI()
+            api.request = Mock(side_effect=ci.APIError(status, '/git/ref/heads/quality-history'))
+            if status == 404:
+                self.assertEqual(ci.HistoryStore(api).read()[2], ci.EMPTY)
+            else:
+                with self.assertRaises(ci.APIError): ci.HistoryStore(api).read()
+
+    def test_new_branch_is_orphan_and_never_targets_main(self):
+        api = GitAPI()
+        store = ci.HistoryStore(api)
+        store.read = Mock(return_value=(None, None, copy.deepcopy(ci.EMPTY)))
+        store.update(document(record()))
+        commit = next(body for path, method, body in api.calls if path == '/git/commits')
+        ref = next(body for path, method, body in api.calls if path == '/git/refs')
+        self.assertEqual(commit['parents'], [])
+        self.assertEqual(ref['ref'], 'refs/heads/quality-history')
+
+    def test_corrupt_existing_branch_does_not_reset(self):
+        api = GitAPI()
+        api.request = Mock(side_effect=[{'object': {'sha': 'a'*40}}, {'tree': {'sha': 'b'*40}},
+                                       {'tree': [{'path': 'unexpected.sh', 'type': 'blob'}]}])
+        with self.assertRaises(ValueError): ci.HistoryStore(api).read()
+
+
+if __name__ == '__main__':
+    unittest.main()

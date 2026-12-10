@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "backend-coverage-v1": {
+      "todo-backend/coverage.runsettings": "ad500d0e8c27d67bdd1ecc97c8a741cbb5d8ceb39c362a406ee572368b78a400",
+      "todo-backend/Directory.Packages.props": "7e931029c7623166027d28a9342bc8426a3e658cc97f3207d1ade7ff705ae649"
+    },
+    "frontend-coverage-v1": {
+      "todo-frontend/jest.config.js": "1e89b4947f68a969f56f440466692edb775bf3bb3787db35e5dc945919463714",
+      "todo-frontend/package.json": "d5155dc2e4892921166de38d4fe1e5a8ef5af3af15c80e8fbb10bc59a55d5b5b"
+    },
+    "backend-mutation-v1": {
+      "todo-backend/tests/TodoBackend.Tests/stryker-config.json": "247f1f230290e2790358b951a1db857ad3b10422697074423f04d77480cdb279",
+      "todo-backend/.config/dotnet-tools.json": "53637fa36fabdc143eae4b2a2ad4a6797221d64c7fed32eb59e40afba9012d0e"
+    },
+    "frontend-mutation-v1": {
+      "todo-frontend/stryker.config.mjs": "bfa3d5f2f777f74a61d6599ef6abd338fdf3a51be31039eaa0293e07e2e1079e",
+      "todo-frontend/jest.mutation.config.cjs": "363047d4059641f37f7caa616b3c92a677b4ff2d4884adfe2cebc23c739f00a2",
+      "todo-frontend/package.json": "d5155dc2e4892921166de38d4fe1e5a8ef5af3af15c80e8fbb10bc59a55d5b5b"
+    },
+    "playwright-api-regression-v1": {
+      "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
+      "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
+      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": [
+        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+      ]
+    },
+    "playwright-ui-regression-v1": {
+      "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
+      "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
+      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": [
+        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+      ]
+    }
+  }
+}

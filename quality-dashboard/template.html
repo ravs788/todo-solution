@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+<title>Quality dashboard · Todo solution</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<a class="skip" href="#metrics">Skip to metrics</a>
+<main>
+<header><div><p class="eyebrow">TODO SOLUTION · ENGINEERING QUALITY</p><h1>Quality dashboard</h1><p class="intro">Five recent runs. Your full recorded history. Every score in context.</p></div><button id="theme" type="button" aria-pressed="false">Dark theme</button></header>
+<section class="notice" aria-label="About this report"><strong>@@SUMMARY@@</strong><p>History starts with the records you import. Metrics have independent run times and scopes. Missing runs stay visible; scores are advisory.</p><p>@@REF_NOTICE@@</p></section>
+<section class="filters" aria-label="Filter metrics">
+@@FILTERS@@
+<button type="button" id="reset">Clear filters</button>
+</section>
+<p role="status" id="result-count"></p>
+<section id="metrics" class="cards" aria-label="Quality metrics" tabindex="-1">@@CARDS@@</section>
+<p id="empty" hidden>No metrics match these filters. Import reports or clear the filters to see available history.</p>
+<footer>Generated @@GENERATED@@ · Static local report · Source reports may expire; compact historical scores remain in your history file.</footer>
+</main>
+<script>@@SCRIPT@@</script>
+</body></html>

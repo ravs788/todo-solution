@@ -1,14 +1,25 @@
 @echo off
 setlocal
-if not "%~1"=="" if /I not "%~1"=="csharp" (
-  echo Usage: run_all_tests.bat [csharp].
-  exit /b 2
-)
-call "%~dp0run_backend_tests.bat"
-if errorlevel 1 exit /b 1
+set "include_e2e=false"
+if "%~1"=="" goto arguments_done
+if not "%~1"=="csharp" goto usage
+shift
+if "%~1"=="" goto arguments_done
+if not "%~1"=="--e2e" goto usage
+set "include_e2e=true"
+shift
+if not "%~1"=="" goto usage
+:arguments_done
+call "%~dp0run_csharp_tests.bat"
+if errorlevel 1 exit /b %errorlevel%
 call "%~dp0run_frontend_tests.bat"
-if errorlevel 1 exit /b 1
-set "E2E_BACKEND=csharp"
-call "%~dp0run_playwright_tests.bat"
-if errorlevel 1 exit /b 1
-echo Selected tests complete.
+if errorlevel 1 exit /b %errorlevel%
+if "%include_e2e%"=="false" goto complete
+call "%~dp0run_playwright_tests.bat" csharp
+if errorlevel 1 exit /b %errorlevel%
+:complete
+echo Selected csharp backend and frontend tests complete.
+exit /b 0
+:usage
+echo Usage: run_all_tests.bat [csharp] [--e2e] 1>&2
+exit /b 2

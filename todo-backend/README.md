@@ -46,13 +46,13 @@ Production requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` fr
 
 ## Mutation testing
 
-The optional [mutation plan and evidence](../docs/plans/mutation-testing-mt01.md) describe the bounded TodoService pilot. Install the pinned local tool from `todo-backend` with `dotnet tool restore`, then run from the repository root:
+The optional [mutation plan and evidence](../docs/plans/archive/mutation-testing/mutation-testing-mt01.md) describe the bounded TodoService pilot. Install the pinned local tool from `todo-backend` with `dotnet tool restore`, then run from the repository root:
 
 ```bash
 bash sh-scripts/run_backend_mutation_tests.sh
 ```
 
-Python 3 validates reports. This pilot uses **Stryker.NET 5.2.0’s preview MTP runner**, one worker, Basic mutations and 21 service/HTTP/reorder/tag cases selected in `stryker-config.json`; coverage optimization is off. The normal xUnit/VSTest project and CI remain unchanged. VSTest produced an invalid all-survived result in compatibility testing; the preview path detects the known ownership mutations. Review the preview limitation before expanding scope. [Survivor triage](../docs/plans/mutation-testing-mt04.md) records 52 killed executed mutants locally.
+Python 3 validates reports. This pilot uses **Stryker.NET 5.2.0’s preview MTP runner**, one worker, Basic mutations and 21 service/HTTP/reorder/tag cases selected in `stryker-config.json`; coverage optimization is off. The normal xUnit/VSTest project and CI remain unchanged. VSTest produced an invalid all-survived result in compatibility testing; the preview path detects the known ownership mutations. Review the preview limitation before expanding scope. [Survivor triage](../docs/plans/archive/mutation-testing/mutation-testing-mt04.md) records 52 killed executed mutants locally.
 
 Each run writes a new directory under `artifacts/mutation/backend/`. Surviving mutants are advisory; missing/empty/incomplete reports and a missing known-mutant kill fail the launcher. This canary validates the fixed pilot, not a repository-wide score threshold. The script does not start or restart the development backend.
 

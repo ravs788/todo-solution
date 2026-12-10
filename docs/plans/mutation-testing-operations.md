@@ -1,6 +1,6 @@
 # Running mutation tests and reading results
 
-[Plan](mutation-testing-plan.md) · [Survivor triage and gate decision](mutation-testing-mt04.md) · [Review item R62](../REVIEW.md#r62)
+[Plan](archive/mutation-testing/mutation-testing-plan.md) · [Survivor triage and gate decision](archive/mutation-testing/mutation-testing-mt04.md) · [Review item R62](../REVIEW.md#r62)
 
 December 10, 2026. MT01–MT06 are complete for the agreed bounded scopes; hosted jobs and raw artifacts are verified. Mutation testing is separate from normal native/Jest/API/UI checks and from the proposed unified reporting hub (R67).
 

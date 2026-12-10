@@ -55,7 +55,7 @@ def main(directory, require_killed=False, layer=None):
             runtime = command("dotnet", "--version", cwd=component)
         else:
             tool = json.loads((component / "package.json").read_text())["devDependencies"]["@stryker-mutator/core"]
-            runtime = command("bash", str(repo / "sh-scripts/with_node.sh"), "node", "--version")
+            runtime = command("node", "--version") if os.name == "nt" else command("bash", str(repo / "sh-scripts/with_node.sh"), "node", "--version")
         summary = {
             "layer": layer, "commit": command("git", "rev-parse", "HEAD"),
             "workingTreeDirty": bool(command("git", "status", "--porcelain")),

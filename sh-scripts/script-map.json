@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "shell": "sh-scripts/check_script_mapping.sh",
+      "batch": "bat-scripts/check_script_mapping.bat",
+      "purpose": "Check the complete Bash/batch launcher inventory"
+    },
+    {
+      "shell": "sh-scripts/open_vscode.sh",
+      "batch": "bat-scripts/open_vscode.bat",
+      "purpose": "Open VS Code with the pinned Node runtime"
+    },
+    {
+      "shell": "sh-scripts/publish_spa.sh",
+      "batch": "bat-scripts/publish_spa.bat",
+      "purpose": "Build a new combined SPA/API deployment directory"
+    },
+    {
+      "shell": "sh-scripts/run_all_tests.sh",
+      "batch": "bat-scripts/run_all_tests.bat",
+      "purpose": "Run backend and frontend suites; add csharp --e2e for acceptance"
+    },
+    {
+      "shell": "sh-scripts/run_backend.sh",
+      "batch": "bat-scripts/run_backend.bat",
+      "purpose": "Alias for C# backend startup with dotnet watch"
+    },
+    {
+      "shell": "sh-scripts/run_backend_mutation_tests.sh",
+      "batch": "bat-scripts/run_backend_mutation_tests.bat",
+      "purpose": "Run bounded native mutations and validate fresh reports"
+    },
+    {
+      "shell": "sh-scripts/run_backend_seeded.sh",
+      "batch": "bat-scripts/run_backend_seeded.bat",
+      "purpose": "Start watch backend with development fixture data"
+    },
+    {
+      "shell": "sh-scripts/run_backend_tests.sh",
+      "batch": "bat-scripts/run_backend_tests.bat",
+      "purpose": "Alias for native C# tests"
+    },
+    {
+      "shell": "sh-scripts/run_csharp_backend.sh",
+      "batch": "bat-scripts/run_csharp_backend.bat",
+      "purpose": "Start the C# backend with dotnet watch"
+    },
+    {
+      "shell": "sh-scripts/run_csharp_tests.sh",
+      "batch": "bat-scripts/run_csharp_tests.bat",
+      "purpose": "Run native C# tests and emit TRX"
+    },
+    {
+      "shell": "sh-scripts/run_frontend.sh",
+      "batch": "bat-scripts/run_frontend.bat",
+      "purpose": "Start the installed frontend with the pinned Node runtime"
+    },
+    {
+      "shell": "sh-scripts/run_frontend_mutation_tests.sh",
+      "batch": "bat-scripts/run_frontend_mutation_tests.bat",
+      "purpose": "Run bounded Jest mutations and validate fresh reports"
+    },
+    {
+      "shell": "sh-scripts/run_frontend_tests.sh",
+      "batch": "bat-scripts/run_frontend_tests.bat",
+      "purpose": "Clean frontend reports and run installed Jest"
+    },
+    {
+      "shell": "sh-scripts/run_playwright_tests.sh",
+      "batch": "bat-scripts/run_playwright_tests.bat",
+      "purpose": "Run installed acceptance tooling against running apps"
+    },
+    {
+      "shell": "sh-scripts/run_quality_dashboard.sh",
+      "batch": "bat-scripts/run_quality_dashboard.bat",
+      "purpose": "Regenerate HTML and serve the local dashboard until Ctrl+C"
+    },
+    {
+      "shell": "sh-scripts/sync_quality_dashboard.sh",
+      "batch": "bat-scripts/sync_quality_dashboard.bat",
+      "purpose": "Download verified CI scores, merge durable history and generate a local dashboard"
+    },
+    {
+      "shell": "sh-scripts/with_node.sh",
+      "batch": "bat-scripts/with_node.bat",
+      "purpose": "Run a command with the required Node major"
+    }
+  ]
+}

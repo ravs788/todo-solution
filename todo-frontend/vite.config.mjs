@@ -6,7 +6,10 @@ export default defineConfig(({ mode }) => {
   const root = import.meta.dirname;
   const environment = loadEnv(mode, root, 'REACT_APP_API_BASE_URL');
   // Preserve the existing public API setting; never expose the whole server environment.
-  const apiBase = process.env.REACT_APP_API_BASE_URL ?? environment.REACT_APP_API_BASE_URL ?? '';
+  // Windows PowerShell cannot preserve an empty environment value reliably.
+  const apiBase = process.env.TODO_SPA_SAME_ORIGIN === 'true'
+    ? ''
+    : process.env.REACT_APP_API_BASE_URL ?? environment.REACT_APP_API_BASE_URL ?? '';
   return {
     plugins: [
       {

@@ -46,21 +46,29 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>1 item pending verification</summary>
+<summary>2 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
+| R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>66 closed items</summary>
+<summary>73 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R77 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Playwright retry outcome is mistaken for a final pass](#r77) | Reporting / execution semantics |
+| R76 | P3 | Closed locally | `4f26350` | [Expired source artifacts invalidate retained scores on replay](#r76) | Reporting / history retention |
+| R75 | P3 | Closed locally | `c3f92be` | [Unrelated large logs reject a valid CI report](#r75) | Reporting / archive boundaries |
+| R74 | P3 | Closed locally | `c3f92be` | [Dynamic run titles are mistaken for workflow identity](#r74) | Reporting / CI provenance |
+| R72 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Descriptive scope edits reset metric history](#r72) | Reporting / series identity |
+| R71 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Dashboard formatting damages the UTC timestamp label](#r71) | Reporting / timestamps |
+| R70 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Coverage XML encoding can bypass declaration prechecks](#r70) | Reporting / input validation |
 | R69 | P3 | Closed locally | `03b6821` | [Completed creation and explicit metadata updates lack persistence assertions](#r69) | Tests / Todo service |
 | R68 | P3 | Closed locally | `03b6821` | [Reorder test misses the intermediate persisted order](#r68) | Tests / order persistence |
 | R66 | P2 | Resolved for local pilot | `7371526` | [Native VSTest reports known ownership mutations as surviving](#r66) | Mutation tooling / runner compatibility |
@@ -1106,7 +1114,7 @@ Documentation-only exception applied: documentation-review checked the exact sta
 - **Action** — Assess the current UI and define an incremental modernization plan covering shared layout/navigation, typography, spacing, color/contrast, reusable controls, forms, Todo lists, approval and settings screens. Include responsive behavior, keyboard/focus handling, accessible labels, readable validation, and consistent loading/empty/error/success states. Review interaction robustness such as preventing duplicate submissions, preserving input on failure and clearly communicating failed or reverted updates. Implement in small related slices while preserving existing behavior and API contracts.
 - **External inputs** — During design discovery, compare relevant existing task/productivity applications and public design systems. Record source links and the specific patterns that fit this app, gather user-provided examples/preferences where available, and develop concrete screen/component mockups. Evaluate external design tools or component libraries only when they offer a clear benefit; record compatibility, accessibility and maintenance tradeoffs before adding a dependency. No external application research or integration is performed by this tracking change.
 - **Acceptance** — Document a coherent design direction and reusable styling/component conventions; apply them consistently to the agreed screens; verify desktop/tablet/mobile layouts and keyboard/focus/contrast behavior; exercise relevant loading/error/retry/validation states; preserve working auth, admin approval, Todo CRUD/order/history and push flows. Add focused Jest/Playwright regression coverage where behavior changes, run UI tests headless by default with headed mode for local debugging, and record validation evidence and remaining limits. Deferred email/password recovery must remain clearly unavailable.
-- **Plan** — [UI modernization plan](plans/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U10 are complete, including final regression and cleanup; R31 is closed locally.
+- **Plan** — [UI modernization plan](plans/archive/ui-modernization/ui-modernization-plan.md) prepared on December 9, 2026, with U01–U10 delivery milestones, external references, technical choices and validation criteria. U01–U10 are complete, including final regression and cleanup; R31 is closed locally.
 - **Implementation boundary** — U01–U10 implementation is complete on `feat/ui-modernization-implementation`; R39/R44 are resolved. No recovery, external integration or backend persistence scope added.
 
 - **Verified resolution** — U01–U10 are complete with pastel light/dark screens, preserved C# contracts, robust form/read feedback, responsive navigation/list/admin/settings, shared working history and targeted accessibility checks. Final native, primary API/UI, affected viewport and build evidence is recorded in the U10 milestone. R33–R44 are resolved locally. Recovery remains disabled/deferred; no hosted deployment, real notification-delivery or full accessibility certification claimed.
@@ -1147,17 +1155,17 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 ### R33. Navigation overflows narrow screens and duplicates logout
 
 - **Priority/status** — P2; closed locally December 9, 2026 after U04; originally observed during U01.
-- **Evidence/impact** — At 375px, document width 539px and Logout extends to 539.33px; authenticated views have no main landmark; admin shows two Logout buttons. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Evidence/impact** — At 375px, document width 539px and Logout extends to 539.33px; authenticated views have no main landmark; admin shows two Logout buttons. See the [U01 baseline](plans/archive/ui-modernization/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Use one responsive shell with reachable navigation, one logout action, active route semantics and a main/skip target.
 - **Acceptance** — Verify signed-in USER and ADMIN navigation and keyboard focus at 375/768/1280px without page overflow.
-- **Resolution** — [U04 shell](plans/ui-modernization-shell.md) uses a wrapping header, named main/skip target, active navigation and one logout flow. Eight headed owner/admin viewport checks and the full primary UI suite pass. The toolbar JSX edit regression was caught by parsing and fixed before commit; final handlers and undo/redo behavior are verified. Feature-specific content findings remain separate.
+- **Resolution** — [U04 shell](plans/archive/ui-modernization/ui-modernization-shell.md) uses a wrapping header, named main/skip target, active navigation and one logout flow. Eight headed owner/admin viewport checks and the full primary UI suite pass. The toolbar JSX edit regression was caught by parsing and fixed before commit; final handlers and undo/redo behavior are verified. Feature-specific content findings remain separate.
 
 
 <a id="r34"></a>
 ### R34. Task layout and breakpoint rules prevent readable responsive views
 
 - **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
-- **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Evidence/impact** — Task container is 540px at both 1280px and 768px. Narrow task headings/content break into letter columns and paging/actions crowd; layout.css uses unsupported var() in media query conditions. See the [U01 baseline](plans/archive/ui-modernization/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Use supported breakpoint conditions, a useful desktop content width and a task layout/pager that remains readable and operable on narrow screens.
 - **Acceptance** — Verify long-title rows, all actions and paging at all three widths in both themes; a desktop-only width change is insufficient.
 - **Progress** — U03 corrects the invalid media query conditions; headed checks verify 720/960px task containers at 768/1280px. At U03, narrow task/paging layout remained pending; U06 completes that work.
@@ -1171,7 +1179,7 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 ### R35. Failed or pending task loads appear as an empty list
 
 - **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
-- **Evidence/impact** — A mocked GET /api/todos 503 produces No todos found. with zero alerts/error feedback; a held response also shows an empty-state message. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Evidence/impact** — A mocked GET /api/todos 503 produces No todos found. with zero alerts/error feedback; a held response also shows an empty-state message. See the [U01 baseline](plans/archive/ui-modernization/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Represent loading, empty/filter-empty and failure separately and offer an explicit retry after a failed read.
 - **Acceptance** — Controlled delayed, failed, successful and empty reads show the correct state; retry restores data without losing the intended view.
 - **Planned milestone** — U06; now verified locally.
@@ -1184,7 +1192,7 @@ Scope: `docs/plans/ui-modernization-plan.md`, documentation-index navigation and
 ### R36. Task creation can submit twice and hides request failures
 
 - **Priority/status** — P2; closed locally, observed December 9, 2026 during U01.
-- **Evidence/impact** — With POST /api/todos mocked to 503, double-clicking Create Todo sends two POSTs, leaves the button enabled and shows no error. Input remains present. See the [U01 baseline](plans/ui-modernization-baseline.md) and its local evidence paths.
+- **Evidence/impact** — With POST /api/todos mocked to 503, double-clicking Create Todo sends two POSTs, leaves the button enabled and shows no error. Input remains present. See the [U01 baseline](plans/archive/ui-modernization/ui-modernization-baseline.md) and its local evidence paths.
 - **Action** — Guard pending submission, expose progress/error state, preserve input and provide safe explicit retry without blindly replaying writes.
 - **Acceptance** — A delayed double-click sends one request; failure preserves fields and announces the problem; a successful explicit retry follows the existing navigation flow.
 - **Planned milestone** — U07; findings remain open until the corresponding behavior is verified.
@@ -1217,7 +1225,7 @@ Headed Playwright CLI/Chrome 158 rendered **30 combinations** across 1280/768/37
 
 Exact scope: scoped UI CSS, Button/Feedback primitives and busy-button test, original public SVG task mark, Login presentation/error assertion, literal shared breakpoints, focused UI-foundation spec, updated pastel design preview/direction, frontend guide, plan/status/foundations evidence, generated CLI ignore rule and this ledger. U03 is complete; user requests for soft pastel colors, one branch, milestone commits and temporarily headed checks are reflected. No dependency, backend contract, login callback or default test-mode change.
 
-Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed UI **21 passed / 1 recovery skip**, zero retries; final pastel foundation check **4 projects passed**, both themes, with rendered contrast/focus/width assertions. Production build passes: gzip 95.28 kB JS and 37.30 kB CSS. [U03 evidence](plans/ui-modernization-foundations.md) distinguishes pre-refinement functional evidence from final pastel checks and records the source/log/report paths. Native backend, hosted CI and full accessibility/physical-device checks were not run. R34 is partially addressed by supported breakpoints, not closed; R31 and R33–R36 remain open.
+Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed UI **21 passed / 1 recovery skip**, zero retries; final pastel foundation check **4 projects passed**, both themes, with rendered contrast/focus/width assertions. Production build passes: gzip 95.28 kB JS and 37.30 kB CSS. [U03 evidence](plans/archive/ui-modernization/ui-modernization-foundations.md) distinguishes pre-refinement functional evidence from final pastel checks and records the source/log/report paths. Native backend, hosted CI and full accessibility/physical-device checks were not run. R34 is partially addressed by supported breakpoints, not closed; R31 and R33–R36 remain open.
 
 | Required skill | Outcome |
 | --- | --- |
@@ -1243,7 +1251,7 @@ Verification: **186 Jest passed / 1 skip (28 suites)**; existing primary headed 
 
 Exact scope: AppShell/App routing/logout integration, shared toolbar/button/feedback styling imports, removal of duplicate TopBar mounts, shell CSS, shell unit/browser checks, moved history locator and related test assertions, milestone evidence/plan/component guidance and this ledger. Six reviews applied to the staged change. U04 completes R33 on the same implementation branch; no push or external dependency added.
 
-Evidence: **190 Jest passed / 1 skip / 29 suites**; focused headed workflow **3 passed**; headed owner/admin viewport matrix **8 passed**; final primary headed UI **24 passed / 1 deferred recovery skip**, zero retries; production build passes at 95.66 kB JS / 37.72 kB CSS gzip. [Milestone details](plans/ui-modernization-shell.md) retain logs, screenshot locations and initial parser-failure provenance. R37 is newly logged for the unmigrated admin content; R31 and R34–R37 remain open. No native/backend, hosted CI, Windows or comprehensive accessibility result claimed.
+Evidence: **190 Jest passed / 1 skip / 29 suites**; focused headed workflow **3 passed**; headed owner/admin viewport matrix **8 passed**; final primary headed UI **24 passed / 1 deferred recovery skip**, zero retries; production build passes at 95.66 kB JS / 37.72 kB CSS gzip. [Milestone details](plans/archive/ui-modernization/ui-modernization-shell.md) retain logs, screenshot locations and initial parser-failure provenance. R37 is newly logged for the unmigrated admin content; R31 and R34–R37 remain open. No native/backend, hosted CI, Windows or comprehensive accessibility result claimed.
 
 | Required skill | Outcome |
 | --- | --- |
@@ -1831,8 +1839,8 @@ Shell syntax and CRLF-aware staged whitespace checks pass. Cleanup verified both
 
 - **Priority/status** — P3; requested and closed December 10, 2026 on `feat/mutation-testing` / PR #49. MT01–MT06 complete for the bounded TodoService/completion-guard adoption. Scores remain advisory; tool/report integrity checks are enforced.
 - **Evidence/impact** — Original main `9ba5b4e` executed native xUnit, Jest coverage and Playwright API/UI acceptance, with no mutation runner/configuration or mutation baseline in its inspected manifests/workflows. Coverage and passing tests alone do not establish whether assertions detect changes to ownership, session/lifetime or business-rule logic.
-- **Plan** — [Mutation testing adoption plan](plans/mutation-testing-plan.md): MT01 compatibility/baseline, MT02 Stryker.NET pilot, MT03 StrykerJS/Jest pilot, MT04 survivor triage, MT05 optional parallel CI/reporting and MT06 a measured selective-gate decision. Preserve current CI speed by starting outside mandatory PR checks. Native xUnit/VSTest and the frontend’s custom jsdom/Web API environment are explicit compatibility gates; released pins are Stryker.NET 5.2.0 and StrykerJS/Jest runner 10.1.1.
-- **Acceptance** — Reproducible, isolated pilots for both layers with known detected mutations, useful survivor triage and versioned scope/results; existing tests/build unaffected; optional CI reports fail clearly on runner/baseline/empty-run errors. Record runtime/cost evidence and the final gate decision without an arbitrary repository-wide score threshold or hidden exclusions. [Initial evidence](plans/mutation-testing-mt01.md), [survivor triage](plans/mutation-testing-mt04.md) and [hosted verification](plans/mutation-testing-operations.md#hosted-verification) establish acceptance. Native 52/52 killed; frontend 18 killed and two visible equivalent survivors. Optional workflow 48545647781 and normal smoke workflow 48545647032 pass; both downloaded raw report hashes match provenance. MT06 keeps scores advisory with mandatory integrity checks. Manual/weekly default-branch activation awaits merge; no whole-application score, required score gate or R67 unified reporting implementation is claimed.
+- **Plan** — [Mutation testing adoption plan](plans/archive/mutation-testing/mutation-testing-plan.md): MT01 compatibility/baseline, MT02 Stryker.NET pilot, MT03 StrykerJS/Jest pilot, MT04 survivor triage, MT05 optional parallel CI/reporting and MT06 a measured selective-gate decision. Preserve current CI speed by starting outside mandatory PR checks. Native xUnit/VSTest and the frontend’s custom jsdom/Web API environment are explicit compatibility gates; released pins are Stryker.NET 5.2.0 and StrykerJS/Jest runner 10.1.1.
+- **Acceptance** — Reproducible, isolated pilots for both layers with known detected mutations, useful survivor triage and versioned scope/results; existing tests/build unaffected; optional CI reports fail clearly on runner/baseline/empty-run errors. Record runtime/cost evidence and the final gate decision without an arbitrary repository-wide score threshold or hidden exclusions. [Initial evidence](plans/archive/mutation-testing/mutation-testing-mt01.md), [survivor triage](plans/archive/mutation-testing/mutation-testing-mt04.md) and [hosted verification](plans/mutation-testing-operations.md#hosted-verification) establish acceptance. Native 52/52 killed; frontend 18 killed and two visible equivalent survivors. Optional workflow 48545647781 and normal smoke workflow 48545647032 pass; both downloaded raw report hashes match provenance. MT06 keeps scores advisory with mandatory integrity checks. Manual/weekly default-branch activation awaits merge; no whole-application score, required score gate or R67 unified reporting implementation is claimed.
 
 ## Mutation testing plan documentation review · December 10, 2026
 
@@ -1887,17 +1895,17 @@ Scope: working changes on `feat/mutation-testing` based on `9ba5b4e`, carrying t
 | test-modernization-skill | Live December 10 Stryker.NET prerequisites/configuration/runner issue, StrykerJS Jest/custom-environment/configuration guidance and stable public npm/NuGet metadata checked against the installed 5.2.0/10.1.1 tools. Local experiments rejected VSTest’s invalid result; preview MTP is an explicit bounded exception, not a stable runner claim. Retain normal frameworks/CI, with later survivor triage and optional CI before enforcement. |
 | security-review | R63 public advisory paths repaired; exact tool pins and public lockfile sources inspected, clean public npm install/audit succeeds. Normal runtime manifests and application authentication are unchanged. No external dashboard/network mutation target or credentials added; reports/sandboxes/Python cache ignored and logs print counts rather than source/JWTs. New native tool dependency advisories/signature certification were not fully assessed; installation’s skipped-signature message is disclosed in MT01 evidence. No bypass flag or internal-registry retry added. R57 remains open. |
 
-Evidence and remaining acceptance: [MT01 report](plans/mutation-testing-mt01.md) links final logs and local generated reports. Baseline tests/build validate current behavior; no new browser suite or hosted mutation workflow was run. The initial native tool tree was stopped after coverage failure; all subsequent pilot commands completed. A normal Debug VSTest run without rebuilding after the final native pilot also passed the same 136 cases (`/private/tmp/todo-mutation-native-post-pilot.log`); do not add duplicate runs as new coverage. Existing app services were not restarted. MT01 and bounded MT02/MT03 pilots are implemented locally; MT04–MT06 and overall R62 closure are pending. No commit or push performed.
+Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/mutation-testing-mt01.md) links final logs and local generated reports. Baseline tests/build validate current behavior; no new browser suite or hosted mutation workflow was run. The initial native tool tree was stopped after coverage failure; all subsequent pilot commands completed. A normal Debug VSTest run without rebuilding after the final native pilot also passed the same 136 cases (`/private/tmp/todo-mutation-native-post-pilot.log`); do not add duplicate runs as new coverage. Existing app services were not restarted. MT01 and bounded MT02/MT03 pilots are implemented locally; MT04–MT06 and overall R62 closure are pending. No commit or push performed.
 
 
 <a id="r67"></a>
 ### R67. Provide one entry point for all test reports
 
-- **Priority/status** — P3; open, requested December 10, 2026. Record the proposal only; no reporting integration implemented.
+- **Priority/status** — P3; open, requested December 10, 2026. QD01–QD05 coverage/mutation dashboard is implemented and verified, with durable history and downloadable delivery; Playwright API/UI results are now included; backend/Jest execution results and Allure integration remain open. Automatic default-branch collection activates after PR #50 merge.
 - **Evidence/impact** — Native tests produce TRX, Jest produces JUnit XML, Playwright produces HTML/JSON/JUnit, coverage uses separate native/frontend outputs, and the mutation pilots produce Stryker HTML/JSON. Preflight and report-validator checks also need explicit result export. GitHub Actions groups artifacts by run, but there is no unified report landing page. The frontend script’s old Allure report cleanup does not establish an active integration.
 - **Proposed action** — Evaluate **Allure Report 3** as the execution-results view within one report hub, with separate coverage summaries/native reports and mutation metrics/Stryker reports. Include backend, Jest, API/UI and tooling checks. Pilot the official [Playwright](https://allurereport.org/docs/playwright/) and [Jest](https://allurereport.org/docs/jest/) integrations against our pinned versions and custom Jest environment. The [xUnit adapter documentation](https://allurereport.org/docs/xunit/) currently lists v2 support; verify a compatible xUnit v3 result-export/import route rather than assuming direct adapter support. Preserve existing frameworks and raw reports. Coverage and mutation metrics must remain distinct from execution pass/fail counts.
 - **CI/run ownership** — Add a final reporting job that collects uniquely named artifacts after the parallel jobs, including failed/partial runs. Identify commit, run ID, layer, scope, environment and retries; show missing/not-run results explicitly. Separate manual mutation runs from ordinary PR acceptance and prevent stale or duplicate results from inflating totals. Preserve test-job failures and current parallelism; measure report-generation cost. Provide a local generation/open command and a CI report bundle; decide separately whether an access-controlled hosted URL is needed.
-- **Quality dashboard requirement** — Added December 10, 2026: show separate backend/frontend mutation, line-coverage and branch-coverage metrics, each with its latest five runs and historical minimum/maximum across all eligible stored history. Include dates, sample counts, denominators, percentage-point changes and source-run links. Persist compact records beyond seven-day artifact expiry; isolate branch/scope/tool profiles, deduplicate reruns and show invalid/missing/skipped runs as gaps. Existing whole-source fingerprints remain provenance rather than series identities. [Phased dashboard plan](plans/quality-dashboard-plan.md) covers QD01–QD05; hosting preference and implementation are pending.
+- **Quality dashboard requirement** — Added December 10, 2026: show separate backend/frontend mutation, line-coverage and branch-coverage metrics, each with its latest five runs and historical minimum/maximum across all eligible stored history. Include dates, sample counts, denominators, percentage-point changes and source-run links. Persist compact records beyond seven-day artifact expiry; isolate branch/scope/tool profiles, deduplicate reruns and show invalid/missing/skipped runs as gaps. Existing whole-source fingerprints remain provenance rather than series identities. [Phased dashboard plan](plans/archive/quality-dashboard/quality-dashboard-plan.md) covers QD01–QD05; downloadable artifact delivery and the `quality-history` data branch are implemented and verified on `feat/quality-dashboard` / PR #50. See [completion evidence](../quality-dashboard/VERIFICATION.md).
 - **Acceptance** — A single documented entry point exposes all relevant execution results, coverage and mutation reports with drill-down diagnostics. Compatibility pilots reconcile exported counts/statuses, including failures, skips and retries, with the original runners. Missing artifacts cannot look like a successful empty suite. Reports retain source-run provenance and suitable access/retention; external dashboard uploads or new hosting are separate implementation decisions. Historical trends require deliberate history storage and stable test identities. R62 mutation implementation and existing report artifacts remain intact.
 
 
@@ -1923,7 +1931,7 @@ CRLF-aware staged whitespace passes. Commit is a recovery checkpoint before surv
 - **Priority/status** — P3; identified and closed locally December 10, 2026.
 - **Evidence/impact** — Removing the reindex loop/body survived existing reorder tests: they checked the returned transformed list and later restored the original order without reading the full reversal from storage. Incorrect persisted order could therefore escape this test.
 - **Action/resolution** — Read back the complete reversal through a new HTTP GET before another reorder, checking IDs and contiguous positions. Production ordering code is unchanged.
-- **Acceptance/verification** — Focused native tests pass; Basic mutants 251/253 are killed in the final native mutation report. Full native suite passes 137 tests. See [MT04 triage](plans/mutation-testing-mt04.md).
+- **Acceptance/verification** — Focused native tests pass; Basic mutants 251/253 are killed in the final native mutation report. Full native suite passes 137 tests. See [MT04 triage](plans/archive/mutation-testing/mutation-testing-mt04.md).
 
 <a id="r69"></a>
 ### R69. Completed creation and explicit metadata updates lack persistence assertions
@@ -1931,7 +1939,7 @@ CRLF-aware staged whitespace passes. Commit is a recovery checkpoint before surv
 - **Priority/status** — P3; identified and closed locally December 10, 2026.
 - **Evidence/impact** — Mutants forcing completed creation false, retaining previous activity/end-date values and removing priority updates survived the relevant existing test selection. Response/status assertions did not protect those persisted fields sufficiently.
 - **Action/resolution** — Add one service behavior fact that creates a completed release task, changes explicit activity/end-date/priority values, then reads the stored record without tracking and verifies the changed fields and preserved title/completion.
-- **Acceptance/verification** — Full native suite 137 passes; all six corresponding Basic mutants are killed. Including existing HTTP/reorder/tag tests resolves selection omissions without duplicate cases. No product code change or assertion weakening. See [MT04 triage](plans/mutation-testing-mt04.md).
+- **Acceptance/verification** — Full native suite 137 passes; all six corresponding Basic mutants are killed. Including existing HTTP/reorder/tag tests resolves selection omissions without duplicate cases. No product code change or assertion weakening. See [MT04 triage](plans/archive/mutation-testing/mutation-testing-mt04.md).
 
 ## MT04 survivor triage commit review · December 10, 2026
 
@@ -1981,3 +1989,198 @@ Exact staged scope: Markdown-only changes on `feat/mutation-testing` at `fcee1d0
 - **documentation-review:** Applied to current native Cobertura artifact, Jest JSON summary/config, Stryker counts/provenance/checker, workflow artifact names/retention and existing R67 acceptance. Verified linked local paths. Live official GitHub artifact storage, Stryker score definitions and Allure 3 history guidance are linked beside applicable claims. The plan distinguishes proposed persistence/publishing and metric exports from implemented mutation reports; explicitly separates compatible series identity from per-run source fingerprints and min/max history from the five-run display window. No runtime tests needed for documentation; future implementation evidence is not claimed. Hosting choice remains pending.
 
 Commit verification: the Markdown-only exception applies; documentation-review is the only required skill. Rechecked the exact staged plan/index/ledger against current workflow artifact paths and report formats, and clarified that the five-run window uses one authoritative completed attempt per run. Local link targets and CRLF-aware staged whitespace pass. No additional actionable finding; R67 remains a proposal, and no runtime tests are needed for this documentation-only commit.
+
+
+<a id="r70"></a>
+### R70. Coverage XML encoding can bypass declaration prechecks
+
+- **Priority/status** — P3; identified and closed during QD01 implementation, December 10, 2026, `feat/quality-dashboard` (this change).
+- **Evidence/impact** — The initial uncommitted collector checked raw bytes for DTD/entity declarations before passing bytes to ElementTree. UTF-16 XML would not match those ASCII byte patterns, so the promised declaration rejection did not cover every accepted encoding. No exploit or external access was demonstrated; report input remains bounded to 20 MiB.
+- **Action/resolution** — Decode as UTF-8 (optional BOM) first, reject NUL/DTD/entity declarations, then parse the decoded text. Accept one explicit report file, with no network fetching or directory aggregation.
+- **Acceptance/verification** — Focused tests reject DTD/entity input and UTF-16 input, while an ordinary Cobertura report imports correctly. Real CI coverage imports reconcile without changing application reports. Unsupported encodings fail before XML parsing.
+
+## QD01 metric collector commit review · December 10, 2026
+
+Exact staged scope based on main `20b3043`: `quality-dashboard/profiles.json`/README, `sh-scripts/quality_metrics.py`, its focused regression tests, plan status and this ledger. No app code, dependency, workflow or hosting change. User explicitly authorized focused Python tests and headed UI checks. UI implementation is QD02; not claimed exercised in this commit.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced explicit input/context/profile selection, count-driven ratios, mutation summary/digest/run/commit reconciliation, failure propagation, immutable attempt identities and atomic local writes. Identical imports replay safely; conflicts fail. Concurrent publisher/remote identity verification remains QD03; no claim of automatic historical durability. R70 fixed during implementation. |
+| test-review | 17 focused cases pass: coverage count versus percentage mismatch, zero/bad/bool counts, XML/JSON rejection, mutation status and provenance failures, gap states, older extrema beyond five runs, rerun supersession, idempotence/conflicts, scope boundaries, timezone ordering and round-trip writes. Fixtures are isolated temporary synthetic reports; no application suites rerun. |
+| coverage-review | Behavior matrix is represented by the focused cases above; authentic CLI imports reconcile backend lines 732/892, branches 270/438; frontend lines 895/1062, branches 581/821; native mutation 52/52 and frontend 18/20. These are historical PR #49 source metrics, not new Python code coverage or five real dashboard runs. No measured collector line/branch percentage claimed. |
+| documentation-review | Component commands/context shapes, exact single-report inputs, profile ownership, source-versus-series identity, null gaps, supported schemas and local writer limits checked against code. Plan marks QD01 local completion only; R67 remains open. No committed authentic reports/history payloads. |
+| test-modernization-skill | Live December 10 official [Stryker metric definitions](https://stryker-mutator.io/docs/mutation-testing-elements/mutant-states-and-metrics/), [Python XML guidance](https://docs.python.org/3/library/xml.html#xml-security) and [atomic replace API](https://docs.python.org/3/library/os.html#os.replace) checked; current Python 3.14.8 used, code uses stable stdlib APIs and documents 3.10+. Retain frameworks/dependencies and reuse existing reports instead of rerunning expensive application suites. Privileged publisher and large-history storage remain staged work. |
+| security-review | R70 resolved. Inputs bounded, duplicate JSON/nonfinite scores and malformed hashes rejected; entity/DTD input unsupported. No eval, shell, report-driven URL fetching, secret handling, third-party dependency or workflow permission change. Caller-supplied coverage context is explicitly unauthenticated until trusted CI export. Source-bearing artifacts downloaded only to local temporary storage; compact exports remain ignored. No new dependency advisory scan needed; R57 unchanged. |
+
+Authentic source: mutation workflow 48545647781 and normal workflow 48545647032, clean tested PR merge `faa95244eb42f69bc9ce17b83672672aa5e0e995`. Native Cobertura duplicate copies have the same SHA-256; one verified copy selected. Six exported records and merged history are in ignored `artifacts/quality-dashboard/`. Source commit and context verified against saved workflow checkout logs. Exact staged whitespace and local documentation links checked before commit.
+
+
+<a id="r71"></a>
+### R71. Dashboard formatting damages the UTC timestamp label
+
+- **Priority/status** — P3; identified and fixed during QD02 headed verification, December 10, 2026, `feat/quality-dashboard` (this change).
+- **Evidence/impact** — The initial renderer replaced every letter T after appending UTC, displaying “U C” in timestamps. The values were UTC but the displayed timezone label was damaged.
+- **Action/resolution** — Normalize the timestamp, then format it with an explicit UTC suffix. Preserve input timezone conversion and avoid global substitutions.
+- **Acceptance/verification** — The focused regression checks both Z and +05:30 inputs against the same intact UTC output. Headed table checks confirm UTC remains visible; light/dark screenshots were inspected.
+
+## QD02 local dashboard commit review · December 10, 2026
+
+Exact staged scope based on `53c4145`: offline renderer, HTML/CSS/JavaScript assets, synthetic browser fixtures and reusable headed CLI checks, UTC regression, component instructions, documentation index, plan status and this ledger. Includes the focused R72 comparison-key repair in the collector and its regression test; profiles, app/runtime dependencies, existing workflows and services unchanged. No push or deployment in this milestone.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced validation before render, five-run versus all-history calculations, single-pass escaped template expansion, default-ref/filter behavior, accessible tables/charts, theme persistence fallback and output/history overwrite guard. Charts break across gaps. No report-driven script/URL loading. R71/R72 resolved. Descriptive scope text is excluded from stable series identity; the latest description is displayed without dropping older records. Local snapshot regeneration is explicit; concurrent CI publication is not implemented. |
+| test-review | All 19 focused Python checks pass (18 collector/history plus UTC regression), including descriptive scope edits preserving historical extrema. Headed Playwright CLI checks pass for extrema outside the window, latest rerun/gap, combined and no-match filters, ref/profile separation, chart gap segments, theme persistence/table typography, keyboard toggle, mobile overflow, escaped hostile text and empty history. Exact text-label selection in the initial check did not match implicit select labels; corrected to the observed accessible combobox roles and bounded 5-second waits, then reran successfully. No product assertion weakened. |
+| coverage-review | Real imported UI verifies all six percentages and one genuine run/series; synthetic history independently exercises seven runs with a superseded attempt and older extrema. Date regression covers UTC and offset inputs. Desktop 1440 and mobile 390 widths checked in headed Chrome; no additional viewport/browser or new measured line-coverage claim. QD03 durable concurrent histories and QD05 hosted behavior remain unverified and open. |
+| documentation-review | Collector/render commands, local server scope, snapshot regeneration, no-CDN packaging, synthetic fixture isolation, owned browser cleanup and milestone statuses checked against staged implementation. R67 stays open for broader integration. Raw artifact availability/expiry checks are explicitly future work; current links go to source run attempts. No automatic history/publishing or five genuine runs claimed. |
+| test-modernization-skill | Live December 10 official [CSP script hashes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src), [textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) and prior Stryker/Python guidance checked. Use stdlib parsing, static offline assets, semantic controls/table fallbacks and existing Playwright CLI rather than a new frontend/test framework. Retain phased CI/storage work; no current required pipeline cost added. |
+| security-review | Strict validated input feeds escaped text/attributes, fixed assets and a single-pass template; SHA-256 CSP permits only bundled CSS/JS, with no data fetching/eval/innerHTML. Links are constructed under GitHub from validated repository/run identities and use noopener. Hostile ref/reason payloads create no img/script nodes or executed marker in headed Chrome. No dependencies, CI token changes, raw source reports, new secrets or public deployment. No new actionable issue after R71/R72; no broad security certification or advisory scan claimed. |
+
+Evidence: authentic source runs 48545647032/48545647781, six-series local `artifacts/quality-dashboard/index.html`; inspected `dashboard-light.png` and `dashboard-dark.png`; reusable synthetic fixtures in separate `ui-fixtures/`. Real view had zero browser console errors/warnings. CLI file URLs were blocked; verification used an owned temporary loopback host. Dashboard-owned browser closed and unrelated session preserved; host stopped after checks. Staged whitespace and local documentation links pass. QD01/QD02 are local milestones; QD03–QD05 and R67 remain open.
+
+
+<a id="r72"></a>
+### R72. Descriptive scope edits reset metric history
+
+- **Priority/status** — P3; identified and closed in final QD02 review, December 10, 2026, `feat/quality-dashboard` (this change).
+- **Evidence/impact** — QD01 serialized the entire series metadata as its comparison key, including human-readable scope wording. Clarifying that description without changing the policy ID could split a compatible series and make its historical min/max appear to restart.
+- **Action/resolution** — Keep repository/ref/environment, layer/metric, explicit profile, suite and tool/version in identity; exclude only the descriptive scope label. Display the latest run’s description while retaining all compatible history. Profile/version changes still create separate series; conflicting exports for an immutable attempt still fail.
+- **Acceptance/verification** — A focused regression imports two runs differing only in description and verifies one series per metric, two runs and preserved 80%/90% extrema. Existing policy-boundary and immutable-conflict cases still pass. Full focused set: 19 checks. The rendered real-data values and control/assets remain unchanged; prior headed UI evidence is reused for those matching behaviors.
+
+
+<a id="r73"></a>
+### R73. Bash and batch entry points are incomplete and drifted
+
+- **Priority/status** — P3; implemented December 10, 2026 on `feat/quality-dashboard`; Windows runtime verification pending. Bash/browser/build checks pass. Runtime parity is not inferred from file existence.
+- **Evidence/impact** — Five existing shell launchers had no batch equivalents: Node selection, VS Code startup, combined publishing and both mutation pilots. Existing Windows frontend startup installed packages implicitly and bypassed the Node pin; backend used plain run instead of watch; all-tests always launched browser checks; Playwright did not consume the backend selector consistently. The new dashboard also needed paired launchers. Windows PowerShell’s handling of empty environment values could retain a saved development API target in a published bundle.
+- **Action/resolution** — Add same-name batch counterparts for all launchers, shared dashboard serving and Windows mutation helpers, PowerShell helpers for publishing/Playwright arguments, and a 16-pair JSON/documented inventory checked in CI. Align existing startup/test choices. Both publishing paths set an explicit same-origin build marker; normal API configuration remains conditional on that marker. Normalize map paths to forward slashes on both platforms. Dashboard binding remains loopback-only, serving its site subdirectory.
+- **Acceptance/verification** — Exact 16-pair inventory, all Bash syntax, changed Python ASTs and actionlint pass. Launching from another directory with a spaced history path and port 0 works; headed Chrome verifies six cards, filters and raw-history 404. Frontend lint/build succeeds with a conflicting explicit API URL absent from output (55 existing lint warnings, zero errors). Owned browser/server cleaned up. Windows cmd/PowerShell startup, argument forwarding, mutation execution and publishing require a Windows environment and remain unexecuted; no execution-policy bypass added.
+
+## Paired launcher implementation review · December 10, 2026
+
+Exact staged scope based on `4b0907d`: paired dashboard/mapping launchers and helper Python, missing batch entry points, Windows publishing/Playwright helpers, existing batch behavior alignment, mutation metadata OS selection, same-origin Vite/publish marker, inventory/CI check and documentation/ledger. No new dependency or public hosting. This is a QD02 tooling follow-up, not QD03 durable history implementation.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced root/caller paths, quoted dashboard/history forwarding, loopback/port lifecycle, all 16 wrapper mappings, Node/SDK selection, consumed backend selector and exit status propagation. Publishing checks a fresh destination, builds in owned temporary storage and restores environment/cleans staging. Windows mutation helpers preserve fresh directories, tool failures, canary checks and invocation hashes; metadata avoids requiring Bash on Windows. R73 implementation recorded with runtime limit. |
+| test-review | Headed CLI execution verifies the actual Bash launcher from `/private/tmp`, history path with spaces, ephemeral port, six real series, live filters and history 404. Test-owned browser closed and unrelated session preserved; Ctrl+C stops owned server normally. No app/native mutation suites rerun for wrapper changes. Windows command/PowerShell execution unavailable; no Windows pass claim. Initial combined verification used the temporary directory before relative edits and failed without editing files; corrected explicit working directories and reran successfully. |
+| coverage-review | Static inventory covers every current .sh/.bat pair in both directions; Bash syntax checked individually, changed Python AST parsed, workflow actionlint passes. Built frontend with explicit conflicting API setting and same-origin marker; sentinel absent from bundle. Windows argument/policy/SDK scenarios are unmeasured and tracked in R73; no application line/branch coverage gain claimed. |
+| documentation-review | Script table and machine map match current files, launcher examples/options and Python/PowerShell prerequisites. Component/index links resolve. Distinguishes direct renderer versus regenerative server, platform helpers versus launchers, static inventory versus runtime verification, local-only serving versus production and CI history. QD03–QD05/R67 remain open. |
+| test-modernization-skill | Live December 10 official [Windows call semantics](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call), [PowerShell environment behavior](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-7.5) and [Python local HTTP server](https://docs.python.org/3/library/http.server.html) checked. Use existing runtimes/helpers, preserve one-time dependency setup and bounded mutation reporting; add a lightweight static inventory check instead of a new test framework. Python 3.14.8 used locally; Windows PowerShell 5.1+ runtime remains unverified. |
+| security-review | Dashboard binds 127.0.0.1, serves generated site instead of the raw artifact root and retains the renderer CSP. No privileged publisher/token permission, secret dump, external report upload or new dependency. PowerShell does not bypass execution policy; cleanup targets only its generated temporary staging path. Windows native command quoting reviewed statically for ordinary quoted paths; edge-case shell metacharacters/signing policies not executed. Same-origin marker exposes no additional environment values. No security certification or new advisory scan claimed; R57 remains open. |
+
+CRLF-aware staged whitespace and local documentation links checked. R73 remains in verification-pending until a Windows runtime exercises the native batch/PowerShell paths. Current requested launcher/mapping implementation is complete; do not close that residual verification item merely because the inventory is green.
+
+
+## Completed plan archive review · December 10, 2026
+
+Exact staged scope based on `392dec0`: move 11 completed UI modernization plan/evidence documents into `docs/plans/archive/ui-modernization/` and three completed mutation adoption plan/evidence documents into `docs/plans/archive/mutation-testing/`; add active/archive indexes and archive notices; repair incoming/internal relative Markdown links in component READMEs, the documentation index, operations, undo/redo design and this ledger. Markdown-only exception applies; documentation-review is the only required skill.
+
+- **documentation-review:** Completion verified from U01–U10 and MT01–MT06 final plan/status/evidence. Original dates, checkpoint results, verification limits and headings/anchors retained; early evidence’s then-pending language remains historical. Mutation operations stays active. Quality dashboard QD03–QD05 and C11 recovery remain pending/deferred, so those plans stay outside the archive. No review finding is closed by document movement.
+- **Verification:** All 313 relative Markdown file targets across tracked/untracked repository documentation resolve after the moves. Reviewed rename detection and exact staged diff, including relocated documents’ source/design/workflow links and current operational-guide notices. Existing plain-text historical paths in old review records are retained as historical scope, not rewritten as current commands. CRLF-aware staged whitespace passes. No source/configuration/runtime/test change; no application suites needed or run.
+
+Completed-plan navigation is now available through `docs/plans/README.md` and `docs/plans/archive/README.md`. The archive policy keeps active/partially completed plans and operational guidance separate from completed initiative records. R57/R60/R67/R73 retain their existing statuses.
+
+
+<a id="r74"></a>
+### R74. Dynamic run titles are mistaken for workflow identity
+
+- **Priority/status** — P3; found and closed during QD03 implementation, December 10, 2026.
+- **Evidence/impact** — A real mutation import returned “Unsupported source workflow”: the run API's name was the configured dynamic “Mutation tests (both)” title, rather than the registered “Optional Mutation Tests” workflow name. Strictly comparing those fields rejected a legitimate completed source.
+- **Action/resolution** — Resolve workflow_id against the workflow registry and compare its exact reviewed path/name. Keep dynamic run display titles out of the trust decision.
+- **Acceptance/verification** — Focused regression accepts a different display title while retaining registry/path/origin gates; genuine coverage/mutation imports reconcile six metrics.
+
+<a id="r75"></a>
+### R75. Unrelated large logs reject a valid CI report
+
+- **Priority/status** — P3; found and closed during QD03 implementation, December 10, 2026.
+- **Evidence/impact** — The initial all-member decompressed-size guard rejected a real Stryker backend artifact because diagnostic members exceeded the report limit, even though the selected mutation JSON/summary were bounded and valid.
+- **Action/resolution** — Keep compressed/API/member-count/path limits, but decompress only selected report members, with a combined 20 MiB selected-report bound. Never extract or execute other members.
+- **Acceptance/verification** — Regression proves a large unselected member is ignored and oversized selected data is rejected. The authentic backend artifact imports and its archive/report digests match.
+
+## QD03 CI collection and history commit review · December 10, 2026
+
+Exact staged scope based on `e552e13`: bounded GitHub collector/publisher, reviewed profile fingerprints, optional CI provenance fields and stable-policy merge guard, focused tests, separate read-only preview/trusted publisher workflow, CI guide, plan status and this ledger. No app dependencies, normal required pipeline or test assertions changed. User’s focused Python dashboard-testing exception applies.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced completed-source workflow/attempt/job/artifact validation, selective archive reads, policy checks, explicit gaps and error propagation. History uses orphan data branch, immutable attempt merge, non-force ref updates and bounded re-read/re-merge retries; 404 ref alone initializes empty storage. No pending-event-cancelling global queue. R74/R75 fixed. Real write/replay and hosted execution remain QD05 acceptance. |
+| test-review | 38 focused Python checks pass, including source rejection, stale attempt/expired/skipped/partial layer gaps, archive digest/origin/policy errors, malformed XML, unsafe paths, selected decompression limits, CAS conflict preserving both writers, idempotent replay, corrupt history and PR write rejection. Genuine read-only runs 48560755312/48568880988 produce six correct metrics with no issues. No fake history is published. |
+| coverage-review | Source/runtime boundaries and concurrency modeled with deterministic test doubles; no native test or whole-application coverage gain claimed. Real source numbers remain separately attributed. Data-branch permissions and hosted job activation are not yet executed; QD05 remains pending. |
+| documentation-review | CI guide/plan match default-branch-only durable policy, read-only PR baseline preview, artifact/branch names, size/retry limits, unknown historical runtime details, manual backfill and merge activation prerequisite. No permanent web hosting or pass-rate/Allure claim. |
+| test-modernization-skill | December 10 live official GitHub [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run), [non-force refs](https://docs.github.com/en/rest/git/refs#update-a-reference) and [artifact API](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) checked. Preserve existing report-producing jobs and parallelism; read existing artifacts instead of rerunning suites; use explicit CAS rather than a queue with replaceable pending work. |
+| security-review | Only trusted default-branch publisher job receives contents write. Python independently rejects PR CI writer contexts and foreign/default-ref source mismatches. gh handles auth/redirects with fixed github.com endpoints; credentials never printed/passed as args. Artifacts are bounded data, not executable source; no extraction/eval. History branch stores compact validated metrics only, and no force update/application branch modification is permitted. No dependency or new hosting change. |
+
+Actionlint, focused tests and exact-staged whitespace checked. R67 stays open for execution reporting and later dashboard verification; R73 Windows verification remains pending. Default-branch workflow activation awaits merge and is not claimed executed by this commit.
+
+
+<a id="r76"></a>
+### R76. Expired source artifacts invalidate retained scores on replay
+
+- **Priority/status** — P3; identified and closed during QD04/QD05 preparation, December 10, 2026.
+- **Evidence/impact** — The first collector rebuilt each selected run from raw artifacts before reading durable history. After artifact expiry it would generate unavailable records for a previously valid immutable attempt, then fail merge with the retained score. Viewing/history retention would depend on short-lived raw artifacts.
+- **Action/resolution** — Read validated durable history first. Reuse complete retained attempts after checking the completed source identity; only fetch artifacts for new attempts. A genuine rerun still supplies its own new authoritative records. Keep invalid historical records explicit; never silently repair their scores in place.
+- **Acceptance/verification** — Focused regression marks raw artifacts expired and prohibits downloader use; replay retains valid numerical history. Actual replay preserves data commit `419f31c33f591b7ab1146bf3dc116bc2c2b2252f` without a new commit. End-to-end expired-artifact presentation is checked in the headed renderer suite.
+
+## QD04 dashboard delivery commit review · December 10, 2026
+
+Exact staged scope based on `c3f92be`: source freshness/expiry/runtime labels and direct artifact links, paired read-only sync wrappers and mapping/docs, synced-history viewer preference, R76 retained-attempt replay fix and tests, plan/ledger. Existing workflow already uploads the self-contained dashboard bundle and summary; hosted verification remains QD05. No new dependency or public web deployment.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced sync origin inference/argument forwarding, explicit persist opt-in, local fallback without deleting earlier imports, recorded versus live expiry and safe source links. R76 prevents raw retention from invalidating durable history; new attempts and policy/version boundaries remain separate. Rendering labels never change stored scores. |
+| test-review | 41 focused Python checks pass, including retained replay after expiry, source-retention labels, unknown local retention and UTC conversion. Added headed expiry case to reusable UI checks; complete headed verification is part of QD05 before final closure. Actual GitHub append created six validated records and a subsequent identical replay is a no-op. No application suites rerun for viewing. |
+| coverage-review | Real main coverage/mutation source reports reconcile all six metrics; history branch exists independently of raw retention. Expiry computation/staleness and replay tested deterministically. Native Windows wrappers remain statically reviewed/unexecuted under R73. Hosted download and independent-run readback remain QD05. |
+| documentation-review | Local sync/view and Actions download instructions match output paths and read-only defaults; eight-day snapshot-age indicator and recorded retention semantics explicit. PR previews are default-branch snapshots, not PR quality claims. Pass-rate/Allure integration stays separate under R67. |
+| test-modernization-skill | Reuse verified GitHub artifacts/ref guidance from QD03; bounded offline HTML, durable numerical records and freshness diagnostics fit separate source schedules without new runtimes/frameworks. Existing pinned Playwright CLI remains the headed UI runner; no test-suite duplication or required score gate introduced. |
+| security-review | Origin inference accepts only GitHub HTTPS/SSH formats and the API client validates the repository. gh auth remains outside arguments/output, viewing is read-only, and only explicit persist writes the fixed data branch. Artifact/run links are constructed from validated identities and renderer escaping/CSP remain intact. No external hosting/credentials/dependencies changed. |
+
+Script inventory now has 17 paired Bash/batch entry points, including sync. Focused checks and static syntax/whitespace verified; complete hosted/browser acceptance evidence will be recorded in QD05 rather than claimed at this checkpoint.
+
+
+## QD05 completion and archive documentation review · December 10, 2026
+
+Exact staged scope based on `4f26350`: quality-dashboard completion evidence, current usage/CI guide statuses, archive the completed QD01–QD05 plan, active/archive/documentation indexes, incoming relative links and this ledger. Markdown-only exception applies; documentation-review is required. Collector, tests, profiles, scripts, renderer and workflow code remain identical to the verified source.
+
+- **documentation-review:** Reconciled actual source runs, data-branch commits and replay/concurrency outputs with the verification document. Hosted Quality Dashboard run 48572454848 passes 41 checks and read-only preview; downloaded four-file bundle history exactly matches its pinned durable Git blob. Source run 48571330934 provides a genuine skipped layer; two overlapping later collectors preserve both independent sources. Normal smoke 48572454919 passes 137 native, 188 Jest/one existing skip, API one and UI one. Headed fixture and downloaded-bundle checks pass; inspected the dark screenshot and closed owned browser/servers. No main automatic trigger or CI-token writer execution claimed before merge.
+- **Completion:** QD01–QD05 are complete for coverage/mutation metrics, with the operational merge-activation limit explicit. Completed plan archived under `docs/plans/archive/quality-dashboard/`; live usage/CI/verification stay under `quality-dashboard/`. R67 remains open for execution/pass-rate/Allure integration, R73 for Windows runtime validation, and R57/R60 keep their existing independent statuses. No tests/results are relabelled by archiving.
+- **Verification limits:** Four genuine mutation runs/layer and one coverage run exist; synthetic seven-run cases independently prove the five-run window and older extrema. Raw expiry is simulated in deterministic replay/UI tests, not by waiting seven days. Local authenticated GitHub API writes and hosted read-only permissions were exercised; the default-branch CI writer activates after merge. No permanently hosted website is added.
+
+All relative Markdown file targets resolve after archiving; headings/anchors remain stable and exact-staged whitespace passes. No application tests rerun for these documentation-only edits; required implementation reviews are retained with c3f92be/4f26350. Final local sync reads twelve durable metric records with zero issues and no remote write.
+
+
+<a id="r77"></a>
+### R77. Playwright retry outcome is mistaken for a final pass
+
+- **Priority/status** — P3; found and fixed during Playwright dashboard implementation, December 10, 2026.
+- **Evidence/impact** — The first parser assumed a flaky outcome ends in a pass, and a skipped outcome ends in a skipped attempt. Pinned Playwright 1.55.1 also classifies failed-then-skipped cases as flaky and all-interrupted cases as skipped. That assumption could reject valid reports or incorrectly describe incomplete execution.
+- **Action/resolution** — Reconcile the reporter's case outcome against retry history, then classify the final attempt independently. Keep flaky/retry counters visible, expected failures separate, and interrupted/unexecuted suites without a numerical pass rate. Never count skipped tests as passes or attempts as separate tests.
+- **Acceptance/verification** — Focused cases cover failed-then-skipped, retries that pass, expected failures, unexpected passes, timeouts, interruptions and not-run cases; synthetic UI confirms two passes/one failure/one skip produce 66.67%, with one flaky case and one retry visible. Authentic API/UI results reconcile with source statistics.
+
+## Playwright dashboard implementation review · December 10, 2026
+
+Exact staged scope based on `f273de2`: strict Playwright parser/schema/result normalization, API/UI profiles and reviewed policy aliases, per-profile retained history reuse, collection specifications and eight-series renderer/counters, focused/UI fixtures, current guides and this ledger. Normal test-producing workflows, app source/dependencies and required aggregate unchanged. User's focused Python and headed UI exception applies.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced existing API/UI artifacts into project-specific full-regression profiles, registered source gates, retained-profile backfill and immutable history. Numerator/denominator and subset totals validated; global errors/zero execution/partial interruption cannot become perfect scores. Display distinguishes source test failures/flaky outcomes from valid metric format. R77 fixed. |
+| test-review | 55 focused checks pass; test doubles now include real-shaped API/UI reports. New cases exercise retry deduplication, final skipped/interrupted cases, expected/unexpected passes/failures, stats/project/version/shard mismatches, policy aliases and expired retained coverage during series expansion. Headed fixture and actual report checks pass; mobile/filter and failure/flaky visibility included. No application suite rerun. |
+| coverage-review | Real full main regression 48560755312: API 17 passed/3 skipped; UI 47 passed/1 skipped; zero retries/flaky, 100% among executed ordinary cases. Eight series/fourteen local records retain prior twelve unchanged. Only primary API/UI projects; no smoke/full or viewport averaging and no claim these pass rates are code coverage. |
+| documentation-review | Current guides explain pass-rate formula, expected-failure/skip/incomplete handling, source duration versus CI time, count-only durable data and artifact drill-down/expiry. Archived six-metric baseline remains historical; extension evidence is separate. R67 stays open for other execution runners/Allure and R73 for Windows verification. |
+| test-modernization-skill | Live December 10 official [TestCase outcome/expectedStatus](https://playwright.dev/docs/api/class-testcase#test-case-outcome), pinned [1.55.1 reporter types](https://github.com/microsoft/playwright/blob/v1.55.1/packages/playwright/types/testReporter.d.ts) and [outcome implementation](https://github.com/microsoft/playwright/blob/v1.55.1/packages/playwright/src/isomorphic/teleReceiver.ts) checked against actual JSON. Reuse the existing JSON reporter instead of new framework/dependencies or rerunning browser suites to collect metrics. |
+| security-review | Existing same-repository/default-branch/attempt/artifact gates and read-only PR model retained. New JSON fields are bounded data; no test names/stdout/error payloads copied to history. Escaped numeric cards and constructed GitHub source links retain CSP. Policy aliases explicitly cover the known unrelated producer-mapping step; unknown selections/configs fail. No token-permission, dependency or external-hosting change. |
+
+Actionlint, exact-staged whitespace and local links checked before commit. Headed screenshot visually inspected, browser and loopback host closed; unrelated session preserved. Source code is ready for durable data append and hosted PR validation; these subsequent results are not claimed by this checkpoint.
+
+
+## Playwright dashboard hosted evidence review · December 10, 2026
+
+Markdown-only staged scope based on `fcb7e34`: final extension verification in `quality-dashboard/VERIFICATION.md` and this ledger. The documentation-only exception applies.
+
+- **documentation-review:** No actionable findings. Verified hosted Quality Dashboard run 48578672801 passed 55 focused checks and read-only preview, while its write job skipped. Downloaded four-file bundle matches pinned durable history commit `c29c5024731aa8a86e97e4e5b863d2b036be11ac` exactly, with eight series/fourteen records, zero issues and all twelve earlier records unchanged. Authentic API 17 passed/3 skipped and UI 47 passed/1 skipped match the stored counters. Smoke run 48578672978 passes 137 native, 188 Jest/one skip, one API and one UI; full-regression dashboard data is explicitly distinguished from these smoke results.
+- **Limits:** Implementation/headed evidence from `fcb7e34` is reused unchanged; no new application test execution for prose. R77 is fixed in that commit. Default-branch automatic writes require merge; native/Jest execution cards and Allure remain R67, Windows runtime verification R73. No new implementation or dependency changes.
+
+
+## Archived-plan condensation review · December 10, 2026
+
+**documentation-review:** Reviewed the exact staged archive/index changes against their previous versions, current mutation operations and dashboard verification. No actionable findings. Reduced 15 archived plans/milestone notes from 666 to 185 lines, preserving milestone IDs, outcomes, important decisions, historical result qualifications and outstanding limits. All 71 retained local links/anchors resolve; filenames remain unchanged. Detailed removed history stays in Git. Markdown-only exception applies; no application tests or external-link revalidation were needed or performed. This ledger entry is included in the same commit; existing review statuses are unchanged.
