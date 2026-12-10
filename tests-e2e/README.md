@@ -2,11 +2,12 @@
 
 [Project overview](../README.md) · [Documentation](../docs/README.md) · [Test/report reference](../docs/REFERENCE.md#test-commands-and-reports)
 
-Playwright API and UI scenarios target the running C# backend/React frontend. Node 24 is enforced by the shared runner. Install lockfile dependencies and the matching bundled Chromium from `tests-e2e`:
+Playwright API and UI scenarios target the running C# backend/React frontend. Node 24 is enforced by both the shared runner and Playwright config, including Test Explorer. From the repository root, install the local runtime, lockfile dependencies and matching bundled Chromium:
 
 ```bash
 npm ci
-npx playwright install chromium
+bash sh-scripts/with_node.sh npm ci --prefix tests-e2e
+bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
 Start seeded apps using [getting started](../docs/GETTING_STARTED.md). Before any spec runs, the API/UI configuration's global setup ([seeded-backend-setup.ts](seeded-backend-setup.ts)) logs in once as each development account. It stops the run with one `E2E preflight` error if the backend is unreachable or unseeded. The flaky-gate configuration skips this check. `npm run test:preflight` (from `tests-e2e`) unit-tests the check against a local stub server and needs no running apps. It runs the TypeScript file directly, so it also needs Node 24. Run commands below from the repository root:
@@ -18,6 +19,8 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/login-users
 ```
 
 Normal runs are headless; `--headed` and `--debug` are explicit local debugging options. From `tests-e2e`, `npm test`, `npm run test:api`, `npm run test:ui` and `npm run test:headed` use the same runner. `PW_BROWSER_CHANNEL=chrome` selects an optional system browser rather than the bundled reproducible baseline.
+
+For IDE execution, fully quit VS Code and run `bash sh-scripts/open_vscode.sh` from the root. Changing Node in an integrated terminal does not update the extension host. See [Test Explorer setup](../docs/GETTING_STARTED.md#vs-code-test-explorer). `npm run e2e:test` at the root also uses the shared headless runner.
 
 ## Layout and data
 

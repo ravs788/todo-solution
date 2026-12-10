@@ -26,7 +26,10 @@
     "start": "react-app-rewired start",
     "build": "react-app-rewired build",
     "test": "npx react-app-rewired test",
-    "eject": "react-scripts eject"
+    "eject": "react-scripts eject",
+    "prestart": "node ../sh-scripts/require_node.cjs",
+    "prebuild": "node ../sh-scripts/require_node.cjs",
+    "pretest": "node ../sh-scripts/require_node.cjs"
   },
   "eslintConfig": {
     "extends": [
@@ -57,5 +60,8 @@
     "@testing-library/jest-dom": "^6.6.4",
     "jest-junit": "^16.0.0",
     "react-app-rewired": "^2.2.1"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

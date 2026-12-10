@@ -13,12 +13,15 @@ Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/
 ## Start locally
 
 Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
-Select Node 24 (for example, `nvm use` reads `.nvmrc`). All Playwright entry points enforce this CI-matched major version. Install JavaScript dependencies once:
+The root install provides a local Node 24 runtime; Bash launchers select it without changing your global Node. `.nvmrc` defines the required major for local checks and CI. Install JavaScript dependencies once:
 
 ```sh
-npm ci --prefix todo-frontend
-npm ci --prefix tests-e2e
+npm ci
+bash sh-scripts/with_node.sh npm ci --prefix todo-frontend
+bash sh-scripts/with_node.sh npm ci --prefix tests-e2e
 ```
+
+For Test Explorer, fully quit VS Code and reopen with `bash sh-scripts/open_vscode.sh` so its extensions inherit Node 24. See [IDE setup](docs/GETTING_STARTED.md#vs-code-test-explorer).
 
 Run each command in its own terminal from the repository root:
 

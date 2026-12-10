@@ -64,6 +64,8 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
     await source.scrollIntoViewIfNeeded();
     const from = await source.boundingBox();
     expect(from).not.toBeNull();
+    expect(from!.y).toBeGreaterThanOrEqual(0);
+    expect(from!.y + from!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
     const [saved] = await Promise.all([
       page.waitForResponse(response => new URL(response.url()).pathname === '/api/todos/reorder' && response.request().method() === 'PUT', { timeout: 10000 }),
       (async () => {
@@ -75,6 +77,8 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
         await target.scrollIntoViewIfNeeded();
         const to = await target.boundingBox();
         expect(to).not.toBeNull();
+        expect(to!.y).toBeGreaterThanOrEqual(0);
+        expect(to!.y + to!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
         await page.mouse.move(to!.x + 20, to!.y + to!.height / 2, { steps: 12 });
         await page.mouse.up();
       })()

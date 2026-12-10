@@ -1,7 +1,5 @@
-#!/bin/bash
-# Start the React frontend development server
-
-cd "$(dirname "$0")" || exit 1
-cd .. || exit 1
-cd todo-frontend || exit 1
-exec npm start
+#!/usr/bin/env bash
+set -euo pipefail
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root/todo-frontend"
+exec bash "$repo_root/sh-scripts/with_node.sh" npm start

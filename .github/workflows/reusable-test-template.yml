@@ -20,7 +20,7 @@ jobs:
           global-json-file: todo-backend/global.json
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
       - name: Native CSharp tests
         run: bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
       - name: Install frontend dependencies

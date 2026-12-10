@@ -10,7 +10,7 @@ The UI uses soft pastel surfaces in light and dark themes, responsive task rows,
 
 ## Run, build and test
 
-Use Node 24. From `todo-frontend`:
+Use Node 24. The root `npm ci` installs a local runtime used by Bash launchers; see [setup and IDE runtime](../docs/GETTING_STARTED.md#vs-code-test-explorer). For direct commands below, select Node 24 on PATH first (for example, `nvm use` at the repository root). From `todo-frontend`:
 
 ```bash
 npm ci

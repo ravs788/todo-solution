@@ -17,10 +17,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>0 open items</summary>
+<summary>1 open item</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+
+| R51 | P2 | Open | — | [Existing root tooling dependencies match published advisories](#r51) | Dependencies / developer tooling |
 
 </details>
 
@@ -37,10 +39,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>49 closed items</summary>
+<summary>50 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R50 | P2 | Closed locally | `fix/ui-tablet-drag-regression` | [IDE and shell select different Node majors](#r50) | Tooling / runtime consistency |
 | R49 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests are hidden in an install step and need an undocumented Node version](#r49) | Tests / CI |
 | R48 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests can hang on bad input and race for a freed port](#r48) | Tests |
 | R47 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight messages misdiagnose timeouts, inactive accounts and non-local backends](#r47) | Tests |
@@ -1438,3 +1441,82 @@ Limits:
 - **Evidence/impact** — In CI, `npm run test:preflight` ran inside the "Install E2E dependencies and Chromium" step, so a test failure would look like an install failure. Running the `.ts` file directly needs Node 24, and nothing said so.
 - **Action/resolution** — A separate "E2E preflight unit tests" CI step, and a Node 24 note in the tests-e2e README.
 - **Acceptance** — The workflow shows a separate step that runs on Node 24, and the README states the requirement. The CI run is pending.
+
+
+**Merge ledger reconciliation · December 10, 2026:** Remote main published R45–R49 while the local-only branch used R46/R47 for different findings. Preserve main’s published IDs; the local Node finding is now R50 (formerly local R46), and the dependency follow-up is R51 (formerly local R47). Both R45 records concern the same tablet gesture defect; retain the local execution history below without a duplicate anchor. The merged gesture uses upstream’s page-two cross-viewport movement and measures/checks each endpoint when visible. Historical test evidence below applies to the earlier adjacent-row implementation, not to the merged scrolling gesture.
+
+
+### R45 additional local repair history (before integration)
+
+- **Priority/status** — P2; closed locally on December 10, 2026.
+- **Evidence/impact** — After both local services were started, the all-project headless UI run passed 178 cases but the tablet page-two drag test timed out waiting for a reorder response (`/private/tmp/todo-ui-headless-dec10.log`). The gesture scrolled the tenth task into view, then used the sixth task's raw coordinates; stacked tablet rows can place that destination outside the viewport. The test did not check coordinate bounds. A built-in cross-viewport drag trial also failed; it is not the final implementation.
+- **Action** — Keep the native pointer gesture and move adjacent tasks on page two so both endpoints are visible. Assert source/target vertical bounds before moving the mouse. Preserve the full twelve-ID request order, page-two retention and persisted order after reload/API read. No skip, forced event, additional retry or application change.
+- **Acceptance** — Pass the gesture on primary/tablet/desktop projects; retain the existing native-drag mobile skip; all other UI scenarios remain successful. Use the required Node 24 and running local services.
+- **Verification** — Corrected tablet case passes headless with zero retries (`/private/tmp/todo-ui-drag-visible-dec10.log`). Final four-project run: **179 passed / 5 expected skips / 0 failures / 0 flaky**, two workers, zero retries (`/private/tmp/todo-ui-headless-final-dec10.log`). The skips are four deferred recovery cases and the existing touch-project native-drag exclusion. The original IDE run's 134 failures were connection refusals while both frontend/backend were stopped; that setup issue is separate from this test defect.
+
+
+## Post-merge UI execution repair review · December 10, 2026
+
+Scope: `tests-e2e/ui-tests/todo-drag-drop.spec.ts` and this ledger, on `fix/ui-tablet-drag-regression`, based on merged PR #43. The original IDE report had **134 connection failures / 4 skips** while neither frontend 3000 nor backend 8082 was running. Started both using documented launchers and the development seed flag; Node 24.23.0 was used for the verified run. The IDE report used Node 26, but the connection failures establish the stopped services as the broad setup cause. No running backend was stopped or reset.
+
+The first complete headless run after startup was **178 passed / 1 tablet drag failure / 5 skips** (`/private/tmp/todo-ui-headless-dec10.log`). R45 records the independent gesture defect and the failed built-in cross-viewport trial. Final verification is **179 passed / 5 expected skips** across `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`, with zero retries and no unexpected/flaky results (`/private/tmp/todo-ui-headless-final-dec10.log`). Final reports are preserved locally under `tests-e2e/test-results/ui-repair-dec10/final/`; generated diagnostics remain ignored.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Confirmed the only test behavior changes are selecting an adjacent page-two source and checking both endpoints are vertically inside the viewport. Full twelve-ID payload/order, page retention, reload/API persistence, dedicated owner setup and exact-ID cleanup remain intact. No application/API change. |
+| test-review | Native mouse movement still performs the gesture; the test cannot pass without the reorder response and matching persisted result. No forced events, extra skip, retry or swallowed failure added. Explicit bounds diagnose an invalid gesture before waiting for a request that cannot occur. R45 resolved. |
+| coverage-review | All four UI projects executed: 179 passed and five documented skips. Primary/tablet/desktop perform native drag; touch retains its existing exclusion. Adjacent visible-row movement covers page-two/full-owner persistence; cross-viewport drag auto-scrolling and physical touch gestures are outside this case. No measured line/branch percentage claimed. |
+| documentation-review | R45 and this execution record distinguish service setup, test defect, initial failed trial and final verified result. Existing getting-started instructions correctly require both apps and Node 24. No startup/configuration contract changed. |
+| test-modernization-skill | December 10 primary [Playwright drag guidance](https://playwright.dev/docs/input#drag-and-drop) checked; retained the installed 1.55-compatible native pointer methods and added valid viewport preconditions. Built-in cross-viewport dragging did not establish a passing gesture in this fixture. No library/runtime upgrade or new tool selected. |
+| security-review | Dedicated synthetic owner and exact-ID cleanup retained; no credentials, token handling, authorization, dependencies, destinations or artifact publication changed. Logs/reports stay local and ignored. No advisory scan performed for this test-only fix. |
+
+No native/Jest suite or production rebuild was needed: application/backend source is unchanged. Headless execution follows the latest user instruction; test-owned browser contexts were closed by the runner. Frontend and backend remain running. No push performed.
+
+
+<a id="r50"></a>
+### R50. IDE and shell select different Node majors
+
+- **Priority/status** — P2; closed locally on December 10, 2026. Activating the corrected IDE environment requires a full VS Code quit/reopen by the user; no existing IDE process was terminated.
+- **Evidence/impact** — `.nvmrc` and CI require Node 24, but the machine defaults to Node 26.13.1. `run-playwright.mjs` was the only version check; Test Explorer directly invokes Playwright and bypasses it. Installed extension 1.1.19 resolves/caches Node from the extension host PATH before applying test environment settings. Frontend launchers did not select Node, and the root `e2e:test` alias still forced headed execution despite the current headless default. This creates runtime/mode drift; it does not establish Node 26 as the cause of the earlier connection-refused failures.
+- **Action/resolution** — Root lockfile adds local development runtime `node@24.23.0` and its installer; no existing dependencies are upgraded. Shared Bash launcher prefers that runtime and checks the required major from `.nvmrc`, falling back only to an already selected matching Node. Frontend startup/Jest and shell Playwright use it. Frontend npm lifecycle checks and the common Playwright config/runner reject another major. CI reads `.nvmrc`; root npm E2E defaults headless. An IDE launcher opens this checkout with the same runtime on PATH. Setup docs explain bootstrap, trusted install scripts and why VS Code must fully exit first. Global Node and editor settings remain untouched.
+- **Acceptance/verification** — Root `npm ci` bootstraps Node 24.23.0 while system Node remains 26.13.1. Launcher selects the checkout-local binary. Three direct Node 26 entry checks reject the wrong major, including config loading through the actual Playwright CLI. Isolated no-local-runtime checks accept PATH Node 24 and reject Node 26; empty-command usage returns 2. Stubbed frontend/editor child launches from an external cwd preserve Node 24, arguments and child exit 17. Frontend pretest hook passes. Bash syntax and manifest/lock parity pass. Shell and root npm discovery each find **204 tests in 21 files**. Focused real headless login suite: **9 passed / 0 retries**, `/private/tmp/todo-node24-login-dec10.log`. No automatic VS Code restart or observation of a newly launched extension host is claimed; after the documented reopen, verify the Playwright Output channel resolves this checkout's `node_modules/node/bin/node`.
+
+<a id="r51"></a>
+### R51. Existing root tooling dependencies match published advisories
+
+- **Priority/status** — P2; open, identified December 10, 2026 during the required dependency review for R50. These packages/versions already exist in the parent commit's root lockfile; the Node-runtime change retains them.
+- **Evidence** — Public-registry `npm audit --json` on the root tooling reports **three affected package entries (two high, one low)**, `/private/tmp/todo-node24-audit-dec10.json`. Installed/parent versions are `@babel/core@7.28.3`, `@babel/plugin-transform-modules-systemjs@7.27.1` and `browserslist@4.25.4`. No audit entry names the newly added `node` or `node-bin-setup`; absence is not certification of the runtime binary or installer.
+- **Impact/limits** — [Babel source-map read](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8) requires malicious compiler input, observable output and a known source-map path. [SystemJS generated-code injection](https://github.com/advisories/GHSA-fv7c-fp4j-7gwp) requires malicious input and the affected transform (including preset-env SystemJS mode). Browserslist advisories cover [unbounded distinct-query caches](https://github.com/advisories/GHSA-c83g-rgw3-j3cx) and [untrusted custom statistics](https://github.com/advisories/GHSA-73wf-gq98-2v4g). Package presence is verified; a reachable application exploit or use of the affected compiler mode is not established. This audit covers root tooling only, not the separately installed frontend/E2E dependency trees or the .NET packages.
+- **Action** — Review whether the root Babel packages are still needed; remove unused tooling or update the retained dependency paths to patched compatible versions in a separate focused change. Inspect component lockfiles for the same paths rather than assuming the root update fixes them. Do not apply an unreviewed blanket `npm audit fix`.
+- **Acceptance** — Record applicable dependency paths/callers; retain required build/test behavior; audit affected lockfiles again and resolve or explicitly justify each advisory with observed reachability evidence. Upstream patched lines checked December 10: Babel core 7.29.6, SystemJS plugin 7.29.4 and Browserslist 4.28.7. These are minimum advisory fixes, not an instruction to downgrade newer compatible versions.
+
+## Node runtime consistency review · December 10, 2026
+
+Scope: staged Node manifests/lockfiles, shared runtime/editor launchers, frontend/Playwright entry points, CI Node selection and accompanying setup/ledger documentation. Branch `fix/ui-tablet-drag-regression`. R50 resolves the observed runtime-selection gap; R51 records inherited advisories for separate work. Frontend/backend source and data contracts are unchanged; the running backend was preserved. The existing frontend was already running Node 24 and was not restarted. Local Node is ignored under `node_modules`; no binary, report, machine path or editor-specific setting is staged.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged runtime selection, quoted paths/argument forwarding, exec exit propagation, fallback rejection, guard imports, inherited flaky-gate base config, npm lifecycle hooks and CI fallback to setup-node's Node 24. R50 addressed. Mock child checks validate launcher wiring without opening/killing editor windows. Full extension-host restart remains an explicit activation step. |
+| test-review | Existing login assertions exercise real login, invalid/empty credentials, form semantics and navigation on the running services; all nine pass headless without retries. Direct wrong-runtime checks load the actual CLI config path, preventing a wrapper-only false positive. No product test assertions, retries, timeouts or skip filters changed. |
+| coverage-review | Behavior evidence covers local runtime selection, matching/mismatched PATH fallback, wrong-runtime rejection, arguments/cwd/exit forwarding, discovery (204 cases) and nine real UI cases. No native suite or full viewport rerun: product source unchanged. No measured line/branch coverage or fresh IDE-host execution claimed. macOS tested; Linux CI configuration inspected, not executed; Windows remains deferred. |
+| documentation-review | Root/component/setup docs align with bootstrap and launcher paths, major-version requirement, install-script prerequisite and full-quit requirement. Existing local links/fences and manifest/lock metadata checked. Direct component commands still require a matching runtime; shell entry points select it. Discovery requires no service startup; UI execution still requires both services. |
+| test-modernization-skill | December 10 primary [installed extension resolver v1.1.19](https://github.com/microsoft/playwright-vscode/blob/v1.1.19/src/utils.ts), [VS Code environment inheritance](https://code.visualstudio.com/docs/terminal/advanced#_environment-inheritance), [setup-node version-file support](https://github.com/actions/setup-node/tree/v4#usage) and [npm engine metadata](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#engines) verified. Adopt shared selection/guard and explicit IDE launch; retain Playwright 1.55 and existing tests. Engine metadata alone does not select Node, and `playwright.env` is not treated as a Node-executable override. No framework upgrade proposed. |
+| security-review | New dev-only runtime/installer lock entries use public npm URLs and integrity metadata; inspected the platform-selecting install script and documented its execution requirement. No credentials, app permissions, network destinations or artifact publication changed. Quoted exec arguments avoid shell interpolation; global runtime/IDE processes are preserved. Root public-registry advisory audit identifies inherited R51; upstream prerequisites/patches verified. Runtime binary provenance and full component/.NET audits were not assessed; no clean-system/security certification claimed. |
+
+Verification logs: `/private/tmp/todo-node24-bootstrap-dec10.log`, `/private/tmp/todo-node24-discovery-dec10.log`, `/private/tmp/todo-node24-npm-discovery-dec10.log`, `/private/tmp/todo-node24-login-dec10.log`. Test runner closed its browser contexts. Both services remain running. No push requested/performed.
+
+
+## Integrate latest remote main review · December 10, 2026
+
+Scope: merge `origin/main` at `b176e63` (PR #44, seeded-backend preflight and scrolling tablet drag) into `fix/ui-tablet-drag-regression` at `7cb8d81`. Working tree was clean before the merge. Two conflicting files: this ledger and `tests-e2e/ui-tests/todo-drag-drop.spec.ts`. All remote preflight/seeded-launcher/CI changes and local Node 24 wiring are retained. The new preflight npm command also selects Node 24 through the shared helper. R45 consolidates the same defect; remote R46–R49 remain stable; unpublished local R46/R47 become R50/R51 as explained above. R51 remains the sole open dependency follow-up. R47's troubleshooting guidance now mentions inactive accounts and requires an intentional data reset before restarting.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed the staged merge diff and both parent implementations. Native drag starts on the visible source before target scrolling/measurement; each endpoint is checked inside the viewport when used. Full twelve-ID ordering, page retention and persisted reload/API assertions remain. Global setup executes seeded-account checks before console suppression; flaky-gate overrides this setup. Node config guard and CI `.nvmrc` selection remain. No unresolved merge defect identified. |
+| test-review | Focused final headless Playwright run through the merged global setup: **3 passed**, `ui`, `ui-tablet`, `ui-desktop`, one worker, zero retries (`/private/tmp/todo-main-merge-drag-dec10.log`). Tests keep unique owner data and exact owned cleanup. Incoming six Node-native preflight cases inspected for failure assertions, deterministic listener and cleanup; not rerun in this merge verification. Historical upstream unit/full-suite results remain labeled as parent evidence. |
+| coverage-review | Newly executed evidence covers seeded-preflight success and the actual merged cross-viewport native gesture on three Chromium projects, including request payload, UI state and persisted order. Unseeded/unreachable/timeout paths and flaky-gate behavior have inspected code and parent evidence, not new execution here. No complete application/native rerun or measured coverage claim. |
+| documentation-review | Reconciled ledger IDs/counts/unique anchors while preserving both parents' execution history. Updated R47 troubleshooting to avoid prescribing a data-losing restart for every 401. Seeded start command, API URL override, Node bootstrap and IDE instructions remain consistent. Manifest/lock dependency and engine metadata reconcile; no lockfile update required for the new script. |
+| test-modernization-skill | December 10 live primary [Playwright global setup](https://playwright.dev/docs/api/class-testconfig#test-config-global-setup) and [native drag guidance](https://playwright.dev/docs/input#drag-and-drop) checked. Installed Playwright 1.55 types confirm array-form setup. Retain the installed library/runtime and upstream manual gesture; validate its actual persisted result instead of adding retries or synthetic events. |
+| security-review | Reviewed incoming fixture credential destination (trusted test API URL), bounded fetch timeout, response cancellation and password-free diagnostics. Seeded launchers forward quoted arguments and preserve Development-only opt-in; no backend was restarted. No new dependency, secret, privilege or publication change. Reuse same-day R51 root advisory evidence: unchanged versions remain open; no new audit or complete component security assessment claimed. |
+
+Bash syntax, manifest/lock metadata and ledger anchor checks pass. Browser contexts closed by Playwright. Both running services were preserved. No push performed.

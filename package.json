@@ -2,16 +2,21 @@
   "name": "e2e-layer",
   "private": true,
   "scripts": {
-    "e2e:init": "npm --prefix tests-e2e exec -- playwright install --with-deps",
-    "e2e:test": "npm --prefix tests-e2e run test:headed --"
+    "e2e:init": "bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install --with-deps chromium",
+    "e2e:test": "bash sh-scripts/run_playwright_tests.sh csharp",
+    "ide": "bash sh-scripts/open_vscode.sh"
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
     "@babel/preset-env": "^7.28.0",
     "@babel/preset-react": "^7.27.1",
-    "@types/node": "^20.19.9"
+    "@types/node": "^20.19.9",
+    "node": "24.23.0"
   },
   "dependencies": {
     "e2e-layer": "file:"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
