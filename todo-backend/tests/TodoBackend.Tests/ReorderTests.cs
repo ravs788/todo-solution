@@ -21,6 +21,9 @@ public sealed class ReorderTests
         using var full = await client.PutAsJsonAsync("/api/todos/reorder", ids.AsEnumerable().Reverse().ToArray(), Cancellation);
         Assert.Equal(HttpStatusCode.OK, full.StatusCode);
         Assert.Equal(ids.AsEnumerable().Reverse(), (await full.Content.ReadFromJsonAsync<List<TodoResponse>>(Cancellation))!.Select(todo => todo.Id));
+        var persistedFull = (await client.GetFromJsonAsync<List<TodoResponse>>("/api/todos", Cancellation))!;
+        Assert.Equal(ids.AsEnumerable().Reverse(), persistedFull.Select(todo => todo.Id));
+        Assert.Equal(new int?[] { 0, 1, 2 }, persistedFull.Select(todo => todo.SortIndex));
         var partial = new[] { ids[0], ids[2] };
         using var changed = await client.PutAsJsonAsync("/api/todos/reorder", partial, Cancellation);
         Assert.Equal(HttpStatusCode.OK, changed.StatusCode);

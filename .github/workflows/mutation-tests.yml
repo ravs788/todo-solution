@@ -1,0 +1,87 @@
+name: Optional Mutation Tests
+run-name: Mutation tests (${{ inputs.layer || 'both' }})
+on:
+  workflow_dispatch:
+    inputs:
+      layer:
+        description: Mutation layer
+        type: choice
+        default: both
+        options: [both, backend, frontend]
+  schedule:
+    # Sunday 08:07 IST; GitHub schedules run in UTC on the default branch.
+    - cron: '37 2 * * 0'
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+permissions:
+  contents: read
+concurrency:
+  group: mutation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  backend:
+    name: Backend mutation tests (advisory score)
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'mutation-testing')) &&
+      (github.event_name != 'workflow_dispatch' || inputs.layer != 'frontend')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend/global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-mutation-nuget-${{ hashFiles('todo-backend/global.json', 'todo-backend/**/*.csproj', 'todo-backend/**/*.props', 'todo-backend/.config/dotnet-tools.json') }}
+          restore-keys: ${{ runner.os }}-mutation-nuget-
+      - name: Restore pinned mutation tool
+        working-directory: todo-backend
+        run: dotnet tool restore
+      - name: Verify mutation report guards
+        run: python3 -m unittest discover -s sh-scripts/tests -p 'test_mutation_report.py'
+      - name: Run backend mutations and validate results
+        run: |
+          mkdir -p artifacts/mutation/backend
+          bash sh-scripts/run_backend_mutation_tests.sh 2>&1 | tee artifacts/mutation/backend/runner.log
+      - name: Upload backend mutation reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-backend-${{ github.run_attempt }}
+          path: artifacts/mutation/backend/
+          if-no-files-found: error
+          retention-days: 7
+
+  frontend:
+    name: Frontend mutation tests (advisory score)
+    if: >-
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'mutation-testing')) &&
+      (github.event_name != 'workflow_dispatch' || inputs.layer != 'backend')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: todo-frontend/package-lock.json
+      - name: Install locked frontend dependencies
+        run: npm ci --prefix todo-frontend
+      - name: Run frontend mutations and validate results
+        run: |
+          mkdir -p artifacts/mutation/frontend
+          bash sh-scripts/run_frontend_mutation_tests.sh 2>&1 | tee artifacts/mutation/frontend/runner.log
+      - name: Upload frontend mutation reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-frontend-${{ github.run_attempt }}
+          path: artifacts/mutation/frontend/
+          if-no-files-found: error
+          retention-days: 7

@@ -32,12 +32,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>1 open item</summary>
+<summary>2 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 
 | R57 | P2 | Open — additional source verification pending | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R67 | P3 | Open — reporting integration proposed | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 
 
 </details>
@@ -56,10 +57,17 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>59 closed items</summary>
+<summary>66 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R69 | P3 | Closed locally | `03b6821` | [Completed creation and explicit metadata updates lack persistence assertions](#r69) | Tests / Todo service |
+| R68 | P3 | Closed locally | `03b6821` | [Reorder test misses the intermediate persisted order](#r68) | Tests / order persistence |
+| R66 | P2 | Resolved for local pilot | `7371526` | [Native VSTest reports known ownership mutations as surviving](#r66) | Mutation tooling / runner compatibility |
+| R65 | P2 | Closed locally | `7371526` | [Mutation tools can return success for an invalid pilot](#r65) | Mutation tooling / result validation |
+| R64 | P2 | Closed locally | `7371526` | [Stryker Babel parser loads incompatible Jest presets](#r64) | Frontend / compiler isolation |
+| R63 | P2 | Closed locally | `7371526` | [Mutation tool dependencies introduce public advisories](#r63) | Mutation tooling / dependencies |
+| R62 | P3 | Closed — bounded adoption verified | `feat/mutation-testing` / [PR #49](https://github.com/ravs788/todo-solution/pull/49) | [Add mutation testing for backend and frontend test effectiveness](#r62) | Tests / assertion effectiveness |
 | R61 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Watch launcher forwards stray command tokens instead of the seed option](#r61) | Tooling / backend startup |
 | R59 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Late form completion overrides concurrent navigation](#r59) | Frontend / async navigation |
 | R58 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [TagInput relies on an undeclared runtime dependency](#r58) | Frontend / dependency ownership |
@@ -1816,3 +1824,160 @@ Scope: exact staged launcher line and this ledger based on `874bf99`. All six sk
 | security-review | Public fixture seeding remains gated by Development plus explicit opt-in; no credential/status/auth bypass, network exposure or production seed default added. Temporary validation binds loopback and uses existing public fixtures; JWTs/passwords are not printed. No internal-registry audit retried or new advisory scan claimed. |
 
 Shell syntax and CRLF-aware staged whitespace checks pass. Cleanup verified both temporary ports have no listeners. No application C# source or current user service state changed. Commit/push does not close R57 or substitute local evidence for hosted CI checks.
+
+
+<a id="r62"></a>
+### R62. Add mutation testing for backend and frontend test effectiveness
+
+- **Priority/status** — P3; requested and closed December 10, 2026 on `feat/mutation-testing` / PR #49. MT01–MT06 complete for the bounded TodoService/completion-guard adoption. Scores remain advisory; tool/report integrity checks are enforced.
+- **Evidence/impact** — Original main `9ba5b4e` executed native xUnit, Jest coverage and Playwright API/UI acceptance, with no mutation runner/configuration or mutation baseline in its inspected manifests/workflows. Coverage and passing tests alone do not establish whether assertions detect changes to ownership, session/lifetime or business-rule logic.
+- **Plan** — [Mutation testing adoption plan](plans/mutation-testing-plan.md): MT01 compatibility/baseline, MT02 Stryker.NET pilot, MT03 StrykerJS/Jest pilot, MT04 survivor triage, MT05 optional parallel CI/reporting and MT06 a measured selective-gate decision. Preserve current CI speed by starting outside mandatory PR checks. Native xUnit/VSTest and the frontend’s custom jsdom/Web API environment are explicit compatibility gates; released pins are Stryker.NET 5.2.0 and StrykerJS/Jest runner 10.1.1.
+- **Acceptance** — Reproducible, isolated pilots for both layers with known detected mutations, useful survivor triage and versioned scope/results; existing tests/build unaffected; optional CI reports fail clearly on runner/baseline/empty-run errors. Record runtime/cost evidence and the final gate decision without an arbitrary repository-wide score threshold or hidden exclusions. [Initial evidence](plans/mutation-testing-mt01.md), [survivor triage](plans/mutation-testing-mt04.md) and [hosted verification](plans/mutation-testing-operations.md#hosted-verification) establish acceptance. Native 52/52 killed; frontend 18 killed and two visible equivalent survivors. Optional workflow 48545647781 and normal smoke workflow 48545647032 pass; both downloaded raw report hashes match provenance. MT06 keeps scores advisory with mandatory integrity checks. Manual/weekly default-branch activation awaits merge; no whole-application score, required score gate or R67 unified reporting implementation is claimed.
+
+## Mutation testing plan documentation review · December 10, 2026
+
+Scope: Markdown-only working changes on `main` at `9ba5b4e`: new mutation plan, documentation index and R62 ledger entry. User requested the review item and plan only; no tools, dependencies, tests, ignore rules or workflows are implemented in this change.
+
+- **test-modernization-skill:** Applied with live official Stryker.NET prerequisites/runner/report guidance, StrykerJS Jest/custom-environment/incremental guidance, upstream runner metadata and mutation-result definitions linked beside recommendations in the plan. Inspected the actual .NET 10/xUnit v3/VSTest project, Node 24/Jest 30 config/custom environment, TodoService/completion-guard source and tests, and parallel CI. Recommend bounded pilots before optional CI and any gate; retain existing test frameworks. Released-version selection, adapter compatibility, scores and performance remain unverified.
+- **documentation-review:** Applied to paths, current versus proposed files/commands, milestone dependencies, CI/report ownership and all local links in these three documents. R62 stays open; R57/R60 and historical evidence unchanged. No tests run for documentation changes. Before any Markdown-only commit, recheck the exact staged diff under the repository’s documentation-only exception; this working-tree record does not claim such a commit has occurred.
+
+
+<a id="r63"></a>
+### R63. Mutation tool dependencies introduce public advisories
+
+- **Priority/status** — P2; identified and closed locally December 10, 2026 on `7371526`.
+- **Evidence/impact** — Adding StrykerJS core/Jest runner 10.1.1 introduced **5 moderate affected package entries** in the explicit public npm audit. Paths were core → minimatch 10.2.6 and core → typed-rest-client 2.3.1 → qs 6.15.1, with propagated parent entries. These are development tools; no exploit against the app was demonstrated. Before/after logs: `/private/tmp/todo-mutation-js-{audit,audit-final}.json`.
+- **Action/resolution** — Scope overrides to Stryker core’s minimatch **11.0.12** and typed-rest-client’s qs **6.17.2**. Preserve existing Jest/glob overrides and browser runtime dependency versions. Inspect named `Minimatch`/`minimatch` and qs.stringify consumers; validate real file selection and actual typed-rest-client query serialization without network calls. Public [matcher](https://github.com/advisories/GHSA-c859-jr93-m5j4) and [query serialization](https://github.com/advisories/GHSA-6pq8-jhm2-2vcw) advisories checked. No forced audit fix or framework downgrade.
+- **Acceptance/verification** — Refreshing only the stale nested matcher entry was necessary: ordinary npm install/update retained an invalid 10.2.6 node despite the override. The resulting lockfile/tree resolves the patched pins, clean explicit-public `npm ci` succeeds, public audit **5 → 0**, actual Stryker pilot/zero-selection checks work, full Jest and normal build pass. R57’s additional configured-registry findings remain open; zero public findings is not a complete security certification.
+
+<a id="r64"></a>
+### R64. Stryker Babel parser loads incompatible Jest presets
+
+- **Priority/status** — P2; identified and closed locally December 10, 2026 in `7371526`.
+- **Evidence/impact** — Stryker’s instrumenter uses Babel 8.0.10 and auto-discovered the frontend’s root Babel 7 presets, failing with `BABEL_VERSION_UNSUPPORTED` before mutation execution. Log: `/private/tmp/todo-mutation-frontend-pilot.log`.
+- **Action/resolution** — Rename the unchanged Jest presets to `babel.jest.config.cjs` and select that file explicitly in the existing Jest transform. Keep normal Babel/Jest versions and Vite build unchanged. Resolve the mutation-only environment by absolute path inside the sandbox; symbolic `<rootDir>` was not expanded by the plugin’s generic environment loader in the first retry.
+- **Acceptance/verification** — Final hook pilot: 20 mutants, 18 killed/2 survived; fresh-install ordinary Jest **188 passed / 1 existing skip**, normal lint/build passes. No assertion/test skip or application source change. Mutation integration retains the existing Web APIs and mock-reset behavior.
+
+<a id="r65"></a>
+### R65. Mutation tools can return success for an invalid pilot
+
+- **Priority/status** — P2; identified and closed locally December 10, 2026 in `7371526`.
+- **Evidence/impact** — A deliberate missing-file StrykerJS selection returned tool success and a NaN mutation score with zero mutants. The invalid native VSTest experiment returned success with every known-detectable mutant surviving. Accepting tool exit status alone could falsely pass the compatibility milestone.
+- **Action/resolution** — Give each launcher a fresh ignored run directory, preserve tool exit failures and validate exactly one JSON report. Reject missing/empty/unknown/incomplete output and runs containing only invalid/ignored mutants. Each fixed pilot also requires at least one killed known-detectable mutation; this is a compatibility canary, not a general score threshold. Survivors remain advisory. Never reuse an older report to pass a failed run.
+- **Acceptance/verification** — Initially nine persisted stdlib regression checks pass (ten after MT05 provenance coverage); deliberate zero-selection frontend launch exits nonzero; applying the canary check to the invalid native all-survived report exits nonzero. Final native/frontend default commands pass with actual kills. Both JSON/HTML reports are isolated from ordinary unit-test coverage/JUnit files. Logs: `/private/tmp/todo-mutation-{report-tests,empty-pilot}.log`.
+
+<a id="r66"></a>
+### R66. Native VSTest reports known ownership mutations as surviving
+
+- **Priority/status** — P2; resolved for the bounded scope December 10, 2026 in `7371526`, with hosted validation recorded below. The underlying VSTest/xUnit v3 issue is not fixed upstream by this change.
+- **Evidence/impact** — Stryker.NET 5.2.0 with existing xUnit v3/VSTest first failed per-test coverage capture. With coverage optimization off it returned **0 killed / 52 survived**, including `todo.Username != username` and Find’s `&&` → `||`, despite explicit assertions protecting those behaviors. Treat this as invalid compatibility evidence, not a 0% quality score. Primary upstream [issue 3117](https://github.com/stryker-mutator/stryker-net/issues/3117) concerns this runner boundary.
+- **Action/resolution** — Explicitly experiment with and select Stryker’s [preview MTP runner](https://stryker-mutator.io/blog/stryker-net-mtp-runner/) **only in the mutation config**, with coverage optimization off and one worker. Keep xUnit packages, standard VSTest adapter/project flags and CI unchanged. The launcher announces preview use and the report canary prevents the all-survived result from passing silently. Recheck preview stability/coverage optimization before broadening adoption.
+- **Acceptance/verification** — Two MTP pilot executions detect the known ownership mutants: final **16 killed / 36 survived / 0 timeout**, 52 executed; 33 ignored records in the selected-file report. Standard native Release VSTest still passes **136 tests**. This validates only the bounded Basic/TodoServiceTests scope. Logs: `/private/tmp/todo-mutation-backend-{pilot-retry,mtp-probe,final}.log`, `/private/tmp/todo-mutation-native-baseline.log`.
+
+## Mutation compatibility implementation reviews · December 10, 2026
+
+Scope: working changes on `feat/mutation-testing` based on `9ba5b4e`, carrying the requested plan/index/ledger changes from main: local .NET tool manifest, bounded native/frontend mutation configs and launchers, report validator/tests, frontend dev dependency lockfile and scoped overrides, explicit Jest Babel config rename, sandbox/cache ignore rules, component instructions and MT01 evidence/status. No application C#/React source or CI workflow changes. Native mutation/baseline execution was explicitly authorized. These are working-tree reviews; recheck the exact staged diff before any commit.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Traced manifest/tool discovery under the pinned SDK directory, default Stryker project selection and xUnit test filter, mutation-only preview runner, sandbox environment/Babel resolution, fresh output directories, quoted argument forwarding and report error propagation. R64–R66 repaired for the pilot. Reports require completed valid mutants and a known kill; survivors do not fail an arbitrary score gate. No additional actionable defect found in this scope. |
+| test-review | Existing native **136 passed**, Jest **188 passed / 1 existing skip**, final native pilot **16 killed / 36 survived**, frontend pilot **18 killed / 2 survived**, validator **9 passed**. Negative missing-file run and replay of the invalid native report prove false-green rejection. No application assertion weakening, framework migration, test skip/retry changes or native/external-service substitutions. Failed initial compatibility attempts are retained separately. |
+| coverage-review | Pilot scopes are Basic TodoService with one fact and completion guard with three hook tests; runtime inspection proves specific ownership/session mutants activate. No combined or whole-system mutation score; native coverage optimization remains off, and surviving/no-coverage counts must not be inferred as ordinary line coverage. Existing Jest coverage inclusion remains unchanged. MT04 will distinguish untested behavior from equivalent mutants; the two frontend survivors remain visible. |
+| documentation-review | Plan/index, component READMEs and MT01 evidence identify current versus future commands, exact pins/setup, Python prerequisite, preview status, report paths, selected test/mutator scope, real pass/failure evidence and MT04–MT06 work. Existing normal setup commands remain valid. No hosted mutation run or automatic CI speed preservation claimed; dev dependency install overhead can change. R62 stays open. |
+| test-modernization-skill | Live December 10 Stryker.NET prerequisites/configuration/runner issue, StrykerJS Jest/custom-environment/configuration guidance and stable public npm/NuGet metadata checked against the installed 5.2.0/10.1.1 tools. Local experiments rejected VSTest’s invalid result; preview MTP is an explicit bounded exception, not a stable runner claim. Retain normal frameworks/CI, with later survivor triage and optional CI before enforcement. |
+| security-review | R63 public advisory paths repaired; exact tool pins and public lockfile sources inspected, clean public npm install/audit succeeds. Normal runtime manifests and application authentication are unchanged. No external dashboard/network mutation target or credentials added; reports/sandboxes/Python cache ignored and logs print counts rather than source/JWTs. New native tool dependency advisories/signature certification were not fully assessed; installation’s skipped-signature message is disclosed in MT01 evidence. No bypass flag or internal-registry retry added. R57 remains open. |
+
+Evidence and remaining acceptance: [MT01 report](plans/mutation-testing-mt01.md) links final logs and local generated reports. Baseline tests/build validate current behavior; no new browser suite or hosted mutation workflow was run. The initial native tool tree was stopped after coverage failure; all subsequent pilot commands completed. A normal Debug VSTest run without rebuilding after the final native pilot also passed the same 136 cases (`/private/tmp/todo-mutation-native-post-pilot.log`); do not add duplicate runs as new coverage. Existing app services were not restarted. MT01 and bounded MT02/MT03 pilots are implemented locally; MT04–MT06 and overall R62 closure are pending. No commit or push performed.
+
+
+<a id="r67"></a>
+### R67. Provide one entry point for all test reports
+
+- **Priority/status** — P3; open, requested December 10, 2026. Record the proposal only; no reporting integration implemented.
+- **Evidence/impact** — Native tests produce TRX, Jest produces JUnit XML, Playwright produces HTML/JSON/JUnit, coverage uses separate native/frontend outputs, and the mutation pilots produce Stryker HTML/JSON. Preflight and report-validator checks also need explicit result export. GitHub Actions groups artifacts by run, but there is no unified report landing page. The frontend script’s old Allure report cleanup does not establish an active integration.
+- **Proposed action** — Evaluate **Allure Report 3** as the execution-results view within one report hub, with separate coverage summaries/native reports and mutation metrics/Stryker reports. Include backend, Jest, API/UI and tooling checks. Pilot the official [Playwright](https://allurereport.org/docs/playwright/) and [Jest](https://allurereport.org/docs/jest/) integrations against our pinned versions and custom Jest environment. The [xUnit adapter documentation](https://allurereport.org/docs/xunit/) currently lists v2 support; verify a compatible xUnit v3 result-export/import route rather than assuming direct adapter support. Preserve existing frameworks and raw reports. Coverage and mutation metrics must remain distinct from execution pass/fail counts.
+- **CI/run ownership** — Add a final reporting job that collects uniquely named artifacts after the parallel jobs, including failed/partial runs. Identify commit, run ID, layer, scope, environment and retries; show missing/not-run results explicitly. Separate manual mutation runs from ordinary PR acceptance and prevent stale or duplicate results from inflating totals. Preserve test-job failures and current parallelism; measure report-generation cost. Provide a local generation/open command and a CI report bundle; decide separately whether an access-controlled hosted URL is needed.
+- **Quality dashboard requirement** — Added December 10, 2026: show separate backend/frontend mutation, line-coverage and branch-coverage metrics, each with its latest five runs and historical minimum/maximum across all eligible stored history. Include dates, sample counts, denominators, percentage-point changes and source-run links. Persist compact records beyond seven-day artifact expiry; isolate branch/scope/tool profiles, deduplicate reruns and show invalid/missing/skipped runs as gaps. Existing whole-source fingerprints remain provenance rather than series identities. [Phased dashboard plan](plans/quality-dashboard-plan.md) covers QD01–QD05; hosting preference and implementation are pending.
+- **Acceptance** — A single documented entry point exposes all relevant execution results, coverage and mutation reports with drill-down diagnostics. Compatibility pilots reconcile exported counts/statuses, including failures, skips and retries, with the original runners. Missing artifacts cannot look like a successful empty suite. Reports retain source-run provenance and suitable access/retention; external dashboard uploads or new hosting are separate implementation decisions. Historical trends require deliberate history storage and stable test identities. R62 mutation implementation and existing report artifacts remain intact.
+
+
+## MT01–MT03 checkpoint commit review · December 10, 2026
+
+Exact staged scope: all mutation compatibility tooling/configuration, dependency pins/lockfile, Babel config isolation, report-validator regression tests, generated-output ignores, component docs, mutation plan/evidence and ledger changes on `feat/mutation-testing` at `9ba5b4e`. Includes the requested R67 proposal only; unified reporting is not implemented. Reused verification below matches the unchanged code/assertions from the local pilot work.
+
+| Skill | Staged outcome |
+| --- | --- |
+| code-review | Tool/wrapper discovery, SDK/Node selection, mutation-only MTP, sandbox/compiler isolation and fresh report handling rechecked. R64–R66 resolved for the selected pilot. No additional defect. |
+| test-review | Reused matching native 136 passes, Jest 188 passes/1 skip, validator 9 passes and final mutation runs; negative/canary failures retained. No assertions weakened. |
+| coverage-review | Reused selected native 16 killed/36 survived and frontend 18 killed/2 survived; scope and preview limits explicit. No whole-application score or extra coverage from repeated runs. |
+| documentation-review | Current paths, commands, statuses and R67’s proposal-only boundary rechecked. MT04–MT06 and R62 remain pending at this checkpoint. |
+| test-modernization-skill | Live official Stryker/.NET/GitHub guidance from this change sequence rechecked against exact pins and local execution. No framework migration or CI enforcement implied. |
+| security-review | Reused clean public npm install/audit and actual dependency-consumer checks. No secret/dashboard upload or internal-registry retry. R57 and native signature/advisory limitations remain explicit. |
+
+CRLF-aware staged whitespace passes. Commit is a recovery checkpoint before survivor triage and optional hosted workflow validation; it does not close R62 or claim mutation CI success.
+
+
+<a id="r68"></a>
+### R68. Reorder test misses the intermediate persisted order
+
+- **Priority/status** — P3; identified and closed locally December 10, 2026.
+- **Evidence/impact** — Removing the reindex loop/body survived existing reorder tests: they checked the returned transformed list and later restored the original order without reading the full reversal from storage. Incorrect persisted order could therefore escape this test.
+- **Action/resolution** — Read back the complete reversal through a new HTTP GET before another reorder, checking IDs and contiguous positions. Production ordering code is unchanged.
+- **Acceptance/verification** — Focused native tests pass; Basic mutants 251/253 are killed in the final native mutation report. Full native suite passes 137 tests. See [MT04 triage](plans/mutation-testing-mt04.md).
+
+<a id="r69"></a>
+### R69. Completed creation and explicit metadata updates lack persistence assertions
+
+- **Priority/status** — P3; identified and closed locally December 10, 2026.
+- **Evidence/impact** — Mutants forcing completed creation false, retaining previous activity/end-date values and removing priority updates survived the relevant existing test selection. Response/status assertions did not protect those persisted fields sufficiently.
+- **Action/resolution** — Add one service behavior fact that creates a completed release task, changes explicit activity/end-date/priority values, then reads the stored record without tracking and verifies the changed fields and preserved title/completion.
+- **Acceptance/verification** — Full native suite 137 passes; all six corresponding Basic mutants are killed. Including existing HTTP/reorder/tag tests resolves selection omissions without duplicate cases. No product code change or assertion weakening. See [MT04 triage](plans/mutation-testing-mt04.md).
+
+## MT04 survivor triage commit review · December 10, 2026
+
+Exact staged scope based on `7371526`: TodoServiceTests/ReorderTests assertions, expanded mutation test selection, MT04 triage/decision document and this ledger. Reporting/workflow changes are separate unstaged work; raw mutation assertions match this staged C# scope. R62 stays open until optional CI validation completes.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | No production C# change. New read-after-reorder protects storage, not an in-memory response; direct service updates are re-read without tracking. Test factories/data remain isolated. R68/R69 resolved. |
+| test-review | Six focused native cases and full 137-case suite pass. Existing HTTP/tag/reorder tests reused; one behavioral fact added. All 36 original native survivors matched by ID/replacement and killed; frontend two equivalent candidates reviewed with coverage filtering off as well. |
+| coverage-review | Final 21-case native selection kills 52/52 executed Basic mutants; 33 ignored records are separate. Frontend remains 18/20 with visible equivalents. No whole-project score, operator exclusion or combined percentage. |
+| documentation-review | MT04 records every original survivor group, new test rationale, raw evidence and advisory enforcement decision; hosted verification is still pending. |
+| test-modernization-skill | Current Stryker runner/configuration guidance and pinned 5.2.0/10.1.1 behavior reviewed; prefer existing relevant tests and observable persistence assertions over score-only checks. Retain preview isolation and advisory policy. |
+| security-review | Auth/owner production controls and fixtures unchanged; synthetic release identity used. No secret, dependency or external delivery change; no new advisory scan claimed. |
+
+Evidence: `/private/tmp/todo-mutation-mt04-{existing-tests,final,targeted,frontend-triage}.log`, `/private/tmp/todo-mutation-adoption-native-baseline.log`. Changes reviewed against exact staged scope; regular CI remains unchanged. Commit this related milestone before the optional workflow.
+
+
+## MT05 optional CI and report provenance commit review · December 10, 2026
+
+Exact staged scope based on `03b6821`: separate mutation workflow; checker provenance/summary and its regression test; wrapper invocation hashes; Python import-cache ignore; component READMEs, reference/index, plan status and operational instructions. No production source, dependency version or normal PR workflow change. R62 remains open pending hosted execution.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced dispatch/label/schedule conditions, independent jobs, Bash pipefail through tee, tool restore/SDK/Node selection, always-upload diagnostics and fresh run directories. Provenance hashes current component/shared inputs and raw report; no cached mutation result can pass as current. Staged diff and surrounding wrappers/configs inspected; no additional defect found. |
+| test-review | Ten stdlib regression checks pass, including actual CLI negative paths and mocked provenance/CI summary output; real final native/frontend runs exercise metadata output. No weakening of C#/Jest assertions; reuse matching 137 native passes and selected 52/52 native, 18/20 frontend mutation evidence. Import-generated Python cache is ignored alongside existing test cache. |
+| coverage-review | Guard scenarios include absent/ambiguous/empty/incomplete/invalid-only/all-survived output and a valid survivor-bearing report. Provenance asserts identity/counts/runtime/hash shape and unavailable test inventory as null. Static trigger/layer mapping and actionlint pass; hosted trigger/artifact verification pending. No measured line/branch or whole-application mutation claim. |
+| documentation-review | Verified setup, local commands, artifact names/retention, opt-in label, manual default-branch prerequisite, Sunday UTC/IST schedule, preview limitation and advisory gate decision against staged workflow/config. MT05 hosted status remains pending; R67 and R57 stay separate. |
+| test-modernization-skill | December 10 live official [GitHub event documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [token guidance](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token) and [Stryker.NET configuration](https://stryker-mutator.io/docs/stryker-net/configuration/) checked. Retain pinned runners, one worker/layer, bounded full scope and dependency-only caches; defer changed-code/score gate per MT06 rationale. |
+| security-review | Read-only workflow token, ordinary pull_request rather than privileged target execution, no secret/environment dump or external dashboard upload, source-bearing artifacts retained seven days. PR title/body are not interpolated into shell commands. Raw CLI args are hashed rather than stored in metadata. No dependency/identity/runtime policy change; reuse matching public audit evidence with R57/NuGet signature limitations retained. No new actionable finding in this scope. |
+
+Validation: 10 report checks; Bash syntax; actionlint 1.7.12; CRLF-aware exact-staged whitespace. Native test execution authorization persists. Hosted validation will use an opted-in draft PR without merging or changing required checks.
+
+
+## Mutation adoption completion review · December 10, 2026
+
+Exact staged scope: Markdown-only plan/status, triage, operations, CI reference and this ledger, based on `86e5f93`. The documentation-only exception applies; documentation-review is required. Source, tests, configs, dependencies and workflows are unchanged from the tested PR head.
+
+- **documentation-review:** Checked status/acceptance against hosted mutation run 48545647781 and smoke run 48545647032, both successful. Independently downloaded both mutation artifacts and verified HTML/JSON existence, counts, selected test inventory, tested clean merge commit and raw report SHA-256. Frontend survivor replacements match the documented pair. Recorded per-layer duration, summed occupancy versus workflow elapsed time, cold native cache and billing/memory/whole-project limits. Local link targets resolve; exact-staged CRLF-aware whitespace passes.
+- **Completion:** R62 closes for bounded adoption; MT01–MT06 complete, with advisory scores and required run integrity. R68/R69 test fixes are committed in `03b6821`; local tooling in `7371526`; optional CI/provenance in `86e5f93`. R57 remains open, R60 retains its separate historical verification status, and R67 unified reporting remains open. Six-skill implementation reviews remain in their respective commits; no unrelated finding is closed.
+- **Limits:** Stryker.NET mutation-only MTP is preview; ordinary VSTest remains unchanged. Manual/weekly default-branch triggers require merge and are not claimed executed. Existing browser CI result is smoke only. Normal test evidence is native 137, Jest 188/one existing skip, API one and UI one; no repeated local UI run or changes to user development services.
+
+
+## Quality dashboard requirements documentation review · December 10, 2026
+
+Exact staged scope: Markdown-only changes on `feat/mutation-testing` at `fcee1d0`: extend existing R67 with five-run trends and historical extrema, add the phased quality-dashboard plan, and link it from the documentation index. No test, app, dependency, workflow, history branch or hosting configuration changed. R62 remains closed and R67 remains open.
+
+- **documentation-review:** Applied to current native Cobertura artifact, Jest JSON summary/config, Stryker counts/provenance/checker, workflow artifact names/retention and existing R67 acceptance. Verified linked local paths. Live official GitHub artifact storage, Stryker score definitions and Allure 3 history guidance are linked beside applicable claims. The plan distinguishes proposed persistence/publishing and metric exports from implemented mutation reports; explicitly separates compatible series identity from per-run source fingerprints and min/max history from the five-run display window. No runtime tests needed for documentation; future implementation evidence is not claimed. Hosting choice remains pending.
+
+Commit verification: the Markdown-only exception applies; documentation-review is the only required skill. Rechecked the exact staged plan/index/ledger against current workflow artifact paths and report formats, and clarified that the five-run window uses one authoritative completed attempt per run. Local link targets and CRLF-aware staged whitespace pass. No additional actionable finding; R67 remains a proposal, and no runtime tests are needed for this documentation-only commit.

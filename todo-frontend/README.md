@@ -8,7 +8,7 @@ The UI uses soft pastel surfaces in light and dark themes, responsive task rows,
 
 [Undo/redo behavior](../docs/architecture/undo-redo-design.md) describes supported delete restoration, shared keyboard/toolbar history and reload limits. Settings uses the configured C# host for authenticated push registration and its current public identity; browser permission/subscription alone does not establish delivery.
 
-Vite uses Oxc/Rolldown for the browser build; Babel compiles the standalone Jest tests. These dependencies belong to this component. The root package supplies shared Node tooling. Install this component’s lockfile as well as the root tooling.
+Vite uses Oxc/Rolldown for the browser build; Babel compiles the standalone Jest tests using `babel.jest.config.cjs`, explicitly selected in `jest.config.js`; this keeps Stryker’s own Babel parser independent. These dependencies belong to this component. The root package supplies shared Node tooling. Install this component’s lockfile as well as the root tooling.
 
 ## Run, build and test
 
@@ -45,3 +45,17 @@ Use the [combined publish script](../docs/GETTING_STARTED.md#publish-the-spa-and
 The only injected application setting is `REACT_APP_API_BASE_URL`. The process environment wins over Vite’s mode-specific/local `.env` files and `.env`; an explicit empty value selects same-origin URLs for combined publishing. Never put secrets in this public setting. No other server environment values are exposed. Builds target Vite 8’s default browser baseline (Chrome/Edge 111, Firefox 114, Safari 16.4); the former CRA Browserslist configuration no longer controls output. Browser acceptance currently uses Chromium emulation.
 
 The lockfile removes CRA/react-scripts and their development-server/compiler dependency paths. Jest’s current dependency ranges still select advisory-affected `glob`/`minimatch` versions, so the manifest overrides `glob` to the patched 15.x line and scopes `minimatch` 11.x to `test-exclude`. These major overrides are intentional: current Jest/test-exclude use the named Promise/synchronous glob APIs retained by these versions, and clean install, test discovery and full coverage runs verify the consumers. Recheck them with each Jest upgrade and remove them when parent ranges select patched versions themselves. Do not replace them with a forceful audit fix. See [R57](../docs/REVIEW.md#r57) for audit provenance and verification limits.
+
+## Mutation testing
+
+Install the frontend lockfile using Node 24, then run from the repository root:
+
+```bash
+bash sh-scripts/run_frontend_mutation_tests.sh
+```
+
+The optional [pilot evidence](../docs/plans/mutation-testing-mt01.md) covers StrykerJS/Jest **10.1.1**, `useCompletionGuard.js` and its three hook tests. A mutation-only Jest config mixes Stryker’s coverage hooks into the existing browser environment and retains its Node Web APIs. Ordinary Jest XML/coverage output is not reused or overwritten. Python 3 checks each fresh HTML/JSON report directory under `artifacts/mutation/frontend/`; `.stryker-tmp` is ignored.
+
+Scoped overrides select `minimatch@11.0.12` for Stryker core and `qs@6.17.2` for typed-rest-client, repairing public advisory paths in the new tooling. Stryker file selection and the actual query-serialization API were checked; public npm audit is zero for the resulting graph. R57’s additional audit-source limits remain unresolved. Recheck/remove these overrides when upstream ranges permit patched versions.
+
+Survivors are advisory; a missing/empty/incomplete report or absent known-mutant kill fails the launcher. This is a compatibility sanity check, not a general mutation-score gate. [Optional CI](../docs/plans/mutation-testing-operations.md) runs both layers independently through the `mutation-testing` PR label, manual dispatch or weekly schedule; it is outside normal required checks and Test Explorer. [Triage](../docs/plans/mutation-testing-mt04.md) records 18 killed and two reviewed equivalent survivors in this scope. Each run includes HTML/JSON plus provenance/Markdown summaries. Installing the new dev dependencies can add initial CI install cost; measure that before claiming an unchanged CI duration.

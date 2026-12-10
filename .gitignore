@@ -53,3 +53,8 @@ Thumbs.db
 
 # Combined frontend/backend deployment output
 /artifacts/
+
+# Frontend mutation-testing sandbox (reports use /artifacts/)
+/todo-frontend/.stryker-tmp/
+/sh-scripts/tests/__pycache__/
+/sh-scripts/__pycache__/

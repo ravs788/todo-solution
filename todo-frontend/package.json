@@ -44,7 +44,9 @@
     "@eslint/js": "^10.0.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
-    "@types/node": "^24.0.0"
+    "@types/node": "^24.0.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/jest-runner": "10.1.1"
   },
   "engines": {
     "node": "24.x"
@@ -53,6 +55,12 @@
     "glob": "^15.0.3",
     "test-exclude": {
       "minimatch": "^11.0.12"
+    },
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.12"
+    },
+    "typed-rest-client": {
+      "qs": "6.17.2"
     }
   }
 }
