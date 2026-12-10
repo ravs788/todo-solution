@@ -56,6 +56,8 @@
   "license": "ISC",
   "proxy": "http://localhost:8082",
   "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
     "@babel/preset-react": "^7.27.1",
     "@testing-library/jest-dom": "^6.6.4",
     "jest-junit": "^16.0.0",

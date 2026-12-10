@@ -18,6 +18,8 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=api --project=ui --work
 bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/login-users.spec.ts --headed --workers=1 --retries=0
 ```
 
+The runner is pinned to Playwright 1.55.1, including its browser-installer security patch. After a Playwright dependency update, install its matching Chromium again using the command above; an older cached browser revision may not work.
+
 Normal runs are headless; `--headed` and `--debug` are explicit local debugging options. From `tests-e2e`, `npm test`, `npm run test:api`, `npm run test:ui` and `npm run test:headed` use the same runner. `PW_BROWSER_CHANNEL=chrome` selects an optional system browser rather than the bundled reproducible baseline.
 
 For IDE execution, fully quit VS Code and run `bash sh-scripts/open_vscode.sh` from the root. Changing Node in an integrated terminal does not update the extension host. See [Test Explorer setup](../docs/GETTING_STARTED.md#vs-code-test-explorer). `npm run e2e:test` at the root also uses the shared headless runner.

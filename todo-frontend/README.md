@@ -8,6 +8,8 @@ The UI uses soft pastel surfaces in light and dark themes, responsive task rows,
 
 [Undo/redo behavior](../docs/architecture/undo-redo-design.md) describes supported delete restoration, shared keyboard/toolbar history and reload limits. Settings uses the configured C# host for authenticated push registration and its current public identity; browser permission/subscription alone does not establish delivery.
 
+Compiler dependencies (`@babel/core` and the configured presets) belong to this component. The root package supplies shared Node tooling; it does not supply the frontend compiler. Install this component’s lockfile as well as the root tooling.
+
 ## Run, build and test
 
 Use Node 24. The root `npm ci` installs a local runtime used by Bash launchers; see [setup and IDE runtime](../docs/GETTING_STARTED.md#vs-code-test-explorer). For direct commands below, select Node 24 on PATH first (for example, `nvm use` at the repository root). From `todo-frontend`:
