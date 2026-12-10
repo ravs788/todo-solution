@@ -1,8 +1,8 @@
 # Quality metrics dashboard
 
-[Plan and milestones](../docs/plans/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
+[Plan and milestones](../docs/plans/archive/quality-dashboard/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
 
-QD01/QD02 provide a Python 3.10+ stdlib collector, explicit versioned scope profiles, local history operations and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. CI collection and durable history now use the separate [Quality Dashboard workflow](CI.md). Default-branch scores persist on `quality-history`; downloadable bundle verification is tracked in QD05. Local imports are still supported separately.
+QD01–QD05 provide a Python 3.10+ stdlib collector, reviewed scope profiles, durable CI history and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. CI collection and durable history now use the separate [Quality Dashboard workflow](CI.md). Default-branch scores persist on `quality-history`; [QD05 completion evidence](VERIFICATION.md) records hosted bundle and real history verification. Local imports are still supported separately.
 
 ## Collect existing reports
 

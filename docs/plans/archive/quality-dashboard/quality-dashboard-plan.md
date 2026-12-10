@@ -1,8 +1,10 @@
 # Quality metrics dashboard plan
 
-[Documentation](../README.md) · [Review item R67](../REVIEW.md#r67) · [Mutation operations](mutation-testing-operations.md)
+> Archived December 10, 2026 after QD01–QD05 completion. Use the [current dashboard guide](../../../../quality-dashboard/README.md); [verification evidence](../../../../quality-dashboard/VERIFICATION.md) records activation and scope limits.
 
-Prepared December 10, 2026. Status: QD01–QD02 implemented and verified locally on `feat/quality-dashboard`; QD03 implemented with local verification; QD04 implemented; QD05 hosted verification pending. Extend R67 with a dashboard showing the latest five runs and historical minimum/maximum for each quality metric. Hosting preference is pending; report generation and historical storage can be designed independently of hosting. Existing mutation adoption remains complete.
+[Documentation](../../../README.md) · [Review item R67](../../../REVIEW.md#r67) · [Mutation operations](../../mutation-testing-operations.md)
+
+Prepared December 10, 2026. **Status: QD01–QD05 complete for the coverage/mutation dashboard.** [Completion evidence](../../../../quality-dashboard/VERIFICATION.md) records real source imports, durable writes/replay/concurrency, hosted download and headed UI verification. Delivery uses a downloadable HTML artifact/job summary, local sync/view launchers and `quality-history`. Automatic default-branch workflow activation awaits PR #50 merge. Execution pass-rate/Allure work remains separate R67 scope.
 
 ## Dashboard view
 
@@ -51,18 +53,18 @@ Separate read-only PR report generation from a serialized trusted history writer
 
 ## Milestones
 
-[Current collector commands](../../quality-dashboard/README.md) describe QD01’s local import/history contract and limits. The local renderer and [CI collector/publisher](../../quality-dashboard/CI.md) are implemented; hosted verification is tracked in QD05.
+[Current collector commands](../../../../quality-dashboard/README.md) describe QD01’s local import/history contract and limits. The local renderer and [CI collector/publisher](../../../../quality-dashboard/CI.md) are implemented; hosted verification is tracked in QD05.
 
 | ID | Deliverable | Acceptance | Status |
 | --- | --- | --- | --- |
-| QD01 | Versioned metric records, scope profiles, native/Jest/Stryker parsers and authentic sample imports | Counts reconcile with raw reports; invalid/zero/ambiguous data rejected; provenance retained; old pilot and current scopes separated. | Complete locally |
-| QD02 | Local history merge and static dashboard | Last five runs, min/max over all eligible history, gap states, dates/counts, filters and run links work; duplicate/late/rerun data deterministic; fewer than five honest. | Complete locally |
-| QD03 | Durable CI collection and history publisher | History survives raw artifact expiry; parallel completions lose no data; reprocessing is idempotent; PR inputs cannot execute publisher code or modify protected/application branches. Existing tests remain parallel and failures visible. | Implemented; hosted verification in QD05 |
-| QD04 | Delivery at the chosen location | Downloadable bundle or approved hosted URL, light/dark pastel styling, accessible keyboard/table view, stale/expired report indicators and documented local usage. | Implemented; hosted verification in QD05 |
-| QD05 | Hosted validation and R67 metrics acceptance | Verify real independent coverage/mutation runs, one controlled unavailable record, rerun deduplication and history retrieval across runs; report generation cost recorded. Full R67 closure additionally requires its execution-report integration. | Pending |
+| QD01 | Versioned metric records, scope profiles, native/Jest/Stryker parsers and authentic sample imports | Counts reconcile with raw reports; invalid/zero/ambiguous data rejected; provenance retained; old pilot and current scopes separated. | Complete |
+| QD02 | Local history merge and static dashboard | Last five runs, min/max over all eligible history, gap states, dates/counts, filters and run links work; duplicate/late/rerun data deterministic; fewer than five honest. | Complete |
+| QD03 | Durable CI collection and history publisher | History survives raw artifact expiry; parallel completions lose no data; reprocessing is idempotent; PR inputs cannot execute publisher code or modify protected/application branches. Existing tests remain parallel and failures visible. | Complete |
+| QD04 | Delivery at the chosen location | Downloadable bundle or approved hosted URL, light/dark pastel styling, accessible keyboard/table view, stale/expired report indicators and documented local usage. | Complete |
+| QD05 | Hosted validation and R67 metrics acceptance | Verify real independent coverage/mutation runs, one controlled unavailable record, rerun deduplication and history retrieval across runs; report generation cost recorded. Full R67 closure additionally requires its execution-report integration. | Complete; default-branch activation follows merge |
 
 Verify parsers/history with focused fixtures covering valid scores, zero denominators, malformed/missing reports, superseded attempts, more than five runs where an older run supplies an extreme, policy transitions and concurrent/late arrivals. UI verification should use headed Playwright CLI under the active instructions. Any new native parser test runner outside the existing mutation exception needs an applicable execution exception; existing suite results must not be represented as testing this future implementation.
 
-## Decisions still to make
+## Delivery decisions
 
 Implementation selects downloadable HTML artifacts/job summaries and the `quality-history` data branch. Only verified default-branch sources persist. PR previews are read-only snapshots of default-branch history, explicitly separate from PR quality claims. Permanent hosted deployment is outside this delivery; no new website is published. Compare-and-swap updates serialize appends without a global Actions queue that could discard pending events.

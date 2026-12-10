@@ -2,12 +2,13 @@
 
 [Documentation](../README.md) · [Completed plans archive](archive/README.md)
 
-## Active work
+## Deferred work
 
-- [Quality dashboard](quality-dashboard-plan.md): QD01/QD02 complete locally; QD03–QD05 remain pending.
 - [C# migration history and deferred recovery](../architecture/csharp-migration-plan.md): local migration complete; C11 email recovery remains deferred and disabled.
 
 ## Current operational guidance
+
+[Sync and view quality metrics](../../quality-dashboard/README.md) covers the completed dashboard’s live entry points and downloadable delivery.
 
 [Run mutation tests and read reports](mutation-testing-operations.md) remains active guidance. Its completed adoption plan and pilot/triage evidence are archived together.
 

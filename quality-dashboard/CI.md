@@ -1,6 +1,6 @@
 # CI collection and durable metric history
 
-[Dashboard usage](README.md) · [Plan](../docs/plans/quality-dashboard-plan.md) · [Workflow](../.github/workflows/quality-dashboard.yml)
+[Dashboard usage](README.md) · [Plan](../docs/plans/archive/quality-dashboard/quality-dashboard-plan.md) · [Workflow](../.github/workflows/quality-dashboard.yml)
 
 The collector imports existing default-branch reports from **Merge Regression Suite** and **Optional Mutation Tests**. It does not rerun application tests. `quality_ci.py` uses Python 3.10+ and authenticated GitHub CLI (`gh`), with fixed github.com API requests and no tokens in command arguments/output.
 
@@ -38,4 +38,4 @@ Download the **quality-dashboard** artifact from the Quality Dashboard Actions r
 
 ## Validation status
 
-QD03 implementation has focused trust/archive/concurrency regression coverage and a real read-only six-metric import from coverage run `48560755312` and mutation run `48568880988`. Durable write/replay and hosted preview validation are recorded during QD05; automatic default-branch triggering requires merge. Do not infer execution of those new triggers from a successful local import.
+QD01–QD05 are implemented and verified for the six coverage/mutation metrics. [Completion evidence](VERIFICATION.md) records actual source runs, durable branch commits, replay/concurrent imports, 41 focused checks, hosted read-only artifact verification and headed UI acceptance. Automatic default-branch workflow_run/manual publishing activates after PR #50 merge; the pre-merge hosted preview has read permissions only. The same writer was verified locally against the real API. Native Windows execution and execution pass-rate/Allure integration remain separate review work.
