@@ -58,10 +58,12 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>69 closed items</summary>
+<summary>71 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R75 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Unrelated large logs reject a valid CI report](#r75) | Reporting / archive boundaries |
+| R74 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Dynamic run titles are mistaken for workflow identity](#r74) | Reporting / CI provenance |
 | R72 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Descriptive scope edits reset metric history](#r72) | Reporting / series identity |
 | R71 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Dashboard formatting damages the UTC timestamp label](#r71) | Reporting / timestamps |
 | R70 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Coverage XML encoding can bypass declaration prechecks](#r70) | Reporting / input validation |
@@ -2076,3 +2078,35 @@ Exact staged scope based on `392dec0`: move 11 completed UI modernization plan/e
 - **Verification:** All 313 relative Markdown file targets across tracked/untracked repository documentation resolve after the moves. Reviewed rename detection and exact staged diff, including relocated documents’ source/design/workflow links and current operational-guide notices. Existing plain-text historical paths in old review records are retained as historical scope, not rewritten as current commands. CRLF-aware staged whitespace passes. No source/configuration/runtime/test change; no application suites needed or run.
 
 Completed-plan navigation is now available through `docs/plans/README.md` and `docs/plans/archive/README.md`. The archive policy keeps active/partially completed plans and operational guidance separate from completed initiative records. R57/R60/R67/R73 retain their existing statuses.
+
+
+<a id="r74"></a>
+### R74. Dynamic run titles are mistaken for workflow identity
+
+- **Priority/status** — P3; found and closed during QD03 implementation, December 10, 2026.
+- **Evidence/impact** — A real mutation import returned “Unsupported source workflow”: the run API's name was the configured dynamic “Mutation tests (both)” title, rather than the registered “Optional Mutation Tests” workflow name. Strictly comparing those fields rejected a legitimate completed source.
+- **Action/resolution** — Resolve workflow_id against the workflow registry and compare its exact reviewed path/name. Keep dynamic run display titles out of the trust decision.
+- **Acceptance/verification** — Focused regression accepts a different display title while retaining registry/path/origin gates; genuine coverage/mutation imports reconcile six metrics.
+
+<a id="r75"></a>
+### R75. Unrelated large logs reject a valid CI report
+
+- **Priority/status** — P3; found and closed during QD03 implementation, December 10, 2026.
+- **Evidence/impact** — The initial all-member decompressed-size guard rejected a real Stryker backend artifact because diagnostic members exceeded the report limit, even though the selected mutation JSON/summary were bounded and valid.
+- **Action/resolution** — Keep compressed/API/member-count/path limits, but decompress only selected report members, with a combined 20 MiB selected-report bound. Never extract or execute other members.
+- **Acceptance/verification** — Regression proves a large unselected member is ignored and oversized selected data is rejected. The authentic backend artifact imports and its archive/report digests match.
+
+## QD03 CI collection and history commit review · December 10, 2026
+
+Exact staged scope based on `e552e13`: bounded GitHub collector/publisher, reviewed profile fingerprints, optional CI provenance fields and stable-policy merge guard, focused tests, separate read-only preview/trusted publisher workflow, CI guide, plan status and this ledger. No app dependencies, normal required pipeline or test assertions changed. User’s focused Python dashboard-testing exception applies.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced completed-source workflow/attempt/job/artifact validation, selective archive reads, policy checks, explicit gaps and error propagation. History uses orphan data branch, immutable attempt merge, non-force ref updates and bounded re-read/re-merge retries; 404 ref alone initializes empty storage. No pending-event-cancelling global queue. R74/R75 fixed. Real write/replay and hosted execution remain QD05 acceptance. |
+| test-review | 38 focused Python checks pass, including source rejection, stale attempt/expired/skipped/partial layer gaps, archive digest/origin/policy errors, malformed XML, unsafe paths, selected decompression limits, CAS conflict preserving both writers, idempotent replay, corrupt history and PR write rejection. Genuine read-only runs 48560755312/48568880988 produce six correct metrics with no issues. No fake history is published. |
+| coverage-review | Source/runtime boundaries and concurrency modeled with deterministic test doubles; no native test or whole-application coverage gain claimed. Real source numbers remain separately attributed. Data-branch permissions and hosted job activation are not yet executed; QD05 remains pending. |
+| documentation-review | CI guide/plan match default-branch-only durable policy, read-only PR baseline preview, artifact/branch names, size/retry limits, unknown historical runtime details, manual backfill and merge activation prerequisite. No permanent web hosting or pass-rate/Allure claim. |
+| test-modernization-skill | December 10 live official GitHub [workflow_run](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run), [non-force refs](https://docs.github.com/en/rest/git/refs#update-a-reference) and [artifact API](https://docs.github.com/en/rest/actions/artifacts#download-an-artifact) checked. Preserve existing report-producing jobs and parallelism; read existing artifacts instead of rerunning suites; use explicit CAS rather than a queue with replaceable pending work. |
+| security-review | Only trusted default-branch publisher job receives contents write. Python independently rejects PR CI writer contexts and foreign/default-ref source mismatches. gh handles auth/redirects with fixed github.com endpoints; credentials never printed/passed as args. Artifacts are bounded data, not executable source; no extraction/eval. History branch stores compact validated metrics only, and no force update/application branch modification is permitted. No dependency or new hosting change. |
+
+Actionlint, focused tests and exact-staged whitespace checked. R67 stays open for execution reporting and later dashboard verification; R73 Windows verification remains pending. Default-branch workflow activation awaits merge and is not claimed executed by this commit.

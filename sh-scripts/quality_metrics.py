@@ -195,9 +195,17 @@ def validate(record):
     if record['reason'] is not None:
         text(record['reason'], 'reason', 500)
     provenance = record['provenance']
-    require(isinstance(provenance, dict) and not (set(provenance) - {'reportSha256', 'sourceFingerprint'}), 'Invalid provenance fields')
-    for value in provenance.values():
-        require(isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None, 'Invalid provenance hash')
+    hashes = {'reportSha256', 'sourceFingerprint', 'policyFingerprint', 'archiveSha256'}
+    require(isinstance(provenance, dict) and not (set(provenance) - hashes - {'artifactId', 'artifactExpiresAt', 'runtimeVersion'}), 'Invalid provenance fields')
+    for name, value in provenance.items():
+        if name in hashes:
+            require(isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value) is not None, 'Invalid provenance hash')
+        elif name == 'artifactExpiresAt':
+            timestamp(value)
+        elif name == 'artifactId':
+            require(isinstance(value, str) and re.fullmatch('[1-9][0-9]{0,29}', value) is not None, 'Invalid artifact ID')
+        else:
+            text(value, 'runtime version')
     counts = record['counts']
     expected = None
     if counts is not None:
@@ -239,9 +247,14 @@ def identity(record):
 def merge(*documents):
     """Idempotent replay; conflicting immutable attempts fail rather than overwrite."""
     records = {}
+    policies = {}
     for raw in documents:
         for record in document(raw)['records']:
             token = identity(record)
+            policy = record['provenance'].get('policyFingerprint')
+            if policy:
+                require(key(record) not in policies or policies[key(record)] == policy, 'Reviewed policy changed within one profile; create a new profile version')
+                policies[key(record)] = policy
             require(token not in records or records[token] == record, 'Conflicting records for the same run attempt')
             records[token] = record
     return {'schemaVersion': 1, 'records': sorted(records.values(), key=identity)}

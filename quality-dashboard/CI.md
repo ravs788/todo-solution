@@ -1,0 +1,39 @@
+# CI collection and durable metric history
+
+[Dashboard usage](README.md) · [Plan](../docs/plans/quality-dashboard-plan.md) · [Workflow](../.github/workflows/quality-dashboard.yml)
+
+The collector imports existing default-branch reports from **Merge Regression Suite** and **Optional Mutation Tests**. It does not rerun application tests. `quality_ci.py` uses Python 3.10+ and authenticated GitHub CLI (`gh`), with fixed github.com API requests and no tokens in command arguments/output.
+
+## Trust and history policy
+
+Only completed push/schedule/manual runs from the same repository’s default branch are eligible. The registered workflow ID/path/name, source commit, attempt, source jobs and artifact origin are checked against GitHub metadata. Dynamic run titles are display text, not workflow identity. Artifacts from an earlier attempt cannot fill a rerun; unexecuted layers are explicit skipped records. PR results never enter durable history. The PR workflow preview shows default-branch history read-only; it does not claim those scores describe PR changes. Existing local imports can still hold separately identified PR series.
+
+The review-owned [CI policy](ci-policy.json) hashes the source configuration and tool manifests for each [metric profile](profiles.json). A changed policy/configuration requires a new reviewed profile/version. Source/test code commits and human-readable descriptions do not reset a compatible trend. Distinct policy fingerprints cannot silently merge under one series. This policy is deliberately conservative: changing a covered config file may require review even when the change appears unrelated to the measured scope.
+
+The collector validates archive digests where GitHub supplies them and reads only selected bounded JSON/XML members; it never extracts or executes an artifact. Large unrelated logs/binaries are not decompressed. Byte-identical native coverage copies count once; differing copies are rejected. Raw artifacts remain subject to their original expiry. Malformed reports become invalid score gaps, with a nonzero reporting result and diagnostics; missing/expired/skipped layers remain explicit gaps. Original test workflows keep their own results and required aggregate unchanged.
+
+Durable history is compact `history.json` on the fixed **quality-history** branch. No application branch is modified; the data branch starts without application history and contains no raw source reports, compiled outputs or credentials. Every write validates existing history, merges immutable run attempts and updates the ref without force. A concurrent append rejects the stale update; the writer re-reads/re-merges and retries up to five times. Identical replay produces no new commit. Corrupt existing data and access failures never initialize an empty history. Current input/history bounds fail visibly when exceeded; migrate storage explicitly instead of discarding extrema.
+
+There is no global Actions concurrency queue that could replace pending source events. Non-force ref updates serialize the actual durable append. CI write permission is confined to the publisher job on the default branch and workflow_run/manual events. It checks out the reporter’s default-branch code, not artifact/source code; the Python writer independently checks its CI ref/event/repository. PR previews have contents/actions read permissions only.
+
+## Local collection
+
+After `gh auth login`, use an account with repository Actions read access:
+
+```bash
+python3 -B sh-scripts/quality_ci.py --repository ravs788/todo-solution
+```
+
+The default imports the latest completed run of each supported workflow, merging with durable history. Repeat `--run-id` to select particular completed default-branch runs or backfill authentic history. This is not an automatic claim that all older runs were collected; cards show their actual history start and sample count. To preserve source runs on the data branch, an authorized maintainer can add `--persist`. Read-only invocation never creates/updates a ref. Inspect `collection.json` for source IDs, resulting data-branch commit, replay status and integrity issues.
+
+The bundle is written to `artifacts/quality-dashboard/ci/`: `index.html`, compact `history.json`, `collection.json` and `summary.md`. Old local manually imported history is kept separately. Runtime versions are retained where the source summary exports them; historical coverage workflows do not export exact runtime patch details, so those are explicitly unavailable rather than inferred.
+
+## GitHub delivery
+
+After this workflow is merged to the default branch, source workflow completion triggers collection/publishing, including failed/partial runs. Manual **Quality Dashboard → Run workflow** can select an eligible source run ID, or leave it empty for the latest supported workflows. A manual run on a feature branch is read-only. A PR changing dashboard code runs focused tooling checks and a read-only preview against real default-branch reports.
+
+Download the **quality-dashboard** artifact from the Quality Dashboard Actions run and open `index.html`. It is a self-contained report, not a permanently hosted website. The same run has a summary explaining the bundle/history commit. Bundle artifacts expire after seven days; metric history remains on the data branch. No GitHub Pages deployment or public third-party upload is configured. The local viewer is a loopback convenience, not production hosting.
+
+## Validation status
+
+QD03 implementation has focused trust/archive/concurrency regression coverage and a real read-only six-metric import from coverage run `48560755312` and mutation run `48568880988`. Durable write/replay and hosted preview validation are recorded during QD05; automatic default-branch triggering requires merge. Do not infer execution of those new triggers from a successful local import.

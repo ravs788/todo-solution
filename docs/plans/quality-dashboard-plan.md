@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) · [Review item R67](../REVIEW.md#r67) · [Mutation operations](mutation-testing-operations.md)
 
-Prepared December 10, 2026. Status: QD01–QD02 implemented and verified locally on `feat/quality-dashboard`; QD03–QD05 pending. Extend R67 with a dashboard showing the latest five runs and historical minimum/maximum for each quality metric. Hosting preference is pending; report generation and historical storage can be designed independently of hosting. Existing mutation adoption remains complete.
+Prepared December 10, 2026. Status: QD01–QD02 implemented and verified locally on `feat/quality-dashboard`; QD03 implemented with local verification; QD04–QD05 pending. Extend R67 with a dashboard showing the latest five runs and historical minimum/maximum for each quality metric. Hosting preference is pending; report generation and historical storage can be designed independently of hosting. Existing mutation adoption remains complete.
 
 ## Dashboard view
 
@@ -51,13 +51,13 @@ Separate read-only PR report generation from a serialized trusted history writer
 
 ## Milestones
 
-[Current collector commands](../../quality-dashboard/README.md) describe QD01’s local import/history contract and limits. The local renderer is also available; durable CI storage and hosting are not yet implemented.
+[Current collector commands](../../quality-dashboard/README.md) describe QD01’s local import/history contract and limits. The local renderer and [CI collector/publisher](../../quality-dashboard/CI.md) are implemented; hosted verification is tracked in QD05.
 
 | ID | Deliverable | Acceptance | Status |
 | --- | --- | --- | --- |
 | QD01 | Versioned metric records, scope profiles, native/Jest/Stryker parsers and authentic sample imports | Counts reconcile with raw reports; invalid/zero/ambiguous data rejected; provenance retained; old pilot and current scopes separated. | Complete locally |
 | QD02 | Local history merge and static dashboard | Last five runs, min/max over all eligible history, gap states, dates/counts, filters and run links work; duplicate/late/rerun data deterministic; fewer than five honest. | Complete locally |
-| QD03 | Durable CI collection and history publisher | History survives raw artifact expiry; parallel completions lose no data; reprocessing is idempotent; PR inputs cannot execute publisher code or modify protected/application branches. Existing tests remain parallel and failures visible. | Pending |
+| QD03 | Durable CI collection and history publisher | History survives raw artifact expiry; parallel completions lose no data; reprocessing is idempotent; PR inputs cannot execute publisher code or modify protected/application branches. Existing tests remain parallel and failures visible. | Implemented; hosted verification in QD05 |
 | QD04 | Delivery at the chosen location | Downloadable bundle or approved hosted URL, light/dark pastel styling, accessible keyboard/table view, stale/expired report indicators and documented local usage. | Pending |
 | QD05 | Hosted validation and R67 metrics acceptance | Verify real independent coverage/mutation runs, one controlled unavailable record, rerun deduplication and history retrieval across runs; report generation cost recorded. Full R67 closure additionally requires its execution-report integration. | Pending |
 
@@ -65,4 +65,4 @@ Verify parsers/history with focused fixtures covering valid scores, zero denomin
 
 ## Decisions still to make
 
-Choose downloadable-first versus permanent hosted URL (and visibility/access if hosted). Confirm the durable history destination during QD03; the data branch is the proposed default. Choose whether PR-specific history should persist or remain an ephemeral overlay on main. None of these choices blocks QD01’s schema/parsers or QD02’s local dashboard design, but publication and history writes must follow the selected policy.
+Implementation selects downloadable HTML artifacts/job summaries and the `quality-history` data branch. Only verified default-branch sources persist. PR previews are read-only snapshots of default-branch history, explicitly separate from PR quality claims. Permanent hosted deployment is outside this delivery; no new website is published. Compare-and-swap updates serialize appends without a global Actions queue that could discard pending events.
