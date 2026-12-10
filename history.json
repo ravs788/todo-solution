@@ -1,0 +1,237 @@
+{
+  "records": [
+    {
+      "counts": {
+        "covered": 270,
+        "total": 438
+      },
+      "provenance": {
+        "archiveSha256": "99e16071744274118dd6997fadf7bd93911ca8bec5f5d9cf258d9f132d90b6f8",
+        "artifactExpiresAt": "2026-12-17T13:51:21Z",
+        "artifactId": "16412124914",
+        "policyFingerprint": "61ed72b066e8cad1e3473635017273c36ac26f57ddf65e9700c2393e2b612854",
+        "reportSha256": "22a2bf4d40f9c55df4b2eda97937044d129f40ac9f275f957afe1dc56bb570c1",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "branch",
+        "profile": "backend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 61.64383561643836
+    },
+    {
+      "counts": {
+        "covered": 732,
+        "total": 892
+      },
+      "provenance": {
+        "archiveSha256": "99e16071744274118dd6997fadf7bd93911ca8bec5f5d9cf258d9f132d90b6f8",
+        "artifactExpiresAt": "2026-12-17T13:51:21Z",
+        "artifactId": "16412124914",
+        "policyFingerprint": "61ed72b066e8cad1e3473635017273c36ac26f57ddf65e9700c2393e2b612854",
+        "reportSha256": "22a2bf4d40f9c55df4b2eda97937044d129f40ac9f275f957afe1dc56bb570c1",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "line",
+        "profile": "backend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 82.0627802690583
+    },
+    {
+      "counts": {
+        "covered": 52,
+        "details": {
+          "Ignored": 33,
+          "Killed": 52
+        },
+        "total": 52
+      },
+      "provenance": {
+        "archiveSha256": "8c1da1305e94759f2c3ba6cf7126deb41ecd2bc768e56d214a0f488cab649feb",
+        "artifactExpiresAt": "2026-12-17T14:34:27Z",
+        "artifactId": "16416745963",
+        "policyFingerprint": "fd9567ab0c473f264f007bb9a5274edeb3967c9c607275c1ad64c740b44d7c15",
+        "reportSha256": "068acc888519903e999a8b7bc291d96a86ad6cdf659ccb4a3acf278a2bcbb94f",
+        "runtimeVersion": "10.0.404",
+        "sourceFingerprint": "e701bf4234b6088fe2dfca3ef3bb1297c79d9d70bf9c4f3fbdf1c2f9c83769e2"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48568880988",
+        "startedAt": "2026-12-10T14:31:46+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "mutation",
+        "profile": "backend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off",
+        "suite": "todo-service-21-cases",
+        "tool": "stryker-net@5.2.0"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
+        "covered": 581,
+        "total": 821
+      },
+      "provenance": {
+        "archiveSha256": "f3de06891670c4b21e0779177dfbd3af863356f02434754820852c7ceeb2f96b",
+        "artifactExpiresAt": "2026-12-17T13:51:08Z",
+        "artifactId": "16412952697",
+        "policyFingerprint": "7e99257b87464fd70fc895513a1479bec296327b7c95b2b192f81c4b5edab9bc",
+        "reportSha256": "03bc2e89d391118b0c4811ebabf43826db54b4851f7e87f67e2e0bf2eee70409",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "branch",
+        "profile": "frontend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 70.7673568818514
+    },
+    {
+      "counts": {
+        "covered": 895,
+        "total": 1062
+      },
+      "provenance": {
+        "archiveSha256": "f3de06891670c4b21e0779177dfbd3af863356f02434754820852c7ceeb2f96b",
+        "artifactExpiresAt": "2026-12-17T13:51:08Z",
+        "artifactId": "16412952697",
+        "policyFingerprint": "7e99257b87464fd70fc895513a1479bec296327b7c95b2b192f81c4b5edab9bc",
+        "reportSha256": "03bc2e89d391118b0c4811ebabf43826db54b4851f7e87f67e2e0bf2eee70409",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "line",
+        "profile": "frontend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 84.27495291902072
+    },
+    {
+      "counts": {
+        "covered": 18,
+        "details": {
+          "Killed": 18,
+          "Survived": 2
+        },
+        "total": 20
+      },
+      "provenance": {
+        "archiveSha256": "1e0517a8e4b2b3f157b7c70b0495196be6f987ad8faa1cfcc6ce8707d7e9c2a0",
+        "artifactExpiresAt": "2026-12-17T14:32:07Z",
+        "artifactId": "16415413100",
+        "policyFingerprint": "88c17bab5b7812c743c186625cbf3cc22a6aad28616f59391cc489cd7d3d933f",
+        "reportSha256": "88fa48b0a5c56feb9f55bf291c2ffb3c68e486250c65a45ade408617a2ce5417",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "951267aa55a73f2676146902310288fe27fea8b449086469071cb41db75e2b3e"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48568880988",
+        "startedAt": "2026-12-10T14:31:46+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js; three hook cases; perTest coverage",
+        "suite": "completion-guard-3-cases",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 90.0
+    }
+  ],
+  "schemaVersion": 1
+}
