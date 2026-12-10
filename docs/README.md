@@ -9,6 +9,7 @@ These guides describe the current C#/React application. Choose a guide by task:
 | Install, start or troubleshoot the app | [Getting started](GETTING_STARTED.md) |
 | Understand requests, storage and reminders | [Architecture](ARCHITECTURE.md) |
 | Find settings, test commands and reports | [Reference](REFERENCE.md) |
+| Find equivalent Bash and Windows launchers | [Script entry points](SCRIPTS.md) |
 | Change code, fixtures or tests | [Contributing](CONTRIBUTING.md) |
 | Understand local identities and diagnostic data | [Security and data handling](SECURITY.md) |
 | Plan mutation testing for C# and React | [Mutation testing plan](plans/mutation-testing-plan.md) · [Pilot evidence](plans/mutation-testing-mt01.md) · [Triage](plans/mutation-testing-mt04.md) · [Run and read reports](plans/mutation-testing-operations.md) |

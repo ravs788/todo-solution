@@ -46,11 +46,12 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>1 item pending verification</summary>
+<summary>2 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
+| R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
 
 </details>
 
@@ -2041,3 +2042,27 @@ Evidence: authentic source runs 48545647032/48545647781, six-series local `artif
 - **Evidence/impact** — QD01 serialized the entire series metadata as its comparison key, including human-readable scope wording. Clarifying that description without changing the policy ID could split a compatible series and make its historical min/max appear to restart.
 - **Action/resolution** — Keep repository/ref/environment, layer/metric, explicit profile, suite and tool/version in identity; exclude only the descriptive scope label. Display the latest run’s description while retaining all compatible history. Profile/version changes still create separate series; conflicting exports for an immutable attempt still fail.
 - **Acceptance/verification** — A focused regression imports two runs differing only in description and verifies one series per metric, two runs and preserved 80%/90% extrema. Existing policy-boundary and immutable-conflict cases still pass. Full focused set: 19 checks. The rendered real-data values and control/assets remain unchanged; prior headed UI evidence is reused for those matching behaviors.
+
+
+<a id="r73"></a>
+### R73. Bash and batch entry points are incomplete and drifted
+
+- **Priority/status** — P3; implemented December 10, 2026 on `feat/quality-dashboard`; Windows runtime verification pending. Bash/browser/build checks pass. Runtime parity is not inferred from file existence.
+- **Evidence/impact** — Five existing shell launchers had no batch equivalents: Node selection, VS Code startup, combined publishing and both mutation pilots. Existing Windows frontend startup installed packages implicitly and bypassed the Node pin; backend used plain run instead of watch; all-tests always launched browser checks; Playwright did not consume the backend selector consistently. The new dashboard also needed paired launchers. Windows PowerShell’s handling of empty environment values could retain a saved development API target in a published bundle.
+- **Action/resolution** — Add same-name batch counterparts for all launchers, shared dashboard serving and Windows mutation helpers, PowerShell helpers for publishing/Playwright arguments, and a 16-pair JSON/documented inventory checked in CI. Align existing startup/test choices. Both publishing paths set an explicit same-origin build marker; normal API configuration remains conditional on that marker. Normalize map paths to forward slashes on both platforms. Dashboard binding remains loopback-only, serving its site subdirectory.
+- **Acceptance/verification** — Exact 16-pair inventory, all Bash syntax, changed Python ASTs and actionlint pass. Launching from another directory with a spaced history path and port 0 works; headed Chrome verifies six cards, filters and raw-history 404. Frontend lint/build succeeds with a conflicting explicit API URL absent from output (55 existing lint warnings, zero errors). Owned browser/server cleaned up. Windows cmd/PowerShell startup, argument forwarding, mutation execution and publishing require a Windows environment and remain unexecuted; no execution-policy bypass added.
+
+## Paired launcher implementation review · December 10, 2026
+
+Exact staged scope based on `4b0907d`: paired dashboard/mapping launchers and helper Python, missing batch entry points, Windows publishing/Playwright helpers, existing batch behavior alignment, mutation metadata OS selection, same-origin Vite/publish marker, inventory/CI check and documentation/ledger. No new dependency or public hosting. This is a QD02 tooling follow-up, not QD03 durable history implementation.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced root/caller paths, quoted dashboard/history forwarding, loopback/port lifecycle, all 16 wrapper mappings, Node/SDK selection, consumed backend selector and exit status propagation. Publishing checks a fresh destination, builds in owned temporary storage and restores environment/cleans staging. Windows mutation helpers preserve fresh directories, tool failures, canary checks and invocation hashes; metadata avoids requiring Bash on Windows. R73 implementation recorded with runtime limit. |
+| test-review | Headed CLI execution verifies the actual Bash launcher from `/private/tmp`, history path with spaces, ephemeral port, six real series, live filters and history 404. Test-owned browser closed and unrelated session preserved; Ctrl+C stops owned server normally. No app/native mutation suites rerun for wrapper changes. Windows command/PowerShell execution unavailable; no Windows pass claim. Initial combined verification used the temporary directory before relative edits and failed without editing files; corrected explicit working directories and reran successfully. |
+| coverage-review | Static inventory covers every current .sh/.bat pair in both directions; Bash syntax checked individually, changed Python AST parsed, workflow actionlint passes. Built frontend with explicit conflicting API setting and same-origin marker; sentinel absent from bundle. Windows argument/policy/SDK scenarios are unmeasured and tracked in R73; no application line/branch coverage gain claimed. |
+| documentation-review | Script table and machine map match current files, launcher examples/options and Python/PowerShell prerequisites. Component/index links resolve. Distinguishes direct renderer versus regenerative server, platform helpers versus launchers, static inventory versus runtime verification, local-only serving versus production and CI history. QD03–QD05/R67 remain open. |
+| test-modernization-skill | Live December 10 official [Windows call semantics](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/call), [PowerShell environment behavior](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_environment_variables?view=powershell-7.5) and [Python local HTTP server](https://docs.python.org/3/library/http.server.html) checked. Use existing runtimes/helpers, preserve one-time dependency setup and bounded mutation reporting; add a lightweight static inventory check instead of a new test framework. Python 3.14.8 used locally; Windows PowerShell 5.1+ runtime remains unverified. |
+| security-review | Dashboard binds 127.0.0.1, serves generated site instead of the raw artifact root and retains the renderer CSP. No privileged publisher/token permission, secret dump, external report upload or new dependency. PowerShell does not bypass execution policy; cleanup targets only its generated temporary staging path. Windows native command quoting reviewed statically for ordinary quoted paths; edge-case shell metacharacters/signing policies not executed. Same-origin marker exposes no additional environment values. No security certification or new advisory scan claimed; R57 remains open. |
+
+CRLF-aware staged whitespace and local documentation links checked. R73 remains in verification-pending until a Windows runtime exercises the native batch/PowerShell paths. Current requested launcher/mapping implementation is complete; do not close that residual verification item merely because the inventory is green.

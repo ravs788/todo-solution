@@ -1,9 +1,3 @@
 @echo off
-setlocal
-pushd "%~dp0..\tests-e2e" || exit /b 1
-if not defined E2E_BACKEND set "E2E_BACKEND=csharp"
-if /I "%E2E_ACTIVE_ONLY%"=="true" echo C# PREVIEW: C11 recovery is deferred; @recovery cases explicitly excluded.
-node run-playwright.mjs %*
-set "result=%errorlevel%"
-popd
-exit /b %result%
+call "%~dp0with_node.bat" powershell.exe -NoProfile -File "%~dp0run_playwright_tests.ps1" %*
+exit /b %errorlevel%

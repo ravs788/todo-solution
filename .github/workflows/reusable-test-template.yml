@@ -58,6 +58,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Check Bash and batch launcher mapping
+        run: python3 -B sh-scripts/check_script_mapping.py
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'

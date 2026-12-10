@@ -54,6 +54,20 @@ Series include repository, branch/PR, environment, layer, metric, profile, suite
 
 ## Render and view the dashboard
 
+Use the paired launchers to regenerate and serve in one step:
+
+```bash
+bash sh-scripts/run_quality_dashboard.sh
+```
+
+```bat
+bat-scripts\run_quality_dashboard.bat
+```
+
+Open the printed localhost URL (default `http://127.0.0.1:8765/`) and leave the terminal open. Ctrl+C stops it. Add `--port 8766` or `--history "path/to/history.json"` as needed. Missing history fails with import guidance. See [all Bash/Windows mappings](../docs/SCRIPTS.md).
+
+To generate just the standalone HTML without starting a server:
+
 ```bash
 python3 -B sh-scripts/quality_dashboard.py artifacts/quality-dashboard/history.json
 ```
