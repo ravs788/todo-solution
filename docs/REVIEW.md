@@ -37,10 +37,15 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>44 closed items</summary>
+<summary>49 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R49 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests are hidden in an install step and need an undocumented Node version](#r49) | Tests / CI |
+| R48 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests can hang on bad input and race for a freed port](#r48) | Tests |
+| R47 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight messages misdiagnose timeouts, inactive accounts and non-local backends](#r47) | Tests |
+| R46 | P2 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [An unseeded backend fails every login-dependent E2E case with no stated cause](#r46) | Tests / developer workflow |
+| R45 | P2 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Tablet drag-and-drop drops outside the viewport](#r45) | Tests |
 | R44 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
 | R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
 | R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
@@ -1364,3 +1369,72 @@ Scope: this milestone’s staged frontend, focused tests and documentation. The 
 | security-review | Reviewed token/session transitions, cleared-history invalidation, React text rendering and scoped API cleanup. No new dependency, credential, external destination, permissions, backend API or artifact-publication change. Generated screenshots/reports remain ignored. Existing shared-environment/recovery boundaries remain documented; no advisory scan or delivery certification claimed. |
 
 Final U10 documentation check: **255 local links/anchors**, **34 Bash script references**, balanced fences across **24 documents**. Seventeen historical source line fragments were checked for file existence only; their dated line contents were not revalidated. Ledger tables reconcile to **0 open / 44 closed** items. No generated reports/build output are staged.
+
+## E2E seeded-backend preflight and tablet drag commit review · December 10, 2026
+
+Scope: the staged change on `e2e-seeded-preflight-and-tablet-drag`. It covers the Playwright seeded-backend preflight (`tests-e2e/seeded-backend-check.ts`, `seeded-backend-setup.ts`, its Node test file and config wiring), the seeded launchers (`sh-scripts/run_backend_seeded.sh`, `bat-scripts/run_backend_seeded.bat`), the CI preflight step, the tablet drag test fix and the related docs. The app's default startup stays unseeded, and Production still ignores `DevelopmentData`.
+
+Verification on macOS with Node 24.8.0, .NET SDK 10.0.404 and Playwright 1.55.0 (Chromium build 1187):
+
+- **Preflight unit tests:** `npm run test:preflight` gives 6 passed on three consecutive runs. Deliberately breaking the 401 branch, the account loop and the timeout branch each made at least one case fail.
+- **Against an unseeded backend:** the Playwright run stopped before any spec with one `E2E preflight … (HTTP 401)` error and exit code 1. The previous full run had produced 131 login-related failures.
+- **Seeded launcher:** a host started with `run_backend_seeded.sh` accepted both development accounts (HTTP 200). With a seeded host the preflight passed, and the API suite ran 17 passed.
+- **Drag test:** `todo-drag-drop.spec.ts` passed 3 times each on `ui`, `ui-tablet` and `ui-desktop`; `ui-mobile` skips it by design.
+- **Full suite (all projects):** before the final preflight message refinements, 196 passed and 8 skipped (deferred recovery cases and mobile native drag), with zero retries. After the refinements, `api` and `ui` ran 62 passed and 4 skipped, with zero retries.
+- **Flaky-gate config:** it ran without the backend preflight.
+
+Limits:
+
+- `run_backend_seeded.bat` has not been run on Windows.
+- The CI change has not run yet.
+- No measured line or branch coverage was collected for the new module.
+- `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were not installed in this environment. With the user's explicit exception, those areas were checked by hand against their AGENTS.md criteria. Only `code-review` and `security-review` ran as skills.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill ran on the staged diff. It raised eight minor findings. Seven are logged as R47–R49 and resolved: timeout, inactive-account and non-local hints; stub parse-error handling and a deterministic connection failure; and a separate CI step plus the Node 24 note. The eighth was the missing ledger update, resolved by this entry. The implementation also found R45 (tablet drag) and R46 (no preflight). |
+| test-review | Manual check. The preflight tests assert the exact request body, method and path; the message content per failure type; that passwords stay out of errors; and that the loop stops at the first failure, against a real local HTTP stub with no mocked fetch. Mutation checks confirmed they detect regressions. The drag test keeps all existing order, page and persistence assertions, and only changes when the target is measured. |
+| coverage-review | Manual check. The changed behaviours are covered by unit tests: success, 401, other status, timeout and connection failure. Real-host runs covered the unseeded and seeded paths. The drag fix was verified on every viewport project that runs it. Measured coverage was not collected. The Windows launcher and the CI step are unverified. |
+| documentation-review | Manual check. README, GETTING_STARTED (two new troubleshooting rows), REFERENCE and the tests-e2e README describe the actual preflight behaviour, the seeded launchers and `test:preflight`. Linked files and commands exist, `npm --prefix tests-e2e run test:preflight` works, and code fences are balanced in the four edited docs. |
+| test-modernization-skill | Manual check against the pinned versions, not against current upstream docs. The array form of `globalSetup` is confirmed in the installed Playwright 1.55 types. `node:test` and TypeScript type stripping need Node 24, which the repo already uses (`.nvmrc`, CI `setup-node` 24). No new dependency was added. `locator.dragTo` was tested and rejected because it scrolls before the native drag starts. |
+| security-review | Skill ran: no findings. Development fixture credentials go only to the trusted `E2E_API_BASE_URL`, and errors include the username but never the password. The launchers only add the existing opt-in flag, which the backend still limits to Development. The CI step uses no secrets or event input. |
+
+<a id="r45"></a>
+### R45. Tablet drag-and-drop drops outside the viewport
+
+- **Priority/status** — P2; closed locally, December 10, 2026.
+- **Evidence/impact** — `todo-drag-drop.spec.ts:17` failed on every `ui-tablet` run with a 10 s `waitForResponse` timeout for `PUT /api/todos/reorder`. At 768 px the stacked rows put the target row about 1,250 px above the source, beyond the 1,100 px viewport. The test measured the target before scrolling (`y = -568`), so no `drop` fired. `locator.dragTo` scrolled before the drag began and started the drag on the target row instead.
+- **Action/resolution** — The test starts the native drag on the source, scrolls the target into view, measures it, then moves and releases. All existing order, page and persistence assertions are unchanged.
+- **Acceptance** — The test passes repeatedly on `ui`, `ui-tablet` and `ui-desktop`, with the mobile skip unchanged. Verified: 3 consecutive passes per project, and a full-suite pass.
+
+<a id="r46"></a>
+### R46. An unseeded backend fails every login-dependent E2E case with no stated cause
+
+- **Priority/status** — P2; closed locally, December 10, 2026.
+- **Evidence/impact** — A backend started without `--DevelopmentData:Enabled=true` returned 401 to the fixture accounts. A full run then reported 131 failures across four projects, mostly `expect(login.ok()).toBeTruthy()`, and none of them named the cause.
+- **Action/resolution** — The API/UI global setup logs in once as each development account. On failure it stops the run with one `E2E preflight` error that names the cause and gives the seeded start command. The new `run_backend_seeded` launchers make that command easy to run. Default app startup stays unseeded.
+- **Acceptance** — An unseeded host stops the run before any spec with exit 1 and one message. A seeded host passes. The flaky-gate config skips the check. Verified as recorded above.
+
+<a id="r47"></a>
+### R47. Preflight messages misdiagnose timeouts, inactive accounts and non-local backends
+
+- **Priority/status** — P3; closed locally, December 10, 2026 (code-review).
+- **Evidence/impact** — A fetch timeout was reported as "not reachable". Every 401 was blamed on missing seed data, which invites a data-losing restart even when the account had only been made inactive. The restart hint assumed a local backend even when `E2E_API_BASE_URL` pointed elsewhere.
+- **Action/resolution** — Timeouts get their own message. The 401 message also names an inactive account as a cause and warns that restarting discards data. The hint is scoped to the local backend and also points to `E2E_API_BASE_URL`. When an error has no code, the underlying cause's message is shown.
+- **Acceptance** — Unit tests assert the timeout message (it is not reported as unreachable), the inactive-account wording and the URL hint. Breaking the timeout branch fails a test.
+
+<a id="r48"></a>
+### R48. Preflight unit tests can hang on bad input and race for a freed port
+
+- **Priority/status** — P3; closed locally, December 10, 2026 (code-review).
+- **Evidence/impact** — The async stub handler did not catch errors when parsing the request body, so a regression that sent a bad body would hang until the timeout. The unreachable case reused a freed ephemeral port that another process could bind first.
+- **Action/resolution** — The stub replies 400 to unparseable bodies. The unreachable case uses a listener that drops every connection, so the failure is deterministic.
+- **Acceptance** — The 6 cases passed on three consecutive runs.
+
+<a id="r49"></a>
+### R49. Preflight unit tests are hidden in an install step and need an undocumented Node version
+
+- **Priority/status** — P3; closed locally, December 10, 2026 (code-review).
+- **Evidence/impact** — In CI, `npm run test:preflight` ran inside the "Install E2E dependencies and Chromium" step, so a test failure would look like an install failure. Running the `.ts` file directly needs Node 24, and nothing said so.
+- **Action/resolution** — A separate "E2E preflight unit tests" CI step, and a Node 24 note in the tests-e2e README.
+- **Acceptance** — The workflow shows a separate step that runs on Node 24, and the README states the requirement. The CI run is pending.

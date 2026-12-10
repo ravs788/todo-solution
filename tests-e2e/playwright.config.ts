@@ -6,8 +6,9 @@ export default defineConfig({
   metadata: { backend, recovery: activeOnly ? 'deferred C11, excluded explicitly' : 'deferred C11, reported as fixme' },
   grepInvert: activeOnly ? /@recovery/ : undefined,
   use: { browserName: 'chromium', headless: true, channel: process.env.PW_BROWSER_CHANNEL || undefined },
-  // Suppress Node-side console.* during E2E by default (set PW_SUPPRESS_CONSOLE=false to allow logs)
-  globalSetup: path.join(__dirname, 'global-setup.ts'),
+  // Fail fast unless the seeded backend accepts the development accounts, then suppress
+  // Node-side console.* during E2E by default (set PW_SUPPRESS_CONSOLE=false to allow logs)
+  globalSetup: [path.join(__dirname, 'seeded-backend-setup.ts'), path.join(__dirname, 'global-setup.ts')],
   workers: process.env.CI ? 1 : 3,
   testDir: __dirname,
   outputDir: path.join(__dirname, 'test-results', backend),
