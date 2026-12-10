@@ -5,6 +5,7 @@ import AuthContext from '../context/AuthContext';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
 import TodoFields from './TodoFields';
+import useCompletionGuard from '../hooks/useCompletionGuard';
 import '../css/ui.css';
 
 export default function TodoUpdate() {
@@ -15,8 +16,7 @@ export default function TodoUpdate() {
   const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const captureCompletion = useCompletionGuard();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -40,6 +40,7 @@ export default function TodoUpdate() {
     event.preventDefault();
     if (lock.current || loading || loadError) return;
     if (!values.title.trim() || !values.startDate || Number.isNaN(new Date(values.startDate).getTime())) { setError('Enter a title and a valid start date.'); return; }
+    const isCurrent = captureCompletion();
     lock.current = true;
     setBusy(true);
     setError('');
@@ -49,8 +50,9 @@ export default function TodoUpdate() {
     else payload.reminderAt = null;
     try {
       await axios.put(`${apiBase}/api/todos/${id}`, payload, { headers: headers() });
-      if (mounted.current) navigate('/');
+      if (isCurrent()) navigate('/');
     } catch (failure) {
+      if (!isCurrent()) return;
       const status = failure.response?.status;
       setError(status === 401 || status === 403 ? 'Your session cannot save this todo. Sign in again or contact your administrator. Your input has been kept.' : 'Unable to save todo. Your input has been kept. Check the task list before retrying if the connection was interrupted.');
     } finally { lock.current = false; setBusy(false); }

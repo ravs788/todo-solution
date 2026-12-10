@@ -22,6 +22,20 @@ builder.Services.AddOptions<ApiOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddOptions<BootstrapAdminOptions>()
+    .BindConfiguration(BootstrapAdminOptions.SectionName)
+    .Validate(options => !builder.Environment.IsProduction() ||
+        (!string.IsNullOrWhiteSpace(options.Username) && !string.IsNullOrWhiteSpace(options.Password)),
+        "Production requires BootstrapAdmin:Username and BootstrapAdmin:Password from configuration.")
+    .Validate(options => string.IsNullOrWhiteSpace(options.Username) == string.IsNullOrWhiteSpace(options.Password),
+        "Configure both BootstrapAdmin:Username and BootstrapAdmin:Password, or neither outside Production.")
+    .Validate(options => string.IsNullOrWhiteSpace(options.Username) || options.Username == options.Username.Trim(),
+        "BootstrapAdmin:Username must not have leading or trailing whitespace.")
+    .Validate(options => string.IsNullOrWhiteSpace(options.Password) ||
+        (options.Password.Length >= 12 && System.Text.Encoding.UTF8.GetByteCount(options.Password) <= 72),
+        "BootstrapAdmin:Password must contain at least 12 characters and at most 72 UTF-8 bytes.")
+    .ValidateOnStart();
+
 builder.Services.AddSingleton(services =>
 {
     var settings = new SqliteConnectionStringBuilder
@@ -54,6 +68,7 @@ builder.Services.AddHttpClient<IPushSender, WebPushSender>(client => client.Time
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<TodoService>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
+builder.Services.AddScoped<BootstrapAdminSeeder>();
 builder.Services.AddSingleton<PasswordService>();
 builder.Services.AddSingleton(services => new TokenService(
     Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));
@@ -83,6 +98,7 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
     await database.Database.EnsureCreatedAsync();
+    await scope.ServiceProvider.GetRequiredService<BootstrapAdminSeeder>().Seed();
     if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("DevelopmentData:Enabled", false))
     {
         await scope.ServiceProvider.GetRequiredService<DevelopmentDataSeeder>().Seed();

@@ -20,7 +20,7 @@ For browser tests, install the matching Chromium from the E2E directory:
 bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
-The CI Ubuntu job additionally installs browser OS dependencies with `--with-deps`. Do not substitute an unsupported Ubuntu image or assume a system Chrome matches the pinned Playwright browser.
+The CI UI acceptance job additionally installs browser OS dependencies with `--with-deps`. Do not substitute an unsupported Ubuntu image or assume a system Chrome matches the pinned Playwright browser.
 
 ## VS Code Test Explorer
 
@@ -46,7 +46,7 @@ In one terminal, from the repository root:
 bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 ```
 
-`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments.
+`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards the in-memory data and signing identities. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
 
 In a second terminal, from the repository root:
 
@@ -60,7 +60,7 @@ The explicit seed flag creates the public local accounts listed in the [root REA
 
 ## Publish the SPA and API together
 
-The C# host can serve the React production build from its published `wwwroot` directory. From the repository root, after installing frontend dependencies:
+The C# host can serve the React production build from its published `wwwroot` directory. First [configure the initial administrator](#configure-the-initial-administrator), including the required backend environment variables in the shell that will run the artifact. From the repository root, after installing frontend dependencies:
 
 ```bash
 bash sh-scripts/publish_spa.sh
@@ -76,7 +76,27 @@ The frontend is built for the origin root, with an explicitly empty `REACT_APP_A
 
 Direct requests or browser refreshes on extensionless frontend URLs such as `/settings`, `/create` and `/todo/42` serve `index.html`; React Router then handles the route and login state. Static files are served normally. `/api`, `/health` and `/openapi` are reserved for server endpoints and never rewritten to HTML, including unknown paths. Missing assets return 404. Only GET/HEAD requests use the SPA fallback. Without a bundled `wwwroot/index.html`, the host keeps its API-only behavior.
 
-The deployment continues to use ephemeral in-memory storage and host-local signing keys. Production ignores development seeding; this publishing step does not provision accounts, persistence or email recovery. Public frontend assets are anonymous; the existing API enforces authentication and permissions.
+The deployment continues to use ephemeral in-memory storage and host-local signing keys. Production ignores public development seeding and creates only its configured bootstrap admin at startup. Publishing does not provision persistent storage, other users or email recovery. Public frontend assets are anonymous; the existing API enforces authentication and permissions.
+
+## Configure the initial administrator
+
+Production requires `BootstrapAdmin:Username` and `BootstrapAdmin:Password`. Supply them through a deployment secret/configuration provider or environment variables `BootstrapAdmin__Username` and `BootstrapAdmin__Password`; never put real credentials in source, frontend environment variables or committed `appsettings.json`. Development can use these settings too, or keep the existing opt-in public fixtures.
+
+For a local Production API process, run the following from a **Bash shell** at the repository root (`bash` first if your terminal uses zsh). The password prompt does not echo or place the value in shell history:
+
+```bash
+export BootstrapAdmin__Username='workspace-administrator'
+read -r -s -p 'Initial admin password: ' BootstrapAdmin__Password
+printf '\n'
+export BootstrapAdmin__Password
+ASPNETCORE_ENVIRONMENT=Production bash sh-scripts/run_backend.sh
+```
+
+Use a free port if a backend is already running. Production startup fails before accepting requests if the credentials are missing, only one value is supplied, the username has leading/trailing whitespace, or the password is shorter than 12 characters or longer than 72 UTF-8 bytes. Use a private generated password; no default production password is provided. Development .NET User Secrets can store these keys, but User Secrets are not a production secret store.
+
+Startup creates an ACTIVE ADMIN with a BCrypt password hash before public development fixtures run. Repeated bootstrap preserves an existing ACTIVE ADMIN's password/role/status. A matching non-admin or inactive account causes an error instead of being promoted, reactivated or overwritten. If configured credentials use the public development fixture's `admin` name, configured credentials take precedence; the public fixture password will not log in. Avoid that combination when running fixture-based E2E tests.
+
+Changing these settings does not reset an existing account's password. With the current in-memory database, every host restart recreates the configured admin but loses other accounts and records; this is not persistence or password recovery. Other users register normally and require approval. No sample Todos, tags or browser push subscriptions are created by bootstrap. The old `DevelopmentAdmin` settings remain supported only in Development.
 
 ## Data lifetime and stopping
 
@@ -92,14 +112,15 @@ See [test commands and reports](REFERENCE.md#test-commands-and-reports). Native 
 
 | Symptom | Check and action |
 | --- | --- |
-| A module exists but webpack cannot resolve it after a branch switch | Stop only the frontend, select Node 24, restart its launcher. Preserve the backend if its data matters. |
-| Login fails after restarting the backend | Old accounts/tokens are gone. Start with the explicit seed flag or register and approve a fresh account, then sign in again. |
+| A module exists but the frontend cannot resolve it after a branch switch | Stop only the frontend, select Node 24, restart its launcher. Preserve the backend if its data matters. |
+| Login fails after restarting the backend | Old accounts/tokens are gone. Use the configured bootstrap admin; in Development, public fixtures require the explicit seed flag. Register and approve other accounts again. |
 | Playwright stops before any test with `E2E preflight: ... (HTTP 401)` | Confirm the backend URL, fixture credentials and account active state. If the local host is unseeded or predates a fixture change, use `bash sh-scripts/run_backend_seeded.sh` only when discarding its in-memory data is intended. |
 | Playwright stops before any test with `E2E preflight: backend is not reachable` | Start the seeded backend, or point `E2E_API_BASE_URL` at the running one. |
 | Updated fixture credentials do not work on an existing host | Existing credentials are never overwritten. Use a fresh host when data loss is acceptable, or explicitly register/approve a new account. |
 | API calls reach an unexpected backend | Inspect the frontend process's `REACT_APP_API_BASE_URL`, saved `.env`, and test URL overrides. Restart the frontend after changing its environment. |
 | Browser executable is missing | Run the Chromium installation above using the same Node/Playwright installation and browser-cache environment used for execution. |
 | No .NET tests appear in the editor | Open the full repo with C# Dev Kit and select `todo-backend/TodoBackend.slnx`; build/restore it. CLI verification uses the backend test runner. Editor settings are local and ignored. |
+| Startup reports `BootstrapAdmin` validation | Supply both backend settings from secrets/environment. Production requires them; verify the username and password limits above. |
 | Port 3000 or 8082 is occupied | Identify the owner before stopping anything. Preserve unrelated processes and remember the backend's data lifetime. |
 
 Changing the frontend URL or API override does not reconfigure backend CORS: the current policy permits `http://localhost:3000` only. See [configuration](REFERENCE.md#configuration).

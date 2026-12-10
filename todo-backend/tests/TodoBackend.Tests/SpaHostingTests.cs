@@ -91,7 +91,12 @@ public sealed class SpaHostingTests
             builder.UseEnvironment("Production");
             builder.UseWebRoot(files.Root);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?> { ["Reminders:Enabled"] = "false" }));
+                new Dictionary<string, string?>
+                {
+                    ["Reminders:Enabled"] = "false",
+                    ["BootstrapAdmin:Username"] = "hosting-verification-administrator",
+                    ["BootstrapAdmin:Password"] = "synthetic-hosting-admin-password"
+                }));
         });
 
     private sealed class FrontendFiles : IDisposable

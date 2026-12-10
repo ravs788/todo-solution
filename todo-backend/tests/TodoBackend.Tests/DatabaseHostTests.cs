@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TodoBackend.Api.Data;
@@ -12,7 +11,7 @@ public sealed class DatabaseHostTests
     [Fact]
     public async Task DataSurvivesAcrossScopesInOneHost()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = new ApiFactory();
         using var client = factory.CreateClient();
         await using (var scope = factory.Services.CreateAsyncScope())
         {
@@ -30,7 +29,7 @@ public sealed class DatabaseHostTests
     [Fact]
     public async Task NewHostStartsWithEmptyDatabase()
     {
-        await using (var first = new WebApplicationFactory<Program>())
+        await using (var first = new ApiFactory())
         {
             using var client = first.CreateClient();
             await using var scope = first.Services.CreateAsyncScope();
@@ -39,7 +38,7 @@ public sealed class DatabaseHostTests
             await database.SaveChangesAsync(TestContext.Current.CancellationToken);
         }
 
-        await using var second = new WebApplicationFactory<Program>();
+        await using var second = new ApiFactory();
         using var secondClient = second.CreateClient();
         await using var secondScope = second.Services.CreateAsyncScope();
         var secondDatabase = secondScope.ServiceProvider.GetRequiredService<TodoDbContext>();
@@ -49,7 +48,7 @@ public sealed class DatabaseHostTests
     [Fact]
     public async Task RequestScopesOwnSeparateConnectionsToSameDatabase()
     {
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = new ApiFactory();
         using var client = factory.CreateClient();
         await using var first = factory.Services.CreateAsyncScope();
         await using var second = factory.Services.CreateAsyncScope();
@@ -63,8 +62,8 @@ public sealed class DatabaseHostTests
     [Fact]
     public async Task IndependentHostsDoNotShareData()
     {
-        await using var first = new WebApplicationFactory<Program>();
-        await using var second = new WebApplicationFactory<Program>();
+        await using var first = new ApiFactory();
+        await using var second = new ApiFactory();
         using var firstClient = first.CreateClient();
         using var secondClient = second.CreateClient();
         await using var firstScope = first.Services.CreateAsyncScope();

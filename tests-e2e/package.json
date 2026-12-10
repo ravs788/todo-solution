@@ -12,7 +12,7 @@
     "test:preflight": "bash ../sh-scripts/with_node.sh node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test seeded-backend-check.test.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.55.0"
+    "@playwright/test": "1.55.1"
   },
   "dependencies": {
     "tests-e2e": "file:"

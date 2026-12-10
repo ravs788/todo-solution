@@ -51,7 +51,7 @@ Shared public fixture definitions live in [development-accounts.json](test-data/
 
 A fresh seeded host creates the names above. Existing running hosts are not renamed or reset automatically; add/approve the new task-owner account explicitly when keeping old in-memory data, or use the new fixtures after your next intentional backend restart.
 
-Without the option, startup creates no demo users. Production ignores it.
+Without the option, startup creates no demo users. Production ignores it. Production instead requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` to create the initial ACTIVE ADMIN. See [initial administrator setup](docs/GETTING_STARTED.md#configure-the-initial-administrator). No default production password is shipped.
 Registration creates a PENDING account; an admin must approve it before login.
 Alternatively configure `DevelopmentAdmin:Username` and `DevelopmentAdmin:Password`
 through environment variables or .NET User Secrets for a local admin.
@@ -118,7 +118,7 @@ discovery. The backend test project is
 
 ### Coverage
 
-CI collects .NET and Jest coverage and publishes the `code-coverage` artifact.
+CI collects .NET and Jest coverage and publishes separate `code-coverage-backend` and `code-coverage-frontend` artifacts.
 Run the same collection locally from the repository root:
 
 ```sh
@@ -156,7 +156,7 @@ architecture proposals retain historical labels and are not operational setup.
 [API contracts](docs/architecture/csharp-migration-contracts.md) ·
 [Review ledger](docs/REVIEW.md)
 
-If switching branches leaves webpack reporting a missing module that exists in the
+If switching branches leaves the frontend reporting a missing module that exists in the
 checkout, stop and restart only the frontend after selecting Node 24. Keep the
 backend running to preserve its in-memory data. See [troubleshooting](docs/GETTING_STARTED.md#troubleshooting) for other setup issues.
 

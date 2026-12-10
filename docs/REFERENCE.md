@@ -11,9 +11,10 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `Urls` / launcher argument `--urls` | `http://localhost:8082` |
 | `Api:Title` / `Api__Title` | `Todo Backend API`; required, at most 100 characters; startup validates it |
 | `DevelopmentData:Enabled` / `DevelopmentData__Enabled` | false; public fixture seeding requires Development as well |
+| `BootstrapAdmin:Username`, `BootstrapAdmin:Password` / `BootstrapAdmin__Username`, `BootstrapAdmin__Password` | required in Production, optional together elsewhere; creates an ACTIVE ADMIN if absent; username has no surrounding whitespace, password minimum 12 characters / maximum 72 UTF-8 bytes; existing ACTIVE ADMIN is preserved, conflicting role/status stops startup |
 | `DevelopmentAdmin:Username`, `DevelopmentAdmin:Password` | unset; both required to bootstrap a new local ACTIVE ADMIN in Development; existing accounts are preserved |
 | `Reminders:Enabled` / `Reminders__Enabled` | true; false disables the worker's polling loop |
-| `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts the development proxy target |
+| `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts Vite’s development proxy target; explicit empty string uses same-origin URLs |
 | `E2E_API_BASE_URL` | Playwright only: default `http://localhost:8082/api` (includes `/api`) |
 | `E2E_BASE_URL` | Playwright only: default `http://localhost:3000` |
 | `E2E_BACKEND` | `csharp`; other backend selections are rejected |
@@ -26,7 +27,7 @@ There is no configurable CORS origin list: [Program.cs](../todo-backend/src/Todo
 
 ## Test commands and reports
 
-Run these from the repository root after dependency installation. Native tests build the solution using the SDK pin. Jest uses the frontend lockfile. Browser tests need running seeded apps.
+Run these from the repository root after dependency installation. Native tests build the solution using the SDK pin. Jest 30 uses the frontend lockfile and explicit `jest.config.js`/Babel configuration. `npm --prefix todo-frontend run build` runs ESLint and Vite; its entry is `todo-frontend/index.html`, with output in `todo-frontend/build` by default. Browser tests need running seeded apps.
 
 ```bash
 bash sh-scripts/run_all_tests.sh
@@ -61,6 +62,19 @@ See [Playwright's component guide](../tests-e2e/README.md) for isolated Todo loo
 
 ## CI and limits
 
-[PR smoke](../.github/workflows/pr-tests.yml) filters `@smoke`; [main regression](../.github/workflows/merge-tests.yml) runs primary API/UI acceptance. Both call [the reusable job](../.github/workflows/reusable-test-template.yml): Ubuntu 24.04, pinned .NET SDK, Node 24, `npm ci`, browser installation, native/Jest coverage and headless acceptance. The job seeds ephemeral data and disables reminder polling during acceptance.
+[PR smoke](../.github/workflows/pr-tests.yml) filters `@smoke`; [main regression](../.github/workflows/merge-tests.yml) runs primary API/UI acceptance. Both call [the reusable workflow](../.github/workflows/reusable-test-template.yml) on Ubuntu 24.04 with the pinned .NET SDK and Node 24. Four independent runner jobs can execute concurrently, subject to GitHub runner availability:
 
-Artifacts `csharp-preview-results` and `code-coverage` are configured for seven-day retention. Coverage publication requires files and the job checks nonzero line/branch denominators. These describe checked-in configuration, not a claim that current local changes ran on GitHub. The viewport matrix, local debugging and flaky pilot are separate selections. Windows execution remains deferred.
+| Job | Work and isolation |
+| --- | --- |
+| `backend-tests` | Native tests, backend coverage validation and reports |
+| `frontend-build` | Jest coverage, frontend lint/build and combined SPA/API publish validation |
+| `acceptance` / `api` | Preflight unit checks and API acceptance against its own seeded C# host; no frontend or Chromium installation |
+| `acceptance` / `ui` | Primary UI acceptance against its own seeded C# host and Vite frontend; installs matching Chromium/OS dependencies |
+
+Each acceptance runner has an independent SQLite in-memory database and generated signing identities; runners share no service or mutable test data. Each retains **one Playwright worker and zero retries**. Matrix fail-fast is disabled so an API failure does not cancel UI diagnostics. CI starts a stable `dotnet run` host from `todo-backend` so its SDK pin applies; local launchers continue to use `dotnet watch`. Reminder polling is disabled during acceptance. The final `build-and-test` job retains the previous check ID, waits for all jobs and fails if any result is failed, cancelled or skipped. Check repository branch-protection settings when adopting the workflow; this source change does not inspect remote enforcement.
+
+The setup-node npm cache is keyed by each job’s relevant lockfile(s); `npm ci` still runs. NuGet’s global package cache uses OS, job ID and hashes of SDK/project/central-package configuration, with an OS fallback; restore still resolves the current project. NuGet caching uses `actions/cache` because this solution has no `packages.lock.json`. No node_modules, service state, credentials, or compiled application outputs are cached. Browser installation remains explicit, with no browser cache. Older runs for the **same PR** are cancelled by the caller workflow; unrelated PRs and main regression runs are unaffected.
+
+Artifacts are separate to avoid concurrent upload collisions: `csharp-test-results`, `frontend-test-results`, `csharp-preview-results-api`, `csharp-preview-results-ui`, `code-coverage-backend`, and `code-coverage-frontend`, all retained seven days. Acceptance artifacts include startup logs for the services that were launched. Coverage publication requires files and each owning job checks nonzero line/branch denominators. The former combined `csharp-preview-results`/`code-coverage` artifacts are replaced by these names.
+
+These describe checked-in configuration, not a claim that current local changes ran on GitHub or achieved a measured speedup. Parallel jobs may increase total runner minutes while reducing elapsed time. Compare hosted timings and failures before increasing concurrency further. The viewport matrix, local debugging and flaky pilot remain separate selections. Windows execution remains deferred.

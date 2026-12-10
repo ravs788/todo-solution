@@ -10,92 +10,197 @@ on:
 permissions:
   contents: read
 jobs:
-  build-and-test:
+  backend-tests:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: todo-backend/global.json
-      - uses: actions/setup-node@v4
+      # This solution uses central package versions, not NuGet lockfiles.
+      - uses: actions/cache@v4
         with:
-          node-version-file: '.nvmrc'
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ github.job }}-${{ hashFiles('todo-backend/global.json', 'todo-backend/**/*.csproj', 'todo-backend/**/*.props', 'todo-backend/**/NuGet.Config') }}
+          restore-keys: ${{ runner.os }}-nuget-
       - name: Native CSharp tests
         run: bash sh-scripts/run_csharp_tests.sh --configuration Release --collect:"XPlat Code Coverage" --settings coverage.runsettings
-      - name: Install frontend dependencies
-        run: npm ci --prefix todo-frontend
-      - name: Frontend tests
-        run: bash sh-scripts/run_frontend_tests.sh --coverage
-      - name: Publish combined SPA and API
-        run: bash sh-scripts/publish_spa.sh
-      - name: Verify line and branch coverage outputs
+      - name: Verify backend coverage output
         run: |
           python3 - <<'PYCODE'
-          import glob, json, xml.etree.ElementTree as ET
+          import glob, xml.etree.ElementTree as ET
           reports = glob.glob('todo-backend/test-results/**/coverage.cobertura.xml', recursive=True)
           assert reports, 'Missing backend coverage report'
           for report in reports:
               root = ET.parse(report).getroot()
               assert int(root.attrib['lines-valid']) > 0 and int(root.attrib['branches-valid']) > 0
               print('Backend line/branch rates:', root.attrib['line-rate'], root.attrib['branch-rate'])
+          PYCODE
+      - name: Publish backend results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: csharp-test-results
+          path: todo-backend/test-results/
+          retention-days: 7
+      - name: Publish backend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage-backend
+          path: todo-backend/test-results/**/coverage.cobertura.xml
+          if-no-files-found: error
+          retention-days: 7
+
+  frontend-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: todo-frontend/package-lock.json
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend/global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ github.job }}-${{ hashFiles('todo-backend/global.json', 'todo-backend/**/*.csproj', 'todo-backend/**/*.props', 'todo-backend/**/NuGet.Config') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - name: Install frontend dependencies
+        run: npm ci --prefix todo-frontend
+      - name: Frontend tests
+        run: bash sh-scripts/run_frontend_tests.sh --coverage
+      - name: Verify frontend coverage output
+        run: |
+          python3 - <<'PYCODE'
+          import json
           summary = json.load(open('todo-frontend/coverage/coverage-summary.json'))['total']
           assert summary['lines']['total'] > 0 and summary['branches']['total'] > 0
           print('Frontend line/branch percentages:', summary['lines']['pct'], summary['branches']['pct'])
           PYCODE
-      - name: Install E2E dependencies and Chromium
-        working-directory: tests-e2e
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
+      - name: Publish combined SPA and API
+        run: bash sh-scripts/publish_spa.sh
+      - name: Publish frontend results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-results
+          path: todo-frontend/test-results/
+          retention-days: 7
+      - name: Publish frontend coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage-frontend
+          path: todo-frontend/coverage/
+          if-no-files-found: error
+          retention-days: 7
+
+  acceptance:
+    name: Acceptance (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      # Finish both projects and collect both reports even if one fails.
+      fail-fast: false
+      matrix:
+        include:
+          - project: api
+            cache_paths: tests-e2e/package-lock.json
+          - project: ui
+            cache_paths: |
+              tests-e2e/package-lock.json
+              todo-frontend/package-lock.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend/global.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ github.job }}-${{ hashFiles('todo-backend/global.json', 'todo-backend/**/*.csproj', 'todo-backend/**/*.props', 'todo-backend/**/NuGet.Config') }}
+          restore-keys: ${{ runner.os }}-nuget-
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: ${{ matrix.cache_paths }}
+      - name: Install E2E dependencies
+        run: npm ci --prefix tests-e2e
       - name: E2E preflight unit tests
+        if: matrix.project == 'api'
         working-directory: tests-e2e
         run: npm run test:preflight
-      - name: Start preview apps
+      - name: Install frontend dependencies
+        if: matrix.project == 'ui'
+        run: npm ci --prefix todo-frontend
+      - name: Install Chromium and OS dependencies
+        if: matrix.project == 'ui'
+        working-directory: tests-e2e
+        run: npx playwright install --with-deps chromium
+      - name: Start isolated preview apps
         env:
+          E2E_PROJECT: ${{ matrix.project }}
           REACT_APP_API_BASE_URL: http://localhost:8082
           BROWSER: none
           Reminders__Enabled: 'false'
+          ASPNETCORE_ENVIRONMENT: Development
         run: |
-          setsid bash sh-scripts/run_csharp_backend.sh --DevelopmentData:Enabled=true > /tmp/csharp-preview.log 2>&1 &
+          # CI uses a stable host; local development launchers use dotnet watch.
+          setsid bash -c 'cd todo-backend && exec dotnet run --project src/TodoBackend.Api -- --DevelopmentData:Enabled=true' > /tmp/csharp-preview.log 2>&1 &
           echo $! > /tmp/csharp-preview.pid
-          setsid bash sh-scripts/run_frontend.sh > /tmp/frontend-preview.log 2>&1 &
-          echo $! > /tmp/frontend-preview.pid
-          node sh-scripts/wait_for_apps.mjs http://localhost:8082/api/db-health http://localhost:3000
+          urls=(http://localhost:8082/api/db-health)
+          if [ "$E2E_PROJECT" = ui ]; then
+            setsid bash sh-scripts/run_frontend.sh > /tmp/frontend-preview.log 2>&1 &
+            echo $! > /tmp/frontend-preview.pid
+            urls+=(http://localhost:3000)
+          fi
+          node sh-scripts/wait_for_apps.mjs "${urls[@]}"
       - name: Headless acceptance (C11 explicitly deferred)
         env:
           E2E_BACKEND: csharp
+          E2E_PROJECT: ${{ matrix.project }}
           E2E_TAG: ${{ inputs.e2e_tag }}
         run: |
-          if [ -n "$E2E_TAG" ]; then
-            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui --grep "$E2E_TAG"
-          else
-            bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project=api --project=ui
-          fi
+          args=(csharp --workers=1 --retries=0 "--project=$E2E_PROJECT")
+          if [ -n "$E2E_TAG" ]; then args+=(--grep "$E2E_TAG"); fi
+          bash sh-scripts/run_playwright_tests.sh "${args[@]}"
       - name: Stop owned preview processes
         if: always()
         run: |
           for file in /tmp/csharp-preview.pid /tmp/frontend-preview.pid; do
             if [ -f "$file" ]; then kill -- "-$(cat "$file")" 2>/dev/null || true; fi
           done
-      - name: Publish preview reports
+      - name: Publish acceptance results and startup logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: csharp-preview-results
+          name: csharp-preview-results-${{ matrix.project }}
           path: |
-            todo-backend/test-results/
-            todo-frontend/test-results/
             tests-e2e/test-results/csharp/
             tests-e2e/pw-html-report/csharp/
+            /tmp/csharp-preview.log
+            /tmp/frontend-preview.log
           retention-days: 7
-      - name: Publish coverage reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: code-coverage
-          path: |
-            todo-backend/test-results/**/coverage.cobertura.xml
-            todo-frontend/coverage/
-          if-no-files-found: error
-          retention-days: 7
+
+  # Preserve the previous check ID for existing branch-protection requirements.
+  build-and-test:
+    if: always()
+    needs: [backend-tests, frontend-build, acceptance]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all parallel jobs to succeed
+        env:
+          BACKEND_RESULT: ${{ needs.backend-tests.result }}
+          FRONTEND_RESULT: ${{ needs.frontend-build.result }}
+          ACCEPTANCE_RESULT: ${{ needs.acceptance.result }}
+        run: |
+          printf 'Backend: %s; frontend: %s; acceptance: %s\n' "$BACKEND_RESULT" "$FRONTEND_RESULT" "$ACCEPTANCE_RESULT"
+          [[ "$BACKEND_RESULT" == success && "$FRONTEND_RESULT" == success && "$ACCEPTANCE_RESULT" == success ]]

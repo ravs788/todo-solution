@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the C# migration backend. Data resets when this host stops.
+# Start the C# development backend with Hot Reload. Data resets when the host restarts.
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,4 +11,4 @@ fi
 
 cd "$repo_root/todo-backend"
 export ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT:-Development}"
-exec dotnet run --project src/TodoBackend.Api -- "$@"
+exec dotnet watch --project src/TodoBackend.Api run -- "$@"

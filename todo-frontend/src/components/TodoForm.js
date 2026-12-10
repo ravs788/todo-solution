@@ -1,10 +1,11 @@
-import React, { useState, useContext, useRef, useEffect } from 'react';
+import React, { useState, useContext, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
 import TodoFields from './TodoFields';
+import useCompletionGuard from '../hooks/useCompletionGuard';
 import '../css/ui.css';
 
 export default function TodoForm() {
@@ -14,8 +15,7 @@ export default function TodoForm() {
   const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const captureCompletion = useCompletionGuard();
   const [error, setError] = useState('');
   const apiBase = process.env.REACT_APP_API_BASE_URL;
   const headers = () => ({ Authorization: localStorage.getItem('jwtToken') ? `Bearer ${localStorage.getItem('jwtToken')}` : '' });
@@ -24,6 +24,7 @@ export default function TodoForm() {
     event.preventDefault();
     if (lock.current) return;
     if (!values.title.trim() || !values.startDate || Number.isNaN(new Date(values.startDate).getTime())) { setError('Enter a title and a valid start date.'); return; }
+    const isCurrent = captureCompletion();
     lock.current = true;
     setBusy(true);
     setError('');
@@ -33,8 +34,9 @@ export default function TodoForm() {
 
     try {
       await axios.post(`${apiBase}/api/todos`, payload, { headers: headers() });
-      if (mounted.current) navigate('/');
+      if (isCurrent()) navigate('/');
     } catch (failure) {
+      if (!isCurrent()) return;
       const status = failure.response?.status;
       setError(status === 401 || status === 403 ? 'Your session cannot save this todo. Sign in again or contact your administrator. Your input has been kept.' : 'Unable to save todo. Your input has been kept. Check the task list before retrying if the connection was interrupted.');
     } finally { lock.current = false; setBusy(false); }

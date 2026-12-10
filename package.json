@@ -7,9 +7,6 @@
     "ide": "bash sh-scripts/open_vscode.sh"
   },
   "devDependencies": {
-    "@babel/core": "^7.28.0",
-    "@babel/preset-env": "^7.28.0",
-    "@babel/preset-react": "^7.27.1",
     "@types/node": "^20.19.9",
     "node": "24.23.0"
   },
