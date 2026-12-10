@@ -1658,3 +1658,19 @@ Scope: exact staged root/frontend/E2E manifests and lockfiles, two component REA
 | security-review | Public-registry before/after audits cover all three independent JS lockfiles: root and E2E now zero entries; frontend's specific R51 entries are removed while 105 other package entries remain under R57. New package metadata uses public URLs/integrity values; no secret, TLS bypass, role permission or publication change. R57 severity is advisory metadata, not proven local exploitability. No .NET advisory scan or complete binary/browser/system security certification claimed. |
 
 Logs: `/private/tmp/todo-r51-{root,frontend,e2e}-{before,after}.json`, `/private/tmp/todo-r51-frontend-ci.log`, `/private/tmp/todo-r51-jest.log`, `/private/tmp/todo-r51-publish.log`, `/private/tmp/todo-r51-browser-install.log`, `/private/tmp/todo-r51-playwright-final.log`. Frontend was restarted with patched dependencies on Node 24; the same backend PID 49102 and its in-memory data were preserved. Playwright closed test-owned browser contexts. Both development services remain running. No push performed.
+
+
+## R57 milestone 1 · runtime request dependency and unused polyfills · December 10, 2026
+
+Scope: staged frontend manifest/lockfile and this record on `feat/configured-admin-bootstrap`, based on `8cfc056`. R57 remains open for Router and the legacy CRA/test/development-server graph. Upgrade Axios **1.12.1 → 1.22.0** within its existing major; remove unused direct `assert`, `browserify-zlib`, `crypto-browserify`, `https-browserify`, `stream-browserify`, `stream-http`, `url`, `util`. Source searches found no consumers; production compilation confirms these shims are not needed by the browser build. No product or test source changes.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged dependency changes and source imports. Axios calls retain existing URLs/headers/payloads; unnecessary Node compatibility packages are removed rather than overridden. Build and real CRUD/admin approval requests pass. |
+| test-review | Existing assertions retained: **185 Jest passed / 1 existing skip** and **7 browser CRUD/registration/approval passed**, zero retries. No new mocks, skips or test relaxations. |
+| coverage-review | Verification covers native React behavior, production build and real Axios-backed create/read/update/delete/filter and approval flows. No line/branch coverage percentage or complete dependency security claim. Backend source unchanged; no .NET rerun. |
+| documentation-review | R57 remains open; this milestone records partial remediation and its limits. No startup/publish commands or user-visible workflows change. |
+| test-modernization-skill | Current registry metadata confirms Axios 1.22.0 in the existing major. Official Router/Vite/Jest migration guidance was checked while assessing the remaining dependency graph; those changes are reserved for the next related milestone. No forced audit fix or unchecked override. |
+| security-review | Public-registry frontend audit drops **105 → 97 affected package entries** (4 critical / 37 high / 51 moderate / 5 low); Axios no longer appears. Other findings remain tracked under R57. New dependency URLs/integrities use the public registry; no credentials, TLS bypass or permission change. |
+
+Evidence: `/private/tmp/todo-r57-runtime-ci.log`, `/private/tmp/todo-r57-runtime-jest.log`, `/private/tmp/todo-r57-runtime-publish.log`, `/private/tmp/todo-r57-runtime-playwright.log`, `/private/tmp/todo-r57-runtime-audit.json`. Ignored combined output is `artifacts/spa-r57-runtime`. Only the frontend was restarted; the backend and its in-memory data were preserved. Browser contexts closed by Playwright. No push performed.
