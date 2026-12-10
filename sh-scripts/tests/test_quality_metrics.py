@@ -141,6 +141,18 @@ class MetricTests(unittest.TestCase):
             record['series']['profile'] = 'frontend-coverage-v2'
         self.assertEqual(len(qm.summarize(qm.merge(first, newer))), 4)
 
+    def test_description_edits_do_not_reset_a_stable_profile_history(self):
+        first = self.coverage()
+        newer = self.coverage(9, run_id='101')
+        for record in newer['records']:
+            record['series']['scope'] = 'Clarified wording for the same measured source policy'
+        summaries = qm.summarize(qm.merge(first, newer))
+        self.assertEqual(len(summaries), 2)
+        line = next(s for s in summaries if s['series']['metric'] == 'line')
+        self.assertEqual(line['runCount'], 2)
+        self.assertEqual(line['minimum']['value'], 80)
+        self.assertEqual(line['maximum']['value'], 90)
+
     def test_missing_run_in_last_five_remains_a_gap(self):
         first = self.coverage()
         missing = qm.collect(None, qm.profile('frontend-coverage-v1'), context('101'), status='unavailable', reason='Missing report')

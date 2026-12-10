@@ -2,7 +2,7 @@
 
 [Plan and milestones](../docs/plans/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
 
-QD01 provides a Python 3.10+ stdlib collector, explicit versioned scope profiles and local history operations. No backend/frontend dependency changes or running services are needed. The renderer and CI publisher are separate milestones. History is local JSON until QD03 adds durable storage; keep a copy rather than relying on ignored artifacts for permanent retention.
+QD01/QD02 provide a Python 3.10+ stdlib collector, explicit versioned scope profiles, local history operations and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. The CI publisher and hosted delivery are separate milestones. History is local JSON until QD03 adds durable storage; keep a copy rather than relying on ignored artifacts for permanent retention.
 
 ## Collect existing reports
 
@@ -52,12 +52,42 @@ Replaying identical exports is idempotent. Conflicting records for the same seri
 
 Series include repository, branch/PR, environment, layer, metric, profile, suite and tool/version. Per-run commit/source fingerprints do not split trends. Create a new immutable profile/version in [profiles.json](profiles.json) when scope/test-selection/mutator/coverage inclusion semantics or tool versions change. Do not import the early one-case native pilot under the 21-case profile. JSON schema validation is implemented by the stdlib collector, with no additional schema package.
 
+## Render and view the dashboard
+
+```bash
+python3 -B sh-scripts/quality_dashboard.py artifacts/quality-dashboard/history.json
+```
+
+Open `artifacts/quality-dashboard/index.html` in your browser. The renderer bundles local CSS/JavaScript into a single offline HTML file without CDN, build dependencies, external fonts or network data requests. You can also serve just the generated directory on a free loopback port:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 --directory artifacts/quality-dashboard
+```
+
+Then open `http://127.0.0.1:8765/`; stop this owned process when done. Changing history requires regenerating HTML. Keep the history JSON for future imports; the HTML is a snapshot and does not update automatically.
+
+Each series has its own latest eligible score, percentage-point change, historical min/max with run links, five-run chart/table, counts, scope and source provenance. Main is selected when present; otherwise the report explicitly shows an available branch/PR. Filters keep metric, repository, branch/PR, scope profile and environment separate. Failed/missing attempts stay as chart gaps and rows, and charts do not connect across gaps. If the newest attempt is invalid, its badge/reason remains visible beside the dated previous eligible score. Empty histories and no-match filters display an empty state. Dark/light themes share layout/typography, use pastel colors and support keyboard controls. The HTML has a hash-based content policy and escapes imported text; links are constructed only to validated GitHub repository run attempts. Raw artifact URLs/expiry checks and automatic CI publication remain QD03–QD05 work.
+
 ## Verify tooling
 
 The user-authorized focused parser/history checks run with:
 
 ```bash
-python3 -B -m unittest discover -s sh-scripts/tests -p 'test_quality_metrics.py'
+python3 -B -m unittest discover -s sh-scripts/tests -p 'test_quality_*.py'
 ```
 
-Synthetic regression fixtures exercise historical calculations; real imports are kept separately under ignored artifacts. They must never be published as authentic historical runs. Headed UI checks belong to the renderer milestone.
+Synthetic regression fixtures exercise historical calculations; real imports are kept separately under ignored artifacts. They must never be published as authentic historical runs. Generate browser fixtures separately from genuine history:
+
+```bash
+python3 -B quality-dashboard/tests/build_ui_fixtures.py
+```
+
+With the generated directory served locally as above, use your installed Playwright CLI (inspect its `--help` and existing sessions first; `playwright-cli` below means that installed executable):
+
+```bash
+playwright-cli -s=quality-dashboard-check open http://127.0.0.1:8765/ui-fixtures/history.html --headed --browser chrome
+playwright-cli -s=quality-dashboard-check run-code --filename quality-dashboard/tests/dashboard.check.cjs
+playwright-cli -s=quality-dashboard-check close
+```
+
+Close only the owned session and preserve unrelated browsers. The fixtures are deliberately synthetic and labelled by environment/ref; never merge them into genuine CI history. Checks cover older extrema outside the five-run window, authoritative gaps/reruns, broken chart segments, filters/default-ref/no-match states, theme persistence and table consistency, mobile overflow, keyboard toggling, escaping and empty history. Real report reconciliation is a separate collector check. Playwright CLI blocks file URLs in this environment, so headed verification uses a temporary loopback server; no application service needs restarting.

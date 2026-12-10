@@ -229,7 +229,7 @@ def document(raw):
 
 
 def key(record):
-    return json.dumps(record['series'], sort_keys=True, separators=(',', ':'))
+    return json.dumps({name: value for name, value in record['series'].items() if name != 'scope'}, sort_keys=True, separators=(',', ':'))
 
 
 def identity(record):
@@ -256,7 +256,7 @@ def summarize(raw):
         authoritative = [max(attempts, key=lambda r: r['run']['attempt']) for attempts in runs.values()]
         ordered = sorted(authoritative, key=lambda r: (timestamp(r['run']['startedAt']), r['run']['workflow'], int(r['run']['id'])))
         eligible = [r for r in ordered if r['status'] == 'valid']
-        result.append({'series': json.loads(series_key), 'recent': list(reversed(ordered[-5:])), 'runCount': len(ordered),
+        result.append({'series': ordered[-1]['series'], 'recent': list(reversed(ordered[-5:])), 'runCount': len(ordered),
                        'validCount': len(eligible), 'historySince': ordered[0]['run']['startedAt'],
                        'latest': eligible[-1] if eligible else None,
                        'delta': eligible[-1]['value'] - eligible[-2]['value'] if len(eligible) >= 2 else None,
