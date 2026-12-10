@@ -1,6 +1,8 @@
 # UI modernization plan
 
-[Documentation index](../README.md) · [R31 review item](../REVIEW.md#r31) · [Architecture](../ARCHITECTURE.md)
+> Archived December 10, 2026 after completion of this initiative. See the [current operational guide](../../../GETTING_STARTED.md) for day-to-day commands. Milestone evidence retains its original scope and verification limits.
+
+[Documentation index](../../../README.md) · [R31 review item](../../../REVIEW.md#r31) · [Architecture](../../../ARCHITECTURE.md)
 
 Prepared December 9, 2026. **Status: U01–U10 complete.** This plan addresses R31: a modern, consistent look and feel with more reliable interactions. R31 is closed locally with the U10 evidence and the explicit verification limits below.
 
@@ -14,7 +16,7 @@ Keep the C# backend, route/API contracts, authentication/ownership rules, SQLite
 
 ## Current baseline and discovery limits
 
-The current source uses React 19, React Router 6, Bootstrap 5, react-app-rewired/react-scripts, CSS variables, light/dark theme context, shared layout CSS, component CSS and inline styling. Inspect the [manifest](../../todo-frontend/package.json), [theme rules](../../todo-frontend/src/css/theme.css), [layout utilities](../../todo-frontend/src/css/utilities/layout.css), [AppShell](../../todo-frontend/src/components/AppShell.js), [TodoList](../../todo-frontend/src/components/TodoList.js), [TodoForm](../../todo-frontend/src/components/TodoForm.js) and [AdminPanel](../../todo-frontend/src/components/AdminPanel.js).
+The current source uses React 19, React Router 6, Bootstrap 5, react-app-rewired/react-scripts, CSS variables, light/dark theme context, shared layout CSS, component CSS and inline styling. Inspect the [manifest](../../../../todo-frontend/package.json), [theme rules](../../../../todo-frontend/src/css/theme.css), [layout utilities](../../../../todo-frontend/src/css/utilities/layout.css), [AppShell](../../../../todo-frontend/src/components/AppShell.js), [TodoList](../../../../todo-frontend/src/components/TodoList.js), [TodoForm](../../../../todo-frontend/src/components/TodoForm.js) and [AdminPanel](../../../../todo-frontend/src/components/AdminPanel.js).
 
 Existing design foundations should be consolidated rather than recreated in parallel. Static inspection establishes where styles and behavior live; it does not establish usability, accessibility or performance defects. U01 must inspect the running screens, both themes and failure states before assigning specific defects or claiming improvements.
 
@@ -103,7 +105,7 @@ These are acceptance scenarios to investigate, not claims that every correspondi
 
 ## Verification and acceptance
 
-Use the [existing test commands](../REFERENCE.md#test-commands-and-reports). The repository default is headless; the user has temporarily requested **headed execution for current modernization checks**, so pass `--headed` explicitly. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
+Use the [existing test commands](../../../REFERENCE.md#test-commands-and-reports). The repository default is headless; the user has temporarily requested **headed execution for current modernization checks**, so pass `--headed` explicitly. Preserve unrelated browser sessions and the current in-memory backend unless a deliberate data reset is needed. Use descriptive isolated fixtures, mock deterministic failure responses where suitable, and keep live-backend checks for integration behavior.
 
 | Evidence | Per related change | Final acceptance |
 | --- | --- | --- |
@@ -121,6 +123,6 @@ Do not weaken assertions to accommodate a redesign. When semantic markup changes
 
 Keep old shared styles until all known consumers of the replaced rule are migrated; scope new styles to avoid accidental cross-screen overrides. A milestone must leave routes and primary workflows usable and contain its relevant tests/docs/review evidence. If a shared change breaks an unmigrated screen, reduce its scope or revert that slice before continuing. Reverting frontend commits should not require restarting or resetting the backend; never present a data reset as rollback of UI code.
 
-Update R31 with milestone progress, source references, decisions, before/after evidence and remaining findings. Follow [the repository review requirements](../../AGENTS.md) before each implementation commit. Close R31 only after U10's evidence supports the agreed scope, not merely when new styling ships. No push, deployment, package installation or application redesign is performed by preparing this plan.
+Update R31 with milestone progress, source references, decisions, before/after evidence and remaining findings. Follow [the repository review requirements](../../../../AGENTS.md) before each implementation commit. Close R31 only after U10's evidence supports the agreed scope, not merely when new styling ships. No push, deployment, package installation or application redesign is performed by preparing this plan.
 
 **Next step:** Complete — U01–U10 finished and committed separately; no further modernization milestone is queued. Recovery remains deferred.

@@ -1,8 +1,10 @@
 # Mutation testing adoption plan
 
-[Documentation](../README.md) · [Review item R62](../REVIEW.md#r62) · [Current CI](../REFERENCE.md#ci-and-limits)
+> Archived December 10, 2026 after completion of this initiative. See the [current operational guide](../../mutation-testing-operations.md) for day-to-day commands. Milestone evidence retains its original scope and verification limits.
 
-Prepared December 10, 2026 against `main` at `9ba5b4e`. **Status: MT01–MT06 complete for the agreed bounded scope.** [Compatibility evidence](mutation-testing-mt01.md) records the exact pins, results and native preview-runner limitation. The separate optional mutation workflow and its reports passed hosted verification; normal PR check dependencies are unchanged. See [execution and cost evidence](mutation-testing-operations.md#hosted-verification). Implement milestones individually on a feature branch. Keep normal tests and the parallel CI workflow working throughout.
+[Documentation](../../../README.md) · [Review item R62](../../../REVIEW.md#r62) · [Current CI](../../../REFERENCE.md#ci-and-limits)
+
+Prepared December 10, 2026 against `main` at `9ba5b4e`. **Status: MT01–MT06 complete for the agreed bounded scope.** [Compatibility evidence](mutation-testing-mt01.md) records the exact pins, results and native preview-runner limitation. The separate optional mutation workflow and its reports passed hosted verification; normal PR check dependencies are unchanged. See [execution and cost evidence](../../mutation-testing-operations.md#hosted-verification). Implement milestones individually on a feature branch. Keep normal tests and the parallel CI workflow working throughout.
 
 ## Purpose and boundaries
 
@@ -73,7 +75,7 @@ For a survivor: decide whether there is observable behavior to protect, add the 
 
 MT02/MT03 should introduce a backend-local tool manifest/config, `todo-frontend/stryker.config.mjs`, a mutation-only Jest environment/config, and `sh-scripts/run_backend_mutation_tests.sh` / `sh-scripts/run_frontend_mutation_tests.sh`. These pilot paths now exist; see component READMEs and the compatibility evidence for setup and executable commands. The backend manifest is `todo-backend/.config/dotnet-tools.json`. Confirm exact CLI/config schemas against selected releases before documenting executable commands. Retain ordinary tests and launchers.
 
-MT05 adds [the separate mutation workflow](../../.github/workflows/mutation-tests.yml), artifact names `mutation-backend-<attempt>` / `mutation-frontend-<attempt>`, and narrowly scoped generated-output ignores. [Operational instructions](mutation-testing-operations.md) explain opt-in execution and provenance. Cache dependency downloads rather than mutated workspaces or app state. Keep source mutation in disposable tool sandboxes/test-owned copies; native mutants may be compiled in memory, so verify the selected tool’s cleanup rather than assuming sandbox behavior. Live development hosts are unnecessary and must not be restarted by mutation scripts.
+MT05 adds [the separate mutation workflow](../../../../.github/workflows/mutation-tests.yml), artifact names `mutation-backend-<attempt>` / `mutation-frontend-<attempt>`, and narrowly scoped generated-output ignores. [Operational instructions](../../mutation-testing-operations.md) explain opt-in execution and provenance. Cache dependency downloads rather than mutated workspaces or app state. Keep source mutation in disposable tool sandboxes/test-owned copies; native mutants may be compiled in memory, so verify the selected tool’s cleanup rather than assuming sandbox behavior. Live development hosts are unnecessary and must not be restarted by mutation scripts.
 
 Use existing fake push senders and isolated database fixtures. Mutation reports can embed source: store them as GitHub artifacts with existing access controls, not through an external Stryker dashboard. No email, production identity, external push credentials or new hosted service is needed. Review new dependency paths and retain R57’s unresolved audit-source limits; introducing Stryker does not close that finding.
 

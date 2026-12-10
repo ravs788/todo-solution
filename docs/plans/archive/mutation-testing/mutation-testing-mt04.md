@@ -1,8 +1,8 @@
 # Mutation survivor triage and enforcement decision
 
-[Plan](mutation-testing-plan.md) · [Initial compatibility](mutation-testing-mt01.md) · [R62](../REVIEW.md#r62)
+[Plan](mutation-testing-plan.md) · [Initial compatibility](mutation-testing-mt01.md) · [R62](../../../REVIEW.md#r62)
 
-December 10, 2026, `feat/mutation-testing`. MT04 is verified locally and in optional CI. [Operational evidence](mutation-testing-operations.md#hosted-verification) records hosted results, provenance and timing.
+December 10, 2026, `feat/mutation-testing`. MT04 is verified locally and in optional CI. [Operational evidence](../../mutation-testing-operations.md#hosted-verification) records hosted results, provenance and timing.
 
 ## Native survivor disposition
 

@@ -1,6 +1,6 @@
 # Mutation testing: compatibility and initial pilots
 
-[Plan](mutation-testing-plan.md) · [R62](../REVIEW.md#r62) · [Backend](../../todo-backend/README.md#mutation-compatibility-pilot) · [Frontend](../../todo-frontend/README.md#mutation-compatibility-pilot)
+[Plan](mutation-testing-plan.md) · [R62](../../../REVIEW.md#r62) · [Backend](../../../../todo-backend/README.md#mutation-compatibility-pilot) · [Frontend](../../../../todo-frontend/README.md#mutation-compatibility-pilot)
 
 December 10, 2026; branch `feat/mutation-testing`, based on `9ba5b4e`. MT01 compatibility and the bounded MT02/MT03 pilots are implemented locally. MT04 survivor triage, MT05 optional CI and MT06 enforcement decisions remain pending. No workflow changes or mutation score release gate are included.
 

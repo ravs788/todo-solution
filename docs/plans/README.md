@@ -1,0 +1,16 @@
+# Plans and operational guides
+
+[Documentation](../README.md) · [Completed plans archive](archive/README.md)
+
+## Active work
+
+- [Quality dashboard](quality-dashboard-plan.md): QD01/QD02 complete locally; QD03–QD05 remain pending.
+- [C# migration history and deferred recovery](../architecture/csharp-migration-plan.md): local migration complete; C11 email recovery remains deferred and disabled.
+
+## Current operational guidance
+
+[Run mutation tests and read reports](mutation-testing-operations.md) remains active guidance. Its completed adoption plan and pilot/triage evidence are archived together.
+
+## Archive policy
+
+Move a completed initiative’s plan and milestone evidence into a named folder under `archive/`, retaining dates, scope, results and unresolved limits. Update incoming and internal links. Keep partially completed plans and current operational guides outside the archive. An archived plan records completed work; it does not certify production readiness or complete unrelated review items.

@@ -1,6 +1,6 @@
 # U07 — Task forms and mutation robustness
 
-[Plan](ui-modernization-plan.md) · [Review ledger](../REVIEW.md)
+[Plan](ui-modernization-plan.md) · [Review ledger](../../../REVIEW.md)
 
 Completed December 9, 2026 on `feat/ui-modernization-implementation`.
 

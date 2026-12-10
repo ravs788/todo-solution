@@ -1,6 +1,6 @@
 # Undo/redo behavior
 
-[Architecture](../ARCHITECTURE.md) · [Frontend](../../todo-frontend/README.md) · [Modernization plan](../plans/ui-modernization-plan.md)
+[Architecture](../ARCHITECTURE.md) · [Frontend](../../todo-frontend/README.md) · [Modernization plan](../plans/archive/ui-modernization/ui-modernization-plan.md)
 
 This describes the active implementation after UI modernization. Earlier broader proposals are retained in Git history; they are not claims about currently exposed actions.
 

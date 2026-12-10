@@ -1,6 +1,6 @@
 # U02 — Workspace design direction
 
-[Plan](ui-modernization-plan.md) · [Baseline](ui-modernization-baseline.md) · [Interactive preview](../design/ui-modernization-preview.html)
+[Plan](ui-modernization-plan.md) · [Baseline](ui-modernization-baseline.md) · [Interactive preview](../../../design/ui-modernization-preview.html)
 
 December 9, 2026. U02 establishes a concrete direction for incremental implementation. The HTML preview is a standalone composition with sample data and no backend connection, not a finished application screen. Open it in a browser to switch task list/form, light/dark, and ready/empty/error states; resize it for narrow layouts. Non-preview navigation/actions are deliberately disabled.
 

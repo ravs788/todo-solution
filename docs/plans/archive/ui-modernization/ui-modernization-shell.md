@@ -1,8 +1,8 @@
 # U04 — Responsive workspace shell
 
-[Plan](ui-modernization-plan.md) · [Pastel foundations](ui-modernization-foundations.md) · [Review ledger](../REVIEW.md#r33)
+[Plan](ui-modernization-plan.md) · [Pastel foundations](ui-modernization-foundations.md) · [Review ledger](../../../REVIEW.md#r33)
 
-Completed December 9, 2026 on `feat/ui-modernization-implementation`. U04 replaces the authenticated inline navigation with [AppShell](../../todo-frontend/src/components/AppShell.js). The task/admin/settings content will continue migrating in U05–U08.
+Completed December 9, 2026 on `feat/ui-modernization-implementation`. U04 replaces the authenticated inline navigation with [AppShell](../../../../todo-frontend/src/components/AppShell.js). The task/admin/settings content will continue migrating in U05–U08.
 
 ## Implemented behavior
 

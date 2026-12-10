@@ -1,6 +1,6 @@
 # U01 — UI baseline and inventory
 
-[Modernization plan](ui-modernization-plan.md) · [Review ledger](../REVIEW.md)
+[Modernization plan](ui-modernization-plan.md) · [Review ledger](../../../REVIEW.md)
 
 Captured December 9, 2026 from source baseline `3ef98c1`, before modernization source changes. U01 is complete; no application behavior was changed by this milestone.
 
