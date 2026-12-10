@@ -34,8 +34,9 @@ Frontend: http://localhost:3000. Backend: http://localhost:8082.
 Both the saved direct API URL and development proxy use 8082.
 `REACT_APP_API_BASE_URL` can override both for a frontend process.
 The Bash backend launcher defaults to Development and forwards app arguments.
+`bash sh-scripts/run_backend_seeded.sh` is shorthand for the seeded backend command.
 Windows equivalents are `bat-scripts\run_backend.bat --DevelopmentData:Enabled=true`
-and `bat-scripts\run_frontend.bat`.
+(or `bat-scripts\run_backend_seeded.bat`) and `bat-scripts\run_frontend.bat`.
 
 The explicit Development seed option creates these public local fixtures:
 

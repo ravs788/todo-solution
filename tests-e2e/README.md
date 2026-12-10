@@ -10,7 +10,7 @@ bash sh-scripts/with_node.sh npm ci --prefix tests-e2e
 bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
-Start seeded apps using [getting started](../docs/GETTING_STARTED.md). Run commands below from the repository root:
+Start seeded apps using [getting started](../docs/GETTING_STARTED.md). Before any spec runs, the API/UI configuration's global setup ([seeded-backend-setup.ts](seeded-backend-setup.ts)) logs in once as each development account. It stops the run with one `E2E preflight` error if the backend is unreachable or unseeded. The flaky-gate configuration skips this check. `npm run test:preflight` (from `tests-e2e`) unit-tests the check against a local stub server and needs no running apps. It runs the TypeScript file directly, so it also needs Node 24. Run commands below from the repository root:
 
 ```bash
 bash sh-scripts/run_playwright_tests.sh csharp --project=api --project=ui --workers=1 --retries=0
