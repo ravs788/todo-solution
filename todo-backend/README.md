@@ -43,3 +43,15 @@ The API optionally serves a published React bundle from `wwwroot`. [Publish both
 ## Initial administrator
 
 Production requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` from backend secrets/environment; no public default account is created. [Configure the initial administrator](../docs/GETTING_STARTED.md#configure-the-initial-administrator) before starting the process. The configured admin is recreated on every fresh in-memory host. Existing ACTIVE ADMIN accounts are preserved; bootstrap does not overwrite passwords or promote/reactivate existing users. Development public fixtures and the older DevelopmentAdmin settings remain available only in Development.
+
+## Mutation compatibility pilot
+
+The optional [mutation plan and evidence](../docs/plans/mutation-testing-mt01.md) describe the bounded TodoService pilot. Install the pinned local tool from `todo-backend` with `dotnet tool restore`, then run from the repository root:
+
+```bash
+bash sh-scripts/run_backend_mutation_tests.sh
+```
+
+Python 3 validates reports. This pilot uses **Stryker.NET 5.2.0’s preview MTP runner**, one worker, Basic mutations and only `TodoServiceTests`; coverage optimization is off. The normal xUnit/VSTest project and CI remain unchanged. VSTest produced an invalid all-survived result in compatibility testing; the preview path detects the known ownership mutations. Review the preview limitation before expanding scope or adding CI.
+
+Each run writes a new directory under `artifacts/mutation/backend/`. Surviving mutants are advisory; missing/empty/incomplete reports and a missing known-mutant kill fail the launcher. This canary validates the fixed pilot, not a repository-wide score threshold. The script does not start or restart the development backend.
