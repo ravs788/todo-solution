@@ -14,6 +14,21 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Generated artifact ignore backport review · December 10, 2026
+
+Scope: `.gitignore` and this review record on `main` at `2b4150b`. Switching from the SPA feature branch exposed 64 generated files under `artifacts/spa/`; the root ignore rule existed only in the unmerged `fix/spa-production-hosting` commit `cb7fa9b`. Apply that same `/artifacts/` rule here without importing the hosting implementation. No generated files are deleted or committed. This records the existing artifact-ignore work rather than creating a duplicate finding; existing ledger findings/statuses are unchanged.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Exact staged rule is anchored to the root deployment directory; no app/build/runtime behavior changes. No additional finding. |
+| test-review | No test code changes. Git ignore checks verify the requested behavior; no browser/native suite needed. |
+| coverage-review | All 64 existing generated files are ignored and none are tracked. Representative backend/frontend source and setup documentation remain unignored. No measured coverage claim. |
+| documentation-review | This record distinguishes the main-branch ignore backport from the still-unmerged SPA implementation. No deployment/setup instructions changed. |
+| test-modernization-skill | December 10 live [Git ignore documentation](https://git-scm.com/docs/gitignore) confirms shared root/directory pattern semantics. Retain current tooling; no framework/runtime migration applicable. |
+| security-review | Only generated deployment output is excluded; no secrets, source permissions, dependencies or artifact publication changed. Ignore rules do not remove tracked files: confirmed no artifact files tracked. No advisory scan needed for this rule-only change. |
+
+CRLF-aware staged whitespace checks pass. Commit locally; no push.
+
 ## Open review items
 
 <details open>
