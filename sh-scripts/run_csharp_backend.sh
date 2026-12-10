@@ -11,4 +11,5 @@ fi
 
 cd "$repo_root/todo-backend"
 export ASPNETCORE_ENVIRONMENT="${ASPNETCORE_ENVIRONMENT:-Development}"
-exec dotnet watch --project src/TodoBackend.Api run -- "$@"
+# .NET 10 watch runs the project directly; arguments after -- belong to the app.
+exec dotnet watch --project src/TodoBackend.Api -- "$@"

@@ -32,12 +32,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>2 open items</summary>
+<summary>4 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-
 | R57 | P2 | Open — additional source verification pending | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R82 | P2 | Open — targets agreed; implementation pending | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
+| R83 | P3 | Open — hosting assessment proposed | — | [Plan cost-effective hosting for the solution and supporting parts](#r83) | Deployment / operating cost |
 | R67 | P3 | Open — reporting integration proposed | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 
 
@@ -58,10 +59,17 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>73 closed items</summary>
+<summary>80 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
+| R85 | P2 | Closed locally | `feat/quality-dashboard-live` (this change) | [Local-reporter checks inherit CI suppression and an unpinned Node runtime](#r85) | Tests / CI environment |
+| R84 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [An old score change appears current after an unavailable run](#r84) | Reporting / metric comparison |
+| R81 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Local mutation import omits required source provenance](#r81) | Reporting / mutation integrity |
+| R80 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Concurrent dashboard viewers overwrite snapshots](#r80) | Reporting / viewer isolation |
+| R79 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Jest completion order omits local coverage](#r79) | Reporting / same-run coverage |
+| R78 | P2 | Closed locally | `feat/quality-dashboard-live` (this change) | [Watch launcher loses development seed arguments](#r78) | Tooling / local startup |
 | R77 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Playwright retry outcome is mistaken for a final pass](#r77) | Reporting / execution semantics |
 | R76 | P3 | Closed locally | `4f26350` | [Expired source artifacts invalidate retained scores on replay](#r76) | Reporting / history retention |
 | R75 | P3 | Closed locally | `c3f92be` | [Unrelated large logs reject a valid CI report](#r75) | Reporting / archive boundaries |
@@ -2184,3 +2192,109 @@ Markdown-only staged scope based on `fcb7e34`: final extension verification in `
 ## Archived-plan condensation review · December 10, 2026
 
 **documentation-review:** Reviewed the exact staged archive/index changes against their previous versions, current mutation operations and dashboard verification. No actionable findings. Reduced 15 archived plans/milestone notes from 666 to 185 lines, preserving milestone IDs, outcomes, important decisions, historical result qualifications and outstanding limits. All 71 retained local links/anchors resolve; filenames remain unchanged. Detailed removed history stays in Git. Markdown-only exception applies; no application tests or external-link revalidation were needed or performed. This ledger entry is included in the same commit; existing review statuses are unchanged.
+
+
+<a id="r78"></a>
+### R78. Watch launcher loses development seed arguments
+
+- **Priority/status** — P2; fixed and verified locally December 10, 2026; uncommitted on `feat/quality-dashboard`.
+- **Evidence/impact** — The Bash/batch startup command used `dotnet watch --project ... run -- <app options>`. With installed SDK 10.0.404 the actual child received literal `run -- --DevelopmentData:Enabled=true`; development seeding was not enabled, and both public fixture logins returned HTTP 401 on port 8082. Playwright global setup consequently stopped all API/UI tests.
+- **Resolution** — Use `dotnet watch --project ... -- <app options>` in both launchers, forwarding application options directly. Seeded wrappers still opt in explicitly; normal startup does not enable public development accounts. No authentication or seeder behavior changed.
+- **Verification** — Installed watcher help and observed child arguments establish the forwarding behavior. Through headed Playwright CLI, the corrected seeded launcher on isolated port 8083 returned HTTP 200 for both fixtures while the original host returned 401. With user-approved in-memory reset, restarted port 8082 using the corrected seeded script; both fixture logins now return 200. Extra URL forwarding is demonstrated by the isolated port. Bash syntax passed; Windows parity is statically inspected only (R73). Full API/UI suites and Hot Reload edits were not rerun. The temporary host and owned browser were closed; unrelated browser/frontend preserved. The watcher also emitted a static-web-assets manifest-path warning but started and served these checks; browser-refresh behavior was not assessed.
+
+
+<a id="r79"></a>
+### R79. Jest completion order omits local coverage
+
+- **Priority/status** — P3; fixed locally December 10, 2026, uncommitted.
+- **Evidence/impact** — The new local reporter read aggregated coverage before Jest's coverage reporter populated it. A real three-test run passed but emitted no coverage, risking pressure to reuse a stale coverage directory.
+- **Resolution/acceptance** — Accumulate coverage from this invocation's test-result callbacks and label it as instrumented files for the selected tests. A second authorized run records fresh line/branch counts; no-coverage fixtures never import old files, and instrumented-file sets have separate identities. Whole-source CI coverage remains distinct.
+
+<a id="r80"></a>
+### R80. Concurrent dashboard viewers overwrite snapshots
+
+- **Priority/status** — P3; fixed locally December 10, 2026, uncommitted.
+- **Evidence/impact** — Viewers on different ports previously wrote the same `site/index.html`; different `--history` inputs could display each other's snapshot.
+- **Resolution/acceptance** — Each live server writes and serves its own process-specific directory. Headed fixture/live checks used a separate port/directory while preserving the existing viewer. Synthetic refresh data stayed outside real history; server failures preserve the preceding snapshot.
+
+<a id="r81"></a>
+### R81. Local mutation import omits required source provenance
+
+- **Priority/status** — P3; fixed locally December 10, 2026, uncommitted.
+- **Evidence/impact** — Initial local record construction omitted `sourceFingerprint`, so the shared validator would reject successful mutation scores even though failed-run gaps worked.
+- **Resolution/acceptance** — Retain the validated completion summary's source fingerprint and reconcile layer, digest and mutant counts. A focused successful-import case proves a 50% fixture with source provenance; changed digests fail, and failed mutation runs stay gaps. No new heavy mutation pilot was run.
+
+## Automatic local quality reporting verification · December 10, 2026
+
+Unstaged scope: local Jest/Playwright reporters and script overlays, native TRX logger/settings, mutation completion capture, immutable count-only local records, live renderer/viewer and read-only CI polling, shared Test Explorer settings/ignore rules and current guides. Existing uncommitted R78 startup fix is preserved separately in the same working tree.
+
+- **Verification:** 75 focused Python checks pass, including pinned Playwright reporter events (retries versus discovery), malformed/incomplete reports, local/CI and selection separation, attached-only native coverage, mutation digest/provenance/failure handling, failed runner exit-code preservation, idempotence, corrupt-history preservation and revision updates. Explicitly authorized native checks passed two selected C# tests and three selected Jest tests; the Jest coverage rerun verified the reporter-order correction. Bash syntax, Node syntax and all 17 Bash/batch mappings pass. 54 local documentation file targets resolve.
+- **Headed evidence:** Playwright CLI verified authentic local Native/Jest cards beside eight CI series, no fabricated GitHub links for local run IDs, and synthetic score refresh from 66.67% to 100% with filter/dark theme retained, two history rows and no 390px overflow. The screenshot was visually inspected. Synthetic fixtures remain ignored/separate from real records. Owned browser/server closed; unrelated browser, existing viewer and app services preserved.
+- **Trust/limits:** Automatic approval review rejected expanding CI producer-policy aliases before independent review. That approach was abandoned: reviewed CI producer configs, policy allowlists and collector remain unchanged; local reporting uses separate overlays/environment settings. No new credentials, packages, uploads or Git writes. Shared IDE configuration is now tracked; remaining personal IDE files stay ignored. C# adapter reports explicitly retain unknown tested revision. Windows and actual IDE-click execution are statically configured, not runtime-certified; no full application regression or fresh mutation pilot claimed. R67 stays open for remaining CI execution aggregation/Allure and R73 for Windows verification. Pre-commit reviews must cover the final staged snapshot when a commit is requested.
+
+
+<a id="r82"></a>
+### R82. Raise coverage above 80% and mutation scores above 90%
+
+- **Priority/status** — P2; open, requested December 10, 2026. Targets agreed; implementation and enforcement pending.
+- **Evidence/impact** — Existing [dashboard verification](../quality-dashboard/VERIFICATION.md) records branch coverage below 80% and a bounded frontend mutation score of exactly 90%. These do not meet the requested strict thresholds. Coverage and mutation measure different aspects of test quality; an overall average can hide a weak layer or metric.
+- **Action** — Add meaningful behavior tests and review surviving mutants to achieve **every reported code-coverage metric >80%** (line, branch, statement and function coverage wherever available) and **each mutation score >90%**, assessed separately for backend/frontend and each declared scope. Retain honest scope boundaries and reviewed equivalent survivors; do not weaken assertions, suppress mutants or exclude code merely to raise scores. Revisit the earlier advisory-only mutation decision explicitly before introducing CI gates, then surface threshold status in the dashboard.
+- **Acceptance** — Fresh, complete and comparable CI reports demonstrate every applicable coverage metric strictly above 80% and mutation score strictly above 90%, using unrounded counts. Exactly 80% or 90% fails the respective target. Missing, invalid, zero-denominator or incomplete reports cannot satisfy a target; selected local runs and bounded mutation pilots cannot certify whole-application coverage. Verify threshold boundaries and failure/reporting behavior, document measured scopes/exceptions and preserve independent layer results without averaging.
+- **Scope of this update** — Review item only; no tests, thresholds, workflow gates, exclusions or dashboard behavior changed.
+
+
+<a id="r83"></a>
+### R83. Plan cost-effective hosting for the solution and supporting parts
+
+- **Priority/status** — P3; open, requested December 10, 2026. Assessment only; no provider, budget or deployment approved.
+- **Need/impact** — Local startup and downloadable reports do not establish an affordable hosted operating model. Assess the React SPA, C# API, current in-memory data lifetime, scheduled/background reminder work, quality dashboard, test-report artifacts and CI/mutation execution costs together; include future email recovery only as an optional deferred cost.
+- **Action** — Compare a small set of suitable hosting options, including serving the SPA/API together versus separately and retaining report artifacts versus hosting a static quality dashboard. Prefer the fewest services that meet actual usage, availability, access and data requirements. Use current provider pricing and limits when conducting the assessment; account for compute, storage, bandwidth, build/runner minutes, retention, domains/TLS, secrets, monitoring, backups where applicable and idle/sleep behavior. Separate free-tier assumptions from expected ongoing charges. Do not add persistence merely to fit a provider; explicitly assess whether ephemeral data, restarts, multiple instances and background work are acceptable.
+- **Acceptance** — A concise recommendation identifies component placement, deployment/update/rollback steps, access controls for the app and reports, operational responsibilities and an itemized monthly estimate under stated traffic/usage assumptions. Include pricing source/date, free-tier/overage risks, a budget-alert or spending-limit approach, and tradeoffs around cold starts, data loss and reliability. Obtain the user's budget and hosting preferences before provisioning paid resources or publishing private reports. No deployment or spend is authorized by this review item.
+- **Scope of this update** — Review item only; hosting, subscriptions, application behavior and CI configuration remain unchanged.
+
+
+<a id="r84"></a>
+### R84. An old score change appears current after an unavailable run
+
+- **Priority/status** — P3; fixed locally December 10, 2026, uncommitted.
+- **Evidence/impact** — Cards displayed the delta between the two latest valid scores even when the newest attempt was unavailable, making an older improvement look current.
+- **Resolution/acceptance** — Keep the retained score but show a neutral latest-attempt explanation. Valid increases/decreases receive pastel directional indicators with before/after values; first and unchanged scores remain explicit. Count-only changes and changed execution values are visible. Focused cases cover gaps, an older comparison outside five rows, unchanged percentages with changed denominators and sub-0.01-point differences.
+
+## Metric change highlighting verification · December 10, 2026
+
+Unstaged scope: summary exposes previous eligible record; renderer adds labelled directional/card highlights and previous execution values; shared theme styles, focused tests, current guide and this ledger. **82 focused checks pass** using the existing dashboard Python authorization. Headed CLI verified all six indicator states in light/dark at 1280px and 390px without overflow; synthetic inputs stay in ignored fixture output and never enter CI/local real history. No app/native suite rerun, quality threshold gate or history rewrite. Owned browser/server closed; unrelated sessions/services preserved. Changes remain uncommitted; pre-commit review must inspect the final staged snapshot.
+
+
+<a id="r85"></a>
+### R85. Local-reporter checks inherit CI suppression and an unpinned Node runtime
+
+- **Priority/status** — P2; fixed during commit review December 10, 2026.
+- **Evidence/impact** — Running the new local reporter checks with `CI=true` reproduced a failure (zero events instead of one), because the local-only reporter correctly suppresses CI capture. The dashboard verifier also lacked explicit Node 24 setup, although its new reporter fixture invokes the repository's Node wrapper.
+- **Resolution/acceptance** — Isolate local mode inside the fixture and explicitly assert that switching to CI emits no additional event. Select Node via `.nvmrc` in the verifier. This changes test setup only; trusted source profiles, CI report producers and publisher permissions remain unchanged. Focused checks are verified in both local and CI modes before commit.
+
+
+## Live dashboard pre-commit reviews · December 10, 2026
+
+Exact staged scope on `feat/quality-dashboard-live`, based on `origin/main` at `c42826a` (PR #50 merged): local completion reporters/history, unique TRX and Test Explorer settings, live viewer/CI polling, metric change highlights, seeded-watch argument repair, paired launchers, verification workflow, focused tests, current guides and review items R82/R83. Historical unstaged verification entries above describe earlier checkpoints. R78–R81/R84/R85 are resolved in this change; R82/R83 remain proposals.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced local script/IDE completion into bounded JSON/TRX parsing, immutable local records, isolated viewer directories and same-origin polling. Local and CI identities remain separate; unknown adapter revision stays explicit. Runner exit codes survive reporting failures. Verified seeded watcher option forwarding using the earlier isolated/live login evidence; no app source change since. R85 reproduced under CI and fixed before commit. No additional unresolved correctness finding in the staged scope. |
+| test-review | 82 focused checks pass in both ordinary and `CI=true` environments. Tests cover retries/discovery/CI suppression, missing/unsafe/incomplete reports, same-run coverage, mutation digest/count provenance, preserved failing exit codes, replay, history corruption, live revision changes, score/count highlights and gap/precision boundaries. Prior authorized two-case native and three-case Jest checks are reused because their runner/reporting code is unchanged. Headed light/dark/mobile and automatic-refresh evidence remains applicable. Actual IDE clicks and Windows execution remain unverified. |
+| coverage-review | Mapped changed parsing/history/rendering behavior to focused fixtures plus authentic local/CI readback. Local Jest coverage is instrumented-file coverage for its selection; native coverage comes only from its TRX attachment. No stale coverage reuse, synthetic history upload, combined layer percentage or inferred whole-app coverage. No measured coverage percentage is claimed for Python/reporting code. R82 records the requested strict quality targets without implementing gates or hiding equivalent mutants. |
+| documentation-review | Current guides match commands, two-second visible-tab refresh, five-minute read-only CI polling, restart/reload requirements, shared IDE settings, local scope/provenance and static-export limits. 60 local file/anchor targets resolve; R78–R85 ledger IDs/anchors are unique. R83 remains a hosting assessment, not a deployment. Historical implementation evidence is explicitly separated from final staged review. |
+| test-modernization-skill | December 10 live [Jest 30.5 reporter configuration](https://jestjs.io/docs/configuration#reporters-arraymodulename--modulename-options), [Playwright reporter lifecycle](https://playwright.dev/docs/api/class-reporter), pinned [Playwright 1.55.1 reporter implementation](https://github.com/microsoft/playwright/blob/v1.55.1/packages/playwright/src/runner/reporters.ts), and [TRX/runsettings guidance](https://learn.microsoft.com/en-us/visualstudio/test/configure-unit-tests-by-using-a-dot-runsettings-file) checked against installed sources. Retain existing native/Jest/browser runners and report formats; no tool/package upgrades. The local-only `PW_TEST_REPORTER`/mode hook is version-specific and needs revalidation on upgrade. Node 24 is now explicit in verifier setup. |
+| security-review | Reviewed file/JSON/XML ingestion, TRX attachment containment, count-only persistence, local escaping/CSP, fixed read-only subprocess invocation, credentials/artifacts and CI permissions. Raw test titles/errors/stdout and tokens are not copied into local history. XML declarations and oversized reports rejected; live networking is same-origin/loopback, exports remain offline. Only shared `.vscode/settings.json` is admitted; other IDE files and generated reports stay ignored. Trusted producer configs/policies and writer permissions are unchanged; automatic CI sync never passes `--persist`. No new dependency/advisory scan or Windows/extension certification claimed; R57/R73 remain separate. |
+
+Actionlint, Bash/Node syntax, 17-pair launcher mapping and CRLF-aware exact-staged whitespace pass. No artifacts are staged. User-requested dashboard on port 8766 remains running with its browser view; completed test sessions were closed while preserving unrelated browsers. No push to `main`, remote metrics write, deployment or spending included. Remaining open/pending items retain their independent statuses.
+
+
+<a id="r86"></a>
+### R86. Open review table is split by a blank line
+
+- **Priority/status** — P3; fixed locally December 10, 2026, in this change.
+- **Evidence/impact** — A blank line between the open-items table delimiter and its first data row ends the Markdown table, leaving the review entries as plain text.
+- **Resolution/verification** — Removed that blank line. Documentation review confirms one continuous six-column table with four data rows; no application tests needed for this formatting-only correction.
+
+
+**Documentation-only commit review · December 10, 2026:** Exact staged scope is `docs/REVIEW.md` table formatting, R86 and its index/count. Documentation-review found no further issue; verified a continuous six-column table with four open items, 80 closed index rows and a unique R86 anchor/link. Markdown-only exception applies; no application tests or external-link revalidation needed. Other review statuses remain unchanged.

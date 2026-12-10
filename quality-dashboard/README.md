@@ -78,7 +78,7 @@ bash sh-scripts/run_quality_dashboard.sh
 bat-scripts\run_quality_dashboard.bat
 ```
 
-Open the printed localhost URL (default `http://127.0.0.1:8765/`) and leave the terminal open. Ctrl+C stops it. Add `--port 8766` or `--history "path/to/history.json"` as needed. Missing history fails with import guidance. See [all Bash/Windows mappings](../docs/SCRIPTS.md).
+Open the printed localhost URL (default `http://127.0.0.1:8765/`) and leave the terminal open. Ctrl+C stops it. Add `--port 8766` or `--history "path/to/history.json"` as needed. The viewer can start with empty history and collect new local results. It reads saved CI history and falls back to earlier manual imports. See [all Bash/Windows mappings](../docs/SCRIPTS.md).
 
 To generate just the standalone HTML without starting a server:
 
@@ -95,6 +95,27 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory artifacts/quality-dashb
 Then open `http://127.0.0.1:8765/`; stop this owned process when done. Changing history requires regenerating HTML. Keep the history JSON for future imports; the HTML is a snapshot and does not update automatically.
 
 Each series has its own latest eligible score, percentage-point change, historical min/max with run links, five-run chart/table, counts, scope and source provenance. Main is selected when present; otherwise the report explicitly shows an available branch/PR. Filters keep metric, repository, branch/PR, scope profile and environment separate. Failed/missing attempts stay as chart gaps and rows, and charts do not connect across gaps. If the newest attempt is invalid, its badge/reason remains visible beside the dated previous eligible score. Empty histories and no-match filters display an empty state. Dark/light themes share layout/typography, use pastel colors and support keyboard controls. The HTML has a hash-based content policy and escapes imported text; links are constructed only to validated GitHub repository run attempts. Raw artifact URLs/expiry checks and automatic CI publication remain QD03–QD05 work.
+
+## Automatic updates after local runs
+
+Start `bash sh-scripts/run_quality_dashboard.sh` (Windows: `bat-scripts\run_quality_dashboard.bat`) and leave the terminal and dashboard tab open. Restart an older viewer once to load this feature. Completed local reports appear within about two seconds while the tab is visible; scores refresh without restarting, preserving filters and theme. The viewer also reads updated CI snapshots automatically and requests a read-only GitHub sync every five minutes (requires authenticated `gh`). No tests are rerun and no Git pushes occur. Offline/auth failures retain saved history. Use `--ci-sync-seconds 0` to disable GitHub polling or `--no-local` to omit local capture; a custom `--history` disables remote sync.
+
+| Local runner | Automatic capture |
+| --- | --- |
+| Bash/batch frontend runner | Local Jest config adds a completion reporter; count-only events persist even if the viewer is closed. |
+| VS Code Jest | Shared `.vscode/settings.json` selects the same local config. |
+| Bash/batch Playwright runner | Local-only reporter records API/UI projects and viewport selections separately. |
+| VS Code Playwright | Workspace `playwright.env` supplies the reporter to the pinned 1.55.1 test server, including selected tests. |
+| Bash/batch C# runner | Unique TRX reports are retained and imported when the viewer polls or next opens. |
+| VS Code C# Dev Kit | Workspace `dotnet.unitTests.runSettingsPath` enables TRX logging through `todo-backend/local.runsettings`. |
+| Bash/batch mutation runners | Completion capture records validated scores or a failed-run gap without changing the runner's exit status. |
+
+Reload VS Code after updating workspace settings; if Node 24 is not inherited, fully quit and use `bash sh-scripts/open_vscode.sh`. Explorer integration is configured against the installed extensions; CLI/report-hook checks do not certify every extension/debug-run path. Direct commands that override reporters/settings can bypass capture. For direct Jest runs, select `--config jest.local.config.cjs`; direct Playwright commands need `PW_TEST_REPORTER=./quality-reporter.ts` from `tests-e2e`; direct .NET runs need a TRX logger or the local runsettings. Discovery-only runs are not test runs. A process/configuration crash before reporting initializes may leave no completion record.
+
+Local results use `local/todo-solution`, `refs/local/...` and local environment/selection identities. They are never merged into CI series or uploaded to `quality-history`. Partial selections are labelled as selections, not full regression. C# TRX cannot prove the tested Git revision; it is explicitly unknown rather than assigned the current checkout. Local mutation source identity comes from its completion summary. Local Jest coverage measures **instrumented files returned by the selected tests**; it is not whole-source coverage. Native coverage is imported only when attached to that exact TRX. A run without coverage does not reuse earlier coverage. Failed assertions retain real pass/fail percentages; interrupted/setup failures have no eligible percentage.
+
+Count-only events and immutable records persist under ignored `artifacts/quality-dashboard/local/`; report titles, stdout, error payloads and credentials are not copied into history. Existing completed local TRX files may be imported on first launch, but overwritten/deleted past reports cannot be reconstructed. Raw reports retain their original locations/retention. Each viewer serves its own generated directory, so simultaneous views do not overwrite each other. Downloaded/offline HTML remains a static snapshot without network polling.
+
 
 ## Verify tooling
 
@@ -137,3 +158,10 @@ Pass rate is **passed / (passed + failed) × 100** using one final outcome per t
 The pinned [Playwright outcome](https://playwright.dev/docs/api/class-testcase#test-case-outcome) can differ from its last attempt status; for example a failed-then-skipped retry can be flaky. The collector reconciles the reporter outcome/statistics and separately classifies the final attempt. Durations come from the Playwright report, not overall CI job time. Compact history contains counts/provenance only; test titles, error payloads, stdout and attachments remain in the source artifact, subject to its expiry.
 
 Use the existing sync/view launchers to refresh; no test rerun is needed. Older retained coverage/mutation values are reused when adding these new series, including after those older raw artifacts expire.
+
+
+## Highlighted metric changes
+
+Each card compares its latest valid score with the previous compatible valid run: **↑ Increased** uses soft sage, **↓ Decreased** uses soft peach, and the indicator shows the percentage-point change and previous → current score. Text/arrows accompany color in both themes. Unchanged scores stay neutral; changed sample/result counts are called out even when the percentage stays the same. Changed execution counters and displayed durations show their previous values. Very small score changes are labelled `<0.01 pp` rather than rounded to a false zero.
+
+First observations are labelled as a new baseline. Missing/invalid latest attempts stay neutral and explain that the earlier score is retained, so an old improvement is not highlighted as new. Comparisons respect scope/ref boundaries and authoritative rerun attempts, including previous eligible observations outside the five displayed rows. Highlights persist until a later comparable result; they are not a transient animation or proof that the proposed R82 quality targets have been met.

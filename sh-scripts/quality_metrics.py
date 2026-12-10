@@ -262,7 +262,7 @@ def validate(record):
         text(value, key, 1000)
     context({**{key: series[key] for key in ['repository', 'ref', 'environment']}, 'run': record['run']})
     require(series['layer'] in {'backend', 'frontend', 'api', 'ui'} and series['metric'] in {'line', 'branch', 'mutation', 'passRate'}, 'Invalid metric/layer')
-    require((series['metric'] == 'passRate') == (series['layer'] in {'api', 'ui'}), 'Execution metric/layer mismatch')
+    require(series['metric'] == 'passRate' or series['layer'] in {'backend', 'frontend'}, 'Execution metric/layer mismatch')
     require(record['status'] in STATES, 'Invalid metric status')
     if record['reason'] is not None:
         text(record['reason'], 'reason', 500)
@@ -355,6 +355,7 @@ def summarize(raw):
         result.append({'series': ordered[-1]['series'], 'recent': list(reversed(ordered[-5:])), 'runCount': len(ordered),
                        'validCount': len(eligible), 'historySince': ordered[0]['run']['startedAt'],
                        'latest': eligible[-1] if eligible else None,
+                       'previous': eligible[-2] if len(eligible) >= 2 else None,
                        'delta': eligible[-1]['value'] - eligible[-2]['value'] if len(eligible) >= 2 else None,
                        'minimum': min(eligible, key=lambda r: r['value']) if eligible else None,
                        'maximum': max(eligible, key=lambda r: r['value']) if eligible else None})

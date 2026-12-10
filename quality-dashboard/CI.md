@@ -44,3 +44,6 @@ QD01–QD05 are implemented and verified for the six coverage/mutation metrics. 
 ### Playwright extension
 
 `playwright-api-regression-v1` and `playwright-ui-regression-v1` add two `passRate` series under API/UI layers. The importer reuses each already retained profile independently when backfilling these new records; missing older raw coverage files cannot replace a valid stored score. Source report version, C# backend, unsharded primary project, repeat selection, unique test IDs, retries and root statistics are reconciled. Source text/attachments are not persisted. Counts distinguish explicit skips, expected failures and interrupted/unexecuted cases; incomplete or zero-denominator runs have no numerical trend point. The default-branch-only writer and read-only PR preview boundaries remain unchanged.
+
+
+The verification job selects Node 24 from `.nvmrc` alongside Python for the local-reporter fixture checks. These checks mock report publication and isolate local/CI modes; they do not install or execute application/browser suites. Collector/render operation itself remains Python/gh based.

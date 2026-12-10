@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import quality_local
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,8 +32,14 @@ def main():
         command = ['node', str(cli), 'run', 'stryker.config.mjs', *arguments]
     result = subprocess.run(command, cwd=cwd, env=env)
     if result.returncode:
-        return result.returncode
-    return subprocess.run([sys.executable, '-B', str(ROOT / 'sh-scripts/check_mutation_report.py'), str(output), '--require-killed', '--layer', layer], cwd=ROOT, env=env).returncode
+        code = result.returncode
+    else:
+        code = subprocess.run([sys.executable, '-B', str(ROOT / 'sh-scripts/check_mutation_report.py'), str(output), '--require-killed', '--layer', layer], cwd=ROOT, env=env).returncode
+    try:
+        quality_local.capture_mutation(output, layer, code)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        print(f"Local quality capture failed: {error}", file=sys.stderr)
+    return code
 
 
 if __name__ == '__main__':

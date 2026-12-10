@@ -69,3 +69,6 @@ bat-scripts\check_script_mapping.bat
 ```
 
 The static inventory check runs in the frontend CI job before dependency installation. It verifies names/files, not Windows runtime equivalence. Windows runtime verification is pending; current development and headed browser checks run on macOS. In particular, do not infer that signing policies, installed SDK paths or Windows argument forwarding were executed locally merely because the inventory check passed.
+
+
+The quality viewer now captures completed local script/Test Explorer reports and refreshes visible tabs automatically; it also polls CI read-only every five minutes. Both Bash/batch entry points use the same Python implementation. See [automatic updates and limits](../quality-dashboard/README.md#automatic-updates-after-local-runs); `--ci-sync-seconds 0` disables remote polling. Runner exit codes remain authoritative; reporting never turns failed tests green.

@@ -124,3 +124,8 @@ See [test commands and reports](REFERENCE.md#test-commands-and-reports). Native 
 | Port 3000 or 8082 is occupied | Identify the owner before stopping anything. Preserve unrelated processes and remember the backend's data lifetime. |
 
 Changing the frontend URL or API override does not reconfigure backend CORS: the current policy permits `http://localhost:3000` only. See [configuration](REFERENCE.md#configuration).
+
+
+### Automatic local quality reporting
+
+[The live quality dashboard](../quality-dashboard/README.md#automatic-updates-after-local-runs) collects script and configured Test Explorer runs separately from CI. Reload VS Code to apply the shared reporter/TRX settings, then keep the dashboard launcher/tab open for automatic refresh. Start older viewer processes once again to load the live behavior. Native TRX reports identify the selected tests but do not establish a tested Git revision; local coverage and full CI regression remain separate scopes.

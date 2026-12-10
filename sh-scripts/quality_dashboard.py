@@ -28,6 +28,8 @@ def date(value):
 
 def run_link(record, label=None):
     series, run = record['series'], record['run']
+    if series['repository'].startswith('local/'):
+        return f'<span>{esc(label or "Local run " + run["id"][-8:])}</span>'
     url = f"https://github.com/{series['repository']}/actions/runs/{run['id']}/attempts/{run['attempt']}"
     return f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(label or "#" + run["id"])}</a>'
 
@@ -74,15 +76,47 @@ def source_details(record, now=None):
 
 
 
-def execution_summary(record):
+def execution_summary(record, previous=None):
     details = (record['counts'] or {}).get('details')
     if not details:
         return '<p class="subtle">Execution counts unavailable for the latest run.</p>'
     fields = [('Passed', details['passed']), ('Failed', details['failed']), ('Skipped', details['skipped']),
               ('Flaky', details['flaky']), ('Retry attempts', details['retryAttempts']), ('Duration', f"{details['durationMs']/1000:.1f}s")]
-    content = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in fields)
+    old = (previous['counts'] or {}).get('details', {}) if previous and record['status'] == 'valid' else {}
+    keys = ['passed', 'failed', 'skipped', 'flaky', 'retryAttempts', 'durationMs']
+    cells = []
+    for (label, value), key in zip(fields, keys):
+        changed = key in old and details[key] != old[key]
+        before = f"{old[key]/1000:.1f}s" if key == 'durationMs' and key in old else old.get(key)
+        if key == 'durationMs' and before == value:
+            changed = False  # Do not highlight a sub-display-precision duration as identical old/new text.
+        note = f'<small class="previous-number">was {esc(before)}</small>' if changed else ''
+        cells.append(f'<div><dt>{label}</dt><dd class="{"number-changed" if changed else ""}">{value}{note}</dd></div>')
+    content = ''.join(cells)
     extras = ' · '.join(f'{label}: {details[key]}' for key, label in [('expectedFailed', 'Expected failures'), ('timedOut', 'Timed out'), ('interrupted', 'Interrupted'), ('notRun', 'Not run'), ('unexpectedPassed', 'Unexpected passes')] if details[key])
     return '<dl class="execution-summary">' + content + '</dl>' + (f'<p class="subtle">{extras}</p>' if extras else '')
+
+
+def metric_change(series):
+    """Compare compatible authoritative runs, never label a stale score as new."""
+    latest, previous = series['latest'], series.get('previous')
+    if series['recent'][0]['status'] != 'valid':
+        return 'unavailable', 'Latest attempt has no eligible score; earlier score retained.'
+    if not latest or not previous:
+        return 'baseline', 'New baseline · waiting for a comparable run.'
+    delta = latest['value'] - previous['value']
+    comparison = f"{score(previous)} → {score(latest)}"
+    if delta:
+        amount = f"{abs(delta):.2f} pp" if abs(delta) >= .01 else '<0.01 pp'
+        direction = 'increased' if delta > 0 else 'decreased'
+        return direction, f"{'↑ Increased' if delta > 0 else '↓ Decreased'} · {amount} · {comparison} vs previous valid run"
+    def count_signature(record):
+        counts = record['counts']
+        return {**counts, 'details': {key: value for key, value in counts.get('details', {}).items() if key != 'durationMs'}}
+    if count_signature(latest) != count_signature(previous):
+        before, after = previous['counts'], latest['counts']
+        return 'counts', f"↔ Score unchanged · result counts changed ({before['covered']}/{before['total']} → {after['covered']}/{after['total']}); see counts and history."
+    return 'unchanged', '↔ Unchanged · 0.00 pp vs previous valid run.'
 
 
 def card(series, index):
@@ -91,7 +125,7 @@ def card(series, index):
     recent = series['recent']
     newest = recent[0]
     execution = identity['metric'] == 'passRate'
-    title = f"Playwright {identity['layer'].upper()} pass rate" if execution else f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
+    title = ((f"Playwright {identity['layer'].upper()}" if identity['layer'] in {'api', 'ui'} else 'Native' if identity['layer'] == 'backend' else 'Jest') + " pass rate") if execution else f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
     attributes = ' '.join(f'data-{key}="{esc(identity[key])}"' for key in ['repository', 'ref', 'layer', 'metric', 'profile', 'environment'])
     status = 'Latest run valid' if newest['status'] == 'valid' else f"Latest run {newest['status']}"
     warning = newest['status'] != 'valid'
@@ -99,7 +133,7 @@ def card(series, index):
         results = newest['counts']['details']
         warning = bool(results['failed'] or results['flaky'])
         status = f"Latest run: {results['failed']} failed" if results['failed'] else f"Latest run: {results['flaky']} flaky" if results['flaky'] else 'Latest run passed'
-    delta = f"{series['delta']:+.2f} pp vs previous valid run" if series['delta'] is not None else 'More valid runs needed for a change'
+    change, delta = metric_change(series)
     latest_text = f"{latest['counts']['covered']} / {latest['counts']['total']} · {date(latest['run']['startedAt'])} · {run_link(latest)}" if latest else 'No eligible score recorded'
     if newest['status'] != 'valid':
         latest_text += f'<br>Latest attempt: {esc(newest["reason"])} · {run_link(newest)}'
@@ -119,27 +153,30 @@ def card(series, index):
         rows.append(f'<tr><td>{run_link(record)}<small>Attempt {record["run"]["attempt"]} · {esc(record["run"]["conclusion"])}</small></td><td>{raw_score}<small>{count_text}</small></td><td>{esc(record["status"])}<small>{esc(record["reason"] or "")}</small></td><td>{esc(date(record["run"]["startedAt"]))}</td></tr>')
     details = f'<p>Profile: {esc(identity["profile"])} · {esc(identity["tool"])} · {esc(identity["suite"])}</p><p>Environment: {esc(identity["environment"])} · {esc(identity["repository"])} · {esc(identity["ref"])}</p>'
     for record in recent:
-        details += f'<p>{run_link(record)} · tested commit {esc(record["run"]["commit"])} · workflow {esc(record["run"]["workflow"])}<br>Provenance: {esc(json.dumps(record["provenance"], sort_keys=True))}'
+        tested_commit = 'unknown (adapter report)' if record['run']['commit'] == '0' * 40 else record['run']['commit']
+        details += f'<p>{run_link(record)} · tested commit {esc(tested_commit)} · workflow {esc(record["run"]["workflow"])}<br>Provenance: {esc(json.dumps(record["provenance"], sort_keys=True))}'
         if record['counts'] and 'details' in record['counts']:
             details += ('<br>Execution summary: ' if execution else '<br>Mutant statuses: ') + esc(json.dumps(record['counts']['details'], sort_keys=True))
         details += '</p>'
-    return f'''<article class="card" {attributes} aria-labelledby="card-{index}">
+    return f'''<article class="card" data-change="{change}" {attributes} aria-labelledby="card-{index}">
 <div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
-<p class="score">{score(latest)}</p>{execution_summary(newest) if execution else ''}<p class="delta">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
+<p class="score">{score(latest)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}<p class="delta change-{change}">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
 <p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
 {trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p>
 <details class="details"><summary>Scope and provenance</summary>{details}</details></article>'''
 
 
-def render(history, default_ref='refs/heads/main'):
+def render(history, default_ref='refs/heads/main', live=False):
     summaries = metrics.summarize(metrics.document(history))
     css = (ASSETS / 'dashboard.css').read_text()
     js = (ASSETS / 'dashboard.js').read_text()
     hashes = {kind: base64.b64encode(hashlib.sha256(content.encode()).digest()).decode() for kind, content in [('style', css), ('script', js)]}
     refs = sorted({s['series']['ref'] for s in summaries})
-    selected_ref = default_ref if default_ref in refs else (refs[0] if refs else '')
+    selected_ref = '' if default_ref == '*' else default_ref if default_ref in refs else (refs[0] if refs else '')
     notice = 'Showing default-branch history initially.' if selected_ref == default_ref else 'No default-branch history imported; showing an available ref. Use filters to compare only compatible series.'
+    if live:
+        notice = 'Live report refresh enabled. Local selections and CI histories stay separate. Reports refresh automatically; no uploads or Git writes.'
     filters = []
     for key, title in [('repository', 'Repository'), ('ref', 'Branch / PR'), ('layer', 'Layer'), ('metric', 'Metric'), ('profile', 'Scope profile'), ('environment', 'Environment')]:
         options = ['<option value="">All</option>']
@@ -149,8 +186,8 @@ def render(history, default_ref='refs/heads/main'):
             options.append(f'<option value="{esc(value)}"{selected}>{esc(label)}</option>')
         filters.append(f'<label>{title}<select data-filter="{key}">{"".join(options)}</select></label>')
     replacements = {
-        'CSP': f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",
-        'STYLE': css, 'SCRIPT': js, 'CARDS': ''.join(card(s, i) for i, s in enumerate(summaries)), 'FILTERS': ''.join(filters),
+        'CSP': ("connect-src 'self'; " if live else '') + f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",
+        'LIVE': 'true' if live else 'false', 'STYLE': css, 'SCRIPT': js, 'CARDS': ''.join(card(s, i) for i, s in enumerate(summaries)), 'FILTERS': ''.join(filters),
         'SUMMARY': f'{len(summaries)} metric series · {len(history["records"])} retained metric records',
         'REF_NOTICE': esc(notice), 'GENERATED': esc(date(datetime.now(timezone.utc).isoformat()))}
     # One substitution pass prevents record content from being interpreted as another template token.
