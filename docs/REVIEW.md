@@ -56,10 +56,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>58 closed items</summary>
+<summary>59 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R61 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Watch launcher forwards stray command tokens instead of the seed option](#r61) | Tooling / backend startup |
 | R59 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Late form completion overrides concurrent navigation](#r59) | Frontend / async navigation |
 | R58 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [TagInput relies on an undeclared runtime dependency](#r58) | Frontend / dependency ownership |
 | R56 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Playwright 1.55.0 matches the browser-installer TLS advisory](#r56) | Tests / dependency security |
@@ -1760,7 +1761,7 @@ Scope: exact staged `sh-scripts/run_csharp_backend.sh`, backend README, getting-
 | test-modernization-skill | Live December 10 [dotnet watch CLI documentation](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-watch) and [.NET 10 Hot Reload guidance](https://learn.microsoft.com/en-us/aspnet/core/test/hot-reload?view=aspnetcore-10.0) checked against installed help and successful list-only invocation. Use SDK-native watching; no additional watcher dependency or automatic-restart override. |
 | security-review | No package, credential, API permission, bind address or production publication change. No server was started and no running process/data was reset. No new dependency audit needed for this script-only diff; the previously documented R57 audit-source discrepancy remains open and unverified. Commit/push does not authorize the rejected internal-registry audit. |
 
-Verification log: `/private/tmp/todo-backend-watch-files.log`. CRLF-aware staged whitespace checks pass. All six reviews completed for this scope; no additional actionable finding. R57 remains the single open review item. The current backend must be restarted once by its owner to adopt watch mode; this commit does not perform that restart.
+Verification log: `/private/tmp/todo-backend-watch-files.log`. CRLF-aware staged whitespace checks pass. All six reviews completed for this scope; no additional actionable finding. R57 remains the single open review item. The current backend must be restarted once by its owner to adopt watch mode; this commit does not perform that restart. **Follow-up correction:** [R61](#r61) supersedes this review’s argument-forwarding conclusion: the list-only check did not launch the app and missed the extra separator. Runtime seeded-login verification was added for the correction.
 
 
 <a id="r60"></a>
@@ -1791,3 +1792,27 @@ Scope: exact staged diff based on `bcc28f0`: reusable workflow, PR caller concur
 | Caching / artifacts / coverage | Relevant lock/config paths, distinct immutable artifact names, owning coverage checks and cleanup inspected; actionlint + shell/Python syntax pass | Hosted cold/hit saves/restores and uploaded report/log contents |
 
 Validation: `/private/tmp/todo-ci-actionlint.log` (zero diagnostics); official validator in a task-owned temporary directory, outside repository dependencies; all 14 embedded shell commands parsed and two Python scripts parsed as syntax only. No services started/stopped, browsers opened, package installs performed or internal-registry audit retried. Source branch remains `feat/configured-admin-bootstrap`. All six review outcomes were rechecked against the exact staged scope before commit; hosted CI and remote branch-protection compatibility remain pending. Commit and push are requested; this record does not assert a completed hosted run.
+
+
+<a id="r61"></a>
+### R61. Watch launcher forwards stray command tokens instead of the seed option
+
+- **Priority/status** — P2; identified and closed locally December 10, 2026 after the reported CI login failure.
+- **Evidence/impact** — [Failed PR run 48533958360](https://github.com/ravs788/todo-solution/actions/runs/48533958360) used `bcc28f0`, before parallel CI. The launcher’s `dotnet watch --project ... -- run -- "$@"` forwarded literal `run --` into the application. Inspection of the running process confirmed application arguments `run -- --DevelopmentData:Enabled=true`; the development-data option was not applied, so API readiness succeeded but fixture login returned 401. The previous list-only check validated file discovery, not command forwarding; its earlier positive conclusion was insufficient.
+- **Action/resolution** — Use `dotnet watch --project src/TodoBackend.Api run -- "$@"`, allowing watch to parse the `run` command before its argument separator. Normal/seeded wrappers retain quoted application arguments and the backend working directory. The parallel CI workflow independently uses stable `dotnet run` from the SDK-pinned directory with explicit Development environment and seeding.
+- **Acceptance/verification** — Actual corrected `run_backend_seeded.sh` host on port 18087 passes both seeded-account preflight logins and the existing API login smoke case (**1 passed**, zero retries). The stable CI startup command independently passes the same verification on port 18088 (**1 passed**, zero retries). Existing tests ran through the repository Playwright CLI wrapper with `--headed`; request-only cases create no browser windows. Test-owned process groups stopped and no listeners remain on either port; the user’s backend/frontend were not restarted. Logs: `/private/tmp/todo-seed-{watch,ci}-{host,playwright}.log`. Hosted rerun remains separate evidence under R60.
+
+## Seeded watch launcher correction reviews · December 10, 2026
+
+Scope: exact staged launcher line and this ledger based on `874bf99`. All six skills rechecked this correction and its caller/CI boundary before commit. The user’s commit/push request includes the already-created parallel CI commit and this follow-up; no force push or history rewrite.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | R61 repaired: command recognized before separator, argument quoting and SDK directory preserved. Normal/seeded callers and CI’s separate stable command inspected; actual seeded host startup verifies the previously missed behavior. No other actionable finding. |
+| test-review | Existing seeded preflight and login smoke assertions run against two fresh, isolated hosts; **1 API case passed per startup mode**, zero retries, no test edits or skip changes. Preflight verifies administrator and owner separately. The original hosted failure remains recorded. No broad UI/native rerun needed for one shell argument correction. |
+| coverage-review | Runtime coverage now includes the real launcher process tree, seed option application, readiness and authenticated fixture use for both watch and CI startup. Syntax alone was insufficient. No line/branch coverage percentage or full CI success claimed. |
+| documentation-review | Earlier watch review explicitly corrected with R61 link; correct command and evidence distinguish list discovery from successful seed/login. Existing user-facing setup commands remain valid. R57 stays open; R60 remains pending hosted verification. |
+| test-modernization-skill | Reused live December 10 official dotnet watch help/documentation from this change sequence, checked against installed .NET 10.0.404’s actual child arguments and execution. Retain SDK-native Hot Reload locally and stable hosts in CI. No new dependency or runner update. |
+| security-review | Public fixture seeding remains gated by Development plus explicit opt-in; no credential/status/auth bypass, network exposure or production seed default added. Temporary validation binds loopback and uses existing public fixtures; JWTs/passwords are not printed. No internal-registry audit retried or new advisory scan claimed. |
+
+Shell syntax and CRLF-aware staged whitespace checks pass. Cleanup verified both temporary ports have no listeners. No application C# source or current user service state changed. Commit/push does not close R57 or substitute local evidence for hosted CI checks.
