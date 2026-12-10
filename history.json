@@ -159,6 +159,33 @@
       "value": 100.0
     },
     {
+      "counts": null,
+      "provenance": {},
+      "reason": "Source layer skipped",
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48572592288",
+        "startedAt": "2026-12-10T14:49:49+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "mutation",
+        "profile": "backend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off",
+        "suite": "todo-service-21-cases",
+        "tool": "stryker-net@5.2.0"
+      },
+      "status": "skipped",
+      "value": null
+    },
+    {
       "counts": {
         "covered": 581,
         "total": 821
@@ -300,6 +327,48 @@
       },
       "status": "skipped",
       "value": null
+    },
+    {
+      "counts": {
+        "covered": 18,
+        "details": {
+          "Killed": 18,
+          "Survived": 2
+        },
+        "total": 20
+      },
+      "provenance": {
+        "archiveSha256": "24a297a7ff1d4de40bc859dd38fe4ef58bd907618673343b2aaf9bcb38ead553",
+        "artifactExpiresAt": "2026-12-17T14:50:09Z",
+        "artifactId": "16417437673",
+        "policyFingerprint": "88c17bab5b7812c743c186625cbf3cc22a6aad28616f59391cc489cd7d3d933f",
+        "reportSha256": "6b3e6d3e5dc85baebf04b948c138f3dee7c4b39f382dd1f86a9c468e93e373d2",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "951267aa55a73f2676146902310288fe27fea8b449086469071cb41db75e2b3e"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48572592288",
+        "startedAt": "2026-12-10T14:49:49+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js; three hook cases; perTest coverage",
+        "suite": "completion-guard-3-cases",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 90.0
     }
   ],
   "schemaVersion": 1
