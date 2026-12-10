@@ -14,4 +14,4 @@
 
 ## Archive policy
 
-Move a completed initiative’s plan and milestone evidence into a named folder under `archive/`, retaining dates, scope, results and unresolved limits. Update incoming and internal links. Keep partially completed plans and current operational guides outside the archive. An archived plan records completed work; it does not certify production readiness or complete unrelated review items.
+Move a completed initiative’s plan and milestone evidence into a named folder under `archive/`, retaining concise dates, scope, outcomes, key decisions and unresolved limits. Remove completed checklists, repeated rationale, temporary logs and obsolete commands; link current operations and verification instead. Keep milestone IDs and incoming links usable; Git retains the detailed history. Update incoming and internal links. Keep partially completed plans and current operational guides outside the archive. An archived plan records completed work; it does not certify production readiness or complete unrelated review items.
