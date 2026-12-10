@@ -62,6 +62,19 @@ See [Playwright's component guide](../tests-e2e/README.md) for isolated Todo loo
 
 ## CI and limits
 
-[PR smoke](../.github/workflows/pr-tests.yml) filters `@smoke`; [main regression](../.github/workflows/merge-tests.yml) runs primary API/UI acceptance. Both call [the reusable job](../.github/workflows/reusable-test-template.yml): Ubuntu 24.04, pinned .NET SDK, Node 24, `npm ci`, browser installation, native/Jest coverage and headless acceptance. The job seeds ephemeral data and disables reminder polling during acceptance.
+[PR smoke](../.github/workflows/pr-tests.yml) filters `@smoke`; [main regression](../.github/workflows/merge-tests.yml) runs primary API/UI acceptance. Both call [the reusable workflow](../.github/workflows/reusable-test-template.yml) on Ubuntu 24.04 with the pinned .NET SDK and Node 24. Four independent runner jobs can execute concurrently, subject to GitHub runner availability:
 
-Artifacts `csharp-preview-results` and `code-coverage` are configured for seven-day retention. Coverage publication requires files and the job checks nonzero line/branch denominators. These describe checked-in configuration, not a claim that current local changes ran on GitHub. The viewport matrix, local debugging and flaky pilot are separate selections. Windows execution remains deferred.
+| Job | Work and isolation |
+| --- | --- |
+| `backend-tests` | Native tests, backend coverage validation and reports |
+| `frontend-build` | Jest coverage, frontend lint/build and combined SPA/API publish validation |
+| `acceptance` / `api` | Preflight unit checks and API acceptance against its own seeded C# host; no frontend or Chromium installation |
+| `acceptance` / `ui` | Primary UI acceptance against its own seeded C# host and Vite frontend; installs matching Chromium/OS dependencies |
+
+Each acceptance runner has an independent SQLite in-memory database and generated signing identities; runners share no service or mutable test data. Each retains **one Playwright worker and zero retries**. Matrix fail-fast is disabled so an API failure does not cancel UI diagnostics. CI starts a stable `dotnet run` host from `todo-backend` so its SDK pin applies; local launchers continue to use `dotnet watch`. Reminder polling is disabled during acceptance. The final `build-and-test` job retains the previous check ID, waits for all jobs and fails if any result is failed, cancelled or skipped. Check repository branch-protection settings when adopting the workflow; this source change does not inspect remote enforcement.
+
+The setup-node npm cache is keyed by each job’s relevant lockfile(s); `npm ci` still runs. NuGet’s global package cache uses OS, job ID and hashes of SDK/project/central-package configuration, with an OS fallback; restore still resolves the current project. NuGet caching uses `actions/cache` because this solution has no `packages.lock.json`. No node_modules, service state, credentials, or compiled application outputs are cached. Browser installation remains explicit, with no browser cache. Older runs for the **same PR** are cancelled by the caller workflow; unrelated PRs and main regression runs are unaffected.
+
+Artifacts are separate to avoid concurrent upload collisions: `csharp-test-results`, `frontend-test-results`, `csharp-preview-results-api`, `csharp-preview-results-ui`, `code-coverage-backend`, and `code-coverage-frontend`, all retained seven days. Acceptance artifacts include startup logs for the services that were launched. Coverage publication requires files and each owning job checks nonzero line/branch denominators. The former combined `csharp-preview-results`/`code-coverage` artifacts are replaced by these names.
+
+These describe checked-in configuration, not a claim that current local changes ran on GitHub or achieved a measured speedup. Parallel jobs may increase total runner minutes while reducing elapsed time. Compare hosted timings and failures before increasing concurrency further. The viewport matrix, local debugging and flaky pilot remain separate selections. Windows execution remains deferred.

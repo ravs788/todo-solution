@@ -45,10 +45,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>0 items pending verification</summary>
+<summary>1 item pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
 
 </details>
 
@@ -1760,3 +1761,33 @@ Scope: exact staged `sh-scripts/run_csharp_backend.sh`, backend README, getting-
 | security-review | No package, credential, API permission, bind address or production publication change. No server was started and no running process/data was reset. No new dependency audit needed for this script-only diff; the previously documented R57 audit-source discrepancy remains open and unverified. Commit/push does not authorize the rejected internal-registry audit. |
 
 Verification log: `/private/tmp/todo-backend-watch-files.log`. CRLF-aware staged whitespace checks pass. All six reviews completed for this scope; no additional actionable finding. R57 remains the single open review item. The current backend must be restarted once by its owner to adopt watch mode; this commit does not perform that restart.
+
+
+<a id="r60"></a>
+### R60. Independent CI layers are serialized
+
+- **Priority/status** — P3; implemented locally December 10, 2026; hosted verification pending on `feat/configured-admin-bootstrap` after `bcc28f0`.
+- **Evidence/impact** — The prior reusable workflow had one `build-and-test` job running native tests, frontend installation/Jest/build and API/UI acceptance consecutively. CI explicitly set one Playwright worker, no dependency-cache settings or same-PR cancellation. Independent test layers therefore waited unnecessarily. No hosted speedup or resource-billing estimate is established.
+- **Action/resolution** — Split native tests, frontend tests/combined publish and an API/UI acceptance matrix into four independent runners. Keep one worker/zero retries per acceptance job, with separate seeded in-memory hosts and no cross-runner app/data dependency. Run preflight unit checks once in API; install frontend/Chromium only for UI. Cache npm downloads by relevant lockfiles and NuGet packages by OS/job/configuration hashes, retaining install/restore. Cancel superseded PR runs only. Keep the original `build-and-test` job ID as an all-success aggregate. Use distinct artifact names and retain seven-day retention, strict coverage checks and startup-failure logs.
+- **Acceptance/verification** — All workflows pass official actionlint **1.7.12**; all **14 embedded Bash commands** pass `bash -n`; both inline Python coverage scripts parse. Review confirms no prerequisite edges between test/build jobs, exactly API/UI matrix entries, `fail-fast: false`, preserved PR `@smoke`/main selection and an always-evaluated aggregate requiring every dependency to succeed. Hosted acceptance still required: both PR/main workflows, cache cold/hit behavior, cancellation of an older same-PR run, failure propagation, artifact contents and actual elapsed-time/runner-minute comparison. Remote branch-protection enforcement was not inspected. Keep this finding pending until that evidence exists.
+
+## Parallel CI implementation reviews · December 10, 2026
+
+Scope: exact staged diff based on `bcc28f0`: reusable workflow, PR caller concurrency, root README, setup/reference and this ledger. Main caller, application/test source, test assertions, selectors, runner versions and local launchers are unchanged. All six review skills applied to this scope; this record does not claim a hosted run, new suite passes or measured runtime reduction. R57 remains open independently.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced both callers, reusable input, four runner instances, job DAG and aggregate failure/skip handling. API/UI own separate seeded hosts; API uses request fixtures and needs no browser/frontend. Stable CI host starts from `todo-backend` to honor the SDK pin and uses owned process-group cleanup; local watch mode is unchanged. Tag/project values travel through environment and quoted Bash arrays. Artifact names are unique per matrix/job. Cache hits never skip install/restore. No additional actionable correctness finding beyond R60; hosted behavior remains unverified. |
+| test-review | Existing test/coverage commands and smoke/main scope are preserved; Playwright remains one worker and zero retries in each isolated job. Preflight unit cases execute once in API, matrix failures do not stop sibling diagnostics. All workflow files pass actionlint; Bash syntax/Python parsing checks cover embedded commands. No new application/native/browser test execution claimed for YAML/docs changes, no assertion or skip relaxation. |
+| coverage-review | Native and Jest coverage collection, denominator checks and strict coverage artifact publication remain in owning jobs. API+UI project union is unchanged; viewport projects and deferred recovery selections are unchanged. No new measured coverage report. Hosted execution, failure/cancellation paths and report availability remain the smallest valuable acceptance checks under R60. |
+| documentation-review | Root README now names split coverage artifacts. Reference documents four parallel runner jobs, one-worker isolation, final result check, caches/install behavior, PR-only cancellation, new artifact names, startup logs, retention and hosted/performance limits. Setup correctly assigns browser OS dependencies to the UI acceptance job. Historical dated review records retain the former artifact names. Paths/commands checked against implementation. |
+| test-modernization-skill | Live December 10 official [GitHub jobs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-jobs), [concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency), [setup-node v4 caching](https://github.com/actions/setup-node/blob/v4/README.md), [cache v4](https://github.com/actions/cache/blob/v4/README.md), [artifact v4 naming](https://github.com/actions/upload-artifact/blob/v4/README.md) and [Playwright CI worker guidance](https://playwright.dev/docs/ci#workers) checked. Adopt independent jobs plus caching; retain serial workers per isolated runner; defer additional worker increases/sharding pending measurements. No framework/provider migration or claimed speedup. Rollback is the preceding workflow revision; retain diagnostics if a hosted pilot fails. |
+| security-review | `contents: read`, caller triggers and trusted checkout behavior are retained; no new secret, registry, deployment or package-manifest change. Cache only npm/NuGet dependency data, not live hosts, application output or environment files; installs/restores remain authoritative. Untrusted tag input is not interpolated into shell source. Startup log upload is limited to these seeded development hosts; no deployment credentials are supplied and retention remains seven days. Official temporary actionlint download matched its published release checksum; no validator dependency added to the repo. No new dependency scan or R57 remediation claimed. |
+
+| Behavior / risk | Local evidence | Remaining verification |
+| --- | --- | --- |
+| Layer parallelism / isolated mutable data | Workflow DAG and API/UI project callers inspected; independent runner filesystems/hosts | Hosted runner availability, elapsed time and runner minutes |
+| Failure / cancellation propagation | `if: always()` aggregate explicitly requires success from native/frontend/matrix; same-PR concurrency scoped only in PR caller | Hosted failing job and replacement-PR behavior |
+| Caching / artifacts / coverage | Relevant lock/config paths, distinct immutable artifact names, owning coverage checks and cleanup inspected; actionlint + shell/Python syntax pass | Hosted cold/hit saves/restores and uploaded report/log contents |
+
+Validation: `/private/tmp/todo-ci-actionlint.log` (zero diagnostics); official validator in a task-owned temporary directory, outside repository dependencies; all 14 embedded shell commands parsed and two Python scripts parsed as syntax only. No services started/stopped, browsers opened, package installs performed or internal-registry audit retried. Source branch remains `feat/configured-admin-bootstrap`. All six review outcomes were rechecked against the exact staged scope before commit; hosted CI and remote branch-protection compatibility remain pending. Commit and push are requested; this record does not assert a completed hosted run.

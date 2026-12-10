@@ -118,7 +118,7 @@ discovery. The backend test project is
 
 ### Coverage
 
-CI collects .NET and Jest coverage and publishes the `code-coverage` artifact.
+CI collects .NET and Jest coverage and publishes separate `code-coverage-backend` and `code-coverage-frontend` artifacts.
 Run the same collection locally from the repository root:
 
 ```sh

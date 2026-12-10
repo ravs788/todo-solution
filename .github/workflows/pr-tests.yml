@@ -3,6 +3,11 @@ name: PR Smoke Suite
 on:
   pull_request:
 
+# Cancel only older runs for the same pull request.
+concurrency:
+  group: ${{ github.workflow }}-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   run-smoke-tests:
     uses: ./.github/workflows/reusable-test-template.yml

@@ -20,7 +20,7 @@ For browser tests, install the matching Chromium from the E2E directory:
 bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
-The CI Ubuntu job additionally installs browser OS dependencies with `--with-deps`. Do not substitute an unsupported Ubuntu image or assume a system Chrome matches the pinned Playwright browser.
+The CI UI acceptance job additionally installs browser OS dependencies with `--with-deps`. Do not substitute an unsupported Ubuntu image or assume a system Chrome matches the pinned Playwright browser.
 
 ## VS Code Test Explorer
 
