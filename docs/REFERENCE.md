@@ -11,6 +11,7 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `Urls` / launcher argument `--urls` | `http://localhost:8082` |
 | `Api:Title` / `Api__Title` | `Todo Backend API`; required, at most 100 characters; startup validates it |
 | `DevelopmentData:Enabled` / `DevelopmentData__Enabled` | false; public fixture seeding requires Development as well |
+| `BootstrapAdmin:Username`, `BootstrapAdmin:Password` / `BootstrapAdmin__Username`, `BootstrapAdmin__Password` | required in Production, optional together elsewhere; creates an ACTIVE ADMIN if absent; username has no surrounding whitespace, password minimum 12 characters / maximum 72 UTF-8 bytes; existing ACTIVE ADMIN is preserved, conflicting role/status stops startup |
 | `DevelopmentAdmin:Username`, `DevelopmentAdmin:Password` | unset; both required to bootstrap a new local ACTIVE ADMIN in Development; existing accounts are preserved |
 | `Reminders:Enabled` / `Reminders__Enabled` | true; false disables the worker's polling loop |
 | `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts the development proxy target |

@@ -16,7 +16,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((context, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?> { ["Reminders:Enabled"] = "false" }));
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Reminders:Enabled"] = "false",
+                ["BootstrapAdmin:Username"] = null,
+                ["BootstrapAdmin:Password"] = null
+            }));
     }
 
     public async Task<HttpClient> CreateUserClient(string username, string role = "USER")

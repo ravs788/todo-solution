@@ -10,6 +10,8 @@ Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentati
 
 Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
 
+For a combined production SPA/API artifact with direct-route refresh support, see [publishing instructions](docs/GETTING_STARTED.md#publish-the-spa-and-api-together).
+
 ## Start locally
 
 Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
@@ -49,7 +51,7 @@ Shared public fixture definitions live in [development-accounts.json](test-data/
 
 A fresh seeded host creates the names above. Existing running hosts are not renamed or reset automatically; add/approve the new task-owner account explicitly when keeping old in-memory data, or use the new fixtures after your next intentional backend restart.
 
-Without the option, startup creates no demo users. Production ignores it.
+Without the option, startup creates no demo users. Production ignores it. Production instead requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` to create the initial ACTIVE ADMIN. See [initial administrator setup](docs/GETTING_STARTED.md#configure-the-initial-administrator). No default production password is shipped.
 Registration creates a PENDING account; an admin must approve it before login.
 Alternatively configure `DevelopmentAdmin:Username` and `DevelopmentAdmin:Password`
 through environment variables or .NET User Secrets for a local admin.

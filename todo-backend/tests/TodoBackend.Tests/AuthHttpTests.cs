@@ -98,6 +98,8 @@ public sealed class AuthHttpTests
             builder.ConfigureAppConfiguration((context, configuration) =>
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
+                    ["BootstrapAdmin:Username"] = environment == "Production" ? "approval-administrator" : null,
+                    ["BootstrapAdmin:Password"] = environment == "Production" ? "synthetic-approval-password" : null,
                     ["DevelopmentAdmin:Username"] = "local-admin",
                     ["DevelopmentAdmin:Password"] = "synthetic-password"
                 }));
@@ -105,6 +107,6 @@ public sealed class AuthHttpTests
         using var client = factory.CreateClient();
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
-        Assert.Equal(expected, await database.Users.AnyAsync(Cancellation));
+        Assert.Equal(expected, await database.Users.AnyAsync(user => user.Username == "local-admin", Cancellation));
     }
 }

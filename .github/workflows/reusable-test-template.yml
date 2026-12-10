@@ -27,6 +27,8 @@ jobs:
         run: npm ci --prefix todo-frontend
       - name: Frontend tests
         run: bash sh-scripts/run_frontend_tests.sh --coverage
+      - name: Publish combined SPA and API
+        run: bash sh-scripts/publish_spa.sh
       - name: Verify line and branch coverage outputs
         run: |
           python3 - <<'PYCODE'

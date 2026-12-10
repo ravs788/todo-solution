@@ -33,3 +33,11 @@ dotnet test TodoBackend.slnx --configuration Release
 For the standard TRX/coverage output, run the [root backend script](../sh-scripts/run_backend_tests.sh) as described in the [test reference](../docs/REFERENCE.md#test-commands-and-reports). Native tests create isolated app hosts and do not require the separately running backend. Email/password recovery remains deferred.
 
 Health: `/health/live`, `/api/db-health`. OpenAPI: `/openapi/v1.json` in Development only. For startup/environment issues, use [troubleshooting](../docs/GETTING_STARTED.md#troubleshooting); direct `dotnet run` does not inherit the Bash launcher's environment default.
+
+## Combined SPA hosting
+
+The API optionally serves a published React bundle from `wwwroot`. [Publish both components](../docs/GETTING_STARTED.md#publish-the-spa-and-api-together) with `bash sh-scripts/publish_spa.sh`; extensionless client routes fall back to `index.html`, while API/health/OpenAPI paths and missing assets retain server responses. Without the bundle, this remains an API-only host. Production data is still in memory and development seeding stays disabled.
+
+## Initial administrator
+
+Production requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` from backend secrets/environment; no public default account is created. [Configure the initial administrator](../docs/GETTING_STARTED.md#configure-the-initial-administrator) before starting the process. The configured admin is recreated on every fresh in-memory host. Existing ACTIVE ADMIN accounts are preserved; bootstrap does not overwrite passwords or promote/reactivate existing users. Development public fixtures and the older DevelopmentAdmin settings remain available only in Development.

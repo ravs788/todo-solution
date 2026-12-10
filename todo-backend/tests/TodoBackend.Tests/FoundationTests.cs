@@ -149,7 +149,15 @@ public sealed class FoundationTests
 
     private static WebApplicationFactory<Program> CreateFactory(string environment) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
-            builder.UseEnvironment(environment));
+        {
+            builder.UseEnvironment(environment);
+            builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
+                new Dictionary<string, string?>
+                {
+                    ["BootstrapAdmin:Username"] = environment == "Production" ? "foundation-administrator" : null,
+                    ["BootstrapAdmin:Password"] = environment == "Production" ? "synthetic-foundation-password" : null
+                }));
+        });
 }
 
 [ApiController]

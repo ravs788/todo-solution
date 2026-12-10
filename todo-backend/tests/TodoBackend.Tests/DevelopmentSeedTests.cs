@@ -14,7 +14,7 @@ public sealed class DevelopmentSeedTests
     [Theory]
     [InlineData("Development", true, 2)]
     [InlineData("Development", false, 0)]
-    [InlineData("Production", true, 0)]
+    [InlineData("Production", true, 1)]
     public async Task PublicFixturesRequireExplicitDevelopmentOptIn(string environment, bool enabled, int expected)
     {
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -24,6 +24,8 @@ public sealed class DevelopmentSeedTests
                 configuration.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["DevelopmentData:Enabled"] = enabled.ToString(),
+                    ["BootstrapAdmin:Username"] = environment == "Production" ? "seed-boundary-administrator" : null,
+                    ["BootstrapAdmin:Password"] = environment == "Production" ? "synthetic-seed-boundary-password" : null,
                     ["DevelopmentAdmin:Username"] = null,
                     ["DevelopmentAdmin:Password"] = null,
                     ["Reminders:Enabled"] = "false"
@@ -34,7 +36,14 @@ public sealed class DevelopmentSeedTests
         var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
         var users = await database.Users.OrderBy(user => user.Id).ToListAsync(TestContext.Current.CancellationToken);
         Assert.Equal(expected, users.Count);
-        if (expected > 0)
+        if (environment == "Production")
+        {
+            var admin = Assert.Single(users);
+            Assert.Equal("seed-boundary-administrator", admin.Username);
+            Assert.Equal("ADMIN", admin.Role);
+            Assert.Equal("ACTIVE", admin.Status);
+        }
+        else if (expected > 0)
         {
             var passwords = scope.ServiceProvider.GetRequiredService<PasswordService>();
             Assert.Equal("admin", users[0].Username);
