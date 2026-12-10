@@ -58,10 +58,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>71 closed items</summary>
+<summary>72 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R76 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Expired source artifacts invalidate retained scores on replay](#r76) | Reporting / history retention |
 | R75 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Unrelated large logs reject a valid CI report](#r75) | Reporting / archive boundaries |
 | R74 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Dynamic run titles are mistaken for workflow identity](#r74) | Reporting / CI provenance |
 | R72 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Descriptive scope edits reset metric history](#r72) | Reporting / series identity |
@@ -2110,3 +2111,27 @@ Exact staged scope based on `e552e13`: bounded GitHub collector/publisher, revie
 | security-review | Only trusted default-branch publisher job receives contents write. Python independently rejects PR CI writer contexts and foreign/default-ref source mismatches. gh handles auth/redirects with fixed github.com endpoints; credentials never printed/passed as args. Artifacts are bounded data, not executable source; no extraction/eval. History branch stores compact validated metrics only, and no force update/application branch modification is permitted. No dependency or new hosting change. |
 
 Actionlint, focused tests and exact-staged whitespace checked. R67 stays open for execution reporting and later dashboard verification; R73 Windows verification remains pending. Default-branch workflow activation awaits merge and is not claimed executed by this commit.
+
+
+<a id="r76"></a>
+### R76. Expired source artifacts invalidate retained scores on replay
+
+- **Priority/status** — P3; identified and closed during QD04/QD05 preparation, December 10, 2026.
+- **Evidence/impact** — The first collector rebuilt each selected run from raw artifacts before reading durable history. After artifact expiry it would generate unavailable records for a previously valid immutable attempt, then fail merge with the retained score. Viewing/history retention would depend on short-lived raw artifacts.
+- **Action/resolution** — Read validated durable history first. Reuse complete retained attempts after checking the completed source identity; only fetch artifacts for new attempts. A genuine rerun still supplies its own new authoritative records. Keep invalid historical records explicit; never silently repair their scores in place.
+- **Acceptance/verification** — Focused regression marks raw artifacts expired and prohibits downloader use; replay retains valid numerical history. Actual replay preserves data commit `419f31c33f591b7ab1146bf3dc116bc2c2b2252f` without a new commit. End-to-end expired-artifact presentation is checked in the headed renderer suite.
+
+## QD04 dashboard delivery commit review · December 10, 2026
+
+Exact staged scope based on `c3f92be`: source freshness/expiry/runtime labels and direct artifact links, paired read-only sync wrappers and mapping/docs, synced-history viewer preference, R76 retained-attempt replay fix and tests, plan/ledger. Existing workflow already uploads the self-contained dashboard bundle and summary; hosted verification remains QD05. No new dependency or public web deployment.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced sync origin inference/argument forwarding, explicit persist opt-in, local fallback without deleting earlier imports, recorded versus live expiry and safe source links. R76 prevents raw retention from invalidating durable history; new attempts and policy/version boundaries remain separate. Rendering labels never change stored scores. |
+| test-review | 41 focused Python checks pass, including retained replay after expiry, source-retention labels, unknown local retention and UTC conversion. Added headed expiry case to reusable UI checks; complete headed verification is part of QD05 before final closure. Actual GitHub append created six validated records and a subsequent identical replay is a no-op. No application suites rerun for viewing. |
+| coverage-review | Real main coverage/mutation source reports reconcile all six metrics; history branch exists independently of raw retention. Expiry computation/staleness and replay tested deterministically. Native Windows wrappers remain statically reviewed/unexecuted under R73. Hosted download and independent-run readback remain QD05. |
+| documentation-review | Local sync/view and Actions download instructions match output paths and read-only defaults; eight-day snapshot-age indicator and recorded retention semantics explicit. PR previews are default-branch snapshots, not PR quality claims. Pass-rate/Allure integration stays separate under R67. |
+| test-modernization-skill | Reuse verified GitHub artifacts/ref guidance from QD03; bounded offline HTML, durable numerical records and freshness diagnostics fit separate source schedules without new runtimes/frameworks. Existing pinned Playwright CLI remains the headed UI runner; no test-suite duplication or required score gate introduced. |
+| security-review | Origin inference accepts only GitHub HTTPS/SSH formats and the API client validates the repository. gh auth remains outside arguments/output, viewing is read-only, and only explicit persist writes the fixed data branch. Artifact/run links are constructed from validated identities and renderer escaping/CSP remain intact. No external hosting/credentials/dependencies changed. |
+
+Script inventory now has 17 paired Bash/batch entry points, including sync. Focused checks and static syntax/whitespace verified; complete hosted/browser acceptance evidence will be recorded in QD05 rather than claimed at this checkpoint.

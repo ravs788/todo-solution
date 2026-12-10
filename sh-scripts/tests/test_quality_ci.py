@@ -1,6 +1,7 @@
 """CI provenance, hostile artifacts and concurrent durable-history regressions."""
 import base64
 import copy
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -172,6 +173,17 @@ class CollectionTests(unittest.TestCase):
         later['provenance']['policyFingerprint'] = 'b'*64
         with self.assertRaises(ValueError):
             metrics.merge(document(first, later))
+
+    def test_retained_scores_survive_raw_artifact_expiry_and_replay(self):
+        api = SourceAPI()
+        saved, _ = self.collect(api)
+        for artifact in api.artifacts:
+            artifact['expired'] = True
+        with tempfile.TemporaryDirectory() as directory, patch.object(ci.HistoryStore, 'read', return_value=('a'*40, 'tree', saved)), patch.object(ci, 'collect_run', side_effect=AssertionError('Must not re-download recorded attempt')), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(ci.synchronize(api, ['100'], directory), 0)
+            restored = metrics.load(Path(directory)/'history.json')
+        self.assertEqual(restored, metrics.merge(saved))
+        self.assertTrue(all(r['status'] == 'valid' for r in restored['records']))
 
     def test_ci_pr_context_cannot_enter_history_writer(self):
         env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': REPOSITORY['full_name'],

@@ -269,17 +269,26 @@ def synchronize(api, run_ids, output, persist=False):
         persist_guard(repository, api)
     ids = run_ids or eligible_ids(api, repository)
     metrics.require(bool(ids), 'No completed eligible source runs')
+    store = HistoryStore(api)
+    previous_commit, _, previous = store.read()
     incoming, issues = copy.deepcopy(EMPTY), []
     for run_id in dict.fromkeys(ids):
         run, workflow = verify_run(api, run_id, repository)
-        snapshot, errors = collect_run(api, run, workflow, repository)
+        retained = [r for r in previous['records'] if r['run']['id'] == str(run['id']) and r['run']['attempt'] == run['run_attempt'] and r['run']['workflow'] == workflow]
+        expected = {(layer, metric) for layer in ['backend', 'frontend'] for metric in (['line', 'branch'] if workflow == 'merge-tests.yml' else ['mutation'])}
+        present = {(r['series']['layer'], r['series']['metric']) for r in retained}
+        if expected <= present:
+            metrics.require(all(r['run']['commit'] == run['head_sha'] and r['run']['conclusion'] == run['conclusion'] for r in retained), 'Retained source identity differs from completed run')
+            snapshot = {'schemaVersion': 1, 'records': retained}
+            errors = [f'Source {run_id} retains an invalid metric record'] if any(r['status'] == 'invalid' for r in retained) else []
+        else:
+            snapshot, errors = collect_run(api, run, workflow, repository)
         incoming = metrics.merge(incoming, snapshot)
         issues.extend(errors)
-    store = HistoryStore(api)
     if persist:
         commit, history, changed = store.update(incoming)
     else:
-        commit, _, previous = store.read()
+        commit = previous_commit
         history, changed = metrics.merge(previous, incoming), False
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -301,9 +310,23 @@ def synchronize(api, run_ids, output, persist=False):
     return 1 if issues else 0
 
 
+
+def default_repository():
+    if os.environ.get('GITHUB_REPOSITORY'):
+        return os.environ['GITHUB_REPOSITORY']
+    try:
+        remote = subprocess.check_output(['git', '-C', str(metrics.ROOT), 'remote', 'get-url', 'origin'], text=True, stderr=subprocess.PIPE).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    for prefix in ['https://github.com/', 'git@github.com:']:
+        if remote.startswith(prefix):
+            return remote[len(prefix):].removesuffix('.git')
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--repository', default=os.environ.get('GITHUB_REPOSITORY'))
+    parser.add_argument('--repository', default=default_repository())
     parser.add_argument('--run-id', action='append', default=[], help='Completed default-branch source run; repeatable; default latest per supported workflow')
     parser.add_argument('--persist', action='store_true', help='Append only to the fixed quality-history data branch')
     parser.add_argument('--output', default=str(metrics.ROOT / 'artifacts/quality-dashboard/ci'))

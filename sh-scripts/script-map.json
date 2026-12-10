@@ -77,6 +77,11 @@
       "purpose": "Regenerate HTML and serve the local dashboard until Ctrl+C"
     },
     {
+      "shell": "sh-scripts/sync_quality_dashboard.sh",
+      "batch": "bat-scripts/sync_quality_dashboard.bat",
+      "purpose": "Download verified CI scores, merge durable history and generate a local dashboard"
+    },
+    {
       "shell": "sh-scripts/with_node.sh",
       "batch": "bat-scripts/with_node.bat",
       "purpose": "Run a command with the required Node major"

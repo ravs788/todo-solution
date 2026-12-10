@@ -2,7 +2,7 @@
 
 [Plan and milestones](../docs/plans/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
 
-QD01/QD02 provide a Python 3.10+ stdlib collector, explicit versioned scope profiles, local history operations and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. The CI publisher and hosted delivery are separate milestones. History is local JSON until QD03 adds durable storage; keep a copy rather than relying on ignored artifacts for permanent retention.
+QD01/QD02 provide a Python 3.10+ stdlib collector, explicit versioned scope profiles, local history operations and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. CI collection and durable history now use the separate [Quality Dashboard workflow](CI.md). Default-branch scores persist on `quality-history`; downloadable bundle verification is tracked in QD05. Local imports are still supported separately.
 
 ## Collect existing reports
 
@@ -54,7 +54,21 @@ Series include repository, branch/PR, environment, layer, metric, profile, suite
 
 ## Render and view the dashboard
 
-Use the paired launchers to regenerate and serve in one step:
+For fresh CI results, authenticate GitHub CLI once (`gh auth login`), then sync and view:
+
+```bash
+bash sh-scripts/sync_quality_dashboard.sh
+bash sh-scripts/run_quality_dashboard.sh
+```
+
+```bat
+bat-scripts\sync_quality_dashboard.bat
+bat-scripts\run_quality_dashboard.bat
+```
+
+Sync reads existing source reports and the durable history without rerunning tests or writing the remote branch. It infers this GitHub repository from `origin`; `--repository owner/repo` overrides it. An authorized maintainer can explicitly append verified source runs with `--persist`; ordinary viewing needs read access only. The viewer prefers `artifacts/quality-dashboard/ci/history.json` and falls back to earlier local imports. [CI collection and permissions](CI.md) describe the trust boundary.
+
+Or use the paired viewer launchers on data already synced/imported:
 
 ```bash
 bash sh-scripts/run_quality_dashboard.sh
@@ -105,3 +119,10 @@ playwright-cli -s=quality-dashboard-check close
 ```
 
 Close only the owned session and preserve unrelated browsers. The fixtures are deliberately synthetic and labelled by environment/ref; never merge them into genuine CI history. Checks cover older extrema outside the five-run window, authoritative gaps/reruns, broken chart segments, filters/default-ref/no-match states, theme persistence and table consistency, mobile overflow, keyboard toggling, escaping and empty history. Real report reconciliation is a separate collector check. Playwright CLI blocks file URLs in this environment, so headed verification uses a temporary loopback server; no application service needs restarting.
+
+
+## Download the CI dashboard
+
+After merge, open an Actions **Quality Dashboard** run, download **quality-dashboard**, unzip it and open `index.html`. Its job summary links the data-branch commit and describes source run IDs; `collection.json` retains machine-readable provenance. The report is offline HTML, not a hosted website or a claim of live updating. PR previews show default-branch results read-only, rather than attributing them to PR changes. Only completed default-branch source workflows persist; missing optional layers remain gaps.
+
+Artifact expiry labels are based on recorded source retention, not a live availability probe; manually deleted artifacts can disappear earlier. Expired artifacts link back through the source run while numerical history stays intact. Snapshot age is calculated when generating the report; snapshots older than eight days are labelled stale, without changing their scores. Runtime versions are shown when exported by the source; unknown historical coverage runtime details remain explicit. Re-sync to refresh history and regenerate labels. Test pass-rate/Allure execution integration remains separate R67 work.

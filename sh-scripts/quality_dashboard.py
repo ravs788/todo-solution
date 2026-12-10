@@ -49,6 +49,30 @@ def trend(recent, index):
     return f'<svg class="trend" viewBox="0 0 330 108" role="img" aria-labelledby="trend-{index}"><title id="trend-{index}">Last {len(ordered)} runs, oldest to newest. Scores range from zero to 100 percent; missing scores are gaps.</title><line class="guide" x1="28" y1="18" x2="310" y2="18"/><line class="guide" x1="28" y1="90" x2="310" y2="90"/><text x="0" y="21">100</text><text x="15" y="94">0</text>{"".join(lines + points)}</svg>'
 
 
+
+def source_details(record, now=None):
+    now = now or datetime.now(timezone.utc)
+    started = datetime.fromisoformat(metrics.timestamp(record['run']['startedAt']))
+    days = max(0, (now - started).total_seconds() / 86400)
+    age = f'Source snapshot is stale ({days:.1f} days old)' if days > 8 else f'Source snapshot age: {days:.1f} days'
+    text = esc(age) + ' · as of report generation.'
+    provenance = record['provenance']
+    if provenance.get('artifactExpiresAt'):
+        expires = datetime.fromisoformat(metrics.timestamp(provenance['artifactExpiresAt']))
+        if expires <= now:
+            text += '<br>Source artifact expired ' + esc(date(provenance['artifactExpiresAt'])) + '; historical metrics retained.'
+        else:
+            text += '<br>Source artifact expires ' + esc(date(provenance['artifactExpiresAt'])) + '.'
+            if provenance.get('artifactId'):
+                url = f"https://github.com/{record['series']['repository']}/actions/runs/{record['run']['id']}/artifacts/{provenance['artifactId']}"
+                text += f' <a class="artifact-link" href="{esc(url)}" target="_blank" rel="noopener noreferrer">Raw source artifact</a>'
+    else:
+        text += '<br>Source artifact retention not recorded for this import.'
+    if provenance.get('runtimeVersion'):
+        text += '<br>Source runtime: ' + esc(provenance['runtimeVersion'])
+    return text
+
+
 def card(series, index):
     identity = series['series']
     latest = series['latest']
@@ -81,7 +105,7 @@ def card(series, index):
     return f'''<article class="card" {attributes} aria-labelledby="card-{index}">
 <div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if newest['status'] != 'valid' else ''}">{esc(status)}</span></div>
 <p class="score">{score(latest)}</p><p class="delta">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
-<p class="scope subtle">{esc(identity['scope'])}</p><dl class="stats">{''.join(extrema)}</dl>
+<p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
 {trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p>
 <details class="details"><summary>Scope and provenance</summary>{details}</details></article>'''

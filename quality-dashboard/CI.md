@@ -24,7 +24,9 @@ After `gh auth login`, use an account with repository Actions read access:
 python3 -B sh-scripts/quality_ci.py --repository ravs788/todo-solution
 ```
 
-The default imports the latest completed run of each supported workflow, merging with durable history. Repeat `--run-id` to select particular completed default-branch runs or backfill authentic history. This is not an automatic claim that all older runs were collected; cards show their actual history start and sample count. To preserve source runs on the data branch, an authorized maintainer can add `--persist`. Read-only invocation never creates/updates a ref. Inspect `collection.json` for source IDs, resulting data-branch commit, replay status and integrity issues.
+The default imports the latest completed run of each supported workflow, merging with durable history. Previously recorded complete attempts are reused after source identity checks, so raw artifact expiry cannot erase or reclassify their scores. Repeat `--run-id` to select particular completed default-branch runs or backfill authentic history. This is not an automatic claim that all older runs were collected; cards show their actual history start and sample count. To preserve source runs on the data branch, an authorized maintainer can add `--persist`. Read-only invocation never creates/updates a ref. Inspect `collection.json` for source IDs, resulting data-branch commit, replay status and integrity issues.
+
+Paired `sync_quality_dashboard.sh` / `.bat` entry points infer the repository from GitHub origin and perform read-only collection by default.
 
 The bundle is written to `artifacts/quality-dashboard/ci/`: `index.html`, compact `history.json`, `collection.json` and `summary.md`. Old local manually imported history is kept separately. Runtime versions are retained where the source summary exports them; historical coverage workflows do not export exact runtime patch details, so those are explicitly unavailable rather than inferred.
 

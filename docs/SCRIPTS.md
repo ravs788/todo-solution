@@ -21,9 +21,22 @@ Every Bash `.sh` launcher has a same-name Windows `.bat` counterpart. Run Bash w
 | [`run_frontend_tests.sh`](../sh-scripts/run_frontend_tests.sh) | [`run_frontend_tests.bat`](../bat-scripts/run_frontend_tests.bat) | Clean frontend reports and run installed Jest |
 | [`run_playwright_tests.sh`](../sh-scripts/run_playwright_tests.sh) | [`run_playwright_tests.bat`](../bat-scripts/run_playwright_tests.bat) | Run installed acceptance tooling against running apps |
 | [`run_quality_dashboard.sh`](../sh-scripts/run_quality_dashboard.sh) | [`run_quality_dashboard.bat`](../bat-scripts/run_quality_dashboard.bat) | Regenerate HTML and serve the local dashboard until Ctrl+C |
+| [`sync_quality_dashboard.sh`](../sh-scripts/sync_quality_dashboard.sh) | [`sync_quality_dashboard.bat`](../bat-scripts/sync_quality_dashboard.bat) | Download verified CI scores and durable history; generate the dashboard |
 | [`with_node.sh`](../sh-scripts/with_node.sh) | [`with_node.bat`](../bat-scripts/with_node.bat) | Run a command with the required Node major |
 
 ## Dashboard
+
+First authenticate GitHub CLI (`gh auth login`) and sync existing CI results:
+
+```bash
+bash sh-scripts/sync_quality_dashboard.sh
+```
+
+```bat
+bat-scripts\sync_quality_dashboard.bat
+```
+
+Sync is read-only by default; `--persist` explicitly enables a validated append to the fixed data branch. See [CI history and delivery](../quality-dashboard/CI.md).
 
 ```bash
 bash sh-scripts/run_quality_dashboard.sh
@@ -35,7 +48,7 @@ bat-scripts\run_quality_dashboard.bat
 bat-scripts\run_quality_dashboard.bat --port 8766
 ```
 
-Open the printed localhost URL. Both launchers regenerate the report from `artifacts/quality-dashboard/history.json`, then serve `artifacts/quality-dashboard/site/` on `127.0.0.1`. Keep the terminal open; Ctrl+C stops the owned server. `--port 0` selects an available port, and `--history "path with spaces/history.json"` chooses another existing history. Import results first; missing/invalid history fails rather than inventing scores. The served directory contains only the generated site bundle, not raw report/context/history files. Re-run after importing newer results.
+Open the printed localhost URL. Both launchers prefer synced `artifacts/quality-dashboard/ci/history.json` (falling back to the earlier local `history.json`), then serve `artifacts/quality-dashboard/site/` on `127.0.0.1`. Keep the terminal open; Ctrl+C stops the owned server. `--port 0` selects an available port, and `--history "path with spaces/history.json"` chooses another existing history. Import results first; missing/invalid history fails rather than inventing scores. The served directory contains only the generated site bundle, not raw report/context/history files. Re-run after importing newer results.
 
 ## Prerequisites and boundaries
 

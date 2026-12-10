@@ -36,6 +36,10 @@ def build(destination):
             record['reason'] = '</script><script>window.qualityInjected=true</script> @@SCRIPT@@'
     (destination / 'escaping.html').write_text(dashboard.render(poison))
     (destination / 'empty.html').write_text(dashboard.render({'schemaVersion': 1, 'records': []}))
+    expired = copy.deepcopy(documents[0])
+    for record in expired['records']:
+        record['provenance'].update(artifactId='12345', artifactExpiresAt='2020-01-01T00:00:00Z', runtimeVersion='Synthetic runtime only')
+    (destination / 'expired.html').write_text(dashboard.render(expired))
     # A separately labelled main series demonstrates default-ref selection, not a second real run.
     main = copy.deepcopy(documents[0])
     for record in main['records']:

@@ -13,7 +13,10 @@ import quality_metrics
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765, help='Loopback port; 0 selects a free port')
-    parser.add_argument('--history', type=Path, default=quality_metrics.ROOT / 'artifacts/quality-dashboard/history.json')
+    default_history = quality_metrics.ROOT / 'artifacts/quality-dashboard/ci/history.json'
+    if not default_history.exists():
+        default_history = quality_metrics.ROOT / 'artifacts/quality-dashboard/history.json'
+    parser.add_argument('--history', type=Path, default=default_history)
     args = parser.parse_args()
     if not 0 <= args.port <= 65535:
         parser.error('Port must be between 0 and 65535')

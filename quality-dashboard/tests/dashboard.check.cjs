@@ -59,6 +59,11 @@ async (page) => {
   check(await page.locator('script').count() === 1, 'Imported text must not create script elements');
   check(await page.evaluate(() => window.qualityInjected !== true), 'Imported text must not execute');
   check(await cards.count() === 2, 'CSP and escaped input must preserve dashboard controls');
+  await page.goto(base + 'expired.html');
+  const expiredCard = page.locator('article[data-metric=line]');
+  check(await expiredCard.locator('.score').innerText() === '10.00%', 'Expired raw report must retain historical score');
+  check((await expiredCard.locator('.source-details').innerText()).includes('Source artifact expired'), 'Expired artifact must be explicit');
+  check(await page.locator('a.artifact-link').count() === 0, 'Expired raw artifact must not be offered as available');
   await page.goto(base + 'empty.html');
   check(await page.getByText('No metrics match these filters.', {exact:false}).isVisible(), 'Empty history must show an honest empty state');
   check(await cards.count() === 0, 'Empty history must not invent metric cards');
