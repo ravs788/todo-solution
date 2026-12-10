@@ -8,7 +8,8 @@
     "test:headed": "node run-playwright.mjs --headed",
     "test:api": "node run-playwright.mjs --project=api",
     "test:ui": "node run-playwright.mjs --project=ui",
-    "test:chromium": "node run-playwright.mjs --project=ui"
+    "test:chromium": "node run-playwright.mjs --project=ui",
+    "test:preflight": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test seeded-backend-check.test.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0"

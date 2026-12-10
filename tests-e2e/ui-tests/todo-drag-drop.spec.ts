@@ -63,15 +63,18 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
     const target = page.getByRole('row', { name: `Todo: ${created[5].title}, not completed, reminder none`, exact: true }).locator('td').first();
     await source.scrollIntoViewIfNeeded();
     const from = await source.boundingBox();
-    const to = await target.boundingBox();
     expect(from).not.toBeNull();
-    expect(to).not.toBeNull();
     const [saved] = await Promise.all([
       page.waitForResponse(response => new URL(response.url()).pathname === '/api/todos/reorder' && response.request().method() === 'PUT', { timeout: 10000 }),
       (async () => {
         await page.mouse.move(from!.x + 20, from!.y + from!.height / 2);
         await page.mouse.down();
+        // Start the native drag on the source before any scrolling; otherwise it begins on whatever row is under the pointer.
         await page.mouse.move(from!.x + 20, from!.y + from!.height / 2 - 12, { steps: 4 });
+        // Stacked rows at tablet width can place the target outside the viewport, so measure it only once it is in view.
+        await target.scrollIntoViewIfNeeded();
+        const to = await target.boundingBox();
+        expect(to).not.toBeNull();
         await page.mouse.move(to!.x + 20, to!.y + to!.height / 2, { steps: 12 });
         await page.mouse.up();
       })()

@@ -35,7 +35,7 @@ bash sh-scripts/run_frontend_tests.sh
 bash sh-scripts/run_playwright_tests.sh csharp --project=api --project=ui --workers=1 --retries=0
 ```
 
-`run_all_tests.sh` runs native .NET then Jest, and stops on failures. Its optional browser form is `bash sh-scripts/run_all_tests.sh csharp --e2e`; that uses the default Playwright project selection (all configured projects). Prefer explicit projects for a focused check. Browser runs default to headless. Append `--headed` for a visible local debug run or `--debug` for the inspector. The wrapper enforces Node 24 and preserves runner exit status.
+`run_all_tests.sh` runs native .NET then Jest, and stops on failures. Playwright API/UI runs first log in as each development account and stop with one `E2E preflight` error when the backend is unreachable or unseeded; `npm --prefix tests-e2e run test:preflight` unit-tests that check without running apps. Its optional browser form is `bash sh-scripts/run_all_tests.sh csharp --e2e`; that uses the default Playwright project selection (all configured projects). Prefer explicit projects for a focused check. Browser runs default to headless. Append `--headed` for a visible local debug run or `--debug` for the inspector. The wrapper enforces Node 24 and preserves runner exit status.
 
 | Layer | Location and selection | Outputs |
 | --- | --- | --- |

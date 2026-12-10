@@ -46,6 +46,9 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
+      - name: E2E preflight unit tests
+        working-directory: tests-e2e
+        run: npm run test:preflight
       - name: Start preview apps
         env:
           REACT_APP_API_BASE_URL: http://localhost:8082

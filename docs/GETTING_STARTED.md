@@ -31,6 +31,8 @@ In one terminal, from the repository root:
 bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 ```
 
+`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments.
+
 In a second terminal, from the repository root:
 
 ```bash
@@ -57,6 +59,8 @@ See [test commands and reports](REFERENCE.md#test-commands-and-reports). Native 
 | --- | --- |
 | A module exists but webpack cannot resolve it after a branch switch | Stop only the frontend, select Node 24, restart its launcher. Preserve the backend if its data matters. |
 | Login fails after restarting the backend | Old accounts/tokens are gone. Start with the explicit seed flag or register and approve a fresh account, then sign in again. |
+| Playwright stops before any test with `E2E preflight: ... (HTTP 401)` | The backend at `E2E_API_BASE_URL` is unseeded or predates a fixture change. Restart it with `bash sh-scripts/run_backend_seeded.sh`. Restarting discards its in-memory data. |
+| Playwright stops before any test with `E2E preflight: backend is not reachable` | Start the seeded backend, or point `E2E_API_BASE_URL` at the running one. |
 | Updated fixture credentials do not work on an existing host | Existing credentials are never overwritten. Use a fresh host when data loss is acceptable, or explicitly register/approve a new account. |
 | API calls reach an unexpected backend | Inspect the frontend process's `REACT_APP_API_BASE_URL`, saved `.env`, and test URL overrides. Restart the frontend after changing its environment. |
 | Browser executable is missing | Run the Chromium installation above using the same Node/Playwright installation and browser-cache environment used for execution. |
