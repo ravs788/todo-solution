@@ -2171,3 +2171,11 @@ Exact staged scope based on `f273de2`: strict Playwright parser/schema/result no
 | security-review | Existing same-repository/default-branch/attempt/artifact gates and read-only PR model retained. New JSON fields are bounded data; no test names/stdout/error payloads copied to history. Escaped numeric cards and constructed GitHub source links retain CSP. Policy aliases explicitly cover the known unrelated producer-mapping step; unknown selections/configs fail. No token-permission, dependency or external-hosting change. |
 
 Actionlint, exact-staged whitespace and local links checked before commit. Headed screenshot visually inspected, browser and loopback host closed; unrelated session preserved. Source code is ready for durable data append and hosted PR validation; these subsequent results are not claimed by this checkpoint.
+
+
+## Playwright dashboard hosted evidence review · December 10, 2026
+
+Markdown-only staged scope based on `fcb7e34`: final extension verification in `quality-dashboard/VERIFICATION.md` and this ledger. The documentation-only exception applies.
+
+- **documentation-review:** No actionable findings. Verified hosted Quality Dashboard run 48578672801 passed 55 focused checks and read-only preview, while its write job skipped. Downloaded four-file bundle matches pinned durable history commit `c29c5024731aa8a86e97e4e5b863d2b036be11ac` exactly, with eight series/fourteen records, zero issues and all twelve earlier records unchanged. Authentic API 17 passed/3 skipped and UI 47 passed/1 skipped match the stored counters. Smoke run 48578672978 passes 137 native, 188 Jest/one skip, one API and one UI; full-regression dashboard data is explicitly distinguished from these smoke results.
+- **Limits:** Implementation/headed evidence from `fcb7e34` is reused unchanged; no new application test execution for prose. R77 is fixed in that commit. Default-branch automatic writes require merge; native/Jest execution cards and Allure remain R67, Windows runtime verification R73. No new implementation or dependency changes.
