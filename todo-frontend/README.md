@@ -46,7 +46,7 @@ The only injected application setting is `REACT_APP_API_BASE_URL`. The process e
 
 The lockfile removes CRA/react-scripts and their development-server/compiler dependency paths. Jest’s current dependency ranges still select advisory-affected `glob`/`minimatch` versions, so the manifest overrides `glob` to the patched 15.x line and scopes `minimatch` 11.x to `test-exclude`. These major overrides are intentional: current Jest/test-exclude use the named Promise/synchronous glob APIs retained by these versions, and clean install, test discovery and full coverage runs verify the consumers. Recheck them with each Jest upgrade and remove them when parent ranges select patched versions themselves. Do not replace them with a forceful audit fix. See [R57](../docs/REVIEW.md#r57) for audit provenance and verification limits.
 
-## Mutation compatibility pilot
+## Mutation testing
 
 Install the frontend lockfile using Node 24, then run from the repository root:
 
@@ -58,4 +58,4 @@ The optional [pilot evidence](../docs/plans/mutation-testing-mt01.md) covers Str
 
 Scoped overrides select `minimatch@11.0.12` for Stryker core and `qs@6.17.2` for typed-rest-client, repairing public advisory paths in the new tooling. Stryker file selection and the actual query-serialization API were checked; public npm audit is zero for the resulting graph. R57’s additional audit-source limits remain unresolved. Recheck/remove these overrides when upstream ranges permit patched versions.
 
-Survivors are advisory during the pilot; a missing/empty/incomplete report or absent known-mutant kill fails the launcher. This is a compatibility sanity check, not a general mutation-score gate. Mutation runs are not added to normal CI or Test Explorer. Installing the new dev dependencies can add initial CI install cost; measure that before claiming an unchanged CI duration.
+Survivors are advisory; a missing/empty/incomplete report or absent known-mutant kill fails the launcher. This is a compatibility sanity check, not a general mutation-score gate. [Optional CI](../docs/plans/mutation-testing-operations.md) runs both layers independently through the `mutation-testing` PR label, manual dispatch or weekly schedule; it is outside normal required checks and Test Explorer. [Triage](../docs/plans/mutation-testing-mt04.md) records 18 killed and two reviewed equivalent survivors in this scope. Each run includes HTML/JSON plus provenance/Markdown summaries. Installing the new dev dependencies can add initial CI install cost; measure that before claiming an unchanged CI duration.

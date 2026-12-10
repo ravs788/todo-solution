@@ -8,4 +8,5 @@ run_dir="$(mktemp -d "$repo_root/artifacts/mutation/backend/run.XXXXXX")"
 cd "$repo_root/todo-backend/tests/TodoBackend.Tests"
 echo "Native mutation pilot uses Stryker.NET preview MTP; normal dotnet test remains VSTest."
 dotnet stryker --config-file stryker-config.json --skip-version-check --log-to-file "$@" --output "$run_dir"
-python3 "$repo_root/sh-scripts/check_mutation_report.py" "$run_dir" --require-killed
+MUTATION_INVOCATION_HASH="$(python3 -c 'import hashlib, sys; print(hashlib.sha256("\0".join(sys.argv[1:]).encode()).hexdigest())' "$@")" \
+  python3 "$repo_root/sh-scripts/check_mutation_report.py" "$run_dir" --require-killed --layer backend

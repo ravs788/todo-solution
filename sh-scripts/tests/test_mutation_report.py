@@ -1,10 +1,15 @@
 """Regression checks for mutation-report false-green prevention (stdlib only)."""
+import contextlib
+import importlib.util
+import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 CHECKER = Path(__file__).resolve().parents[1] / "check_mutation_report.py"
 
@@ -60,6 +65,37 @@ class MutationReportTests(unittest.TestCase):
 
     def test_ambiguous_multiple_reports_fail(self):
         self.assertNotEqual(self.run_check(self.report("Killed"), duplicate=True).returncode, 0)
+
+    def test_provenance_and_ci_summary_match_the_report(self):
+        spec = importlib.util.spec_from_file_location("mutation_report", CHECKER)
+        checker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(checker)
+        def output(args, **kwargs):
+            if args[:2] == ("git", "ls-files"):
+                return "todo-frontend/package.json\0"
+            if args[:2] == ("git", "rev-parse"):
+                return "a" * 40
+            if args[:2] == ("git", "status"):
+                return ""
+            if args[0] == "bash":
+                return "v24.23.0"
+            self.fail(f"Unexpected provenance command: {args}")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "mutation-report.json").write_text(json.dumps(self.report("Killed", "Survived")))
+            environment = {"GITHUB_STEP_SUMMARY": str(root / "ci.md"), "GITHUB_RUN_ID": "123", "MUTATION_INVOCATION_HASH": "b" * 64}
+            with patch.dict(os.environ, environment), patch.object(checker.subprocess, "check_output", side_effect=output), contextlib.redirect_stdout(io.StringIO()):
+                checker.main(directory, require_killed=True, layer="frontend")
+            summary = json.loads((root / "summary.json").read_text())
+            self.assertEqual(summary["counts"], {"Killed": 1, "Survived": 1})
+            self.assertEqual(summary["commit"], "a" * 40)
+            self.assertFalse(summary["workingTreeDirty"])
+            self.assertEqual(summary["runtimeVersion"], "v24.23.0")
+            self.assertEqual(summary["githubRunId"], "123")
+            self.assertEqual(len(summary["scopeFingerprint"]), 64)
+            self.assertEqual(summary["invocationHash"], "b" * 64)
+            self.assertIsNone(summary["reportedTests"])
+            self.assertIn("| Killed | 1 |", (root / "ci.md").read_text())
 
 
 if __name__ == "__main__":

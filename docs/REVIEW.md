@@ -1946,3 +1946,19 @@ Exact staged scope based on `7371526`: TodoServiceTests/ReorderTests assertions,
 | security-review | Auth/owner production controls and fixtures unchanged; synthetic release identity used. No secret, dependency or external delivery change; no new advisory scan claimed. |
 
 Evidence: `/private/tmp/todo-mutation-mt04-{existing-tests,final,targeted,frontend-triage}.log`, `/private/tmp/todo-mutation-adoption-native-baseline.log`. Changes reviewed against exact staged scope; regular CI remains unchanged. Commit this related milestone before the optional workflow.
+
+
+## MT05 optional CI and report provenance commit review · December 10, 2026
+
+Exact staged scope based on `03b6821`: separate mutation workflow; checker provenance/summary and its regression test; wrapper invocation hashes; Python import-cache ignore; component READMEs, reference/index, plan status and operational instructions. No production source, dependency version or normal PR workflow change. R62 remains open pending hosted execution.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced dispatch/label/schedule conditions, independent jobs, Bash pipefail through tee, tool restore/SDK/Node selection, always-upload diagnostics and fresh run directories. Provenance hashes current component/shared inputs and raw report; no cached mutation result can pass as current. Staged diff and surrounding wrappers/configs inspected; no additional defect found. |
+| test-review | Ten stdlib regression checks pass, including actual CLI negative paths and mocked provenance/CI summary output; real final native/frontend runs exercise metadata output. No weakening of C#/Jest assertions; reuse matching 137 native passes and selected 52/52 native, 18/20 frontend mutation evidence. Import-generated Python cache is ignored alongside existing test cache. |
+| coverage-review | Guard scenarios include absent/ambiguous/empty/incomplete/invalid-only/all-survived output and a valid survivor-bearing report. Provenance asserts identity/counts/runtime/hash shape and unavailable test inventory as null. Static trigger/layer mapping and actionlint pass; hosted trigger/artifact verification pending. No measured line/branch or whole-application mutation claim. |
+| documentation-review | Verified setup, local commands, artifact names/retention, opt-in label, manual default-branch prerequisite, Sunday UTC/IST schedule, preview limitation and advisory gate decision against staged workflow/config. MT05 hosted status remains pending; R67 and R57 stay separate. |
+| test-modernization-skill | December 10 live official [GitHub event documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [token guidance](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token) and [Stryker.NET configuration](https://stryker-mutator.io/docs/stryker-net/configuration/) checked. Retain pinned runners, one worker/layer, bounded full scope and dependency-only caches; defer changed-code/score gate per MT06 rationale. |
+| security-review | Read-only workflow token, ordinary pull_request rather than privileged target execution, no secret/environment dump or external dashboard upload, source-bearing artifacts retained seven days. PR title/body are not interpolated into shell commands. Raw CLI args are hashed rather than stored in metadata. No dependency/identity/runtime policy change; reuse matching public audit evidence with R57/NuGet signature limitations retained. No new actionable finding in this scope. |
+
+Validation: 10 report checks; Bash syntax; actionlint 1.7.12; CRLF-aware exact-staged whitespace. Native test execution authorization persists. Hosted validation will use an opted-in draft PR without merging or changing required checks.

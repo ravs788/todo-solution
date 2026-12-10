@@ -8,4 +8,5 @@ cd "$repo_root/todo-frontend"
 mkdir -p "$repo_root/artifacts/mutation/frontend"
 run_dir="$(mktemp -d "$repo_root/artifacts/mutation/frontend/run.XXXXXX")"
 MUTATION_REPORT_DIR="$run_dir" bash "$repo_root/sh-scripts/with_node.sh" node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.config.mjs "$@"
-python3 "$repo_root/sh-scripts/check_mutation_report.py" "$run_dir" --require-killed
+MUTATION_INVOCATION_HASH="$(python3 -c 'import hashlib, sys; print(hashlib.sha256("\0".join(sys.argv[1:]).encode()).hexdigest())' "$@")" \
+  python3 "$repo_root/sh-scripts/check_mutation_report.py" "$run_dir" --require-killed --layer frontend

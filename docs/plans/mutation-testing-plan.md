@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) · [Review item R62](../REVIEW.md#r62) · [Current CI](../REFERENCE.md#ci-and-limits)
 
-Prepared December 10, 2026 against `main` at `9ba5b4e`. **Status: MT01–MT03 bounded pilots implemented locally on `feat/mutation-testing`; MT04–MT06 pending.** [Compatibility evidence](mutation-testing-mt01.md) records the exact pins, results and native preview-runner limitation. No mutation jobs were added to CI. Implement milestones individually on a feature branch. Keep normal tests and the parallel CI workflow working throughout.
+Prepared December 10, 2026 against `main` at `9ba5b4e`. **Status: MT01–MT04 complete for the bounded scope; MT05 implemented, awaiting hosted verification; MT06 advisory enforcement decision recorded.** [Compatibility evidence](mutation-testing-mt01.md) records the exact pins, results and native preview-runner limitation. The separate optional mutation workflow is being verified; normal PR check dependencies are unchanged. Implement milestones individually on a feature branch. Keep normal tests and the parallel CI workflow working throughout.
 
 ## Purpose and boundaries
 
@@ -46,7 +46,7 @@ Start with explicit files/regions rather than the entire tree. Exclude test/fixt
 
 ## Milestones
 
-MT01 compatibility and the bounded MT02/MT03 pilots are **implemented locally**; MT04–MT06 remain **not started**. Native execution uses the explicitly verified mutation-only MTP preview path because VSTest produced an invalid result; the normal native test runner is unchanged. Each produces a reviewable result and can be committed independently after repository-required reviews.
+MT01–MT04 are **verified locally**. MT05 is **implemented, hosted verification pending**. MT06 is **decided: retain advisory scores with mandatory run-integrity checks**; final hosted cost evidence remains pending. See [survivor triage and enforcement decision](mutation-testing-mt04.md). Native execution uses the explicitly verified mutation-only MTP preview path because VSTest produced an invalid result; the normal native test runner is unchanged. Each produces a reviewable result and can be committed independently after repository-required reviews.
 
 | ID | Deliverable | Completion criteria |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ For a survivor: decide whether there is observable behavior to protect, add the 
 
 MT02/MT03 should introduce a backend-local tool manifest/config, `todo-frontend/stryker.config.mjs`, a mutation-only Jest environment/config, and `sh-scripts/run_backend_mutation_tests.sh` / `sh-scripts/run_frontend_mutation_tests.sh`. These pilot paths now exist; see component READMEs and the compatibility evidence for setup and executable commands. The backend manifest is `todo-backend/.config/dotnet-tools.json`. Confirm exact CLI/config schemas against selected releases before documenting executable commands. Retain ordinary tests and launchers.
 
-MT05 should add a separate mutation workflow, artifact names such as `mutation-backend` / `mutation-frontend`, and narrowly scoped generated-output ignores after actual output paths are confirmed. Cache dependency downloads rather than mutated workspaces or app state. Keep source mutation in disposable tool sandboxes/test-owned copies; native mutants may be compiled in memory, so verify the selected tool’s cleanup rather than assuming sandbox behavior. Live development hosts are unnecessary and must not be restarted by mutation scripts.
+MT05 adds [the separate mutation workflow](../../.github/workflows/mutation-tests.yml), artifact names `mutation-backend-<attempt>` / `mutation-frontend-<attempt>`, and narrowly scoped generated-output ignores. [Operational instructions](mutation-testing-operations.md) explain opt-in execution and provenance. Cache dependency downloads rather than mutated workspaces or app state. Keep source mutation in disposable tool sandboxes/test-owned copies; native mutants may be compiled in memory, so verify the selected tool’s cleanup rather than assuming sandbox behavior. Live development hosts are unnecessary and must not be restarted by mutation scripts.
 
 Use existing fake push senders and isolated database fixtures. Mutation reports can embed source: store them as GitHub artifacts with existing access controls, not through an external Stryker dashboard. No email, production identity, external push credentials or new hosted service is needed. Review new dependency paths and retain R57’s unresolved audit-source limits; introducing Stryker does not close that finding.
 
