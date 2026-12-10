@@ -1,6 +1,7 @@
 # =========================
 test-results/
 **/test-results/
+**/TestResults/
 **/pw-html-report/
 **/allure-results/
 **/results.xml
@@ -17,7 +18,8 @@ log/
 
 .idea/
 .oca/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 
 node_modules/
 

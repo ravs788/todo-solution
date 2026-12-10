@@ -5,3 +5,14 @@
 @media(prefers-reduced-motion:no-preference){button{transition:border-color .15s}}
 
 .execution-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--soft);padding:12px;border-radius:12px;margin:14px 0}.execution-summary dt{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.execution-summary dd{font-size:20px;font-weight:650;margin:0}
+
+/* Persistent comparisons; arrows/text accompany pastel color changes. */
+.delta{display:block;border-radius:10px;padding:7px 10px;margin-top:8px;overflow-wrap:anywhere}
+.change-increased{background:var(--mint);color:var(--mint-ink);font-weight:650}
+.change-decreased{background:var(--peach);color:var(--peach-ink);font-weight:650}
+.change-counts{background:var(--soft);color:var(--ink)}
+.change-unchanged,.change-baseline,.change-unavailable{background:var(--bg);color:var(--muted)}
+.card[data-change=increased]{border-color:var(--mint-ink)}
+.card[data-change=decreased]{border-color:var(--peach-ink)}
+.number-changed{border-radius:6px;outline:1px dashed var(--accent);outline-offset:3px}
+.previous-number{display:block;font-size:11px;font-weight:400;color:var(--muted);letter-spacing:normal}

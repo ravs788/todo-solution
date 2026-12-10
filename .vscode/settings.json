@@ -1,0 +1,11 @@
+{
+  "testExplorer.useNativeTesting": true,
+  "jest.rootPath": "todo-frontend",
+  "jest.jestCommandLine": "npm test -- --watchAll=false --config jest.local.config.cjs",
+  "jest.runMode": "on-demand",
+  "dotnet.defaultSolution": "todo-backend/TodoBackend.slnx",
+  "dotnet.unitTests.runSettingsPath": "todo-backend/local.runsettings",
+  "playwright.env": {
+    "PW_TEST_REPORTER": "./quality-reporter.ts"
+  }
+}
