@@ -2,7 +2,7 @@
 
 [Plan](mutation-testing-plan.md) · [Survivor triage and gate decision](mutation-testing-mt04.md) · [Review item R62](../REVIEW.md#r62)
 
-December 10, 2026. Optional CI implementation is ready; hosted verification is pending. Mutation testing is separate from normal native/Jest/API/UI checks and from the proposed unified reporting hub (R67).
+December 10, 2026. MT01–MT06 are complete for the agreed bounded scopes; hosted jobs and raw artifacts are verified. Mutation testing is separate from normal native/Jest/API/UI checks and from the proposed unified reporting hub (R67).
 
 ## Local execution
 
@@ -35,4 +35,15 @@ Tool/build/baseline failures propagate. The checker rejects missing, duplicate, 
 
 ## Hosted verification
 
-Pending: run the opt-in draft PR, inspect both raw reports/provenance and normal PR checks, record elapsed/job time and runner cost separately. Manual and schedule activation on the default branch follows merge; an opt-in PR validates the same job definitions before merge. No hosted success is claimed yet.
+[Optional workflow run 48545647781](https://github.com/ravs788/todo-solution/actions/runs/48545647781) passed on December 10, 2026 for PR head `86e5f93`, testing clean merge commit `faa95244eb42f69bc9ce17b83672672aa5e0e995` against main `9ba5b4e`. Both downloaded artifact sets contain HTML/JSON, runner logs and summaries; raw report SHA-256 values were independently recomputed and matched. Backend report has 21 selected tests, 52 killed and 33 ignored records. Frontend has three tests, 18 killed and the same two triaged survivors. No timeout/runtime/compile error records occur in either selected-file report.
+
+| Layer | Tool / runtime | Mutation step | Whole job | Scope fingerprint |
+| --- | --- | --- | --- | --- |
+| Backend | Stryker.NET 5.2.0 / SDK 10.0.404 | 2m07s | 2m29s | `e701bf4234b6088fe2dfca3ef3bb1297c79d9d70bf9c4f3fbdf1c2f9c83769e2` |
+| Frontend | StrykerJS 10.1.1 / Node 24.22.3 | 3s | 17s | `951267aa55a73f2676146902310288fe27fea8b449086469071cb41db75e2b3e` |
+
+Workflow elapsed time was 2m35s; summed job duration was 2m46s (about 2.77 runner minutes before any billing rounding). This is observed occupancy, not a charge or future performance promise. Backend NuGet download cache was cold. Local final native mutation execution was 3m59s; different host resources prevent treating this as a controlled speedup. Both scopes fit the 20-minute cap; no memory/CPU profile or large-scope reliability claim is made. The simultaneous opened/labeled events cancelled an initial duplicate run via the configured concurrency policy; only the completed run supplies evidence.
+
+[Normal PR smoke run 48545647032](https://github.com/ravs788/todo-solution/actions/runs/48545647032) also passed all jobs and its aggregate: native 137 passed; Jest 188 passed with one existing skip across 29 suites; API smoke one passed; UI smoke one passed; lint/build/combined publish checks succeeded. This is the configured smoke selection, not a full browser regression run.
+
+The repeated local runs plus this hosted run support the MT06 decision to keep scores advisory, without a required changed-code/score gate or broader source expansion. R62 is complete for this adoption; preview runner/dependency-source limitations remain documented. Manual and schedule activation on the default branch follows merge; the opt-in PR verified the same job definitions before merge. Those default-branch triggers have not themselves run. R67 unified reporting remains open.

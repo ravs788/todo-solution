@@ -2,7 +2,7 @@
 
 [Plan](mutation-testing-plan.md) · [Initial compatibility](mutation-testing-mt01.md) · [R62](../REVIEW.md#r62)
 
-December 10, 2026, `feat/mutation-testing`. MT04 is verified locally. Optional CI verification is tracked separately; this document does not claim a hosted run before one completes.
+December 10, 2026, `feat/mutation-testing`. MT04 is verified locally and in optional CI. [Operational evidence](mutation-testing-operations.md#hosted-verification) records hosted results, provenance and timing.
 
 ## Native survivor disposition
 
@@ -42,4 +42,4 @@ Reasons: native execution still depends on a preview MTP integration; the fronte
 
 Runner/build/baseline failures, missing/ambiguous/empty/incomplete reports and failure to kill a known-detectable mutation **must fail** the optional job. The report-validator tests and real zero-file/all-survived experiments prove those integrity failures are rejected. Surviving mutants themselves do not fail the job. No blanket continue-on-error, incremental result reuse or weakened normal check is introduced.
 
-The optional workflow will run full agreed scopes manually and weekly, with a PR-label opt-in. Both layers have separate jobs, a 20-minute cap and one mutation worker. Reports include counts, tool/runtime, tested commit, dirty-state indicator, configuration/source/test fingerprint, invocation hash and raw report hash. Local runs are not billed runner minutes; hosted timing evidence is recorded only after execution. Normal PR/native/Jest/API/UI checks and the existing aggregate remain independent.
+The optional workflow runs full agreed scopes with a PR-label opt-in; manual and weekly default-branch triggers become available after merge. Both layers have separate jobs, a 20-minute cap and one mutation worker. Reports include counts, tool/runtime, tested commit, dirty-state indicator, configuration/source/test fingerprint, invocation hash and raw report hash. Local runs are not billed runner minutes; hosted timing evidence is recorded only after execution. Normal PR/native/Jest/API/UI checks and the existing aggregate remain independent.

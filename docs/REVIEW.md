@@ -32,13 +32,12 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>3 open items</summary>
+<summary>2 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 
 | R57 | P2 | Open — additional source verification pending | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R62 | P3 | Open — local pilots implemented; adoption pending | — | [Add mutation testing for backend and frontend test effectiveness](#r62) | Tests / assertion effectiveness |
 | R67 | P3 | Open — reporting integration proposed | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 
 
@@ -58,16 +57,17 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>65 closed items</summary>
+<summary>66 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R69 | P3 | Closed locally | `feat/mutation-testing` (this change) | [Completed creation and explicit metadata updates lack persistence assertions](#r69) | Tests / Todo service |
-| R68 | P3 | Closed locally | `feat/mutation-testing` (this change) | [Reorder test misses the intermediate persisted order](#r68) | Tests / order persistence |
-| R66 | P2 | Resolved for local pilot | `feat/mutation-testing` (uncommitted) | [Native VSTest reports known ownership mutations as surviving](#r66) | Mutation tooling / runner compatibility |
-| R65 | P2 | Closed locally | `feat/mutation-testing` (uncommitted) | [Mutation tools can return success for an invalid pilot](#r65) | Mutation tooling / result validation |
-| R64 | P2 | Closed locally | `feat/mutation-testing` (uncommitted) | [Stryker Babel parser loads incompatible Jest presets](#r64) | Frontend / compiler isolation |
-| R63 | P2 | Closed locally | `feat/mutation-testing` (uncommitted) | [Mutation tool dependencies introduce public advisories](#r63) | Mutation tooling / dependencies |
+| R69 | P3 | Closed locally | `03b6821` | [Completed creation and explicit metadata updates lack persistence assertions](#r69) | Tests / Todo service |
+| R68 | P3 | Closed locally | `03b6821` | [Reorder test misses the intermediate persisted order](#r68) | Tests / order persistence |
+| R66 | P2 | Resolved for local pilot | `7371526` | [Native VSTest reports known ownership mutations as surviving](#r66) | Mutation tooling / runner compatibility |
+| R65 | P2 | Closed locally | `7371526` | [Mutation tools can return success for an invalid pilot](#r65) | Mutation tooling / result validation |
+| R64 | P2 | Closed locally | `7371526` | [Stryker Babel parser loads incompatible Jest presets](#r64) | Frontend / compiler isolation |
+| R63 | P2 | Closed locally | `7371526` | [Mutation tool dependencies introduce public advisories](#r63) | Mutation tooling / dependencies |
+| R62 | P3 | Closed — bounded adoption verified | `feat/mutation-testing` / [PR #49](https://github.com/ravs788/todo-solution/pull/49) | [Add mutation testing for backend and frontend test effectiveness](#r62) | Tests / assertion effectiveness |
 | R61 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Watch launcher forwards stray command tokens instead of the seed option](#r61) | Tooling / backend startup |
 | R59 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [Late form completion overrides concurrent navigation](#r59) | Frontend / async navigation |
 | R58 | P2 | Closed locally | `feat/configured-admin-bootstrap` (this change) | [TagInput relies on an undeclared runtime dependency](#r58) | Frontend / dependency ownership |
@@ -1829,10 +1829,10 @@ Shell syntax and CRLF-aware staged whitespace checks pass. Cleanup verified both
 <a id="r62"></a>
 ### R62. Add mutation testing for backend and frontend test effectiveness
 
-- **Priority/status** — P3; open, requested December 10, 2026. MT01 compatibility and bounded MT02/MT03 pilots implemented locally on `feat/mutation-testing`; MT04–MT06 pending. Incremental test-quality improvement, not a claim of defective existing tests.
-- **Evidence/impact** — Current CI executes native xUnit, Jest coverage and Playwright API/UI acceptance, but no mutation runner/configuration or mutation baseline exists in the inspected manifests/workflows. Coverage and passing tests alone do not establish whether assertions detect changes to ownership, session/lifetime or business-rule logic.
-- **Plan** — [Mutation testing adoption plan](plans/mutation-testing-plan.md): MT01 compatibility/baseline, MT02 Stryker.NET pilot, MT03 StrykerJS/Jest pilot, MT04 survivor triage, MT05 optional parallel CI/reporting and MT06 a measured selective-gate decision. Preserve current CI speed by starting outside mandatory PR checks. Native xUnit/VSTest and the frontend’s custom jsdom/Web API environment are explicit compatibility gates; versions remain to be selected and pinned from released packages.
-- **Acceptance** — Reproducible, isolated pilots for both layers with known detected mutations, useful survivor triage and versioned scope/results; existing tests/build unaffected; optional CI reports fail clearly on runner/baseline/empty-run errors. Record runtime/cost evidence and the final gate decision without an arbitrary repository-wide score threshold or hidden exclusions. Selected pilot results now exist in [MT01 evidence](plans/mutation-testing-mt01.md); no whole-application score or hosted mutation run is claimed.
+- **Priority/status** — P3; requested and closed December 10, 2026 on `feat/mutation-testing` / PR #49. MT01–MT06 complete for the bounded TodoService/completion-guard adoption. Scores remain advisory; tool/report integrity checks are enforced.
+- **Evidence/impact** — Original main `9ba5b4e` executed native xUnit, Jest coverage and Playwright API/UI acceptance, with no mutation runner/configuration or mutation baseline in its inspected manifests/workflows. Coverage and passing tests alone do not establish whether assertions detect changes to ownership, session/lifetime or business-rule logic.
+- **Plan** — [Mutation testing adoption plan](plans/mutation-testing-plan.md): MT01 compatibility/baseline, MT02 Stryker.NET pilot, MT03 StrykerJS/Jest pilot, MT04 survivor triage, MT05 optional parallel CI/reporting and MT06 a measured selective-gate decision. Preserve current CI speed by starting outside mandatory PR checks. Native xUnit/VSTest and the frontend’s custom jsdom/Web API environment are explicit compatibility gates; released pins are Stryker.NET 5.2.0 and StrykerJS/Jest runner 10.1.1.
+- **Acceptance** — Reproducible, isolated pilots for both layers with known detected mutations, useful survivor triage and versioned scope/results; existing tests/build unaffected; optional CI reports fail clearly on runner/baseline/empty-run errors. Record runtime/cost evidence and the final gate decision without an arbitrary repository-wide score threshold or hidden exclusions. [Initial evidence](plans/mutation-testing-mt01.md), [survivor triage](plans/mutation-testing-mt04.md) and [hosted verification](plans/mutation-testing-operations.md#hosted-verification) establish acceptance. Native 52/52 killed; frontend 18 killed and two visible equivalent survivors. Optional workflow 48545647781 and normal smoke workflow 48545647032 pass; both downloaded raw report hashes match provenance. MT06 keeps scores advisory with mandatory integrity checks. Manual/weekly default-branch activation awaits merge; no whole-application score, required score gate or R67 unified reporting implementation is claimed.
 
 ## Mutation testing plan documentation review · December 10, 2026
 
@@ -1845,7 +1845,7 @@ Scope: Markdown-only working changes on `main` at `9ba5b4e`: new mutation plan, 
 <a id="r63"></a>
 ### R63. Mutation tool dependencies introduce public advisories
 
-- **Priority/status** — P2; identified and closed locally December 10, 2026 on `feat/mutation-testing` (uncommitted).
+- **Priority/status** — P2; identified and closed locally December 10, 2026 on `7371526`.
 - **Evidence/impact** — Adding StrykerJS core/Jest runner 10.1.1 introduced **5 moderate affected package entries** in the explicit public npm audit. Paths were core → minimatch 10.2.6 and core → typed-rest-client 2.3.1 → qs 6.15.1, with propagated parent entries. These are development tools; no exploit against the app was demonstrated. Before/after logs: `/private/tmp/todo-mutation-js-{audit,audit-final}.json`.
 - **Action/resolution** — Scope overrides to Stryker core’s minimatch **11.0.12** and typed-rest-client’s qs **6.17.2**. Preserve existing Jest/glob overrides and browser runtime dependency versions. Inspect named `Minimatch`/`minimatch` and qs.stringify consumers; validate real file selection and actual typed-rest-client query serialization without network calls. Public [matcher](https://github.com/advisories/GHSA-c859-jr93-m5j4) and [query serialization](https://github.com/advisories/GHSA-6pq8-jhm2-2vcw) advisories checked. No forced audit fix or framework downgrade.
 - **Acceptance/verification** — Refreshing only the stale nested matcher entry was necessary: ordinary npm install/update retained an invalid 10.2.6 node despite the override. The resulting lockfile/tree resolves the patched pins, clean explicit-public `npm ci` succeeds, public audit **5 → 0**, actual Stryker pilot/zero-selection checks work, full Jest and normal build pass. R57’s additional configured-registry findings remain open; zero public findings is not a complete security certification.
@@ -1853,7 +1853,7 @@ Scope: Markdown-only working changes on `main` at `9ba5b4e`: new mutation plan, 
 <a id="r64"></a>
 ### R64. Stryker Babel parser loads incompatible Jest presets
 
-- **Priority/status** — P2; identified and closed locally December 10, 2026 (uncommitted).
+- **Priority/status** — P2; identified and closed locally December 10, 2026 in `7371526`.
 - **Evidence/impact** — Stryker’s instrumenter uses Babel 8.0.10 and auto-discovered the frontend’s root Babel 7 presets, failing with `BABEL_VERSION_UNSUPPORTED` before mutation execution. Log: `/private/tmp/todo-mutation-frontend-pilot.log`.
 - **Action/resolution** — Rename the unchanged Jest presets to `babel.jest.config.cjs` and select that file explicitly in the existing Jest transform. Keep normal Babel/Jest versions and Vite build unchanged. Resolve the mutation-only environment by absolute path inside the sandbox; symbolic `<rootDir>` was not expanded by the plugin’s generic environment loader in the first retry.
 - **Acceptance/verification** — Final hook pilot: 20 mutants, 18 killed/2 survived; fresh-install ordinary Jest **188 passed / 1 existing skip**, normal lint/build passes. No assertion/test skip or application source change. Mutation integration retains the existing Web APIs and mock-reset behavior.
@@ -1861,15 +1861,15 @@ Scope: Markdown-only working changes on `main` at `9ba5b4e`: new mutation plan, 
 <a id="r65"></a>
 ### R65. Mutation tools can return success for an invalid pilot
 
-- **Priority/status** — P2; identified and closed locally December 10, 2026 (uncommitted).
+- **Priority/status** — P2; identified and closed locally December 10, 2026 in `7371526`.
 - **Evidence/impact** — A deliberate missing-file StrykerJS selection returned tool success and a NaN mutation score with zero mutants. The invalid native VSTest experiment returned success with every known-detectable mutant surviving. Accepting tool exit status alone could falsely pass the compatibility milestone.
 - **Action/resolution** — Give each launcher a fresh ignored run directory, preserve tool exit failures and validate exactly one JSON report. Reject missing/empty/unknown/incomplete output and runs containing only invalid/ignored mutants. Each fixed pilot also requires at least one killed known-detectable mutation; this is a compatibility canary, not a general score threshold. Survivors remain advisory. Never reuse an older report to pass a failed run.
-- **Acceptance/verification** — Nine persisted stdlib regression checks pass; deliberate zero-selection frontend launch exits nonzero; applying the canary check to the invalid native all-survived report exits nonzero. Final native/frontend default commands pass with actual kills. Both JSON/HTML reports are isolated from ordinary unit-test coverage/JUnit files. Logs: `/private/tmp/todo-mutation-{report-tests,empty-pilot}.log`.
+- **Acceptance/verification** — Initially nine persisted stdlib regression checks pass (ten after MT05 provenance coverage); deliberate zero-selection frontend launch exits nonzero; applying the canary check to the invalid native all-survived report exits nonzero. Final native/frontend default commands pass with actual kills. Both JSON/HTML reports are isolated from ordinary unit-test coverage/JUnit files. Logs: `/private/tmp/todo-mutation-{report-tests,empty-pilot}.log`.
 
 <a id="r66"></a>
 ### R66. Native VSTest reports known ownership mutations as surviving
 
-- **Priority/status** — P2; resolved for the bounded local pilot December 10, 2026 (uncommitted). The underlying VSTest/xUnit v3 issue is not fixed upstream by this change.
+- **Priority/status** — P2; resolved for the bounded scope December 10, 2026 in `7371526`, with hosted validation recorded below. The underlying VSTest/xUnit v3 issue is not fixed upstream by this change.
 - **Evidence/impact** — Stryker.NET 5.2.0 with existing xUnit v3/VSTest first failed per-test coverage capture. With coverage optimization off it returned **0 killed / 52 survived**, including `todo.Username != username` and Find’s `&&` → `||`, despite explicit assertions protecting those behaviors. Treat this as invalid compatibility evidence, not a 0% quality score. Primary upstream [issue 3117](https://github.com/stryker-mutator/stryker-net/issues/3117) concerns this runner boundary.
 - **Action/resolution** — Explicitly experiment with and select Stryker’s [preview MTP runner](https://stryker-mutator.io/blog/stryker-net-mtp-runner/) **only in the mutation config**, with coverage optimization off and one worker. Keep xUnit packages, standard VSTest adapter/project flags and CI unchanged. The launcher announces preview use and the report canary prevents the all-survived result from passing silently. Recheck preview stability/coverage optimization before broadening adoption.
 - **Acceptance/verification** — Two MTP pilot executions detect the known ownership mutants: final **16 killed / 36 survived / 0 timeout**, 52 executed; 33 ignored records in the selected-file report. Standard native Release VSTest still passes **136 tests**. This validates only the bounded Basic/TodoServiceTests scope. Logs: `/private/tmp/todo-mutation-backend-{pilot-retry,mtp-probe,final}.log`, `/private/tmp/todo-mutation-native-baseline.log`.
@@ -1962,3 +1962,12 @@ Exact staged scope based on `03b6821`: separate mutation workflow; checker prove
 | security-review | Read-only workflow token, ordinary pull_request rather than privileged target execution, no secret/environment dump or external dashboard upload, source-bearing artifacts retained seven days. PR title/body are not interpolated into shell commands. Raw CLI args are hashed rather than stored in metadata. No dependency/identity/runtime policy change; reuse matching public audit evidence with R57/NuGet signature limitations retained. No new actionable finding in this scope. |
 
 Validation: 10 report checks; Bash syntax; actionlint 1.7.12; CRLF-aware exact-staged whitespace. Native test execution authorization persists. Hosted validation will use an opted-in draft PR without merging or changing required checks.
+
+
+## Mutation adoption completion review · December 10, 2026
+
+Exact staged scope: Markdown-only plan/status, triage, operations, CI reference and this ledger, based on `86e5f93`. The documentation-only exception applies; documentation-review is required. Source, tests, configs, dependencies and workflows are unchanged from the tested PR head.
+
+- **documentation-review:** Checked status/acceptance against hosted mutation run 48545647781 and smoke run 48545647032, both successful. Independently downloaded both mutation artifacts and verified HTML/JSON existence, counts, selected test inventory, tested clean merge commit and raw report SHA-256. Frontend survivor replacements match the documented pair. Recorded per-layer duration, summed occupancy versus workflow elapsed time, cold native cache and billing/memory/whole-project limits. Local link targets resolve; exact-staged CRLF-aware whitespace passes.
+- **Completion:** R62 closes for bounded adoption; MT01–MT06 complete, with advisory scores and required run integrity. R68/R69 test fixes are committed in `03b6821`; local tooling in `7371526`; optional CI/provenance in `86e5f93`. R57 remains open, R60 retains its separate historical verification status, and R67 unified reporting remains open. Six-skill implementation reviews remain in their respective commits; no unrelated finding is closed.
+- **Limits:** Stryker.NET mutation-only MTP is preview; ordinary VSTest remains unchanged. Manual/weekly default-branch triggers require merge and are not claimed executed. Existing browser CI result is smoke only. Normal test evidence is native 137, Jest 188/one existing skip, API one and UI one; no repeated local UI run or changes to user development services.
