@@ -39,10 +39,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>50 closed items</summary>
+<summary>51 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R52 | P2 | Closed locally | `fix/theme-mode-consistency` (this change) | [Dark mode changes Todo header typography and dimensions](#r52) | Frontend / theme |
 | R50 | P2 | Closed locally | `fix/ui-tablet-drag-regression` | [IDE and shell select different Node majors](#r50) | Tooling / runtime consistency |
 | R49 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests are hidden in an install step and need an undocumented Node version](#r49) | Tests / CI |
 | R48 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests can hang on bad input and race for a freed port](#r48) | Tests |
@@ -1520,3 +1521,27 @@ Scope: merge `origin/main` at `b176e63` (PR #44, seeded-backend preflight and sc
 | security-review | Reviewed incoming fixture credential destination (trusted test API URL), bounded fetch timeout, response cancellation and password-free diagnostics. Seeded launchers forward quoted arguments and preserve Development-only opt-in; no backend was restarted. No new dependency, secret, privilege or publication change. Reuse same-day R51 root advisory evidence: unchanged versions remain open; no new audit or complete component security assessment claimed. |
 
 Bash syntax, manifest/lock metadata and ledger anchor checks pass. Browser contexts closed by Playwright. Both running services were preserved. No push performed.
+
+
+<a id="r52"></a>
+### R52. Dark mode changes Todo header typography and dimensions
+
+- **Priority/status** — P2; closed locally on December 10, 2026, branch `fix/theme-mode-consistency`.
+- **Evidence/impact** — `theme.css` redefines the table header's font/size/casing in a dark-mode selector with the same specificity as the shared modern rule. Because it loads later, switching modes changes computed header text from **12px / 18px line height / sentence case** to **17.6px / 26.4px / uppercase**. The primary viewport header grows from **51px to 85.7812px**. A real browser comparison fails before the CSS fix (`/private/tmp/todo-theme-before.log`). The rule also forces white text over the shared muted foreground token.
+- **Action/resolution** — Remove the redundant dark header override so common component styles determine typography/layout and semantic tokens determine mode colors. Search of active theme CSS/JS finds no other theme-specific typography/layout override; theme-toggle icon/label and native color-scheme changes remain intentional. Document the shared-structure/color-token convention. Extend existing public/workspace checks to compare computed typography and geometry for headings, labels, fields, buttons, links, table cells and header/navigation controls, while verifying actual theme selection and a changed shell palette.
+- **Acceptance/verification** — Final headless Node 24 run, zero retries: **8 passed**, `/private/tmp/todo-theme-final.log`. Two existing scenarios visit **4 public and 8 workspace screens** in both modes across `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`. Sampled structure is equal between modes and shell colors differ; existing labels, focus, contrast samples, reduced motion and overflow checks also pass. A preliminary post-fix run passed all eight before adding explicit palette/mode assertions. No full-suite/native/backend rerun or comprehensive accessibility certification claimed.
+
+## Theme mode consistency review · December 10, 2026
+
+Scope: staged `todo-frontend/src/css/theme.css`, `tests-e2e/ui-tests/accessibility-layout.spec.ts`, contribution guidance and this ledger. Based on main `f1d4bde` (merged PR #45); clean tree before this branch. R52 resolves the reproduced header jump. R51 remains the sole open dependency finding. Frontend and seeded backend were already running and were preserved; no account or task mutations were needed (workspace content is route-stubbed).
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged CSS removal, cascade specificity/load order, remaining theme selectors, shared header tokens and inspector callers. Removing the legacy rule restores shared styles in both modes; no component/API behavior change. No additional actionable defect identified in scope. |
+| test-review | New cross-mode comparisons fail against the pre-fix CSS with actual font/casing/header-height differences, then pass after removal. Each route establishes the selected mode, asserts a real palette change and compares the same sampled elements' non-color properties; existing screen checks remain. No snapshots frozen to one screen size, new retries, sleeps or forced clicks. Synthetic routes isolate workspace records; real seeded authentication still runs. |
+| coverage-review | Eight passing Chromium cases cover 12 routes per viewport in light/dark modes across four configured projects. Selected control/table typography and dimensions are compared; colors are allowed to differ. No all-element/pseudo-element/state proof, physical device result or measured line/branch percentage claimed. Product JavaScript/backend unchanged; no native suite or full browser regression justified for this CSS removal. |
+| documentation-review | Contribution guidance now states shared typography, spacing and responsive layout, with palette changes through semantic tokens. Mode icon/label/native-scheme exceptions are explicit. R52 and review evidence distinguish the reproduced failure, preliminary pass and final eight-pass run. |
+| test-modernization-skill | December 10 live primary [MDN custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascading_variables/Using_custom_properties) and [Playwright assertions](https://playwright.dev/docs/test-assertions) checked. Retain installed Playwright 1.55 and existing theme tokens; use awaited mode assertions plus actual computed-style comparisons. No tool/library upgrade or framework change. |
+| security-review | No dependency, credential, authorization, network destination, HTML injection or artifact-publication change. Browser fixtures remain synthetic/local and screenshots/reports ignored. Existing R51 advisory evidence is unchanged and remains open; no new advisory scan or whole-system security claim. |
+
+Whitespace checks pass. Playwright closed test-owned browser contexts. Both application services remain running. Commit locally; do not push.

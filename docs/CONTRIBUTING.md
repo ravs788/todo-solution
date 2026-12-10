@@ -8,6 +8,10 @@ Keep behavior changes focused and preserve unrelated local edits. Use [getting s
 
 Choose the smallest meaningful verification: native feature/HTTP tests for backend behavior, Jest for React behavior, and a focused Playwright API/UI scenario for integration. Run UI tests headless by default; use `--headed` or `--debug` when investigating locally. A path or prose change does not automatically justify repeating every viewport. Test execution preferences and explicit native-runner exceptions must follow the current user instructions.
 
+## Theme consistency
+
+Light and dark modes share typography, spacing, dimensions and responsive layout. Change semantic color tokens in `todo-frontend/src/css/ui.css` for each palette; keep component structure in shared rules. Avoid theme-specific font, casing or size overrides. Theme toggle icons/labels and native control color schemes still reflect the selected mode. The accessibility/layout Playwright cases compare computed typography and geometry across public and workspace screens in both modes.
+
 ## Fixtures and ownership
 
 Shared local accounts come from [development-accounts.json](../test-data/development-accounts.json), embedded into the backend build and resolved through [accounts.ts](../tests-e2e/fixtures/accounts.ts). Scenario JSON uses role keys such as `taskOwner`; use `withAccount` to resolve them. Keep invalid/empty input overrides explicit. Never put deployment credentials in this public fixture.

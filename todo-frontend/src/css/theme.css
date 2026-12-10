@@ -57,12 +57,3 @@
 [data-theme="dark"] .custom-table .table-row-odd {
   color: #222222 !important; /* Dark text for light backgrounds */
 }
-
-[data-theme="dark"] .custom-table thead th {
-  color: #ffffff !important; /* White text for dark header background */
-  font-weight: 700;
-  font-size: 1.1rem;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
