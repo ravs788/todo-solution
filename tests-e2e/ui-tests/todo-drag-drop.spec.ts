@@ -56,16 +56,22 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
     await expect(page.getByText('Page 2 of 3', { exact: true })).toBeVisible();
     const titles = () => rows.locator('td:first-child');
     await expect(titles()).toContainText(created.slice(5, 10).map(todo => todo.title));
+    // Adjacent page-two rows fit the stacked tablet layout as well as desktop.
+    // The full twelve-ID payload and persisted order are still checked below.
     const expected = [...created];
-    const [moved] = expected.splice(9, 1);
+    const [moved] = expected.splice(6, 1);
     expected.splice(5, 0, moved);
-    const source = page.getByRole('row', { name: `Todo: ${created[9].title}, not completed, reminder none`, exact: true }).locator('td').first();
+    const source = page.getByRole('row', { name: `Todo: ${created[6].title}, not completed, reminder none`, exact: true }).locator('td').first();
     const target = page.getByRole('row', { name: `Todo: ${created[5].title}, not completed, reminder none`, exact: true }).locator('td').first();
     await source.scrollIntoViewIfNeeded();
     const from = await source.boundingBox();
     const to = await target.boundingBox();
     expect(from).not.toBeNull();
     expect(to).not.toBeNull();
+    for (const bounds of [from!, to!]) {
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    }
     const [saved] = await Promise.all([
       page.waitForResponse(response => new URL(response.url()).pathname === '/api/todos/reorder' && response.request().method() === 'PUT', { timeout: 10000 }),
       (async () => {

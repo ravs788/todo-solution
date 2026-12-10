@@ -37,10 +37,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>44 closed items</summary>
+<summary>45 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R45 | P2 | Closed locally | `fix/ui-tablet-drag-regression` (this change) | [Tablet drag test targets an off-screen row](#r45) | Tests / responsive gestures |
 | R44 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
 | R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
 | R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
@@ -1364,3 +1365,31 @@ Scope: this milestone’s staged frontend, focused tests and documentation. The 
 | security-review | Reviewed token/session transitions, cleared-history invalidation, React text rendering and scoped API cleanup. No new dependency, credential, external destination, permissions, backend API or artifact-publication change. Generated screenshots/reports remain ignored. Existing shared-environment/recovery boundaries remain documented; no advisory scan or delivery certification claimed. |
 
 Final U10 documentation check: **255 local links/anchors**, **34 Bash script references**, balanced fences across **24 documents**. Seventeen historical source line fragments were checked for file existence only; their dated line contents were not revalidated. Ledger tables reconcile to **0 open / 44 closed** items. No generated reports/build output are staged.
+
+
+<a id="r45"></a>
+### R45. Tablet drag test targets an off-screen row
+
+- **Priority/status** — P2; closed locally on December 10, 2026.
+- **Evidence/impact** — After both local services were started, the all-project headless UI run passed 178 cases but the tablet page-two drag test timed out waiting for a reorder response (`/private/tmp/todo-ui-headless-dec10.log`). The gesture scrolled the tenth task into view, then used the sixth task's raw coordinates; stacked tablet rows can place that destination outside the viewport. The test did not check coordinate bounds. A built-in cross-viewport drag trial also failed; it is not the final implementation.
+- **Action** — Keep the native pointer gesture and move adjacent tasks on page two so both endpoints are visible. Assert source/target vertical bounds before moving the mouse. Preserve the full twelve-ID request order, page-two retention and persisted order after reload/API read. No skip, forced event, additional retry or application change.
+- **Acceptance** — Pass the gesture on primary/tablet/desktop projects; retain the existing native-drag mobile skip; all other UI scenarios remain successful. Use the required Node 24 and running local services.
+- **Verification** — Corrected tablet case passes headless with zero retries (`/private/tmp/todo-ui-drag-visible-dec10.log`). Final four-project run: **179 passed / 5 expected skips / 0 failures / 0 flaky**, two workers, zero retries (`/private/tmp/todo-ui-headless-final-dec10.log`). The skips are four deferred recovery cases and the existing touch-project native-drag exclusion. The original IDE run's 134 failures were connection refusals while both frontend/backend were stopped; that setup issue is separate from this test defect.
+
+
+## Post-merge UI execution repair review · December 10, 2026
+
+Scope: `tests-e2e/ui-tests/todo-drag-drop.spec.ts` and this ledger, on `fix/ui-tablet-drag-regression`, based on merged PR #43. The original IDE report had **134 connection failures / 4 skips** while neither frontend 3000 nor backend 8082 was running. Started both using documented launchers and the development seed flag; Node 24.23.0 was used for the verified run. The IDE report used Node 26, but the connection failures establish the stopped services as the broad setup cause. No running backend was stopped or reset.
+
+The first complete headless run after startup was **178 passed / 1 tablet drag failure / 5 skips** (`/private/tmp/todo-ui-headless-dec10.log`). R45 records the independent gesture defect and the failed built-in cross-viewport trial. Final verification is **179 passed / 5 expected skips** across `ui`, `ui-mobile`, `ui-tablet`, `ui-desktop`, with zero retries and no unexpected/flaky results (`/private/tmp/todo-ui-headless-final-dec10.log`). Final reports are preserved locally under `tests-e2e/test-results/ui-repair-dec10/final/`; generated diagnostics remain ignored.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Confirmed the only test behavior changes are selecting an adjacent page-two source and checking both endpoints are vertically inside the viewport. Full twelve-ID payload/order, page retention, reload/API persistence, dedicated owner setup and exact-ID cleanup remain intact. No application/API change. |
+| test-review | Native mouse movement still performs the gesture; the test cannot pass without the reorder response and matching persisted result. No forced events, extra skip, retry or swallowed failure added. Explicit bounds diagnose an invalid gesture before waiting for a request that cannot occur. R45 resolved. |
+| coverage-review | All four UI projects executed: 179 passed and five documented skips. Primary/tablet/desktop perform native drag; touch retains its existing exclusion. Adjacent visible-row movement covers page-two/full-owner persistence; cross-viewport drag auto-scrolling and physical touch gestures are outside this case. No measured line/branch percentage claimed. |
+| documentation-review | R45 and this execution record distinguish service setup, test defect, initial failed trial and final verified result. Existing getting-started instructions correctly require both apps and Node 24. No startup/configuration contract changed. |
+| test-modernization-skill | December 10 primary [Playwright drag guidance](https://playwright.dev/docs/input#drag-and-drop) checked; retained the installed 1.55-compatible native pointer methods and added valid viewport preconditions. Built-in cross-viewport dragging did not establish a passing gesture in this fixture. No library/runtime upgrade or new tool selected. |
+| security-review | Dedicated synthetic owner and exact-ID cleanup retained; no credentials, token handling, authorization, dependencies, destinations or artifact publication changed. Logs/reports stay local and ignored. No advisory scan performed for this test-only fix. |
+
+No native/Jest suite or production rebuild was needed: application/backend source is unchanged. Headless execution follows the latest user instruction; test-owned browser contexts were closed by the runner. Frontend and backend remain running. No push performed.
