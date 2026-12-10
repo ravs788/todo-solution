@@ -50,3 +50,6 @@ Thumbs.db
 
 # Local Playwright CLI snapshots and browser diagnostics
 .playwright-cli/
+
+# Combined frontend/backend deployment output
+/artifacts/

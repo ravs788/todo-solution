@@ -31,3 +31,7 @@ For the standard report cleanup and forwarded Jest filters, use the [root fronte
 Browser acceptance lives in [tests-e2e](../tests-e2e/README.md); runs are headless by default, with `--headed` for local debugging. Recovery UI is disabled until email recovery is implemented. After a backend restart, sign in again and recreate push subscriptions.
 
 If a branch switch produces a missing-module webpack error for a file present on disk, restart only the frontend with Node 24. See [troubleshooting](../docs/GETTING_STARTED.md#troubleshooting). Preserve the backend process when its in-memory data matters.
+
+## Production SPA hosting
+
+Use the [combined publish script](../docs/GETTING_STARTED.md#publish-the-spa-and-api-together) to build the frontend with same-origin API URLs and package it with the C# host. Direct route requests and refreshes serve the React entry point. This is separate from the development server on port 3000; the production bundle is served on the backend host origin.

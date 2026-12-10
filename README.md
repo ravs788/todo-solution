@@ -10,6 +10,8 @@ Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentati
 
 Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
 
+For a combined production SPA/API artifact with direct-route refresh support, see [publishing instructions](docs/GETTING_STARTED.md#publish-the-spa-and-api-together).
+
 ## Start locally
 
 Install the SDK pinned in `todo-backend/global.json` and Node.js 24.
