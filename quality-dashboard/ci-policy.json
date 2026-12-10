@@ -17,6 +17,26 @@
       "todo-frontend/stryker.config.mjs": "bfa3d5f2f777f74a61d6599ef6abd338fdf3a51be31039eaa0293e07e2e1079e",
       "todo-frontend/jest.mutation.config.cjs": "363047d4059641f37f7caa616b3c92a677b4ff2d4884adfe2cebc23c739f00a2",
       "todo-frontend/package.json": "d5155dc2e4892921166de38d4fe1e5a8ef5af3af15c80e8fbb10bc59a55d5b5b"
+    },
+    "playwright-api-regression-v1": {
+      "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
+      "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
+      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": [
+        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+      ]
+    },
+    "playwright-ui-regression-v1": {
+      "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
+      "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
+      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": [
+        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+      ]
     }
   }
 }

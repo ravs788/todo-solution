@@ -25,6 +25,8 @@ WORKFLOWS = {'merge-tests.yml': 'Merge Regression Suite', 'mutation-tests.yml': 
 EMPTY = {'schemaVersion': 1, 'records': []}
 LIMIT = 32 * 1024 * 1024
 POLICY_FILES = {
+    'playwright-api-regression-v1': ['tests-e2e/playwright.config.ts', 'tests-e2e/package.json', 'tests-e2e/backend-config.ts', '.github/workflows/merge-tests.yml', '.github/workflows/reusable-test-template.yml'],
+    'playwright-ui-regression-v1': ['tests-e2e/playwright.config.ts', 'tests-e2e/package.json', 'tests-e2e/backend-config.ts', '.github/workflows/merge-tests.yml', '.github/workflows/reusable-test-template.yml'],
     'backend-coverage-v1': ['todo-backend/coverage.runsettings', 'todo-backend/Directory.Packages.props'],
     'frontend-coverage-v1': ['todo-frontend/jest.config.js', 'todo-frontend/package.json'],
     'backend-mutation-v1': ['todo-backend/tests/TodoBackend.Tests/stryker-config.json', 'todo-backend/.config/dotnet-tools.json'],
@@ -120,12 +122,29 @@ def policy(api, commit, profile_id):
     result = hashlib.sha256()
     for name in POLICY_FILES[profile_id]:
         digest = hashlib.sha256(api.source(commit, name)).hexdigest()
-        metrics.require(digest == expected[name], f'Source configuration differs from reviewed profile {profile_id}: {name}; create a new profile before collecting')
-        result.update(name.encode() + b'\0' + digest.encode() + b'\0')
+        approved = expected[name] if isinstance(expected[name], list) else [expected[name]]
+        metrics.require(digest in approved, f'Source configuration differs from reviewed profile {profile_id}: {name}; create a new profile before collecting')
+        semantic_digest = hashlib.sha256('\0'.join(sorted(approved)).encode()).hexdigest() if isinstance(expected[name], list) else digest
+        result.update(name.encode() + b'\0' + semantic_digest.encode() + b'\0')
     return result.hexdigest()
 
 
-def collect_run(api, run, workflow, repository):
+def collection_specs(workflow, attempt):
+    if workflow == 'merge-tests.yml':
+        return [
+            ('backend', 'coverage', 'backend-coverage-v1', 'code-coverage-backend', 'backend-tests', 'coverage.cobertura.xml'),
+            ('frontend', 'coverage', 'frontend-coverage-v1', 'code-coverage-frontend', 'frontend-build', 'coverage-summary.json'),
+            ('api', 'playwright', 'playwright-api-regression-v1', 'csharp-preview-results-api', 'Acceptance (api)', 'results.json'),
+            ('ui', 'playwright', 'playwright-ui-regression-v1', 'csharp-preview-results-ui', 'Acceptance (ui)', 'results.json'),
+        ]
+    return [(layer, 'mutation', f'{layer}-mutation-v1', f'mutation-{layer}-{attempt}', layer.title() + ' mutation tests (advisory score)', 'mutation-report.json') for layer in ['backend', 'frontend']]
+
+
+def metric_names(kind):
+    return ['mutation'] if kind == 'mutation' else ['passRate'] if kind == 'playwright' else ['line', 'branch']
+
+
+def collect_run(api, run, workflow, repository, retained=None):
     attempt = run['run_attempt']
     metrics.require(type(attempt) is int and attempt > 0, 'Invalid source attempt')
     attempt_run = api.request(f'/actions/runs/{run["id"]}/attempts/{attempt}')
@@ -137,13 +156,15 @@ def collect_run(api, run, workflow, repository):
                         'commit': run['head_sha'], 'conclusion': run['conclusion']}}
     metrics.context(contexts)
     records, issues = [], []
-    for layer in ['backend', 'frontend']:
-        kind = 'coverage' if workflow == 'merge-tests.yml' else 'mutation'
-        profile_id = f'{layer}-{kind}-v1'
+    for layer, kind, profile_id, name, job_name, filename in collection_specs(workflow, attempt):
         selected = metrics.profile(profile_id)
-        name = f'code-coverage-{layer}' if kind == 'coverage' else f'mutation-{layer}-{attempt}'
+        existing = [r for r in (retained or []) if r['series']['layer'] == layer and r['series']['profile'] == profile_id]
+        if set(metric_names(kind)) <= {r['series']['metric'] for r in existing}:
+            metrics.require(all(r['run'] == metrics.context(contexts)['run'] for r in existing), 'Retained source identity mismatch')
+            records.extend(existing)
+            if any(r['status'] == 'invalid' for r in existing): issues.append(f'{profile_id}: retained invalid report')
+            continue
         candidates = [a for a in artifacts if a['name'] == name and metrics.timestamp(a['created_at']) >= metrics.timestamp(attempt_run['run_started_at'])]
-        job_name = ('backend-tests' if layer == 'backend' else 'frontend-build') if kind == 'coverage' else layer.title() + ' mutation tests (advisory score)'
         matching_jobs = [job for job in jobs if job['name'].split(' / ')[-1] == job_name]
         metrics.require(len(matching_jobs) <= 1, f'Ambiguous source job: {job_name}')
         if not matching_jobs:
@@ -169,7 +190,7 @@ def collect_run(api, run, workflow, repository):
                 if artifact.get('digest'):
                     metrics.require(artifact['digest'] == 'sha256:' + archive_hash, 'Artifact archive digest mismatch')
                 with read_zip(raw) as archive, tempfile.TemporaryDirectory() as directory:
-                    path = Path(directory) / ('mutation-report.json' if kind == 'mutation' else 'coverage.cobertura.xml' if layer == 'backend' else 'coverage-summary.json')
+                    path = Path(directory) / filename
                     path.write_bytes(member(archive, path.name))
                     summary = None
                     runtime = 'Not exported by historical coverage workflow'
@@ -177,6 +198,7 @@ def collect_run(api, run, workflow, repository):
                         summary = Path(directory) / 'summary.json'
                         summary.write_bytes(member(archive, 'summary.json'))
                         runtime = metrics.load(summary)['runtimeVersion']
+                    if kind == 'playwright': runtime = 'Node patch version not exported by Playwright report'
                     result = metrics.collect(path, selected, contexts, summary)
                 for record in result['records']:
                     record['provenance'].update({'policyFingerprint': policy_hash, 'archiveSha256': archive_hash,
@@ -275,14 +297,14 @@ def synchronize(api, run_ids, output, persist=False):
     for run_id in dict.fromkeys(ids):
         run, workflow = verify_run(api, run_id, repository)
         retained = [r for r in previous['records'] if r['run']['id'] == str(run['id']) and r['run']['attempt'] == run['run_attempt'] and r['run']['workflow'] == workflow]
-        expected = {(layer, metric) for layer in ['backend', 'frontend'] for metric in (['line', 'branch'] if workflow == 'merge-tests.yml' else ['mutation'])}
+        expected = {(layer, metric) for layer, kind, *_ in collection_specs(workflow, run['run_attempt']) for metric in metric_names(kind)}
         present = {(r['series']['layer'], r['series']['metric']) for r in retained}
         if expected <= present:
             metrics.require(all(r['run']['commit'] == run['head_sha'] and r['run']['conclusion'] == run['conclusion'] for r in retained), 'Retained source identity differs from completed run')
             snapshot = {'schemaVersion': 1, 'records': retained}
             errors = [f'Source {run_id} retains an invalid metric record'] if any(r['status'] == 'invalid' for r in retained) else []
         else:
-            snapshot, errors = collect_run(api, run, workflow, repository)
+            snapshot, errors = collect_run(api, run, workflow, repository, retained)
         incoming = metrics.merge(incoming, snapshot)
         issues.extend(errors)
     if persist:

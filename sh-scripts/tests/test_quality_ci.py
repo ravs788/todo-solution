@@ -51,13 +51,20 @@ class SourceAPI:
                     'status': 'completed', 'conclusion': 'success', 'head_sha': 'a'*40, 'run_attempt': 1, 'run_started_at': '2026-12-10T10:00:00Z'}
         xml = b'<coverage lines-covered="3" lines-valid="4" branches-covered="1" branches-valid="2"/>'
         frontend = json.dumps({'total': {'lines': {'covered': 3, 'total': 4}, 'branches': {'covered': 1, 'total': 2}}}).encode()
+        def playwright(project):
+            return json.dumps({'config': {'version': '1.55.1', 'metadata': {'backend': 'csharp'}, 'shard': None, 'projects': [{'name': project, 'repeatEach': 1}]},
+                'errors': [], 'suites': [{'specs': [{'id': 'case-one', 'tests': [{'projectName': project, 'projectId': project, 'expectedStatus': 'passed', 'status': 'expected', 'results': [{'retry': 0, 'status': 'passed'}]}]}]}],
+                'stats': {'expected': 1, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'duration': 100.5}}).encode()
         self.zips = {1: zip_bytes([('one/coverage.cobertura.xml', xml), ('copy/coverage.cobertura.xml', xml)]),
-                     2: zip_bytes([('coverage-summary.json', frontend)])}
+                     2: zip_bytes([('coverage-summary.json', frontend)]),
+                     3: zip_bytes([('csharp/results.json', playwright('api'))]), 4: zip_bytes([('csharp/results.json', playwright('ui'))])}
         self.jobs = [{'name': 'run-regression-tests / backend-tests', 'conclusion': 'success'},
-                     {'name': 'run-regression-tests / frontend-build', 'conclusion': 'success'}]
+                     {'name': 'run-regression-tests / frontend-build', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / Acceptance (api)', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / Acceptance (ui)', 'conclusion': 'success'}]
         self.artifacts = []
-        for index, layer in [(1, 'backend'), (2, 'frontend')]:
-            self.artifacts.append({'id': index, 'name': f'code-coverage-{layer}', 'size_in_bytes': len(self.zips[index]),
+        for index, layer in [(1, 'backend'), (2, 'frontend'), (3, 'api'), (4, 'ui')]:
+            self.artifacts.append({'id': index, 'name': f'code-coverage-{layer}' if index <= 2 else f'csharp-preview-results-{layer}', 'size_in_bytes': len(self.zips[index]),
                 'expired': False, 'created_at': '2026-12-10T10:01:00Z', 'expires_at': '2026-12-17T10:01:00Z',
                 'digest': 'sha256:' + hashlib.sha256(self.zips[index]).hexdigest(),
                 'workflow_run': {'id': 100, 'repository_id': 1, 'head_repository_id': 1, 'head_sha': 'a'*40}})
@@ -87,7 +94,7 @@ class CollectionTests(unittest.TestCase):
     def test_authentic_shapes_reconcile_and_identical_native_copies_are_not_summed(self):
         output, issues = self.collect(SourceAPI())
         self.assertEqual(issues, [])
-        self.assertEqual([r['value'] for r in output['records']], [75, 50, 75, 50])
+        self.assertEqual([r['value'] for r in output['records']], [75, 50, 75, 50, 100, 100])
         self.assertEqual(output['records'][0]['counts']['total'], 4)
         self.assertEqual(output['records'][0]['provenance']['artifactId'], '1')
         self.assertIn('policyFingerprint', output['records'][0]['provenance'])
@@ -112,7 +119,7 @@ class CollectionTests(unittest.TestCase):
         api.jobs[1]['conclusion'] = 'skipped'
         output, issues = self.collect(api)
         self.assertFalse(issues)
-        self.assertEqual([r['status'] for r in output['records']], ['unavailable', 'unavailable', 'skipped', 'skipped'])
+        self.assertEqual([r['status'] for r in output['records']], ['unavailable', 'unavailable', 'skipped', 'skipped', 'unavailable', 'unavailable'])
         self.assertTrue(all(r['value'] is None for r in output['records']))
 
     def test_partial_rerun_does_not_reuse_unexecuted_layer(self):
@@ -167,12 +174,30 @@ class CollectionTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 ci.read_zip(zip_bytes([(name, b'payload')]))
 
+    def test_reviewed_workflow_aliases_share_one_execution_policy(self):
+        api = SourceAPI()
+        first = ci.policy(api, 'a'*40, 'playwright-api-regression-v1')
+        original = api.source
+        block = b'      - name: Check Bash and batch launcher mapping\n        run: python3 -B sh-scripts/check_script_mapping.py\n'
+        api.source = lambda commit, name: original(commit, name).replace(block, b'') if name == '.github/workflows/reusable-test-template.yml' else original(commit, name)
+        self.assertEqual(ci.policy(api, 'a'*40, 'playwright-api-regression-v1'), first)
+
     def test_policy_changes_cannot_silently_reuse_the_same_series(self):
         first, later = record('100'), record('101')
         first['provenance']['policyFingerprint'] = 'a'*64
         later['provenance']['policyFingerprint'] = 'b'*64
         with self.assertRaises(ValueError):
             metrics.merge(document(first, later))
+
+    def test_new_execution_series_do_not_refetch_expired_retained_coverage(self):
+        api = SourceAPI()
+        original, _ = self.collect(api)
+        retained = original['records'][:4]
+        for artifact in api.artifacts[:2]: artifact['expired'] = True
+        output, issues = ci.collect_run(api, api.run, 'merge-tests.yml', REPOSITORY, retained)
+        self.assertFalse(issues)
+        self.assertEqual(output['records'][:4], retained)
+        self.assertEqual([r['value'] for r in output['records'][-2:]], [100, 100])
 
     def test_retained_scores_survive_raw_artifact_expiry_and_replay(self):
         api = SourceAPI()

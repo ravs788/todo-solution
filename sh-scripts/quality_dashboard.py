@@ -73,14 +73,32 @@ def source_details(record, now=None):
     return text
 
 
+
+def execution_summary(record):
+    details = (record['counts'] or {}).get('details')
+    if not details:
+        return '<p class="subtle">Execution counts unavailable for the latest run.</p>'
+    fields = [('Passed', details['passed']), ('Failed', details['failed']), ('Skipped', details['skipped']),
+              ('Flaky', details['flaky']), ('Retry attempts', details['retryAttempts']), ('Duration', f"{details['durationMs']/1000:.1f}s")]
+    content = ''.join(f'<div><dt>{label}</dt><dd>{value}</dd></div>' for label, value in fields)
+    extras = ' · '.join(f'{label}: {details[key]}' for key, label in [('expectedFailed', 'Expected failures'), ('timedOut', 'Timed out'), ('interrupted', 'Interrupted'), ('notRun', 'Not run'), ('unexpectedPassed', 'Unexpected passes')] if details[key])
+    return '<dl class="execution-summary">' + content + '</dl>' + (f'<p class="subtle">{extras}</p>' if extras else '')
+
+
 def card(series, index):
     identity = series['series']
     latest = series['latest']
     recent = series['recent']
     newest = recent[0]
-    title = f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
+    execution = identity['metric'] == 'passRate'
+    title = f"Playwright {identity['layer'].upper()} pass rate" if execution else f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
     attributes = ' '.join(f'data-{key}="{esc(identity[key])}"' for key in ['repository', 'ref', 'layer', 'metric', 'profile', 'environment'])
     status = 'Latest run valid' if newest['status'] == 'valid' else f"Latest run {newest['status']}"
+    warning = newest['status'] != 'valid'
+    if execution and not warning:
+        results = newest['counts']['details']
+        warning = bool(results['failed'] or results['flaky'])
+        status = f"Latest run: {results['failed']} failed" if results['failed'] else f"Latest run: {results['flaky']} flaky" if results['flaky'] else 'Latest run passed'
     delta = f"{series['delta']:+.2f} pp vs previous valid run" if series['delta'] is not None else 'More valid runs needed for a change'
     latest_text = f"{latest['counts']['covered']} / {latest['counts']['total']} · {date(latest['run']['startedAt'])} · {run_link(latest)}" if latest else 'No eligible score recorded'
     if newest['status'] != 'valid':
@@ -95,16 +113,19 @@ def card(series, index):
         counts = record['counts']
         raw_score = score(record) if record['status'] == 'valid' else '—'
         count_text = f"{counts['covered']}/{counts['total']}" if counts is not None else 'No score'
+        if execution and counts:
+            results = counts['details']
+            count_text += f" executed · {results['passed']} passed · {results['failed']} failed · {results['skipped']} skipped · {results['flaky']} flaky"
         rows.append(f'<tr><td>{run_link(record)}<small>Attempt {record["run"]["attempt"]} · {esc(record["run"]["conclusion"])}</small></td><td>{raw_score}<small>{count_text}</small></td><td>{esc(record["status"])}<small>{esc(record["reason"] or "")}</small></td><td>{esc(date(record["run"]["startedAt"]))}</td></tr>')
     details = f'<p>Profile: {esc(identity["profile"])} · {esc(identity["tool"])} · {esc(identity["suite"])}</p><p>Environment: {esc(identity["environment"])} · {esc(identity["repository"])} · {esc(identity["ref"])}</p>'
     for record in recent:
         details += f'<p>{run_link(record)} · tested commit {esc(record["run"]["commit"])} · workflow {esc(record["run"]["workflow"])}<br>Provenance: {esc(json.dumps(record["provenance"], sort_keys=True))}'
         if record['counts'] and 'details' in record['counts']:
-            details += '<br>Mutant statuses: ' + esc(json.dumps(record['counts']['details'], sort_keys=True))
+            details += ('<br>Execution summary: ' if execution else '<br>Mutant statuses: ') + esc(json.dumps(record['counts']['details'], sort_keys=True))
         details += '</p>'
     return f'''<article class="card" {attributes} aria-labelledby="card-{index}">
-<div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if newest['status'] != 'valid' else ''}">{esc(status)}</span></div>
-<p class="score">{score(latest)}</p><p class="delta">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
+<div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
+<p class="score">{score(latest)}</p>{execution_summary(newest) if execution else ''}<p class="delta">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
 <p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
 {trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p>
@@ -124,7 +145,8 @@ def render(history, default_ref='refs/heads/main'):
         options = ['<option value="">All</option>']
         for value in sorted({s['series'][key] for s in summaries}):
             selected = ' selected' if key == 'ref' and value == selected_ref else ''
-            options.append(f'<option value="{esc(value)}"{selected}>{esc(value)}</option>')
+            label = {'passRate': 'Test pass rate', 'api': 'Playwright API', 'ui': 'Playwright UI'}.get(value, value)
+            options.append(f'<option value="{esc(value)}"{selected}>{esc(label)}</option>')
         filters.append(f'<label>{title}<select data-filter="{key}">{"".join(options)}</select></label>')
     replacements = {
         'CSP': f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",

@@ -151,6 +151,75 @@ def parse_mutation(path, summary_path, ctx, selected):
     return {'mutation': {'covered': covered, 'total': total, 'details': dict(counts)}}, summary['scopeFingerprint']
 
 
+
+def parse_playwright(path, selected):
+    report = load(path)
+    require(isinstance(report['errors'], list) and not report['errors'], 'Playwright has global/setup errors; no trustworthy pass rate')
+    config = report['config']
+    require(selected['tool'] == '@playwright/test@' + config['version'], 'Playwright reporter version differs from profile')
+    require(config['metadata']['backend'] == 'csharp' and config.get('shard') is None, 'Unexpected backend or partial sharded report')
+    projects = [p for p in config['projects'] if p['name'] == selected['layer']]
+    require(len(projects) == 1 and projects[0]['repeatEach'] == 1, 'Unexpected project/repeat selection')
+    require(isinstance(report['suites'], list), 'Invalid Playwright suites')
+    cases, pending = [], list(report['suites'])
+    while pending:
+        suite = pending.pop()
+        require(isinstance(suite, dict), 'Invalid Playwright suite')
+        children, specs = suite.get('suites', []), suite.get('specs', [])
+        require(isinstance(children, list) and isinstance(specs, list), 'Invalid nested Playwright collection')
+        pending.extend(children)
+        for spec in specs:
+            text(spec['id'], 'Playwright spec ID')
+            require(isinstance(spec['tests'], list), 'Invalid Playwright test collection')
+            cases.extend((spec['id'], test) for test in spec['tests'])
+        require(len(cases) + len(pending) <= 100000, 'Playwright report is too large')
+    details = dict.fromkeys(['passed', 'failed', 'skipped', 'flaky', 'expectedFailed', 'timedOut', 'interrupted', 'unexpectedPassed', 'notRun', 'attempts', 'retryAttempts'], 0)
+    outcomes, identities = Counter(), set()
+    statuses = {'passed', 'failed', 'timedOut', 'skipped', 'interrupted'}
+    for spec_id, test in cases:
+        require(test['projectName'] == selected['layer'] and test['projectId'] == selected['layer'], 'Mixed/incorrect Playwright project in report')
+        identity = (spec_id, test['projectId'])
+        require(identity not in identities, 'Duplicate Playwright case; reports must not be summed')
+        identities.add(identity)
+        outcome, expected, results = test['status'], test['expectedStatus'], test['results']
+        require(outcome in {'expected', 'unexpected', 'flaky', 'skipped'} and expected in statuses and isinstance(results, list), 'Invalid Playwright outcome')
+        retries = []
+        for result in results:
+            require(result['status'] in statuses, 'Incomplete/unknown Playwright attempt status')
+            retries.append(integer(result['retry'], 'retry'))
+        require(len(set(retries)) == len(retries) and sorted(retries) == list(range(len(retries))), 'Ambiguous/missing retry attempts')
+        final = max(results, key=lambda r: r['retry'])['status'] if results else None
+        details['attempts'] += len(results)
+        details['retryAttempts'] += max(0, len(results) - 1)
+        outcomes[outcome] += 1
+        # The pinned reporter can call failed-then-skipped cases flaky and all-interrupted cases skipped.
+        # Reconcile its outcome, then count the final attempt independently for the displayed execution result.
+        ordinary = [r['status'] for r in results if r['status'] not in {'skipped', 'interrupted'}]
+        matching = sum(status == expected for status in ordinary)
+        mismatching = len(ordinary) - matching
+        explicit_skips = sum(r['status'] == 'skipped' and expected == 'skipped' for r in results)
+        reported = 'skipped' if not matching and not mismatching else 'expected' if not mismatching else 'unexpected' if not matching and not explicit_skips else 'flaky'
+        require(outcome == reported, 'Playwright outcome conflicts with retry history')
+        if outcome == 'flaky': details['flaky'] += 1
+        if final is None or final == 'skipped':
+            details['skipped' if expected == 'skipped' else 'notRun'] += 1
+        elif final == 'interrupted':
+            details['interrupted'] += 1
+        elif final == expected:
+            details['passed' if final == 'passed' else 'expectedFailed'] += 1
+        else:
+            details['failed'] += 1
+            if final == 'timedOut': details['timedOut'] += 1
+            if final == 'passed': details['unexpectedPassed'] += 1
+    stats = report['stats']
+    for name in ['expected', 'unexpected', 'flaky', 'skipped']:
+        require(integer(stats[name], name) == outcomes[name], 'Playwright stats disagree with per-case outcomes')
+    duration = stats['duration']
+    require(type(duration) in (int, float) and math.isfinite(duration) and duration >= 0, 'Invalid Playwright duration')
+    details.update(totalCases=len(cases), durationMs=duration)
+    return {'passRate': {'covered': details['passed'], 'total': details['passed'] + details['failed'], 'details': details}}
+
+
 def collect(path, selected, ctx, summary_path=None, status='valid', reason=None):
     ctx = context(ctx)
     require(status in STATES, 'Invalid metric status')
@@ -158,7 +227,7 @@ def collect(path, selected, ctx, summary_path=None, status='valid', reason=None)
     if status != 'valid':
         require(path is None and summary_path is None, 'Unavailable records cannot include a report')
         text(reason, 'reason', 500)
-        results = {metric: None for metric in (['mutation'] if selected['kind'] == 'mutation' else ['line', 'branch'])}
+        results = {metric: None for metric in (['mutation'] if selected['kind'] == 'mutation' else ['passRate'] if selected['kind'] == 'playwright' else ['line', 'branch'])}
     else:
         require(path is not None, 'A valid record requires a report')
         provenance['reportSha256'] = digest(path)
@@ -167,13 +236,15 @@ def collect(path, selected, ctx, summary_path=None, status='valid', reason=None)
             results, provenance['sourceFingerprint'] = parse_mutation(path, summary_path, ctx, selected)
         else:
             require(summary_path is None, 'Coverage import does not accept mutation provenance')
-            results = parse_coverage(path, selected['kind'])
+            results = parse_playwright(path, selected) if selected['kind'] == 'playwright' else parse_coverage(path, selected['kind'])
     records = []
     for metric, counts in results.items():
         value = ratio(counts['covered'], counts['total']) if counts is not None else None
+        interrupted = selected['kind'] == 'playwright' and counts is not None and (counts['details']['interrupted'] or counts['details']['notRun'])
+        if interrupted: value = None
         state = 'unavailable' if status == 'valid' and value is None else status
         record = {'schemaVersion': 1, 'series': {key: ctx[key] for key in ['repository', 'ref', 'environment']},
-                  'run': ctx['run'], 'status': state, 'reason': ('Zero denominator' if status == 'valid' and value is None else reason),
+                  'run': ctx['run'], 'status': state, 'reason': ('Playwright execution incomplete: interrupted or unexecuted cases' if interrupted else 'No passed or failed tests; skipped and expected failures are reported separately' if status == 'valid' and value is None and selected['kind'] == 'playwright' else 'Zero denominator' if status == 'valid' and value is None else reason),
                   'counts': counts, 'value': value, 'provenance': provenance.copy()}
         record['series'].update({key: selected[key] for key in ['layer', 'suite', 'tool', 'scope']})
         record['series'].update({'profile': selected['id'], 'metric': metric})
@@ -190,7 +261,8 @@ def validate(record):
     for key, value in series.items():
         text(value, key, 1000)
     context({**{key: series[key] for key in ['repository', 'ref', 'environment']}, 'run': record['run']})
-    require(series['layer'] in {'backend', 'frontend'} and series['metric'] in {'line', 'branch', 'mutation'}, 'Invalid metric/layer')
+    require(series['layer'] in {'backend', 'frontend', 'api', 'ui'} and series['metric'] in {'line', 'branch', 'mutation', 'passRate'}, 'Invalid metric/layer')
+    require((series['metric'] == 'passRate') == (series['layer'] in {'api', 'ui'}), 'Execution metric/layer mismatch')
     require(record['status'] in STATES, 'Invalid metric status')
     if record['reason'] is not None:
         text(record['reason'], 'reason', 500)
@@ -212,16 +284,27 @@ def validate(record):
         require(set(counts) <= {'covered', 'total', 'details'} and {'covered', 'total'} <= set(counts), 'Invalid metric counts')
         expected = ratio(counts['covered'], counts['total'])
         if 'details' in counts:
-            require(series['metric'] == 'mutation' and set(counts['details']) <= MUTANTS, 'Invalid mutation details')
-            for value in counts['details'].values():
-                integer(value, 'mutant count')
             details = counts['details']
-            detected = details.get('Killed', 0) + details.get('Timeout', 0)
-            require(counts['covered'] == detected and counts['total'] == detected + details.get('Survived', 0) + details.get('NoCoverage', 0), 'Mutation denominator mismatch')
+            if series['metric'] == 'passRate':
+                require(set(details) == {'passed', 'failed', 'skipped', 'flaky', 'expectedFailed', 'timedOut', 'interrupted', 'unexpectedPassed', 'notRun', 'attempts', 'retryAttempts', 'totalCases', 'durationMs'}, 'Invalid execution details')
+                for name, value in details.items():
+                    if name != 'durationMs': integer(value, name)
+                require(type(details['durationMs']) in (int, float) and math.isfinite(details['durationMs']) and details['durationMs'] >= 0, 'Invalid duration')
+                require(counts['covered'] == details['passed'] and counts['total'] == details['passed'] + details['failed'], 'Pass-rate denominator mismatch')
+                require(details['totalCases'] == details['passed'] + details['failed'] + details['skipped'] + details['expectedFailed'] + details['interrupted'] + details['notRun'], 'Execution case count mismatch')
+                require(details['flaky'] <= details['totalCases'] and details['timedOut'] + details['unexpectedPassed'] <= details['failed'], 'Execution subset counts mismatch')
+                require(details['attempts'] >= counts['total'] + details['expectedFailed'] and details['flaky'] <= details['retryAttempts'] <= details['attempts'], 'Missing/inconsistent executed attempts')
+            else:
+                require(series['metric'] == 'mutation' and set(details) <= MUTANTS, 'Invalid mutation details')
+                for value in details.values(): integer(value, 'mutant count')
+                detected = details.get('Killed', 0) + details.get('Timeout', 0)
+                require(counts['covered'] == detected and counts['total'] == detected + details.get('Survived', 0) + details.get('NoCoverage', 0), 'Mutation denominator mismatch')
     if record['status'] == 'valid':
         require(expected is not None and provenance.get('reportSha256') is not None, 'Valid record requires nonempty counts and report digest')
         if series['metric'] == 'mutation':
             require('details' in counts and counts['details'].get('Killed', 0) > 0 and 'sourceFingerprint' in provenance, 'Valid mutation requires details, a known kill and source fingerprint')
+        if series['metric'] == 'passRate':
+            require('details' in counts and not counts['details']['interrupted'] and not counts['details']['notRun'], 'A valid pass rate requires complete execution counts')
         require(type(record['value']) in (int, float) and math.isfinite(record['value']) and math.isclose(record['value'], expected, abs_tol=1e-9), 'Metric score does not match counts')
     else:
         require(record['value'] is None and record['reason'] is not None, 'Unavailable/invalid metric requires null score and a reason')

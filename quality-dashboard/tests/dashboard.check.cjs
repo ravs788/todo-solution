@@ -64,6 +64,18 @@ async (page) => {
   check(await expiredCard.locator('.score').innerText() === '10.00%', 'Expired raw report must retain historical score');
   check((await expiredCard.locator('.source-details').innerText()).includes('Source artifact expired'), 'Expired artifact must be explicit');
   check(await page.locator('a.artifact-link').count() === 0, 'Expired raw artifact must not be offered as available');
+  await page.goto(base + 'execution.html');
+  const api = page.locator('article[data-layer=api]');
+  check(await api.getByRole('heading', {name:'Playwright API pass rate', exact:true}).count() === 1, 'API result title missing');
+  check(await page.getByRole('heading', {name:'Playwright UI pass rate', exact:true}).count() === 1, 'UI result title missing');
+  check(await api.locator('.score').innerText() === '66.67%', 'Pass rate must count the final flaky pass once');
+  const summary = await api.locator('.execution-summary').innerText();
+  check(/Passed\s+2/.test(summary) && /Failed\s+1/.test(summary) && /Skipped\s+1/.test(summary), 'Execution counts must remain separate');
+  check(/Flaky\s+1/.test(summary) && /Retry attempts\s+1/.test(summary), 'Retries and flaky outcomes must be visible');
+  check((await api.locator('.badge').innerText()).includes('1 failed'), 'A valid metric must not hide a failed source test');
+  await page.getByRole('combobox', {name:'Metric', exact:true}).selectOption('passRate');
+  check(await cards.count() === 2, 'Pass-rate filter must select execution series');
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'Execution cards must fit mobile width');
   await page.goto(base + 'empty.html');
   check(await page.getByText('No metrics match these filters.', {exact:false}).isVisible(), 'Empty history must show an honest empty state');
   check(await cards.count() === 0, 'Empty history must not invent metric cards');

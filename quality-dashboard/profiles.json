@@ -1,9 +1,47 @@
 {
   "schemaVersion": 1,
   "profiles": {
-    "backend-coverage-v1": {"kind": "cobertura", "layer": "backend", "suite": "native-full", "tool": "coverlet.collector@10.1.1", "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage"},
-    "frontend-coverage-v1": {"kind": "jest", "layer": "frontend", "suite": "jest-full", "tool": "jest@30.5.2", "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests"},
-    "backend-mutation-v1": {"kind": "mutation", "layer": "backend", "suite": "todo-service-21-cases", "tool": "stryker-net@5.2.0", "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off"},
-    "frontend-mutation-v1": {"kind": "mutation", "layer": "frontend", "suite": "completion-guard-3-cases", "tool": "stryker-js@10.1.1", "scope": "useCompletionGuard.js; three hook cases; perTest coverage"}
+    "backend-coverage-v1": {
+      "kind": "cobertura",
+      "layer": "backend",
+      "suite": "native-full",
+      "tool": "coverlet.collector@10.1.1",
+      "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage"
+    },
+    "frontend-coverage-v1": {
+      "kind": "jest",
+      "layer": "frontend",
+      "suite": "jest-full",
+      "tool": "jest@30.5.2",
+      "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests"
+    },
+    "backend-mutation-v1": {
+      "kind": "mutation",
+      "layer": "backend",
+      "suite": "todo-service-21-cases",
+      "tool": "stryker-net@5.2.0",
+      "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off"
+    },
+    "frontend-mutation-v1": {
+      "kind": "mutation",
+      "layer": "frontend",
+      "suite": "completion-guard-3-cases",
+      "tool": "stryker-js@10.1.1",
+      "scope": "useCompletionGuard.js; three hook cases; perTest coverage"
+    },
+    "playwright-api-regression-v1": {
+      "kind": "playwright",
+      "layer": "api",
+      "suite": "playwright-api-primary-regression",
+      "tool": "@playwright/test@1.55.1",
+      "scope": "Primary API project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator"
+    },
+    "playwright-ui-regression-v1": {
+      "kind": "playwright",
+      "layer": "ui",
+      "suite": "playwright-ui-primary-regression",
+      "tool": "@playwright/test@1.55.1",
+      "scope": "Primary UI project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator"
+    }
   }
 }

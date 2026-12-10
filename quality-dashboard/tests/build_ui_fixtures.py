@@ -46,6 +46,20 @@ def build(destination):
         record['series']['ref'] = 'refs/heads/main'
         record['series']['profile'] = 'frontend-coverage-v2'
     (destination / 'default-ref.html').write_text(dashboard.render(metrics.merge(history, main)))
+    execution_documents = []
+    for project in ['api', 'ui']:
+        cases = []
+        definitions = [('expected', 'passed', ['passed']), ('unexpected', 'passed', ['failed']), ('skipped', 'skipped', []), ('flaky', 'passed', ['failed', 'passed'])]
+        for i, (outcome, expected, statuses) in enumerate(definitions):
+            cases.append({'id': f'synthetic-case-{i}', 'tests': [{'projectId': project, 'projectName': project, 'status': outcome, 'expectedStatus': expected,
+                          'results': [{'retry': retry, 'status': status} for retry, status in enumerate(statuses)]}]})
+        source = destination / ('synthetic-playwright-' + project + '.json')
+        source.write_text(json.dumps({'config': {'version': '1.55.1', 'metadata': {'backend': 'csharp'}, 'shard': None, 'projects': [{'name': project, 'repeatEach': 1}]},
+            'errors': [], 'suites': [{'specs': cases}], 'stats': {'expected': 1, 'unexpected': 1, 'skipped': 1, 'flaky': 1, 'duration': 2500}}))
+        context = {'repository': 'ravs788/todo-solution', 'ref': 'refs/heads/synthetic-ui', 'environment': 'synthetic-ui-only',
+                   'run': {'id': '200', 'workflow': 'synthetic-ui-only.yml', 'attempt': 1, 'startedAt': '2026-12-10T10:00:00Z', 'commit': 'b'*40, 'conclusion': 'failure'}}
+        execution_documents.append(metrics.collect(source, metrics.profile('playwright-' + project + '-regression-v1'), context))
+    (destination / 'execution.html').write_text(dashboard.render(metrics.merge(*execution_documents)))
     print(destination.resolve())
 
 

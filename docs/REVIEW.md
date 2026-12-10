@@ -58,10 +58,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>72 closed items</summary>
+<summary>73 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R77 | P3 | Closed locally | `feat/quality-dashboard` (this change) | [Playwright retry outcome is mistaken for a final pass](#r77) | Reporting / execution semantics |
 | R76 | P3 | Closed locally | `4f26350` | [Expired source artifacts invalidate retained scores on replay](#r76) | Reporting / history retention |
 | R75 | P3 | Closed locally | `c3f92be` | [Unrelated large logs reject a valid CI report](#r75) | Reporting / archive boundaries |
 | R74 | P3 | Closed locally | `c3f92be` | [Dynamic run titles are mistaken for workflow identity](#r74) | Reporting / CI provenance |
@@ -1900,7 +1901,7 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 <a id="r67"></a>
 ### R67. Provide one entry point for all test reports
 
-- **Priority/status** — P3; open, requested December 10, 2026. QD01–QD05 coverage/mutation dashboard is implemented and verified, with durable history and downloadable delivery; execution results/pass-rate/Allure integration remains open. Automatic default-branch collection activates after PR #50 merge.
+- **Priority/status** — P3; open, requested December 10, 2026. QD01–QD05 coverage/mutation dashboard is implemented and verified, with durable history and downloadable delivery; Playwright API/UI results are now included; backend/Jest execution results and Allure integration remain open. Automatic default-branch collection activates after PR #50 merge.
 - **Evidence/impact** — Native tests produce TRX, Jest produces JUnit XML, Playwright produces HTML/JSON/JUnit, coverage uses separate native/frontend outputs, and the mutation pilots produce Stryker HTML/JSON. Preflight and report-validator checks also need explicit result export. GitHub Actions groups artifacts by run, but there is no unified report landing page. The frontend script’s old Allure report cleanup does not establish an active integration.
 - **Proposed action** — Evaluate **Allure Report 3** as the execution-results view within one report hub, with separate coverage summaries/native reports and mutation metrics/Stryker reports. Include backend, Jest, API/UI and tooling checks. Pilot the official [Playwright](https://allurereport.org/docs/playwright/) and [Jest](https://allurereport.org/docs/jest/) integrations against our pinned versions and custom Jest environment. The [xUnit adapter documentation](https://allurereport.org/docs/xunit/) currently lists v2 support; verify a compatible xUnit v3 result-export/import route rather than assuming direct adapter support. Preserve existing frameworks and raw reports. Coverage and mutation metrics must remain distinct from execution pass/fail counts.
 - **CI/run ownership** — Add a final reporting job that collects uniquely named artifacts after the parallel jobs, including failed/partial runs. Identify commit, run ID, layer, scope, environment and retries; show missing/not-run results explicitly. Separate manual mutation runs from ordinary PR acceptance and prevent stale or duplicate results from inflating totals. Preserve test-job failures and current parallelism; measure report-generation cost. Provide a local generation/open command and a CI report bundle; decide separately whether an access-controlled hosted URL is needed.
@@ -2146,3 +2147,27 @@ Exact staged scope based on `4f26350`: quality-dashboard completion evidence, cu
 - **Verification limits:** Four genuine mutation runs/layer and one coverage run exist; synthetic seven-run cases independently prove the five-run window and older extrema. Raw expiry is simulated in deterministic replay/UI tests, not by waiting seven days. Local authenticated GitHub API writes and hosted read-only permissions were exercised; the default-branch CI writer activates after merge. No permanently hosted website is added.
 
 All relative Markdown file targets resolve after archiving; headings/anchors remain stable and exact-staged whitespace passes. No application tests rerun for these documentation-only edits; required implementation reviews are retained with c3f92be/4f26350. Final local sync reads twelve durable metric records with zero issues and no remote write.
+
+
+<a id="r77"></a>
+### R77. Playwright retry outcome is mistaken for a final pass
+
+- **Priority/status** — P3; found and fixed during Playwright dashboard implementation, December 10, 2026.
+- **Evidence/impact** — The first parser assumed a flaky outcome ends in a pass, and a skipped outcome ends in a skipped attempt. Pinned Playwright 1.55.1 also classifies failed-then-skipped cases as flaky and all-interrupted cases as skipped. That assumption could reject valid reports or incorrectly describe incomplete execution.
+- **Action/resolution** — Reconcile the reporter's case outcome against retry history, then classify the final attempt independently. Keep flaky/retry counters visible, expected failures separate, and interrupted/unexecuted suites without a numerical pass rate. Never count skipped tests as passes or attempts as separate tests.
+- **Acceptance/verification** — Focused cases cover failed-then-skipped, retries that pass, expected failures, unexpected passes, timeouts, interruptions and not-run cases; synthetic UI confirms two passes/one failure/one skip produce 66.67%, with one flaky case and one retry visible. Authentic API/UI results reconcile with source statistics.
+
+## Playwright dashboard implementation review · December 10, 2026
+
+Exact staged scope based on `f273de2`: strict Playwright parser/schema/result normalization, API/UI profiles and reviewed policy aliases, per-profile retained history reuse, collection specifications and eight-series renderer/counters, focused/UI fixtures, current guides and this ledger. Normal test-producing workflows, app source/dependencies and required aggregate unchanged. User's focused Python and headed UI exception applies.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced existing API/UI artifacts into project-specific full-regression profiles, registered source gates, retained-profile backfill and immutable history. Numerator/denominator and subset totals validated; global errors/zero execution/partial interruption cannot become perfect scores. Display distinguishes source test failures/flaky outcomes from valid metric format. R77 fixed. |
+| test-review | 55 focused checks pass; test doubles now include real-shaped API/UI reports. New cases exercise retry deduplication, final skipped/interrupted cases, expected/unexpected passes/failures, stats/project/version/shard mismatches, policy aliases and expired retained coverage during series expansion. Headed fixture and actual report checks pass; mobile/filter and failure/flaky visibility included. No application suite rerun. |
+| coverage-review | Real full main regression 48560755312: API 17 passed/3 skipped; UI 47 passed/1 skipped; zero retries/flaky, 100% among executed ordinary cases. Eight series/fourteen local records retain prior twelve unchanged. Only primary API/UI projects; no smoke/full or viewport averaging and no claim these pass rates are code coverage. |
+| documentation-review | Current guides explain pass-rate formula, expected-failure/skip/incomplete handling, source duration versus CI time, count-only durable data and artifact drill-down/expiry. Archived six-metric baseline remains historical; extension evidence is separate. R67 stays open for other execution runners/Allure and R73 for Windows verification. |
+| test-modernization-skill | Live December 10 official [TestCase outcome/expectedStatus](https://playwright.dev/docs/api/class-testcase#test-case-outcome), pinned [1.55.1 reporter types](https://github.com/microsoft/playwright/blob/v1.55.1/packages/playwright/types/testReporter.d.ts) and [outcome implementation](https://github.com/microsoft/playwright/blob/v1.55.1/packages/playwright/src/isomorphic/teleReceiver.ts) checked against actual JSON. Reuse the existing JSON reporter instead of new framework/dependencies or rerunning browser suites to collect metrics. |
+| security-review | Existing same-repository/default-branch/attempt/artifact gates and read-only PR model retained. New JSON fields are bounded data; no test names/stdout/error payloads copied to history. Escaped numeric cards and constructed GitHub source links retain CSP. Policy aliases explicitly cover the known unrelated producer-mapping step; unknown selections/configs fail. No token-permission, dependency or external-hosting change. |
+
+Actionlint, exact-staged whitespace and local links checked before commit. Headed screenshot visually inspected, browser and loopback host closed; unrelated session preserved. Source code is ready for durable data append and hosted PR validation; these subsequent results are not claimed by this checkpoint.

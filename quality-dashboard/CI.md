@@ -2,7 +2,7 @@
 
 [Dashboard usage](README.md) · [Plan](../docs/plans/archive/quality-dashboard/quality-dashboard-plan.md) · [Workflow](../.github/workflows/quality-dashboard.yml)
 
-The collector imports existing default-branch reports from **Merge Regression Suite** and **Optional Mutation Tests**. It does not rerun application tests. `quality_ci.py` uses Python 3.10+ and authenticated GitHub CLI (`gh`), with fixed github.com API requests and no tokens in command arguments/output.
+The collector imports coverage, mutation and separate Playwright API/UI execution results from existing default-branch reports in **Merge Regression Suite** and **Optional Mutation Tests**. It does not rerun application tests. `quality_ci.py` uses Python 3.10+ and authenticated GitHub CLI (`gh`), with fixed github.com API requests and no tokens in command arguments/output.
 
 ## Trust and history policy
 
@@ -28,7 +28,7 @@ The default imports the latest completed run of each supported workflow, merging
 
 Paired `sync_quality_dashboard.sh` / `.bat` entry points infer the repository from GitHub origin and perform read-only collection by default.
 
-The bundle is written to `artifacts/quality-dashboard/ci/`: `index.html`, compact `history.json`, `collection.json` and `summary.md`. Old local manually imported history is kept separately. Runtime versions are retained where the source summary exports them; historical coverage workflows do not export exact runtime patch details, so those are explicitly unavailable rather than inferred.
+The bundle is written to `artifacts/quality-dashboard/ci/`: `index.html`, compact `history.json`, `collection.json` and `summary.md`. Old local manually imported history is kept separately. Playwright result artifacts retain primary-project counts and final-attempt semantics; their profile policy checks the runner/config plus reviewed full-regression caller/producer workflows. Two reviewed producer hashes differ only by the static script-mapping check and intentionally share one policy identity. Other configuration changes require a reviewed version transition. Runtime versions are retained where the source summary exports them; historical coverage workflows do not export exact runtime patch details, so those are explicitly unavailable rather than inferred.
 
 ## GitHub delivery
 
@@ -39,3 +39,8 @@ Download the **quality-dashboard** artifact from the Quality Dashboard Actions r
 ## Validation status
 
 QD01–QD05 are implemented and verified for the six coverage/mutation metrics. [Completion evidence](VERIFICATION.md) records actual source runs, durable branch commits, replay/concurrent imports, 41 focused checks, hosted read-only artifact verification and headed UI acceptance. Automatic default-branch workflow_run/manual publishing activates after PR #50 merge; the pre-merge hosted preview has read permissions only. The same writer was verified locally against the real API. Native Windows execution and execution pass-rate/Allure integration remain separate review work.
+
+
+### Playwright extension
+
+`playwright-api-regression-v1` and `playwright-ui-regression-v1` add two `passRate` series under API/UI layers. The importer reuses each already retained profile independently when backfilling these new records; missing older raw coverage files cannot replace a valid stored score. Source report version, C# backend, unsharded primary project, repeat selection, unique test IDs, retries and root statistics are reconciled. Source text/attachments are not persisted. Counts distinguish explicit skips, expected failures and interrupted/unexecuted cases; incomplete or zero-denominator runs have no numerical trend point. The default-branch-only writer and read-only PR preview boundaries remain unchanged.
