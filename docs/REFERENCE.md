@@ -14,7 +14,7 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `BootstrapAdmin:Username`, `BootstrapAdmin:Password` / `BootstrapAdmin__Username`, `BootstrapAdmin__Password` | required in Production, optional together elsewhere; creates an ACTIVE ADMIN if absent; username has no surrounding whitespace, password minimum 12 characters / maximum 72 UTF-8 bytes; existing ACTIVE ADMIN is preserved, conflicting role/status stops startup |
 | `DevelopmentAdmin:Username`, `DevelopmentAdmin:Password` | unset; both required to bootstrap a new local ACTIVE ADMIN in Development; existing accounts are preserved |
 | `Reminders:Enabled` / `Reminders__Enabled` | true; false disables the worker's polling loop |
-| `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts the development proxy target |
+| `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts Vite’s development proxy target; explicit empty string uses same-origin URLs |
 | `E2E_API_BASE_URL` | Playwright only: default `http://localhost:8082/api` (includes `/api`) |
 | `E2E_BASE_URL` | Playwright only: default `http://localhost:3000` |
 | `E2E_BACKEND` | `csharp`; other backend selections are rejected |
@@ -27,7 +27,7 @@ There is no configurable CORS origin list: [Program.cs](../todo-backend/src/Todo
 
 ## Test commands and reports
 
-Run these from the repository root after dependency installation. Native tests build the solution using the SDK pin. Jest uses the frontend lockfile. Browser tests need running seeded apps.
+Run these from the repository root after dependency installation. Native tests build the solution using the SDK pin. Jest 30 uses the frontend lockfile and explicit `jest.config.js`/Babel configuration. `npm --prefix todo-frontend run build` runs ESLint and Vite; its entry is `todo-frontend/index.html`, with output in `todo-frontend/build` by default. Browser tests need running seeded apps.
 
 ```bash
 bash sh-scripts/run_all_tests.sh

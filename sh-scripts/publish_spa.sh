@@ -15,7 +15,7 @@ fi
 staging="$(mktemp -d)"
 trap 'rm -rf -- "$staging"' EXIT
 # An explicit empty API base overrides the saved development .env (localhost:8082).
-BUILD_PATH="$staging/frontend" REACT_APP_API_BASE_URL='' PUBLIC_URL='/' \
+BUILD_PATH="$staging/frontend" REACT_APP_API_BASE_URL='' \
   bash "$repo_root/sh-scripts/with_node.sh" npm --prefix "$repo_root/todo-frontend" run build
 cd "$repo_root/todo-backend"
 dotnet publish src/TodoBackend.Api/TodoBackend.Api.csproj --configuration Release --output "$staging/publish"

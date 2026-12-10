@@ -112,7 +112,7 @@ See [test commands and reports](REFERENCE.md#test-commands-and-reports). Native 
 
 | Symptom | Check and action |
 | --- | --- |
-| A module exists but webpack cannot resolve it after a branch switch | Stop only the frontend, select Node 24, restart its launcher. Preserve the backend if its data matters. |
+| A module exists but the frontend cannot resolve it after a branch switch | Stop only the frontend, select Node 24, restart its launcher. Preserve the backend if its data matters. |
 | Login fails after restarting the backend | Old accounts/tokens are gone. Use the configured bootstrap admin; in Development, public fixtures require the explicit seed flag. Register and approve other accounts again. |
 | Playwright stops before any test with `E2E preflight: ... (HTTP 401)` | Confirm the backend URL, fixture credentials and account active state. If the local host is unseeded or predates a fixture change, use `bash sh-scripts/run_backend_seeded.sh` only when discarding its in-memory data is intended. |
 | Playwright stops before any test with `E2E preflight: backend is not reachable` | Start the seeded backend, or point `E2E_API_BASE_URL` at the running one. |

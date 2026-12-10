@@ -61,22 +61,26 @@ test('failed edit loads cannot submit a blank replacement; tag removal works wit
   await expect(page.getByRole('button', { name: 'Remove release', exact: true })).toHaveCount(0);
 });
 
-test('a save finishing after leaving the form does not redirect the new screen', async ({ page }) => {
-  let release!: () => void;
-  const gate = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api/todos', async route => {
-    if (route.request().method() !== 'POST') return route.continue();
-    await gate;
-    return route.fulfill({ status: 201, json: task });
+for (const operation of ['create', 'update', 'delete']) {
+  test(`a ${operation} request finishing after leaving the form does not redirect the new screen`, async ({ page }) => {
+    let release!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const method = operation === 'create' ? 'POST' : operation === 'update' ? 'PUT' : 'DELETE';
+    await page.route(/\/api\/todos(?:\/.*)?$/, async route => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: route.request().url().endsWith('/811') ? task : [] });
+      await gate;
+      return route.fulfill(operation === 'delete' ? { status: 204 } : { status: operation === 'create' ? 201 : 200, json: task });
+    });
+    await page.goto(`${uiConfig.baseUrl}/${operation === 'create' ? 'create' : `${operation}/811`}`);
+    if (operation !== 'delete') await page.getByLabel('Title', { exact: true }).fill('Review release notes');
+    const submit = page.getByRole('button', { name: operation === 'create' ? 'Create Todo' : operation === 'update' ? 'Update Todo' : 'Yes, Delete', exact: true });
+    await submit.click();
+    await expect(submit).toBeDisabled();
+    await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Settings', exact: true }).click();
+    const saved = page.waitForResponse(response => response.request().method() === method && /\/api\/todos(?:\/811)?$/.test(response.url()));
+    release();
+    await (await saved).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page).toHaveURL(`${uiConfig.baseUrl}/settings`);
   });
-  await page.goto(`${uiConfig.baseUrl}/create`);
-  await page.getByLabel('Title', { exact: true }).fill('Review release notes');
-  await page.getByRole('button', { name: 'Create Todo', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Create Todo', exact: true })).toBeDisabled();
-  await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: 'Settings', exact: true }).click();
-  const saved = page.waitForResponse(response => response.url().endsWith('/api/todos') && response.request().method() === 'POST');
-  release();
-  await (await saved).finished();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(page).toHaveURL(`${uiConfig.baseUrl}/settings`);
-});
+}

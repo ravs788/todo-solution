@@ -156,7 +156,7 @@ architecture proposals retain historical labels and are not operational setup.
 [API contracts](docs/architecture/csharp-migration-contracts.md) ·
 [Review ledger](docs/REVIEW.md)
 
-If switching branches leaves webpack reporting a missing module that exists in the
+If switching branches leaves the frontend reporting a missing module that exists in the
 checkout, stop and restart only the frontend after selecting Node 24. Keep the
 backend running to preserve its in-memory data. See [troubleshooting](docs/GETTING_STARTED.md#troubleshooting) for other setup issues.
 
