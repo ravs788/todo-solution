@@ -46,7 +46,7 @@ In one terminal, from the repository root:
 bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 ```
 
-`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments.
+`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards the in-memory data and signing identities. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
 
 In a second terminal, from the repository root:
 
