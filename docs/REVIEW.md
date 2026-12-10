@@ -39,10 +39,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>51 closed items</summary>
+<summary>52 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R53 | P2 | Closed locally | `fix/spa-production-hosting` (this change) | [Production frontend routes have no configured SPA fallback](#r53) | Hosting / deployment |
 | R52 | P2 | Closed locally | `fix/theme-mode-consistency` (this change) | [Dark mode changes Todo header typography and dimensions](#r52) | Frontend / theme |
 | R50 | P2 | Closed locally | `fix/ui-tablet-drag-regression` | [IDE and shell select different Node majors](#r50) | Tooling / runtime consistency |
 | R49 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight unit tests are hidden in an install step and need an undocumented Node version](#r49) | Tests / CI |
@@ -1545,3 +1546,28 @@ Scope: staged `todo-frontend/src/css/theme.css`, `tests-e2e/ui-tests/accessibili
 | security-review | No dependency, credential, authorization, network destination, HTML injection or artifact-publication change. Browser fixtures remain synthetic/local and screenshots/reports ignored. Existing R51 advisory evidence is unchanged and remains open; no new advisory scan or whole-system security claim. |
 
 Whitespace checks pass. Playwright closed test-owned browser contexts. Both application services remain running. Commit locally; do not push.
+
+
+<a id="r53"></a>
+### R53. Production frontend routes have no configured SPA fallback
+
+- **Priority/status** — P2; closed locally on December 10, 2026, branch `fix/spa-production-hosting`.
+- **Evidence/impact** — React already uses BrowserRouter, but the C# host only maps API/health/OpenAPI routes and the active tree has no production frontend hosting/fallback configuration. Deploying the backend alone cannot serve the application or direct client URLs such as `/settings`. Historical Azure templates do not establish a configured current deployment.
+- **Action/resolution** — Add optional same-origin React hosting when `wwwroot/index.html` is present. Use ASP.NET static-file middleware and its lowest-priority GET/HEAD non-file fallback. A shared route constraint excludes `/api`, `/health`, `/openapi` (case-insensitive segment matching) from fallback and static-file serving. Existing API-only startup stays supported. Add a Bash publisher that builds React with an empty API origin (overriding development `.env`), publishes C# using the backend SDK pin, packages the bundle, rejects existing destinations and cleans its own staging directory. Output is ignored. CI builds the combined artifact; deployment instructions explain root-origin hosting, runtime requirements, reserved paths and ephemeral data.
+- **Acceptance/verification** — Full native suite **118 passed**, including **18 new hosting cases**, `/private/tmp/todo-spa-all-native.log`. Cases cover direct/nested/query routes, `/apiary` prefix boundary, reserved namespaces/case, missing assets, shadow static files under server paths, HEAD/no body, GET-only fallback, real static JavaScript, health, protected API behavior and API-only startup. Initial focused run had 17 passes and one test expecting 401 instead of this repository's existing anonymous-Todo 403 contract; corrected the test after checking the auth handler and existing HTTP tests. No authentication change.
+- **Published artifact evidence** — `bash sh-scripts/publish_spa.sh` succeeds, `/private/tmp/todo-spa-publish.log`; ignored output `artifacts/spa`. Real Production host on temporary loopback port 18082 passes **4 headless Playwright checks**, `/private/tmp/todo-spa-browser.log`: direct load plus reload on `/`, `/settings`, `/todo/42` renders React without failed asset requests or page errors, and invalid login reaches `/api/auth/login` on the same origin (401). These are local verification checks, not additional default test projects. Compiled JavaScript contains no saved `http://localhost:8082` API target. Existing-output and invalid-argument guards return 2 without rebuilding. Temporary server and test browser contexts were closed; existing development services were preserved.
+
+## Production SPA hosting review · December 10, 2026
+
+Scope: staged API composition/route constraint, native hosting tests, Bash publisher, ignore rules, CI publish step and root/component/setup/architecture/ledger docs. Based on main `2b4150b` (merged theme PR #46). R53 resolves the hosting gap; R51 remains the only open dependency follow-up. No dependency upgrades, cloud deployment or changes to the current two-server development processes.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged middleware ordering, optional web-root gate, routing constraint matching, GET/HEAD fallback semantics, SDK/Node selection, empty API-base override, staging/output checks and cleanup. Controller routes retain precedence; reserved server prefixes cannot be served from public shadow files or rewritten as HTML. API-only behavior and existing response contracts pass the full suite. No unresolved actionable defect found in this scope. |
+| test-review | New HTTP tests use isolated disposable temporary web roots and app hosts; exact HTML/asset bodies and MIME/status assertions prevent a generic-200 false positive. Reject cases check status, non-HTML response and absence of fixture file contents. Actual Production browser checks validate compiled assets, refreshes and same-origin calls. Incorrect initial anonymous-Todo status expectation corrected to the established 403 contract. No extra retries or skipped failures. |
+| coverage-review | 118 native tests pass, including 18 new cases; four local browser checks pass against the real published bundle. Covers successful serving, reserved/missing paths, method/auth boundaries, API-only mode and publication guards. Browser checks are unauthenticated (protected client routes render login); authenticated feature behavior has existing tests, not a fresh full UI run here. No measured coverage, remote CI/deployment, cloud TLS/proxy, subpath deployment or multi-instance durability claim. |
+| documentation-review | Root/component guides link to runnable combined publish/start instructions. Docs distinguish the development frontend, API-only host and optional combined artifact; explicit empty build-time API origin, unused existing destination, root-relative URLs, runtime requirement and Production seeding/data limits are stated. Changed guide link targets and code fences checked. No historical deployment guide treated as current setup. |
+| test-modernization-skill | December 10 live official [.NET 10 fallback API](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.builder.staticfilesendpointroutebuilderextensions.mapfallbacktofile?view=aspnetcore-10.0) and [static files](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/static-files?view=aspnetcore-10.0) checked. Reuse built-in non-file fallback and middleware with installed .NET 10 and Playwright 1.55. UseStaticFiles handles the frontend assembled after dotnet publish; no MapStaticAssets build-time asset discovery assumed. No new SPA framework, deployment vendor or library added. |
+| security-review | Static content is limited to the public web root; API/health/OpenAPI prefixes bypass both file serving and fallback. Tests retain API auth, reject reserved shadow files and leave missing assets as errors. Frontend API addresses are public build settings; development localhost override is explicitly cleared. Shell commands/paths are quoted, only the owned mktemp staging directory is removed, existing deployment directories are preserved. No secrets/new dependencies/public artifact upload; unchanged R51 advisories remain open. No external penetration test, full dependency audit or cloud security certification claimed. |
+
+Bash syntax and CRLF-aware whitespace checks pass. The reusable CI job includes publication but has not been run remotely for this branch. No native/Jest rerun needed beyond the successful full backend suite: frontend application source is unchanged and its production build/browser flow passed. No push performed.

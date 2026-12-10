@@ -1,4 +1,5 @@
 using TodoBackend.Api.BackgroundServices;
+using TodoBackend.Api.Hosting;
 using WebPush;
 using TodoBackend.Api.Features.Push;
 using TodoBackend.Api.Features.Todos;
@@ -62,6 +63,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins("http://localhost:3000").AllowAnyHeader().AllowAnyMethod()));
 
+builder.Services.Configure<RouteOptions>(options => options.ConstraintMap["spa"] = typeof(SpaRouteConstraint));
 builder.Services.AddControllers();
 builder.Services.AddHealthChecks();
 builder.Services.AddProblemDetails();
@@ -104,6 +106,14 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+// A published frontend is optional; the development API-only host remains supported.
+var hasFrontend = app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists;
+if (hasFrontend)
+{
+    app.UseWhen(context => SpaRouteConstraint.IsFrontendPath(context.Request.Path),
+        frontend => frontend.UseStaticFiles());
+}
+
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -114,6 +124,11 @@ app.MapControllers();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
+
+if (hasFrontend)
+{
+    app.MapFallbackToFile("{*path:nonfile:spa}", "index.html");
 }
 
 app.Run();
