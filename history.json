@@ -2,6 +2,58 @@
   "records": [
     {
       "counts": {
+        "covered": 17,
+        "details": {
+          "attempts": 20,
+          "durationMs": 2859.87,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 17,
+          "retryAttempts": 0,
+          "skipped": 3,
+          "timedOut": 0,
+          "totalCases": 20,
+          "unexpectedPassed": 0
+        },
+        "total": 17
+      },
+      "provenance": {
+        "archiveSha256": "6446863b3d67bbd770246729cbae0f61a5fe01afedf025ef474929f8731dc87f",
+        "artifactExpiresAt": "2026-12-17T13:50:58Z",
+        "artifactId": "16412718207",
+        "policyFingerprint": "323b6fefb403f409f50640488ce5d390ea3aea8fed0842f3e5656cc672510233",
+        "reportSha256": "fb720c5879d2d092878553a3bc9a9b8826bb5f0ff5d2418563ae57a879e48bdd",
+        "runtimeVersion": "Node patch version not exported by Playwright report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "api",
+        "metric": "passRate",
+        "profile": "playwright-api-regression-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Primary API project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator",
+        "suite": "playwright-api-primary-regression",
+        "tool": "@playwright/test@1.55.1"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
         "covered": 270,
         "total": 438
       },
@@ -438,6 +490,58 @@
       },
       "status": "valid",
       "value": 90.0
+    },
+    {
+      "counts": {
+        "covered": 47,
+        "details": {
+          "attempts": 48,
+          "durationMs": 122246.273,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 47,
+          "retryAttempts": 0,
+          "skipped": 1,
+          "timedOut": 0,
+          "totalCases": 48,
+          "unexpectedPassed": 0
+        },
+        "total": 47
+      },
+      "provenance": {
+        "archiveSha256": "172899b96b3761f3ac80e11e7bbd5e8ab2a85c360036e88ac6ce12ab75ed1242",
+        "artifactExpiresAt": "2026-12-17T13:53:27Z",
+        "artifactId": "16413615194",
+        "policyFingerprint": "323b6fefb403f409f50640488ce5d390ea3aea8fed0842f3e5656cc672510233",
+        "reportSha256": "3403399c17dacd72de9b26f404d732671c5edd8a1285dc7a461d7ed6746d6ce7",
+        "runtimeVersion": "Node patch version not exported by Playwright report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "20b30437c01cfdd1b2333b0defc0757de8c48365",
+        "conclusion": "success",
+        "id": "48560755312",
+        "startedAt": "2026-12-10T13:50:26+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "ui",
+        "metric": "passRate",
+        "profile": "playwright-ui-regression-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Primary UI project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator",
+        "suite": "playwright-ui-primary-regression",
+        "tool": "@playwright/test@1.55.1"
+      },
+      "status": "valid",
+      "value": 100.0
     }
   ],
   "schemaVersion": 1
