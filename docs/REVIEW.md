@@ -36,7 +36,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-
 | R57 | P2 | Open — additional source verification pending | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
 | R82 | P2 | Open — targets agreed; implementation pending | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
 | R83 | P3 | Open — hosting assessment proposed | — | [Plan cost-effective hosting for the solution and supporting parts](#r83) | Deployment / operating cost |
@@ -60,10 +59,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>79 closed items</summary>
+<summary>80 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
 | R85 | P2 | Closed locally | `feat/quality-dashboard-live` (this change) | [Local-reporter checks inherit CI suppression and an unpinned Node runtime](#r85) | Tests / CI environment |
 | R84 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [An old score change appears current after an unavailable run](#r84) | Reporting / metric comparison |
 | R81 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Local mutation import omits required source provenance](#r81) | Reporting / mutation integrity |
@@ -2287,3 +2287,14 @@ Exact staged scope on `feat/quality-dashboard-live`, based on `origin/main` at `
 | security-review | Reviewed file/JSON/XML ingestion, TRX attachment containment, count-only persistence, local escaping/CSP, fixed read-only subprocess invocation, credentials/artifacts and CI permissions. Raw test titles/errors/stdout and tokens are not copied into local history. XML declarations and oversized reports rejected; live networking is same-origin/loopback, exports remain offline. Only shared `.vscode/settings.json` is admitted; other IDE files and generated reports stay ignored. Trusted producer configs/policies and writer permissions are unchanged; automatic CI sync never passes `--persist`. No new dependency/advisory scan or Windows/extension certification claimed; R57/R73 remain separate. |
 
 Actionlint, Bash/Node syntax, 17-pair launcher mapping and CRLF-aware exact-staged whitespace pass. No artifacts are staged. User-requested dashboard on port 8766 remains running with its browser view; completed test sessions were closed while preserving unrelated browsers. No push to `main`, remote metrics write, deployment or spending included. Remaining open/pending items retain their independent statuses.
+
+
+<a id="r86"></a>
+### R86. Open review table is split by a blank line
+
+- **Priority/status** — P3; fixed locally December 10, 2026, in this change.
+- **Evidence/impact** — A blank line between the open-items table delimiter and its first data row ends the Markdown table, leaving the review entries as plain text.
+- **Resolution/verification** — Removed that blank line. Documentation review confirms one continuous six-column table with four data rows; no application tests needed for this formatting-only correction.
+
+
+**Documentation-only commit review · December 10, 2026:** Exact staged scope is `docs/REVIEW.md` table formatting, R86 and its index/count. Documentation-review found no further issue; verified a continuous six-column table with four open items, 80 closed index rows and a unique R86 anchor/link. Markdown-only exception applies; no application tests or external-link revalidation needed. Other review statuses remain unchanged.
