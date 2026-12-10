@@ -1,10 +1,8 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-if (Number(process.versions.node.split('.')[0]) !== 24) {
-  console.error('Playwright requires Node 24 for parity with CI. Select it with nvm use before running tests.');
-  process.exit(2);
-}
+import '../sh-scripts/require_node.cjs';
+
 const child = spawn(process.execPath, [
   fileURLToPath(new URL('./node_modules/@playwright/test/cli.js', import.meta.url)),
   'test', ...process.argv.slice(2)

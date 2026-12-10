@@ -9,4 +9,4 @@ rm -rf todo-frontend/test-results
 rm -rf todo-frontend/allure-report
 echo "Running frontend tests..."
 cd todo-frontend || exit 1
-npm test -- --ci --watchAll=false "$@"
+exec bash ../sh-scripts/with_node.sh npm test -- --ci --watchAll=false "$@"

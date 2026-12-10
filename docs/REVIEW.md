@@ -17,10 +17,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Open review items
 
 <details open>
-<summary>0 open items</summary>
+<summary>1 open item</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+
+| R47 | P2 | Open | — | [Existing root tooling dependencies match published advisories](#r47) | Dependencies / developer tooling |
 
 </details>
 
@@ -37,10 +39,11 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>45 closed items</summary>
+<summary>46 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R46 | P2 | Closed locally | `fix/ui-tablet-drag-regression` (this change) | [IDE and shell select different Node majors](#r46) | Tooling / runtime consistency |
 | R45 | P2 | Closed locally | `fix/ui-tablet-drag-regression` (this change) | [Tablet drag test targets an off-screen row](#r45) | Tests / responsive gestures |
 | R44 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
 | R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
@@ -1393,3 +1396,36 @@ The first complete headless run after startup was **178 passed / 1 tablet drag f
 | security-review | Dedicated synthetic owner and exact-ID cleanup retained; no credentials, token handling, authorization, dependencies, destinations or artifact publication changed. Logs/reports stay local and ignored. No advisory scan performed for this test-only fix. |
 
 No native/Jest suite or production rebuild was needed: application/backend source is unchanged. Headless execution follows the latest user instruction; test-owned browser contexts were closed by the runner. Frontend and backend remain running. No push performed.
+
+
+<a id="r46"></a>
+### R46. IDE and shell select different Node majors
+
+- **Priority/status** — P2; closed locally on December 10, 2026. Activating the corrected IDE environment requires a full VS Code quit/reopen by the user; no existing IDE process was terminated.
+- **Evidence/impact** — `.nvmrc` and CI require Node 24, but the machine defaults to Node 26.13.1. `run-playwright.mjs` was the only version check; Test Explorer directly invokes Playwright and bypasses it. Installed extension 1.1.19 resolves/caches Node from the extension host PATH before applying test environment settings. Frontend launchers did not select Node, and the root `e2e:test` alias still forced headed execution despite the current headless default. This creates runtime/mode drift; it does not establish Node 26 as the cause of the earlier connection-refused failures.
+- **Action/resolution** — Root lockfile adds local development runtime `node@24.23.0` and its installer; no existing dependencies are upgraded. Shared Bash launcher prefers that runtime and checks the required major from `.nvmrc`, falling back only to an already selected matching Node. Frontend startup/Jest and shell Playwright use it. Frontend npm lifecycle checks and the common Playwright config/runner reject another major. CI reads `.nvmrc`; root npm E2E defaults headless. An IDE launcher opens this checkout with the same runtime on PATH. Setup docs explain bootstrap, trusted install scripts and why VS Code must fully exit first. Global Node and editor settings remain untouched.
+- **Acceptance/verification** — Root `npm ci` bootstraps Node 24.23.0 while system Node remains 26.13.1. Launcher selects the checkout-local binary. Three direct Node 26 entry checks reject the wrong major, including config loading through the actual Playwright CLI. Isolated no-local-runtime checks accept PATH Node 24 and reject Node 26; empty-command usage returns 2. Stubbed frontend/editor child launches from an external cwd preserve Node 24, arguments and child exit 17. Frontend pretest hook passes. Bash syntax and manifest/lock parity pass. Shell and root npm discovery each find **204 tests in 21 files**. Focused real headless login suite: **9 passed / 0 retries**, `/private/tmp/todo-node24-login-dec10.log`. No automatic VS Code restart or observation of a newly launched extension host is claimed; after the documented reopen, verify the Playwright Output channel resolves this checkout's `node_modules/node/bin/node`.
+
+<a id="r47"></a>
+### R47. Existing root tooling dependencies match published advisories
+
+- **Priority/status** — P2; open, identified December 10, 2026 during the required dependency review for R46. These packages/versions already exist in the parent commit's root lockfile; the Node-runtime change retains them.
+- **Evidence** — Public-registry `npm audit --json` on the root tooling reports **three affected package entries (two high, one low)**, `/private/tmp/todo-node24-audit-dec10.json`. Installed/parent versions are `@babel/core@7.28.3`, `@babel/plugin-transform-modules-systemjs@7.27.1` and `browserslist@4.25.4`. No audit entry names the newly added `node` or `node-bin-setup`; absence is not certification of the runtime binary or installer.
+- **Impact/limits** — [Babel source-map read](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8) requires malicious compiler input, observable output and a known source-map path. [SystemJS generated-code injection](https://github.com/advisories/GHSA-fv7c-fp4j-7gwp) requires malicious input and the affected transform (including preset-env SystemJS mode). Browserslist advisories cover [unbounded distinct-query caches](https://github.com/advisories/GHSA-c83g-rgw3-j3cx) and [untrusted custom statistics](https://github.com/advisories/GHSA-73wf-gq98-2v4g). Package presence is verified; a reachable application exploit or use of the affected compiler mode is not established. This audit covers root tooling only, not the separately installed frontend/E2E dependency trees or the .NET packages.
+- **Action** — Review whether the root Babel packages are still needed; remove unused tooling or update the retained dependency paths to patched compatible versions in a separate focused change. Inspect component lockfiles for the same paths rather than assuming the root update fixes them. Do not apply an unreviewed blanket `npm audit fix`.
+- **Acceptance** — Record applicable dependency paths/callers; retain required build/test behavior; audit affected lockfiles again and resolve or explicitly justify each advisory with observed reachability evidence. Upstream patched lines checked December 10: Babel core 7.29.6, SystemJS plugin 7.29.4 and Browserslist 4.28.7. These are minimum advisory fixes, not an instruction to downgrade newer compatible versions.
+
+## Node runtime consistency review · December 10, 2026
+
+Scope: staged Node manifests/lockfiles, shared runtime/editor launchers, frontend/Playwright entry points, CI Node selection and accompanying setup/ledger documentation. Branch `fix/ui-tablet-drag-regression`. R46 resolves the observed runtime-selection gap; R47 records inherited advisories for separate work. Frontend/backend source and data contracts are unchanged; the running backend was preserved. The existing frontend was already running Node 24 and was not restarted. Local Node is ignored under `node_modules`; no binary, report, machine path or editor-specific setting is staged.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Reviewed exact staged runtime selection, quoted paths/argument forwarding, exec exit propagation, fallback rejection, guard imports, inherited flaky-gate base config, npm lifecycle hooks and CI fallback to setup-node's Node 24. R46 addressed. Mock child checks validate launcher wiring without opening/killing editor windows. Full extension-host restart remains an explicit activation step. |
+| test-review | Existing login assertions exercise real login, invalid/empty credentials, form semantics and navigation on the running services; all nine pass headless without retries. Direct wrong-runtime checks load the actual CLI config path, preventing a wrapper-only false positive. No product test assertions, retries, timeouts or skip filters changed. |
+| coverage-review | Behavior evidence covers local runtime selection, matching/mismatched PATH fallback, wrong-runtime rejection, arguments/cwd/exit forwarding, discovery (204 cases) and nine real UI cases. No native suite or full viewport rerun: product source unchanged. No measured line/branch coverage or fresh IDE-host execution claimed. macOS tested; Linux CI configuration inspected, not executed; Windows remains deferred. |
+| documentation-review | Root/component/setup docs align with bootstrap and launcher paths, major-version requirement, install-script prerequisite and full-quit requirement. Existing local links/fences and manifest/lock metadata checked. Direct component commands still require a matching runtime; shell entry points select it. Discovery requires no service startup; UI execution still requires both services. |
+| test-modernization-skill | December 10 primary [installed extension resolver v1.1.19](https://github.com/microsoft/playwright-vscode/blob/v1.1.19/src/utils.ts), [VS Code environment inheritance](https://code.visualstudio.com/docs/terminal/advanced#_environment-inheritance), [setup-node version-file support](https://github.com/actions/setup-node/tree/v4#usage) and [npm engine metadata](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#engines) verified. Adopt shared selection/guard and explicit IDE launch; retain Playwright 1.55 and existing tests. Engine metadata alone does not select Node, and `playwright.env` is not treated as a Node-executable override. No framework upgrade proposed. |
+| security-review | New dev-only runtime/installer lock entries use public npm URLs and integrity metadata; inspected the platform-selecting install script and documented its execution requirement. No credentials, app permissions, network destinations or artifact publication changed. Quoted exec arguments avoid shell interpolation; global runtime/IDE processes are preserved. Root public-registry advisory audit identifies inherited R47; upstream prerequisites/patches verified. Runtime binary provenance and full component/.NET audits were not assessed; no clean-system/security certification claimed. |
+
+Verification logs: `/private/tmp/todo-node24-bootstrap-dec10.log`, `/private/tmp/todo-node24-discovery-dec10.log`, `/private/tmp/todo-node24-npm-discovery-dec10.log`, `/private/tmp/todo-node24-login-dec10.log`. Test runner closed its browser contexts. Both services remain running. No push requested/performed.

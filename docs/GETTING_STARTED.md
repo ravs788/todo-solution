@@ -6,22 +6,37 @@
 
 Use a full repository checkout, Bash, the .NET SDK selected by [global.json](../todo-backend/global.json), and Node.js 24 from [.nvmrc](../.nvmrc). The C# build embeds the shared root fixture, so copying only the backend directory is insufficient. Current instructions target macOS/Linux; Windows runtime verification is deferred.
 
-From the repository root, select Node 24 (`nvm use` if installed), then install the lockfile versions:
+From the repository root, install the local Node 24 runtime, then install the component lockfile versions through the shared launcher. The initial `npm ci` can use your existing Node/npm; a Node 24 engine warning during this bootstrap is expected when starting from another major. Do not disable npm install scripts: the Node package installs the platform binary.
 
 ```bash
-npm ci --prefix todo-frontend
-npm ci --prefix tests-e2e
+npm ci
+bash sh-scripts/with_node.sh npm ci --prefix todo-frontend
+bash sh-scripts/with_node.sh npm ci --prefix tests-e2e
 ```
 
 For browser tests, install the matching Chromium from the E2E directory:
 
 ```bash
-cd tests-e2e
-npx playwright install chromium
-cd ..
+bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
 The CI Ubuntu job additionally installs browser OS dependencies with `--with-deps`. Do not substitute an unsupported Ubuntu image or assume a system Chrome matches the pinned Playwright browser.
+
+## VS Code Test Explorer
+
+After the root `npm ci`, **fully quit VS Code** (Cmd+Q on macOS), then open the repository from an external terminal:
+
+```bash
+bash sh-scripts/open_vscode.sh
+```
+
+The launcher requires the `code` CLI on PATH; install it with VS Code's “Shell Command: Install 'code' command in PATH” command if needed. It opens this repository with the local Node 24 directory first on PATH. The equivalent npm alias is `npm run ide`.
+
+Playwright extension 1.1.19 resolves and caches Node from the extension host's PATH. An already running VS Code instance can reuse its old environment even for a new window, so a terminal `nvm use` or Reload Window alone is insufficient. The installed extension has no Node executable setting; `playwright.env` and terminal-only PATH settings do not change its initial runtime selection. See the [extension resolver](https://github.com/microsoft/playwright-vscode/blob/v1.1.19/src/utils.ts) and [VS Code environment inheritance](https://code.visualstudio.com/docs/terminal/advanced#_environment-inheritance).
+
+Refresh Test Explorer after reopening. The Playwright Output channel should resolve Node under this checkout's `node_modules/node/bin/`; the shared config rejects another major with an actionable diagnostic, including when the extension bypasses npm scripts. Select the normal `tests-e2e/playwright.config.ts` projects; keep the intentional flaky-gate pilot disabled. Start both services before UI execution and leave “Show Browser” off for normal headless runs.
+
+For terminal commands, `bash sh-scripts/with_node.sh <command> [arguments...]` selects local Node 24, or accepts an already selected Node 24 when the local runtime is absent. It fails before executing tools on another major. Direct commands inside a component still require Node 24 on PATH (for example, `nvm use` at the root); frontend start/build/test lifecycle checks enforce this requirement and engine metadata advertises it. No global Node/version-manager configuration is changed.
 
 ## Start the application
 

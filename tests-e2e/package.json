@@ -15,5 +15,8 @@
   },
   "dependencies": {
     "tests-e2e": "file:"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

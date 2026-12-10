@@ -1,3 +1,4 @@
+import '../sh-scripts/require_node.cjs';
 import { defineConfig } from '@playwright/test';
 import path from 'path';
 import { backend, activeOnly } from './backend-config';

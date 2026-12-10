@@ -12,4 +12,4 @@ if [[ "${E2E_ACTIVE_ONLY:-false}" == true ]]; then
   echo 'C# PREVIEW: C11 recovery is deferred; @recovery cases explicitly excluded.'
 fi
 echo "Testing $E2E_BACKEND (headless by default; add --headed to debug); API override: ${E2E_API_BASE_URL:-backend default}"
-exec node run-playwright.mjs "$@"
+exec bash "$repo_root/sh-scripts/with_node.sh" node run-playwright.mjs "$@"
