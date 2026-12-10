@@ -34,18 +34,33 @@ async function inspectScreen(page: Page) {
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
   expect(await page.locator('.ui-button').first().evaluate(button => getComputedStyle(button).transitionDuration)).toBe('0s');
+  // Theme changes should preserve typography and geometry on every active screen.
+  const structure = await page.locator('main h1, main h2, main label, main input, main select, main textarea, main button, main a, main th, main td, header button, header a, nav a').evaluateAll(elements => elements.filter(element => element.getClientRects().length).map(element => {
+    const style = getComputedStyle(element);
+    const properties = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'textTransform', 'display', 'padding', 'margin', 'borderWidth', 'borderRadius', 'width', 'height'] as const;
+    return { tag: element.tagName, styles: Object.fromEntries(properties.map(property => [property, style[property]])) };
+  }));
+  const palette = await page.locator('.ui-auth-page, .ui-shell').first().evaluate(element => {
+    const style = getComputedStyle(element);
+    return { color: style.color, background: style.backgroundColor };
+  });
+  return { structure, palette };
 }
 
 test('public auth screens reflow with labels, headings and readable themes', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const path of ['/login', '/register', '/forgot-password', '/reset-password']) {
     await page.goto(uiConfig.baseUrl + path);
+    const themeStructure = [];
     for (const theme of ['light', 'dark']) {
       if (await page.locator('html').getAttribute('data-theme') !== theme) await page.getByRole('button', { name: /Switch to .* mode/ }).click();
-      await inspectScreen(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      themeStructure.push(await inspectScreen(page));
       await expect(page).not.toHaveTitle('React App');
       await page.screenshot({ path: info.outputPath(`public-${path.slice(1)}-${theme}.png`), fullPage: true });
     }
+    expect(themeStructure[1].structure, `Theme typography/layout on ${path}`).toEqual(themeStructure[0].structure);
+    expect(themeStructure[1].palette, `Theme colors on ${path}`).not.toEqual(themeStructure[0].palette);
   }
 });
 
@@ -64,12 +79,16 @@ test('workspace screens reflow and focus the new main content after navigation',
     if (path === '/update/811') await expect(page.getByLabel('Title', { exact: true })).toHaveValue(task.title);
     if (path === '/todo/811') await expect(page.getByText(task.title, { exact: true })).toBeVisible();
     await expect(main).toBeFocused();
+    const themeStructure = [];
     for (const theme of ['light', 'dark']) {
       const header = page.getByRole('banner');
       if (await page.locator('html').getAttribute('data-theme') !== theme) await header.getByRole('button', { name: /Switch to .* mode/ }).click();
-      await inspectScreen(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      themeStructure.push(await inspectScreen(page));
       await page.screenshot({ path: info.outputPath(`workspace-${path.replaceAll('/', '-') || 'home'}-${theme}.png`), fullPage: true });
     }
+    expect(themeStructure[1].structure, `Theme typography/layout on ${path}`).toEqual(themeStructure[0].structure);
+    expect(themeStructure[1].palette, `Theme colors on ${path}`).not.toEqual(themeStructure[0].palette);
     const skip = page.getByRole('link', { name: 'Skip to main content' });
     await skip.focus(); await page.keyboard.press('Enter'); await expect(main).toBeFocused();
     await page.getByRole('navigation', { name: 'Primary', exact: true }).getByRole('link', { name: path === '/settings' ? 'Home' : 'Settings', exact: true }).click();
