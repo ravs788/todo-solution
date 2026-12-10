@@ -2,7 +2,7 @@
   "stryker-config": {
     "project": "TodoBackend.Api.csproj",
     "test-runner": "mtp",
-    "test-case-filter": "FullyQualifiedName~TodoServiceTests",
+    "test-case-filter": "FullyQualifiedName~TodoServiceTests|FullyQualifiedName~TodoHttpTests|FullyQualifiedName~ReorderTests|FullyQualifiedName~TagHttpTests.TagUpdatesReplaceAssociationsReuseNamesAndCanClear",
     "mutate": [
       "**/TodoService.cs"
     ],

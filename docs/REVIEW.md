@@ -58,10 +58,12 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>63 closed items</summary>
+<summary>65 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R69 | P3 | Closed locally | `feat/mutation-testing` (this change) | [Completed creation and explicit metadata updates lack persistence assertions](#r69) | Tests / Todo service |
+| R68 | P3 | Closed locally | `feat/mutation-testing` (this change) | [Reorder test misses the intermediate persisted order](#r68) | Tests / order persistence |
 | R66 | P2 | Resolved for local pilot | `feat/mutation-testing` (uncommitted) | [Native VSTest reports known ownership mutations as surviving](#r66) | Mutation tooling / runner compatibility |
 | R65 | P2 | Closed locally | `feat/mutation-testing` (uncommitted) | [Mutation tools can return success for an invalid pilot](#r65) | Mutation tooling / result validation |
 | R64 | P2 | Closed locally | `feat/mutation-testing` (uncommitted) | [Stryker Babel parser loads incompatible Jest presets](#r64) | Frontend / compiler isolation |
@@ -1912,3 +1914,35 @@ Exact staged scope: all mutation compatibility tooling/configuration, dependency
 | security-review | Reused clean public npm install/audit and actual dependency-consumer checks. No secret/dashboard upload or internal-registry retry. R57 and native signature/advisory limitations remain explicit. |
 
 CRLF-aware staged whitespace passes. Commit is a recovery checkpoint before survivor triage and optional hosted workflow validation; it does not close R62 or claim mutation CI success.
+
+
+<a id="r68"></a>
+### R68. Reorder test misses the intermediate persisted order
+
+- **Priority/status** — P3; identified and closed locally December 10, 2026.
+- **Evidence/impact** — Removing the reindex loop/body survived existing reorder tests: they checked the returned transformed list and later restored the original order without reading the full reversal from storage. Incorrect persisted order could therefore escape this test.
+- **Action/resolution** — Read back the complete reversal through a new HTTP GET before another reorder, checking IDs and contiguous positions. Production ordering code is unchanged.
+- **Acceptance/verification** — Focused native tests pass; Basic mutants 251/253 are killed in the final native mutation report. Full native suite passes 137 tests. See [MT04 triage](plans/mutation-testing-mt04.md).
+
+<a id="r69"></a>
+### R69. Completed creation and explicit metadata updates lack persistence assertions
+
+- **Priority/status** — P3; identified and closed locally December 10, 2026.
+- **Evidence/impact** — Mutants forcing completed creation false, retaining previous activity/end-date values and removing priority updates survived the relevant existing test selection. Response/status assertions did not protect those persisted fields sufficiently.
+- **Action/resolution** — Add one service behavior fact that creates a completed release task, changes explicit activity/end-date/priority values, then reads the stored record without tracking and verifies the changed fields and preserved title/completion.
+- **Acceptance/verification** — Full native suite 137 passes; all six corresponding Basic mutants are killed. Including existing HTTP/reorder/tag tests resolves selection omissions without duplicate cases. No product code change or assertion weakening. See [MT04 triage](plans/mutation-testing-mt04.md).
+
+## MT04 survivor triage commit review · December 10, 2026
+
+Exact staged scope based on `7371526`: TodoServiceTests/ReorderTests assertions, expanded mutation test selection, MT04 triage/decision document and this ledger. Reporting/workflow changes are separate unstaged work; raw mutation assertions match this staged C# scope. R62 stays open until optional CI validation completes.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | No production C# change. New read-after-reorder protects storage, not an in-memory response; direct service updates are re-read without tracking. Test factories/data remain isolated. R68/R69 resolved. |
+| test-review | Six focused native cases and full 137-case suite pass. Existing HTTP/tag/reorder tests reused; one behavioral fact added. All 36 original native survivors matched by ID/replacement and killed; frontend two equivalent candidates reviewed with coverage filtering off as well. |
+| coverage-review | Final 21-case native selection kills 52/52 executed Basic mutants; 33 ignored records are separate. Frontend remains 18/20 with visible equivalents. No whole-project score, operator exclusion or combined percentage. |
+| documentation-review | MT04 records every original survivor group, new test rationale, raw evidence and advisory enforcement decision; hosted verification is still pending. |
+| test-modernization-skill | Current Stryker runner/configuration guidance and pinned 5.2.0/10.1.1 behavior reviewed; prefer existing relevant tests and observable persistence assertions over score-only checks. Retain preview isolation and advisory policy. |
+| security-review | Auth/owner production controls and fixtures unchanged; synthetic release identity used. No secret, dependency or external delivery change; no new advisory scan claimed. |
+
+Evidence: `/private/tmp/todo-mutation-mt04-{existing-tests,final,targeted,frontend-triage}.log`, `/private/tmp/todo-mutation-adoption-native-baseline.log`. Changes reviewed against exact staged scope; regular CI remains unchanged. Commit this related milestone before the optional workflow.
