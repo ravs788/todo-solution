@@ -5,7 +5,9 @@ using TodoBackend.Api.Features.Push;
 using TodoBackend.Api.Features.Todos;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using TodoBackend.Api.Features.Auth;
+using TodoBackend.Api.Features.Health;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -80,7 +82,8 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 
 builder.Services.Configure<RouteOptions>(options => options.ConstraintMap["spa"] = typeof(SpaRouteConstraint));
 builder.Services.AddControllers();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseReadinessCheck>("database", tags: ["ready"]);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>
 {
@@ -134,7 +137,8 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 app.MapControllers();
 
 if (app.Environment.IsDevelopment())

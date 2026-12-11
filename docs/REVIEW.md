@@ -47,12 +47,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>3 items pending verification</summary>
+<summary>4 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
 | R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
+| R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
 | R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
 
 </details>
@@ -60,11 +61,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>83 closed items</summary>
+<summary>85 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R93 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this merge) | [Consolidated Playwright defaults invalidate a reviewed file hash](#r93) | CI / source report compatibility |
 | R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
+| R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
@@ -2334,6 +2337,36 @@ Staged scope on `feat/quality-dashboard-full-tests` based on `4f5c78b`: dashboar
 Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CRLF-aware staged whitespace verified. Existing R57, R60, R67, R73, R82 and R83 remain open or pending at their recorded scope.
 
 
+<a id="r89"></a>
+### R89. Expose database-backed readiness separately from liveness
+
+- **Priority/status** — P3, implemented December 11, 2026. Failure-path execution pending.
+- **Evidence and impact** — The API had process liveness and a legacy database connection response. The legacy query can succeed against an empty SQLite database because it does not access an application table.
+- **Resolution and acceptance** — Use a tagged application-table check for `/health/ready` and keep `/health/live` independent of database availability. Retain the existing `/api/db-health` contract. A healthy packaged Production host returned the expected three responses in headed Playwright. Build compiled the focused integration assertion for readiness HTTP 503 with a generic body and liveness HTTP 200 after an injected database failure. The native assertion was not executed.
+
+<a id="r90"></a>
+### R90. Publish staging can cross volumes or nest into an occupied destination
+
+- **Priority/status** — P3, fixed and verified locally on macOS December 11, 2026. Windows runtime evidence remains part of R73.
+- **Evidence and impact** — Bash and PowerShell previously staged the artifact under the system temporary directory. Moving to another filesystem can expose a partial copy. Bash's final directory move could also place the artifact inside a destination created after the initial existence check.
+- **Resolution and acceptance** — Stage next to the target and use an explicit directory rename. On macOS the packaged app built under a path containing spaces and served the bundled SPA. A pre-existing target and a target created during the build were preserved, the collision returned exit 2, and staging was cleaned.
+
+## Deployment documentation, readiness and publishing review · December 11, 2026
+
+Staged scope on `docs/organize-deployment-guides` based on `a736130`: move eight historical root files and index their new locations, consolidate Playwright URL defaults, add the database readiness probe and its focused integration assertions, stage SPA publishing beside its destination on Bash and Windows, and update the relevant guides and this ledger.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced the scoped EF query, readiness registration and endpoint predicates. Liveness excludes dependency checks and the legacy endpoint is untouched. Playwright defaults and environment overrides keep their prior values. Same-volume publication uses a direct rename and aborts if a target is already occupied at the final check. R90 verified on macOS. |
+| test-review | The integration assertions isolate the failed database connection within their factory and check both the generic 503 readiness body and independent liveness. Solution and test assembly built with no warnings or errors. Reused headed Playwright CLI evidence from the same implementation for healthy Production liveness/readiness, legacy response, reserved routes and SPA fallback. The browser and temporary host were closed. The native failure assertion was compiled but not run. |
+| coverage-review | Playwright discovery collected 212 cases across the five configured projects after the config move. The headed check covers the healthy published host, and Bash checks cover a successful publish with spaces plus destination collisions before and during the build. No fresh measured coverage, full application run, native failure-path execution or Windows publishing execution. R89 and R73 track the outstanding verification. |
+| documentation-review | Verified the archive moves, related links and anchors, combined artifact instructions, and local vs deployed limitations. Azure templates are byte-identical and their Java-era label stays visible. The deployment index identifies ephemeral data and key lifetime. |
+| test-modernization-skill | Checked current [ASP.NET Core 10 health probes](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0), [Node 24 rename](https://nodejs.org/docs/latest-v24.x/api/fs.html#fsrenamesyncoldpath-newpath), [Directory.Move](https://learn.microsoft.com/en-us/dotnet/api/system.io.directory.move?view=net-10.0), and the [pinned Playwright 1.55.1 discovery option](https://raw.githubusercontent.com/microsoft/playwright/v1.55.1/packages/playwright/src/program.ts). Kept the existing framework and versions. The Windows launcher behavior was reviewed statically. |
+| security-review | The read-only probe returns health status without query results, user data or connection details. The publish subprocess receives destination paths as arguments. Staged changes include no new credentials, published artifacts, dependency changes or CI permission changes. No new advisory or deployed-environment scan. |
+
+CRLF-aware staged whitespace, Bash syntax, all 17 launcher pairs, archive contents and 30 local references checked. The frontend publish succeeded with the existing lint warnings. Durable storage, managed signing keys and hosted rollout verification remain separate work.
+
+
 <a id="r91"></a>
 ### R91. Markdown-only changes run application CI and can create false test history
 
@@ -2363,3 +2396,26 @@ Staged scope on `ci/skip-tests-for-docs-only` based on `a736130`: the shared dif
 | security-review | R92 corrected. Classifier checkout is read-only with persisted credentials disabled. SHA and filename data are treated as arguments or NUL-delimited data. Only the fixed modified producer digest is added as an alias, while the previous fingerprints and existing source identity/artifact validation remain in force. Dashboard metadata checks run with read permissions. No credential, publisher permission, dependency, or artifact policy expansion. |
 
 Actionlint 1.7.12 and staged whitespace checks passed. Hosted Markdown-only and mixed-change workflow execution remain pending under R91.
+
+
+<a id="r93"></a>
+### R93. Consolidated Playwright defaults invalidate a reviewed file hash
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — The deployment cleanup on `main` removed the duplicate root Playwright defaults and updated `tests-e2e/backend-config.ts`. The default UI/API URLs, environment overrides and test scope stayed the same. The CI dashboard would still reject the new file hash, marking incoming Playwright results invalid.
+- **Resolution and acceptance** — Approve the exact merged file as an alias of the existing baseline in both execution profiles. Policy checks accept both parent histories and the merged checkout with the same fingerprint. An unreviewed variation still fails approval.
+
+## CI branch merge review · December 11, 2026
+
+Exact staged scope relative to `eff334c`: merge `main` at `01112b0` to bring in the previously reviewed repository cleanup, readiness probe, publication changes, archived files and Playwright defaults. Resolve the review-ledger conflict by preserving both sets of entries and add the narrowly scoped report policy alias in R93.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Resolved the sole Git content conflict in the review ledger. Verified that the merged configuration keeps both base URLs and override branches. The added alias covers the exact config revision from `main` and preserves the existing metrics policy. Docs-only workflow and publisher logic retain the feature-branch behavior. |
+| test-review | Reused the parent builds and headed packaged-app checks for unchanged readiness/publishing code. Playwright discovery collected 212 cases in 21 files on the merged checkout. Actionlint passed. No application, unit or mutation suite was run for this merge. |
+| coverage-review | Local policy checks covered both parent histories, the pre-change baseline, the merged file and rejection of an unreviewed config. Existing Playwright API/UI policy fingerprints match across all accepted revisions. Hosted routing and new coverage measurements remain pending. |
+| documentation-review | Preserved the existing records and evidence from both branches and verified counts and anchors in the pending and closed indexes. Deployment and CI documentation retain their respective verification limits. |
+| test-modernization-skill | Rechecked [Playwright configuration](https://playwright.dev/docs/test-configuration), [pinned 1.55.1 discovery behavior](https://raw.githubusercontent.com/microsoft/playwright/v1.55.1/packages/playwright/src/program.ts), and [GitHub reusable workflow outputs](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-outputs-from-a-reusable-workflow). Retain the current runners, project selections and versions. |
+| security-review | The only new trust-policy entry is a hash of the staged config from `main`. Default endpoints remain loopback; no changed deployment credentials, workflow permissions, dependencies or artifact upload rules from resolving the merge. Existing source-origin checks remain in force. |
+
+Staged whitespace and the merged policy checks passed. Existing hosted CI, Windows and readiness failure-path limits remain independently tracked.

@@ -5,7 +5,9 @@ $repo = Split-Path $PSScriptRoot -Parent
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $repo 'artifacts\spa' }
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 if (Get-Item -LiteralPath $output -Force -ErrorAction SilentlyContinue) { throw 'Output exists; choose a new directory to avoid mixing deployments.' }
-$staging = Join-Path ([IO.Path]::GetTempPath()) ('todo-spa-' + [guid]::NewGuid().ToString('N'))
+$parent = Split-Path $output -Parent
+New-Item -ItemType Directory -Path $parent -Force | Out-Null
+$staging = Join-Path $parent ('.todo-spa-' + [guid]::NewGuid().ToString('N'))
 $previousBuild = $env:BUILD_PATH
 $previousApi = $env:REACT_APP_API_BASE_URL
 $previousSameOrigin = $env:TODO_SPA_SAME_ORIGIN
@@ -23,10 +25,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Backend publish failed.' }
     } finally { Pop-Location }
     Copy-Item -LiteralPath "$staging\frontend" -Destination "$staging\publish\wwwroot" -Recurse
-    $parent = Split-Path $output -Parent
-    New-Item -ItemType Directory -Path $parent -Force | Out-Null
     if (Get-Item -LiteralPath $output -Force -ErrorAction SilentlyContinue) { throw 'Output appeared during build; choose a new directory.' }
-    Move-Item -LiteralPath "$staging\publish" -Destination $output
+    [IO.Directory]::Move((Join-Path $staging 'publish'), $output)
     Write-Host "Published SPA and API to $output"
     Write-Host 'Supply BootstrapAdmin__Username and BootstrapAdmin__Password through backend secrets/configuration before Production startup.'
 } finally {

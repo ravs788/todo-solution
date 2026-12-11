@@ -1,4 +1,4 @@
-> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](README.md) for the active C# application. No Azure deployment has been performed.
+> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](../../../../README.md) for the active C# application. No Azure deployment has been performed.
 
 # Application Flow Diagram
 

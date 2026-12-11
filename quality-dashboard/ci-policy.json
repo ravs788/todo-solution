@@ -21,7 +21,12 @@
     "playwright-api-regression-v1": {
       "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
       "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
-      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      "tests-e2e/backend-config.ts": {
+        "baseline": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+        "aliases": [
+          "bfc1acd0ff33c43c23ca61744221d98fb837db0104037fb6a11a894ae5a35512"
+        ]
+      },
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
       ".github/workflows/reusable-test-template.yml": {
         "baseline": [
@@ -36,7 +41,12 @@
     "playwright-ui-regression-v1": {
       "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
       "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
-      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      "tests-e2e/backend-config.ts": {
+        "baseline": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+        "aliases": [
+          "bfc1acd0ff33c43c23ca61744221d98fb837db0104037fb6a11a894ae5a35512"
+        ]
+      },
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
       ".github/workflows/reusable-test-template.yml": {
         "baseline": [

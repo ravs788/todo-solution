@@ -34,7 +34,7 @@ dotnet test TodoBackend.slnx --configuration Release
 
 For the standard TRX/coverage output, run the [root backend script](../sh-scripts/run_backend_tests.sh) as described in the [test reference](../docs/REFERENCE.md#test-commands-and-reports). Native tests create isolated app hosts and do not require the separately running backend. Email/password recovery remains deferred.
 
-Health: `/health/live`, `/api/db-health`. OpenAPI: `/openapi/v1.json` in Development only. For startup/environment issues, use [troubleshooting](../docs/GETTING_STARTED.md#troubleshooting); direct `dotnet run` does not inherit the Bash launcher's environment default.
+Use `/health/live` for process liveness, `/health/ready` for database-backed readiness, and `/api/db-health` for the legacy health response. OpenAPI is at `/openapi/v1.json` in Development only. For startup/environment issues, use [troubleshooting](../docs/GETTING_STARTED.md#troubleshooting). A direct `dotnet run` does not inherit the Bash launcher's environment default.
 
 ## Combined SPA hosting
 

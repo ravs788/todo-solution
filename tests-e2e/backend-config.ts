@@ -1,16 +1,14 @@
-import apiDefaults from './config.json';
-import uiDefaults from '../config.json';
+import defaults from './config.json';
 
 export const backend = process.env.E2E_BACKEND || 'csharp';
 if (backend !== 'csharp') {
   throw new Error('Unsupported backend. Use csharp.');
 }
 export const apiConfig = {
-  ...apiDefaults,
-  apiBaseUrl: process.env.E2E_API_BASE_URL || apiDefaults.apiBaseUrl
+  ...defaults,
+  apiBaseUrl: process.env.E2E_API_BASE_URL || defaults.apiBaseUrl
 };
 export const uiConfig = {
-  ...uiDefaults,
-  baseUrl: process.env.E2E_BASE_URL || uiDefaults.baseUrl
+  baseUrl: process.env.E2E_BASE_URL || defaults.baseUrl
 };
 export const activeOnly = process.env.E2E_ACTIVE_ONLY === 'true';

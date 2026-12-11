@@ -10,7 +10,7 @@ Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentati
 
 Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
 
-For a combined production SPA/API artifact with direct-route refresh support, see [publishing instructions](docs/GETTING_STARTED.md#publish-the-spa-and-api-together).
+For a combined production SPA/API artifact with direct-route refresh support, see [publishing instructions](docs/GETTING_STARTED.md#publish-the-spa-and-api-together). The [deployment index](docs/deployment/README.md) also links to the archived hosting plans and templates.
 
 ## Start locally
 
@@ -137,8 +137,9 @@ the review ledger; no arbitrary coverage threshold is imposed.
 
 ## Diagnostics and rollback history
 
-`GET /health/live` reports liveness. `GET /api/db-health` executes a database
-query and returns 200 on success or sanitized 503 on database failure.
+`GET /health/live` reports process liveness. `GET /health/ready` checks an
+application database table and returns 200 when ready or 503 on failure.
+`GET /api/db-health` retains its legacy response.
 Development OpenAPI: http://localhost:8082/openapi/v1.json.
 
 The complete coexistence revision is `68646e4`, also tagged locally as
