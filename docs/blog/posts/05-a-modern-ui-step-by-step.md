@@ -121,6 +121,18 @@ These were targeted checks, not a formal accessibility audit or a test on physic
 
 The last step removed components and styles that were no longer used anywhere. The frontend test count actually went *down* in that step, because tests for deleted components went with them. That's a healthy sign: tests should describe the product you have, not the one you used to have.
 
+## Before and after
+
+Here is the same task list, with the same demo tasks and the same backend: as recorded in the baseline in step U01, and after step U10.
+
+![The task list before and after the redesign on a desktop screen. Before: a bright blue header, and a table squeezed into a narrow centre column with headings broken one letter per line. After: a calm header with the app name, Undo, Redo, theme and Logout, a filter panel, and a full-width table with readable dates, priority and tag labels, and action buttons.](images/05/screenshot-task-list-desktop.png)
+
+*Desktop, 1280px wide. The old list was capped at 540px, so even short headings wrapped one letter per line.*
+
+![The task list before and after the redesign on a 390px phone. Before: the navigation and table run off the right edge of the screen and the action buttons are cut off. After: the header, navigation, filters and the first task, shown as a card, all fit the screen.](images/05/screenshot-task-list-phone.png)
+
+*Phone, 390px wide. Before, the page was wider than the screen; after, each task becomes a card that fits.*
+
 ## Leaving Create React App
 
 The original frontend was built with Create React App. A dependency audit showed 105 affected package entries, several critical, many of them coming in through Create React App's own toolchain. Create React App itself has been deprecated by the React team, so patching around it wasn't a long-term option.
