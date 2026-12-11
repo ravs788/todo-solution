@@ -39,7 +39,7 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos
 bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
 ```
 
-The six CRUD cases use unique owned records and assert exact-ID cleanup; shared-history checks use real keyboard Undo and toolbar Redo after route changes. Todo cases create independent records. The drag case creates its own owner and 12 Todos, reorders on page two and verifies persisted full order after reload. Touch dragging is a separate scenario.
+The six CRUD cases use unique owned records and assert exact-ID cleanup. The API case above creates its own Todo and can run independently. Shared-history checks use real keyboard Undo and toolbar Redo after route changes. The drag case creates its own owner and 12 Todos, reorders on page two, checks the submitted full order, and verifies it after reload. The case removes its Todos, and the account remains until the in-memory backend stops. The case covers desktop dragging.
 
 ## Flaky-gate pilot
 
@@ -52,4 +52,4 @@ bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.co
 PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
 ```
 
-Each JSON report under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json` must contain one flaky case with attempts `failed` then `passed`, and no unexpected failure. Broad gate enforcement remains deferred while normal retry incidence is gathered. Keep the intentional fault out of acceptance runs. Close only owned browser windows/tabs after headed debugging and preserve unrelated user sessions.
+Each JSON report under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json` must contain one flaky case with attempts `failed` then `passed`, and no unexpected failure. Broad gate enforcement remains deferred while normal retry incidence is gathered. CI currently passes `--retries=0` to acceptance runs. Keep the intentional fault out of acceptance runs. Close only owned browser windows/tabs after headed debugging and preserve unrelated user sessions.
