@@ -14,6 +14,21 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Quality dashboard CSS readability review · December 11, 2026
+
+Reviewed `24d5276..6d7ccc1` on `fix/quality-dashboard-css-diagnostics` (two commits) for [#80](https://github.com/ravs788/todo-solution/issues/80). The editor reported 174 problems in `quality-dashboard/dashboard.css`, all from the Salesforce SLDS extension, which this repository does not use. The commits disable that checker for this workspace and raise the dashboard's 10–11px text to 12px (R128).
+
+`test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` are not installed in this session; following the user's earlier choice for this situation, they were done as manual reviews against the AGENTS.md descriptions. `code-review` and `security-review` ran as skills.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run at low effort on `main...fix/quality-dashboard-css-diagnostics`: no findings. |
+| test-review (manual) | No test changes. Existing assertions do not depend on font sizes; the browser check's theme assertion compares computed table typography between themes, which the change keeps identical. |
+| coverage-review (manual) | CSS-only and editor-setting change. Verified by the 115 Python tests (`python3 -B -m unittest discover -s sh-scripts/tests -p 'test_*.py'`), the dashboard browser check against regenerated synthetic fixtures served on loopback, and screenshots at 1440px and 390px with no horizontal overflow. Clearing of the editor diagnostics needs a window reload and was not observed in this session. |
+| documentation-review (manual) | No documentation describes dashboard font sizes or editor extensions, so none needed updating. This entry and issue #80 record the change. |
+| test-modernization-skill (manual) | No tools, dependencies or versions changed. Limit: upstream documentation was not fetched. |
+| security-review | Skill run: no findings. The CSP style hash is recomputed from the stylesheet at render time and still excludes `unsafe-inline`; the edits add no `url()`, imports or dynamic content. The SLDS extension is a design-system linter, not security tooling. |
+
 ## Issue-first workflow review · December 11, 2026
 
 `documentation-review` checked the staged [repository workflow](../AGENTS.md#repository-workflow) and this review entry. The rule requires a new or existing GitHub issue with an outcome and acceptance criteria before implementing a feature or addressing an actionable review comment. The issue links complement the ledger's existing finding IDs and align with the contribution guide. No actionable findings. The Markdown-only exception applies. No application tests were run.
@@ -251,10 +266,11 @@ Actionlint and the CRLF-aware diff check passed. The managed backend isolation c
 ## Closed review items
 
 <details>
-<summary>109 closed items</summary>
+<summary>110 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R128 | P3 | Fixed | `fix/quality-dashboard-css-diagnostics` ([#80](https://github.com/ravs788/todo-solution/issues/80)) | [Quality dashboard used 10–11px text](#r128) | Quality dashboard / CSS |
 | R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
 | R125 | P3 | Pilot complete locally | `docs/repository-improvement-review` (working tree) | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 | R123 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
@@ -2725,6 +2741,13 @@ Verification: 106 Python tooling tests pass (`python3 -B -m unittest discover -s
 - **Priority/status** — P3, fixed and verified locally December 11, 2026.
 - **Evidence and impact** — The first staged version had no tests for the summary, grouping, section links or card alerts; the browser check only adapted to collapsed sections.
 - **Resolution and acceptance** — Added `OverviewTests` and `CardLayoutTests` (106 Python tests pass) and a browser assertion for filtered section-link counts. The row-span recompute remains visually verified only.
+
+<a id="r128"></a>
+### R128. Quality dashboard used 10–11px text
+
+- **Priority/status** — P3, fixed December 11, 2026 on `fix/quality-dashboard-css-diagnostics`. Issue [#80](https://github.com/ravs788/todo-solution/issues/80).
+- **Evidence and impact** — Eleven rules in `quality-dashboard/dashboard.css` set 10px or 11px text: table headings and cells, chart labels, badges, section-link counts, execution and history labels, the eyebrow and the footer. Small text is hard to read, especially on phones. Found while triaging SLDS editor diagnostics; the other SLDS suggestions do not apply to this repository.
+- **Resolution and acceptance** — All eleven now use 12px, and no smaller size remains. Python tests and the dashboard browser check pass; desktop and phone screenshots show no horizontal overflow.
 
 ## Open review follow-up commit review · December 11, 2026
 
