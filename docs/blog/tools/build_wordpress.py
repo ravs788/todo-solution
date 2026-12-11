@@ -43,10 +43,10 @@ def convert(md, key, diagrams):
             fig += 1
             name = f'figure-{fig:02d}.png'
             block = lines[i + 1:j]
-            alts = [x[len(ALT_PREFIX):].strip() for x in block if x.startswith(ALT_PREFIX)]
+            alts = [x.strip()[len(ALT_PREFIX):].strip() for x in block if x.strip().startswith(ALT_PREFIX)]
             if len(alts) != 1 or not alts[0]:
                 raise BuildError(f'post {key}: diagram {fig} (line {i + 1}) needs exactly one "{ALT_PREFIX}<description>" line')
-            code = [x for x in block if not x.startswith(ALT_PREFIX)]
+            code = [x for x in block if not x.strip().startswith(ALT_PREFIX)]
             diagrams.append({'post': key, 'file': name, 'code': '\n'.join(code) + '\n'})
             i = j + 1
             while i < len(lines) and not lines[i].strip():
@@ -127,13 +127,13 @@ def add_series_links(body, part, links):
 
 
 def link_first_in_text(body, pattern, href):
-    """Link the first match of pattern in text content: never inside a tag, a link, a heading or a caption."""
+    """Link the first match of pattern in text content: never inside a tag, link, heading, caption or code."""
     parts = re.split(r'(<[^>]+>)', body)
     depth = 0
     for n, part in enumerate(parts):
         if part.startswith('<'):
             tag = re.match(r'</?(\w+)', part)
-            if tag and tag.group(1) in ('a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figcaption'):
+            if tag and tag.group(1) in ('a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figcaption', 'pre', 'code'):
                 depth += -1 if part.startswith('</') else 1
             continue
         if depth == 0 and re.search(pattern, part):
@@ -145,16 +145,17 @@ def link_first_in_text(body, pattern, href):
 def main():
     OUT.mkdir(exist_ok=True)
     links = post_links()
-    diagrams, index = [], []
-    for p in POSTS:
+    diagrams, index, pages = [], [], {}
+    for p in POSTS:  # convert everything first, so a failure leaves the previous build intact
         key = p.name[:2]
         try:
             title, body = convert(p.read_text(), key, diagrams)
         except BuildError as e:
-            raise SystemExit(f'Build failed: {e}')
-        body = add_series_links(body, int(key), links)
-        (OUT / f'{p.stem}.html').write_text(body)
+            raise SystemExit(f'Build failed, nothing written: {e}')
+        pages[f'{p.stem}.html'] = add_series_links(body, int(key), links)
         index.append({'key': key, 'title': title, 'html': f'{p.stem}.html'})
+    for name, body in pages.items():
+        (OUT / name).write_text(body)
     (OUT / 'diagrams.json').write_text(json.dumps(diagrams, indent=1))
     (OUT / 'posts.json').write_text(json.dumps(index, indent=1))
     print(f'{len(index)} posts, {len(diagrams)} diagrams')

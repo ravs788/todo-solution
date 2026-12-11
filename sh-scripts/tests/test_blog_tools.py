@@ -1,4 +1,5 @@
 """Focused tests for the blog publishing tools in docs/blog/tools (issue #81)."""
+import copy
 import hashlib
 import importlib.util
 import signal
@@ -29,12 +30,13 @@ class Timeout:
 
     def __enter__(self):
         if hasattr(signal, 'SIGALRM'):
-            signal.signal(signal.SIGALRM, self._fail)
+            self.previous = signal.signal(signal.SIGALRM, self._fail)
             signal.alarm(5)
 
     def __exit__(self, *exc):
         if hasattr(signal, 'SIGALRM'):
             signal.alarm(0)
+            signal.signal(signal.SIGALRM, self.previous)
 
     @staticmethod
     def _fail(*_):
@@ -73,6 +75,11 @@ class ConvertTests(unittest.TestCase):
         with self.assertRaisesRegex(build.BuildError, r'post 09: diagram 1 \(line 3\) needs exactly one'):
             convert('Intro\n\n```mermaid\nflowchart LR\n  A --> B\n```\n')
 
+    def test_indented_alt_comment_is_accepted(self):
+        _, body, diagrams = convert('```mermaid\nmindmap\n  root((App))\n  %% alt: Indented alt\n```\n')
+        self.assertIn('alt="Indented alt"', body)
+        self.assertNotIn('alt:', diagrams[0]['code'])
+
     def test_title_comes_from_the_first_level_heading(self):
         title, body, _ = convert('# The title\n\nText')
         self.assertEqual(title, 'The title')
@@ -90,10 +97,33 @@ class SeriesLinkTests(unittest.TestCase):
         self.assertIn('<figcaption>in part 3</figcaption>', out)
         self.assertIn('<a href="/elsewhere">in part 3</a> then <a href="https://blog.example/p3">in part 3</a>, more.', out)
 
+    def test_next_part_link_skips_code(self):
+        body = '<pre class="wp-block-code"><code># see in part 3</code></pre>\n<p>Use <code>in part 3</code> or read in part 3.</p>'
+        out = build.add_series_links(body, 2, {3: 'https://blog.example/p3'})
+        self.assertIn('<code># see in part 3</code>', out)
+        self.assertIn('<code>in part 3</code> or read <a href="https://blog.example/p3">in part 3</a>.', out)
+
     def test_previously_links_to_the_earlier_part_only_when_it_exists(self):
         body = '<p><em>Previously: earlier work.</em></p>'
         self.assertEqual(build.add_series_links(body, 2, {}), body)
         self.assertIn('<a href="https://blog.example/p1">Previously</a>:', build.add_series_links(body, 2, {1: 'https://blog.example/p1'}))
+
+
+class BuildOutputTests(unittest.TestCase):
+    def test_failed_build_writes_nothing(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / 'posts').mkdir()
+        (root / 'posts' / '01-good.md').write_text('# Good\n\nText\n')
+        (root / 'posts' / '02-bad.md').write_text('# Bad\n\n```mermaid\nflowchart LR\n```\n')
+        out = root / 'wordpress'
+        old = (build.POSTS, build.OUT)
+        build.POSTS, build.OUT = sorted((root / 'posts').glob('0*.md')), out
+        self.addCleanup(lambda: (setattr(build, 'POSTS', old[0]), setattr(build, 'OUT', old[1])))
+        with self.assertRaisesRegex(SystemExit, 'Build failed, nothing written: post 02'):
+            build.main()
+        self.assertEqual(list(out.iterdir()), [])
 
 
 class FakeWordPress:
@@ -123,7 +153,9 @@ class FakeWordPress:
 
 class PublishTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(tempfile.mkdtemp())
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
         (self.root / 'images' / '01').mkdir(parents=True)
         self.image = self.root / 'images' / '01' / 'figure-01.png'
         self.image.write_bytes(b'first render')
@@ -133,7 +165,7 @@ class PublishTests(unittest.TestCase):
 
     def run_publish(self, wp, state):
         upload.publish(wp, state, self.posts, lambda name: self.html, self.root,
-                       lambda st: self.saved.append(repr(st)), log=lambda *_: None)
+                       lambda st: self.saved.append(copy.deepcopy(st)), log=lambda *_: None)
         return state
 
     def test_new_image_and_post_are_uploaded_with_https_urls(self):
@@ -170,12 +202,26 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(wp.methods(), ['uploadFile', 'editPost', 'getPost'])
         self.assertEqual(state['media']['images/01/figure-01.png']['id'], 501)
 
+    def test_missing_local_copy_of_an_uploaded_image_reuses_it(self):
+        state = {'media': {'images/01/figure-01.png': {'id': 42, 'url': 'https://files.example/old.png', 'sha256': 'abc'}},
+                 'posts': {'01': {'id': 95}}}
+        self.image.unlink()
+        wp = FakeWordPress()
+        self.run_publish(wp, state)
+        self.assertEqual(wp.methods(), ['editPost', 'getPost'])
+        self.assertIn('src="https://files.example/old.png"', wp.calls[0][1][1]['post_content'])
+
+    def test_missing_image_that_was_never_uploaded_stops_the_run(self):
+        self.image.unlink()
+        with self.assertRaisesRegex(SystemExit, 'Missing image images/01/figure-01.png'):
+            self.run_publish(FakeWordPress(), {'media': {}, 'posts': {}})
+
     def test_new_post_id_is_saved_before_a_later_failure(self):
         state = {'media': {}, 'posts': {}}
         with self.assertRaises(ConnectionError):
             self.run_publish(FakeWordPress(fail_get_post=True), state)
         self.assertEqual(state['posts']['01'], {'id': 700})
-        self.assertIn("'posts': {'01': {'id': 700}}", self.saved[-1])
+        self.assertEqual(self.saved[-1]['posts'], {'01': {'id': 700}})
         retry = FakeWordPress()
         self.run_publish(retry, state)
         self.assertEqual(retry.methods(), ['editPost', 'getPost'])

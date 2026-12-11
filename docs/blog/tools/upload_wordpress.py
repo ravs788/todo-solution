@@ -88,8 +88,14 @@ def publish(wp, state, posts, read_html, root, save, log=print):
         def upload(match):
             rel, alt = match.group(1), match.group(2)
             file = root / rel
-            digest = sha256(file)
             known = state['media'].get(rel)
+            if not file.exists():
+                if not known:
+                    raise SystemExit(f'Missing image {rel}: render the diagrams before uploading.')
+                log(f'  warning: {rel} is missing locally; keeping the uploaded copy')
+                digest = known.get('sha256')
+            else:
+                digest = sha256(file)
             if not known or known.get('sha256') != digest:
                 media = wp.call('uploadFile', {
                     'name': f"todo-blog-part{int(key)}-{file.name}",
@@ -98,7 +104,10 @@ def publish(wp, state, posts, read_html, root, save, log=print):
                 })
                 state['media'][rel] = {'id': int(media['id']), 'url': https(media['url']), 'sha256': digest}
                 save(state)
-                log(f"  {'re-uploaded changed' if known else 'uploaded'} {rel}")
+                if known:
+                    log(f"  re-uploaded changed {rel}; old media id {known['id']} is no longer used and can be deleted in the Media Library")
+                else:
+                    log(f'  uploaded {rel}')
             m = state['media'][rel]
             return f'<img src="{https(m["url"])}" alt="{alt}" class="wp-image-{m["id"]}"/>'
 
