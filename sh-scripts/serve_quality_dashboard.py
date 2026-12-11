@@ -10,10 +10,12 @@ import sys
 import subprocess
 import time
 import threading
+from types import ModuleType
 
-import quality_dashboard
 import quality_local
 import quality_metrics
+
+RENDERER_PATH = Path(__file__).with_name('quality_dashboard.py')
 
 
 class LiveSnapshot:
@@ -26,6 +28,8 @@ class LiveSnapshot:
         self.lock = threading.Lock()
         self.revision = None
         self.issues = []
+        self.renderer = None
+        self.renderer_digest = None
 
     def update(self):
         with self.lock:
@@ -38,14 +42,33 @@ class LiveSnapshot:
                     for issue in self.issues: print(f'Local report pending/invalid: {issue}', file=sys.stderr)
                     self.last_issues = self.issues[:]
             combined = quality_metrics.merge(*documents)
-            revision = quality_local.fingerprint(combined)
-            if revision != self.revision:
-                html = quality_dashboard.render(combined, default_ref='*', live=True).replace('data-live="true"', 'data-live="true" data-revision="' + revision + '"')
-                self.site.mkdir(parents=True, exist_ok=True)
-                temporary = self.site / ('.index-' + str(id(self)) + '.tmp')
-                temporary.write_text(html, encoding='utf-8')
-                temporary.replace(self.site / 'index.html')
-                self.revision = revision
+            renderer_source = RENDERER_PATH.read_bytes()
+            renderer_digest = hashlib.sha256(renderer_source).hexdigest()
+            renderer = self.renderer
+            try:
+                if renderer_digest != self.renderer_digest:
+                    # Load the fixed repository file into a fresh namespace so a broken edit
+                    # cannot change the renderer associated with the last successful snapshot.
+                    renderer = ModuleType('quality_dashboard_live')
+                    renderer.__file__ = str(RENDERER_PATH)
+                    exec(compile(renderer_source, renderer.__file__, 'exec'), vars(renderer))
+                assets = renderer.read_assets()
+                revision = quality_local.fingerprint({
+                    'history': combined, 'assets': assets, 'renderer': renderer_digest,
+                })
+                if revision == self.revision:
+                    return {'revision': self.revision, 'issues': len(self.issues)}
+                html = renderer.render(combined, default_ref='*', live=True, assets=assets)
+            except Exception as error:
+                raise ValueError(f'Dashboard renderer update failed: {error}') from error
+            html = html.replace('data-live="true"', 'data-live="true" data-revision="' + revision + '"', 1)
+            self.site.mkdir(parents=True, exist_ok=True)
+            temporary = self.site / ('.index-' + str(id(self)) + '.tmp')
+            temporary.write_text(html, encoding='utf-8')
+            temporary.replace(self.site / 'index.html')
+            self.renderer = renderer
+            self.renderer_digest = renderer_digest
+            self.revision = revision
             return {'revision': self.revision, 'issues': len(self.issues)}
 
 

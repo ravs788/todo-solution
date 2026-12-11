@@ -12,6 +12,18 @@ import re
 import quality_metrics as metrics
 
 ASSETS = metrics.ROOT / 'quality-dashboard'
+METRIC_GROUPS = {
+    'playwright': ('Playwright', {'ui-projects': 'Local UI projects', 'primary': 'Primary projects'}),
+    'backend': ('Backend · C#', {'local': '', 'ci': ''}),
+    'frontend': ('Frontend · Jest', {'local': '', 'ci': ''}),
+}
+PLAYWRIGHT_PROJECT_LABELS = {
+    'ui': 'UI pass rate',
+    'api': 'API pass rate',
+    'ui-mobile': 'Mobile',
+    'ui-tablet': 'Tablet',
+    'ui-desktop': 'Desktop',
+}
 
 
 def esc(value):
@@ -119,13 +131,36 @@ def metric_change(series):
     return 'unchanged', '↔ Unchanged · 0.00 pp vs previous valid run.'
 
 
+def card_title(identity):
+    layer, metric = identity['layer'], identity['metric']
+    local = identity['repository'].startswith('local/')
+    source = 'Local' if local else 'CI'
+    if metric != 'passRate':
+        measure = 'mutation score' if metric == 'mutation' else f'{metric} coverage'
+        return f'{measure.capitalize()} · {source}'
+
+    scope = identity['scope']
+    if layer in {'api', 'ui'}:
+        project = re.match(r'Playwright ([\w.-]+);', scope) if local else None
+        if project:
+            label = PLAYWRIGHT_PROJECT_LABELS.get(project[1], project[1])
+            return f'{label} · {source}'
+        return f'{layer.upper()} pass rate · {source}'
+    label = 'Native pass rate' if layer == 'backend' else 'Jest pass rate'
+    selection = re.match(r'(?:Native|Jest) selected (\d+) tests\b', scope) if local else None
+    if selection:
+        count = selection[1]
+        label += f" · {count} {'test' if count == '1' else 'tests'}"
+    return f'{label} · {source}'
+
+
 def card(series, index):
     identity = series['series']
     latest = series['latest']
     recent = series['recent']
     newest = recent[0]
     execution = identity['metric'] == 'passRate'
-    title = ((f"Playwright {identity['layer'].upper()}" if identity['layer'] in {'api', 'ui'} else 'Native' if identity['layer'] == 'backend' else 'Jest') + " pass rate") if execution else f"{identity['layer'].title()} {'mutation score' if identity['metric'] == 'mutation' else identity['metric'] + ' coverage'}"
+    title = card_title(identity)
     attributes = ' '.join(f'data-{key}="{esc(identity[key])}"' for key in ['repository', 'ref', 'layer', 'metric', 'profile', 'environment'])
     status = 'Latest run valid' if newest['status'] == 'valid' else f"Latest run {newest['status']}"
     warning = newest['status'] != 'valid'
@@ -159,7 +194,7 @@ def card(series, index):
             details += ('<br>Execution summary: ' if execution else '<br>Mutant statuses: ') + esc(json.dumps(record['counts']['details'], sort_keys=True))
         details += '</p>'
     return f'''<article class="card" data-change="{change}" {attributes} aria-labelledby="card-{index}">
-<div class="card-heading"><h2 id="card-{index}">{esc(title)}</h2><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
+<div class="card-heading"><h3 id="card-{index}">{esc(title)}</h3><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
 <p class="score">{score(latest)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}<p class="delta change-{change}">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
 <p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
 {trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
@@ -167,10 +202,44 @@ def card(series, index):
 <details class="details"><summary>Scope and provenance</summary>{details}</details></article>'''
 
 
-def render(history, default_ref='refs/heads/main', live=False):
+def grouped_cards(summaries):
+    groups = {key: {row: [] for row in rows} for key, (_, rows) in METRIC_GROUPS.items()}
+    for index, series in enumerate(summaries):
+        identity = series['series']
+        layer = identity['layer']
+        local = identity['repository'].startswith('local/')
+        if layer in {'api', 'ui'}:
+            group = 'playwright'
+            local_ui = layer == 'ui' and local and not identity['scope'].startswith('Playwright ui;')
+            row = 'ui-projects' if local_ui else 'primary'
+        else:
+            group = layer
+            row = 'local' if local else 'ci'
+        groups[group][row].append(card(series, index))
+
+    sections = []
+    for key, rows in groups.items():
+        title, row_titles = METRIC_GROUPS[key]
+        rendered_rows = []
+        for row, cards in rows.items():
+            if cards:
+                row_title = f'<p class="row-title">{row_titles[row]}</p>' if row_titles[row] else ''
+                rendered_rows.append(f'<div class="metric-row">{row_title}<div class="cards">{"".join(cards)}</div></div>')
+        if rendered_rows:
+            sections.append(f'<section class="metric-group" aria-labelledby="group-{key}">'
+                            f'<h2 id="group-{key}">{title}</h2>{"".join(rendered_rows)}</section>')
+    return ''.join(sections)
+
+
+def read_assets():
+    return {name: (ASSETS / name).read_text(encoding='utf-8')
+            for name in ('template.html', 'dashboard.css', 'dashboard.js')}
+
+
+def render(history, default_ref='refs/heads/main', live=False, *, assets=None):
     summaries = metrics.summarize(metrics.document(history))
-    css = (ASSETS / 'dashboard.css').read_text()
-    js = (ASSETS / 'dashboard.js').read_text()
+    assets = read_assets() if assets is None else assets
+    css, js = assets['dashboard.css'], assets['dashboard.js']
     hashes = {kind: base64.b64encode(hashlib.sha256(content.encode()).digest()).decode() for kind, content in [('style', css), ('script', js)]}
     refs = sorted({s['series']['ref'] for s in summaries})
     selected_ref = '' if default_ref == '*' else default_ref if default_ref in refs else (refs[0] if refs else '')
@@ -187,11 +256,11 @@ def render(history, default_ref='refs/heads/main', live=False):
         filters.append(f'<label>{title}<select data-filter="{key}">{"".join(options)}</select></label>')
     replacements = {
         'CSP': ("connect-src 'self'; " if live else '') + f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",
-        'LIVE': 'true' if live else 'false', 'STYLE': css, 'SCRIPT': js, 'CARDS': ''.join(card(s, i) for i, s in enumerate(summaries)), 'FILTERS': ''.join(filters),
+        'LIVE': 'true' if live else 'false', 'STYLE': css, 'SCRIPT': js, 'CARDS': grouped_cards(summaries), 'FILTERS': ''.join(filters),
         'SUMMARY': f'{len(summaries)} metric series · {len(history["records"])} retained metric records',
         'REF_NOTICE': esc(notice), 'GENERATED': esc(date(datetime.now(timezone.utc).isoformat()))}
     # One substitution pass prevents record content from being interpreted as another template token.
-    template = (ASSETS / 'template.html').read_text()
+    template = assets['template.html']
     return re.sub(r'@@([A-Z_]+)@@', lambda match: replacements[match[1]], template)
 
 
