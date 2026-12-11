@@ -366,6 +366,43 @@
     },
     {
       "counts": {
+        "covered": 219,
+        "total": 232
+      },
+      "provenance": {
+        "archiveSha256": "65a71fb29614701f9167d8358460fd77494a49491671f436aa6d11a4bebb1092",
+        "artifactExpiresAt": "2026-12-18T09:46:23Z",
+        "artifactId": "16507661845",
+        "policyFingerprint": "c10f4685c87c851a54f2e5f33b82a4d74543aaf964459af67ab502faca78ff4d",
+        "reportSha256": "0356e32150fdcf3e841feea72394bd0b4186414e8ff973ac34150e074d77a5d0",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "de10c211760f093da0ae6dad3563dc003dd15659",
+        "conclusion": "success",
+        "id": "48757139820",
+        "startedAt": "2026-12-11T09:45:39+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "branch",
+        "profile": "backend-coverage-hand-authored-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full C# suite and TodoBackend.Api assembly with only the ASP.NET Core generated OpenAPI XML comment file excluded",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 94.39655172413794
+    },
+    {
+      "counts": {
         "covered": 270,
         "total": 438
       },
@@ -622,6 +659,43 @@
       },
       "status": "valid",
       "value": 64.61187214611873
+    },
+    {
+      "counts": {
+        "covered": 654,
+        "total": 680
+      },
+      "provenance": {
+        "archiveSha256": "65a71fb29614701f9167d8358460fd77494a49491671f436aa6d11a4bebb1092",
+        "artifactExpiresAt": "2026-12-18T09:46:23Z",
+        "artifactId": "16507661845",
+        "policyFingerprint": "c10f4685c87c851a54f2e5f33b82a4d74543aaf964459af67ab502faca78ff4d",
+        "reportSha256": "0356e32150fdcf3e841feea72394bd0b4186414e8ff973ac34150e074d77a5d0",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "de10c211760f093da0ae6dad3563dc003dd15659",
+        "conclusion": "success",
+        "id": "48757139820",
+        "startedAt": "2026-12-11T09:45:39+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "line",
+        "profile": "backend-coverage-hand-authored-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full C# suite and TodoBackend.Api assembly with only the ASP.NET Core generated OpenAPI XML comment file excluded",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 96.17647058823529
     },
     {
       "counts": {
@@ -1019,6 +1093,48 @@
       },
       "status": "skipped",
       "value": null
+    },
+    {
+      "counts": {
+        "covered": 52,
+        "details": {
+          "Ignored": 33,
+          "Killed": 52
+        },
+        "total": 52
+      },
+      "provenance": {
+        "archiveSha256": "805d9df5531e834a8f117517419185057979ed2d749817d3e1a901db3f2f3aa7",
+        "artifactExpiresAt": "2026-12-18T09:47:46Z",
+        "artifactId": "16506512599",
+        "policyFingerprint": "fd9567ab0c473f264f007bb9a5274edeb3967c9c607275c1ad64c740b44d7c15",
+        "reportSha256": "0818b71a49251c41f0e782812b963d6dd16053d3bdef92b7e39e701f44fcee3e",
+        "runtimeVersion": "10.0.404",
+        "sourceFingerprint": "711ed58a549aad12705efae834fc8a84906d78f5235598faae8e2bac2019ee74"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "de10c211760f093da0ae6dad3563dc003dd15659",
+        "conclusion": "success",
+        "id": "48757139820",
+        "startedAt": "2026-12-11T09:45:39+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "mutation",
+        "profile": "backend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off",
+        "suite": "todo-service-21-cases",
+        "tool": "stryker-net@5.2.0"
+      },
+      "status": "valid",
+      "value": 100.0
     },
     {
       "counts": {
@@ -1629,6 +1745,48 @@
     },
     {
       "counts": {
+        "covered": 95,
+        "details": {
+          "Killed": 95,
+          "Survived": 5
+        },
+        "total": 100
+      },
+      "provenance": {
+        "archiveSha256": "505d54d105f296fdf099c273d649d0ad041d4523c3fb129a65e1fc2e3ba2fc21",
+        "artifactExpiresAt": "2026-12-18T09:46:05Z",
+        "artifactId": "16506797175",
+        "policyFingerprint": "a80170010091c551385ec13d9336606b3abcc43dd4b7da067d931031b1426bd6",
+        "reportSha256": "58612285011c88f167935ac3c53af483997f00b91c18ac4b22924ecd2346a5ec",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "da386709c9bd09c4afb0cb826ee4059b30ee5bb225f15eab90ea9bc3cfabe409"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "de10c211760f093da0ae6dad3563dc003dd15659",
+        "conclusion": "success",
+        "id": "48757139820",
+        "startedAt": "2026-12-11T09:45:39+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-history-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js and useKeyboardShortcuts.js; both hook test files; perTest coverage",
+        "suite": "history-hooks",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 95.0
+    },
+    {
+      "counts": {
         "covered": 18,
         "details": {
           "Killed": 18,
@@ -1774,6 +1932,48 @@
         "ref": "refs/heads/main",
         "repository": "ravs788/todo-solution",
         "scope": "useCompletionGuard.js; three hook cases; perTest coverage",
+        "suite": "completion-guard-3-cases",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 90.0
+    },
+    {
+      "counts": {
+        "covered": 18,
+        "details": {
+          "Killed": 18,
+          "Survived": 2
+        },
+        "total": 20
+      },
+      "provenance": {
+        "archiveSha256": "38378768d6ff4300fda3566cdfa69e26cd5d6567dea6b36e012d53c2dcf287f4",
+        "artifactExpiresAt": "2026-12-18T09:45:54Z",
+        "artifactId": "16506477402",
+        "policyFingerprint": "e302db930811350a92c211d189703a5a578d555b6a9ef232cb2615df554b0344",
+        "reportSha256": "8674e2ff352777020e23125122a732e3bf60d20a1b566b9142f5e2d2cebee70f",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "72715e84c2edfb90bf96499e7cb7471a2f8f82860c07237fc14d1fea9d4c588d"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "de10c211760f093da0ae6dad3563dc003dd15659",
+        "conclusion": "success",
+        "id": "48757139820",
+        "startedAt": "2026-12-11T09:45:39+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-mutation-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js; three hook cases; perTest coverage; jsdom 27.4.0 via Jest abstract environment",
         "suite": "completion-guard-3-cases",
         "tool": "stryker-js@10.1.1"
       },
