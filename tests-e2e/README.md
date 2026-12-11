@@ -10,7 +10,7 @@ bash sh-scripts/with_node.sh npm ci --prefix tests-e2e
 bash sh-scripts/with_node.sh npm --prefix tests-e2e exec -- playwright install chromium
 ```
 
-Start seeded apps using [getting started](../docs/GETTING_STARTED.md). Before any spec runs, the API/UI configuration's global setup ([seeded-backend-setup.ts](seeded-backend-setup.ts)) logs in once as each development account. It stops the run with one `E2E preflight` error if the backend is unreachable or unseeded. The flaky-gate configuration skips this check. `npm run test:preflight` (from `tests-e2e`) unit-tests the check against a local stub server and needs no running apps. It runs the TypeScript file directly, so it also needs Node 24. Run commands below from the repository root:
+For the standard API/UI configuration, start seeded apps using [getting started](../docs/GETTING_STARTED.md). Before any spec runs, global setup ([seeded-backend-setup.ts](seeded-backend-setup.ts)) logs in once as each development account. It stops the run with one `E2E preflight` error if the backend is unreachable or unseeded. The flaky-gate configuration skips this check. `npm run test:preflight` (from `tests-e2e`) unit-tests the check against a local stub server and needs no running apps. It runs the TypeScript file directly, so it also needs Node 24. Run commands below from the repository root:
 
 ```bash
 bash sh-scripts/run_playwright_tests.sh csharp --project=api --project=ui --workers=1 --retries=0
@@ -23,6 +23,18 @@ The runner is pinned to Playwright 1.55.1, including its browser-installer secur
 Normal runs are headless; `--headed` and `--debug` are explicit local debugging options. From `tests-e2e`, `npm test`, `npm run test:api`, `npm run test:ui` and `npm run test:headed` use the same runner. `PW_BROWSER_CHANNEL=chrome` selects an optional system browser rather than the bundled reproducible baseline.
 
 For IDE execution, fully quit VS Code and run `bash sh-scripts/open_vscode.sh` from the root. Changing Node in an integrated terminal does not update the extension host. See [Test Explorer setup](../docs/GETTING_STARTED.md#vs-code-test-explorer). `npm run e2e:test` at the root also uses the shared headless runner.
+
+## API tests with a managed backend
+
+From the repository root, run the API project with Playwright starting and stopping its own seeded .NET backend:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --managed-api --headed --retries=0
+```
+
+The managed backend uses `127.0.0.1:18082` and an isolated in-memory database. Playwright fails if that port is occupied. The run verifies both fixture logins before executing any case. No frontend process is needed. To target an already running seeded backend, set `E2E_API_BASE_URL` to its API base, including `/api`. Playwright will leave that process running.
+
+Managed API reports are under `tests-e2e/test-results/managed-api/` and `tests-e2e/pw-html-report/managed-api/`.
 
 ## Layout and data
 
