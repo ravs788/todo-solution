@@ -10,7 +10,12 @@ on:
 permissions:
   contents: read
 jobs:
+  changes:
+    uses: ./.github/workflows/classify-ci-changes.yml
+
   backend-tests:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -54,6 +59,8 @@ jobs:
           retention-days: 7
 
   frontend-build:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -104,6 +111,8 @@ jobs:
           retention-days: 7
 
   acceptance:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     name: Acceptance (${{ matrix.project }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -194,11 +203,15 @@ jobs:
   # Preserve the previous check ID for existing branch-protection requirements.
   build-and-test:
     if: always()
-    needs: [backend-tests, frontend-build, acceptance]
+    needs: [changes, backend-tests, frontend-build, acceptance]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - name: Documentation-only changes
+        if: needs.changes.outputs.docs_only == 'true'
+        run: echo 'Documentation-only diff. Application test jobs were skipped.'
       - name: Require all parallel jobs to succeed
+        if: needs.changes.outputs.docs_only != 'true'
         env:
           BACKEND_RESULT: ${{ needs.backend-tests.result }}
           FRONTEND_RESULT: ${{ needs.frontend-build.result }}

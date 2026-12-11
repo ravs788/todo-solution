@@ -21,22 +21,42 @@
     "playwright-api-regression-v1": {
       "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
       "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
-      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      "tests-e2e/backend-config.ts": {
+        "baseline": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+        "aliases": [
+          "bfc1acd0ff33c43c23ca61744221d98fb837db0104037fb6a11a894ae5a35512"
+        ]
+      },
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
-      ".github/workflows/reusable-test-template.yml": [
-        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
-        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
-      ]
+      ".github/workflows/reusable-test-template.yml": {
+        "baseline": [
+          "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+          "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+        ],
+        "aliases": [
+          "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532"
+        ]
+      }
     },
     "playwright-ui-regression-v1": {
       "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
       "tests-e2e/package.json": "958bc5a6956fd8d0436acd5eeea694d4b2153932c206fc288931db7d3b71d9d4",
-      "tests-e2e/backend-config.ts": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+      "tests-e2e/backend-config.ts": {
+        "baseline": "d574e9286ebc3f84e89afe5cbf8cb46567cb1468360fa07bca820540275093f8",
+        "aliases": [
+          "bfc1acd0ff33c43c23ca61744221d98fb837db0104037fb6a11a894ae5a35512"
+        ]
+      },
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
-      ".github/workflows/reusable-test-template.yml": [
-        "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
-        "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
-      ]
+      ".github/workflows/reusable-test-template.yml": {
+        "baseline": [
+          "2948f5bed4ba23056eaab640c5dd323f549e16c853af7139744304c597f2a06c",
+          "6ea3f91f98343170b9efb6e7a5fea95b6d3327f8110fa802875b0c0c44213d20"
+        ],
+        "aliases": [
+          "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532"
+        ]
+      }
     }
   }
 }

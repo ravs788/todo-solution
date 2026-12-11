@@ -122,9 +122,14 @@ def policy(api, commit, profile_id):
     result = hashlib.sha256()
     for name in POLICY_FILES[profile_id]:
         digest = hashlib.sha256(api.source(commit, name)).hexdigest()
-        approved = expected[name] if isinstance(expected[name], list) else [expected[name]]
+        entry = expected[name]
+        baseline = entry['baseline'] if isinstance(entry, dict) else entry
+        approved = baseline if isinstance(baseline, list) else [baseline]
+        if isinstance(entry, dict):
+            # Reviewed orchestration changes can keep the existing metric fingerprint.
+            approved = approved + entry['aliases']
         metrics.require(digest in approved, f'Source configuration differs from reviewed profile {profile_id}: {name}; create a new profile before collecting')
-        semantic_digest = hashlib.sha256('\0'.join(sorted(approved)).encode()).hexdigest() if isinstance(expected[name], list) else digest
+        semantic_digest = hashlib.sha256('\0'.join(sorted(baseline)).encode()).hexdigest() if isinstance(baseline, list) else baseline
         result.update(name.encode() + b'\0' + semantic_digest.encode() + b'\0')
     return result.hexdigest()
 
@@ -144,13 +149,22 @@ def metric_names(kind):
     return ['mutation'] if kind == 'mutation' else ['passRate'] if kind == 'playwright' else ['line', 'branch']
 
 
+def documentation_only_run(jobs):
+    return any(job['name'].split(' / ')[-1] == 'build-and-test' and job['conclusion'] == 'success'
+               and any(step['name'] == 'Documentation-only changes' and step['conclusion'] == 'success'
+                       for step in job.get('steps', []))
+               for job in jobs)
+
+
 def collect_run(api, run, workflow, repository, retained=None):
     attempt = run['run_attempt']
     metrics.require(type(attempt) is int and attempt > 0, 'Invalid source attempt')
     attempt_run = api.request(f'/actions/runs/{run["id"]}/attempts/{attempt}')
     metrics.require(attempt_run['head_sha'] == run['head_sha'] and attempt_run['run_attempt'] == attempt, 'Run attempt metadata mismatch')
-    artifacts = api.pages(f'/actions/runs/{run["id"]}/artifacts', 'artifacts')
     jobs = api.pages(f'/actions/runs/{run["id"]}/attempts/{attempt}/jobs', 'jobs')
+    if workflow == 'merge-tests.yml' and documentation_only_run(jobs):
+        return copy.deepcopy(EMPTY), []
+    artifacts = api.pages(f'/actions/runs/{run["id"]}/artifacts', 'artifacts')
     contexts = {'repository': api.repository, 'ref': 'refs/heads/' + repository['default_branch'], 'environment': 'ubuntu-24.04',
                 'run': {'id': str(run['id']), 'workflow': workflow, 'attempt': attempt, 'startedAt': attempt_run['run_started_at'],
                         'commit': run['head_sha'], 'conclusion': run['conclusion']}}

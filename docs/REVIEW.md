@@ -47,23 +47,26 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>3 items pending verification</summary>
+<summary>4 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
 | R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
 | R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
+| R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>83 closed items</summary>
+<summary>85 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R93 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this merge) | [Consolidated Playwright defaults invalidate a reviewed file hash](#r93) | CI / source report compatibility |
+| R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
 | R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
@@ -2362,3 +2365,57 @@ Staged scope on `docs/organize-deployment-guides` based on `a736130`: move eight
 | security-review | The read-only probe returns health status without query results, user data or connection details. The publish subprocess receives destination paths as arguments. Staged changes include no new credentials, published artifacts, dependency changes or CI permission changes. No new advisory or deployed-environment scan. |
 
 CRLF-aware staged whitespace, Bash syntax, all 17 launcher pairs, archive contents and 30 local references checked. The frontend publish succeeded with the existing lint warnings. Durable storage, managed signing keys and hosted rollout verification remain separate work.
+
+
+<a id="r91"></a>
+### R91. Markdown-only changes run application CI and can create false test history
+
+- **Priority/status** — P3, implemented locally December 11, 2026. Hosted workflow verification pending.
+- **Evidence and impact** — Both application workflows ran all applicable jobs for a Markdown-only diff. Leaving the required workflow untriggered can leave its check pending. Skipping the job families also needs an explicit marker so the dashboard does not interpret the missing reports as regression gaps.
+- **Resolution and acceptance** — Classify ordinary Markdown across the complete event diff. Skip the PR smoke, main regression and opted-in PR mutation tests only on a verified docs-only result. Retain a successful documentation-only aggregate under the original check name and omit its run from quality metrics. Unknown diffs and changes to any other file, symlink or file mode continue through the usual validation. Scheduled and manual mutation runs continue as configured.
+- **Verification** — actionlint passed. A scratch Git repository confirmed Markdown edits/deletions/renames, an unusual filename, a 311-file mixed diff, symlink and executable changes, and an unavailable comparison. Fixture metadata confirmed no metric records for a successful documentation marker and an unchanged Playwright producer-policy fingerprint. GitHub job execution and branch-protection behavior were not exercised.
+
+<a id="r92"></a>
+### R92. CI classifier can load imports from the checkout
+
+- **Priority/status** — P3, fixed December 11, 2026.
+- **Evidence and impact** — The new classifier uses only standard Python modules, but executing a script by filename normally adds its directory to the import path. Checking only whether the classifier file changed would leave its imports able to resolve to another newly checked-in file.
+- **Resolution and acceptance** — Use Python isolated mode for the GitHub classifier step. Git comparisons still run before deciding whether the selected test jobs can skip. Verified the actual shell step in a scratch repository for ordinary Markdown, a change to the classifier, and an unavailable baseline.
+
+## Documentation-only CI pre-commit review · December 11, 2026
+
+Staged scope on `ci/skip-tests-for-docs-only` based on `a736130`: the shared diff classifier, reusable PR/main and mutation job conditions, dashboard workflow and CI collector, exact Playwright policy aliases, focused regressions, and guides and ledger. R91 is implemented locally with hosted validation pending. R92 was corrected in the reviewed snapshot.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Confirmed GitHub event SHA comparison, conservative fallback for unavailable history or a modified classifier, and independent test/mutation jobs for ordinary changes. The existing `build-and-test` check ID and failure propagation are preserved. Successful docs-only markers add no metric records; the exact new workflow alias retains the previous API/UI policy fingerprint. |
+| test-review | Examined fixtures for unusual filenames, mixed diffs, file modes, failed git comparisons, and both successful and skipped documentation markers. Reused same-code classifier and collector fixture evidence from implementation. Exercised the final classifier workflow step in a scratch Git repository for Markdown, classifier changes, and missing history. No application or Python unit suite was executed for this commit. |
+| coverage-review | Manual Git scenarios distinguish Markdown edits/deletions/renames from a 311-file mixed change, code renamed to Markdown, symlinks, executable files, and uncertain diffs. Fixture metadata verifies removal of artificial dashboard gaps and stable policy identity. No fresh measured coverage or hosted execution. |
+| documentation-review | Checked the Markdown-only definition, failure defaults, opt-in mutation and scheduled/manual behavior, and dashboard history rules against the sources. Related local references resolve. Branch settings and hosted results were not inspected. |
+| test-modernization-skill | Verified current [GitHub required-check guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks), [reusable workflow outputs](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows), [status expressions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions), and the [Git raw diff format](https://git-scm.com/docs/git-diff#_raw_output_format). Keep the existing runners, tool pins, test selection, and report formats. |
+| security-review | R92 corrected. Classifier checkout is read-only with persisted credentials disabled. SHA and filename data are treated as arguments or NUL-delimited data. Only the fixed modified producer digest is added as an alias, while the previous fingerprints and existing source identity/artifact validation remain in force. Dashboard metadata checks run with read permissions. No credential, publisher permission, dependency, or artifact policy expansion. |
+
+Actionlint 1.7.12 and staged whitespace checks passed. Hosted Markdown-only and mixed-change workflow execution remain pending under R91.
+
+
+<a id="r93"></a>
+### R93. Consolidated Playwright defaults invalidate a reviewed file hash
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — The deployment cleanup on `main` removed the duplicate root Playwright defaults and updated `tests-e2e/backend-config.ts`. The default UI/API URLs, environment overrides and test scope stayed the same. The CI dashboard would still reject the new file hash, marking incoming Playwright results invalid.
+- **Resolution and acceptance** — Approve the exact merged file as an alias of the existing baseline in both execution profiles. Policy checks accept both parent histories and the merged checkout with the same fingerprint. An unreviewed variation still fails approval.
+
+## CI branch merge review · December 11, 2026
+
+Exact staged scope relative to `eff334c`: merge `main` at `01112b0` to bring in the previously reviewed repository cleanup, readiness probe, publication changes, archived files and Playwright defaults. Resolve the review-ledger conflict by preserving both sets of entries and add the narrowly scoped report policy alias in R93.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Resolved the sole Git content conflict in the review ledger. Verified that the merged configuration keeps both base URLs and override branches. The added alias covers the exact config revision from `main` and preserves the existing metrics policy. Docs-only workflow and publisher logic retain the feature-branch behavior. |
+| test-review | Reused the parent builds and headed packaged-app checks for unchanged readiness/publishing code. Playwright discovery collected 212 cases in 21 files on the merged checkout. Actionlint passed. No application, unit or mutation suite was run for this merge. |
+| coverage-review | Local policy checks covered both parent histories, the pre-change baseline, the merged file and rejection of an unreviewed config. Existing Playwright API/UI policy fingerprints match across all accepted revisions. Hosted routing and new coverage measurements remain pending. |
+| documentation-review | Preserved the existing records and evidence from both branches and verified counts and anchors in the pending and closed indexes. Deployment and CI documentation retain their respective verification limits. |
+| test-modernization-skill | Rechecked [Playwright configuration](https://playwright.dev/docs/test-configuration), [pinned 1.55.1 discovery behavior](https://raw.githubusercontent.com/microsoft/playwright/v1.55.1/packages/playwright/src/program.ts), and [GitHub reusable workflow outputs](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows#using-outputs-from-a-reusable-workflow). Retain the current runners, project selections and versions. |
+| security-review | The only new trust-policy entry is a hash of the staged config from `main`. Default endpoints remain loopback; no changed deployment credentials, workflow permissions, dependencies or artifact upload rules from resolving the merge. Existing source-origin checks remain in force. |
+
+Staged whitespace and the merged policy checks passed. Existing hosted CI, Windows and readiness failure-path limits remain independently tracked.

@@ -16,21 +16,50 @@ on:
       - 'sh-scripts/*quality*'
       - 'sh-scripts/tests/test_quality*'
       - '.github/workflows/quality-dashboard.yml'
+      - '!**/*.md'
 permissions:
   contents: read
   actions: read
 jobs:
   verify:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.head_repository.id == github.repository_id &&
+       github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.source.outputs.docs_only }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Identify documentation-only regression runs
+        id: source
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Merge Regression Suite'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          PYTHONPATH=sh-scripts python3 -B - <<'PY'
+          import os
+          from quality_ci import GitHub, documentation_only_run, verify_run
+
+          api = GitHub(os.environ['GITHUB_REPOSITORY'])
+          run, workflow = verify_run(api, os.environ['SOURCE_RUN_ID'], api.request(''))
+          if workflow == 'merge-tests.yml' and documentation_only_run(
+              api.pages(f'/actions/runs/{run["id"]}/attempts/{run["run_attempt"]}/jobs', 'jobs')
+          ):
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print('docs_only=true', file=output)
+          PY
       - uses: actions/setup-node@v4
+        if: steps.source.outputs.docs_only != 'true'
         with:
           node-version-file: .nvmrc
       - name: Verify metric and history tooling
+        if: steps.source.outputs.docs_only != 'true'
         run: python3 -B -m unittest discover -s sh-scripts/tests -p 'test_quality_*.py'
 
   preview:
@@ -64,6 +93,7 @@ jobs:
     name: Persist default-branch quality history
     needs: verify
     if: >-
+      needs.verify.outputs.docs_only != 'true' &&
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch') ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.id == github.repository_id &&
