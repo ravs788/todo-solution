@@ -49,7 +49,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>14 open items</summary>
+<summary>13 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -66,7 +66,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R120 | P3 | Open | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
 | R121 | P3 | Open | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
 | R124 | P3 | Open | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
-| R125 | P3 | Open | — | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 
 </details>
 
@@ -186,9 +185,10 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r125"></a>
 #### R125. OpenAPI does not cover all response contracts
 
-- **Priority/status** — P3, open.
+- **Priority/status** — P3, pilot complete locally for Todo lookup and creation.
 - **Evidence and impact** — Startup already configures Problem Details and generates OpenAPI. Controller actions can return several status codes and body formats without corresponding response metadata, so generated contracts can omit responses the application returns. [OpenAPI configuration](../todo-backend/src/TodoBackend.Api/Program.cs) · [Representative Todo controller](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs)
 - **Action and acceptance** — Pilot explicit response schemas and RFC 9457 error payloads on representative endpoints. Use controller response metadata or typed results if a Minimal API is justified. Add Playwright checks comparing observed status, media type, and body shape with the generated document, while retaining behavioral assertions and accounting for existing clients. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
+- **Verification** — Added response metadata for Todo lookup and creation. The first generated document showed that MVC retained the legacy string schema for HTTP 400 but omitted the Problem Details media type. A Todo-create operation transformer adds that media type and leaves runtime responses intact. Two headed Playwright contract cases and five existing Todo API tests passed. The contract checks cover success, 403, hidden cross-owner records (404), HTTP 400 validation and legacy strings, and consumed restore keys (410). The rest of the API and hosted CI are outside this pilot’s verification. [Focused check command](../tests-e2e/README.md#todo-api-contract-pilot)
 
 <a id="r126"></a>
 #### R126. Authentication dependencies resolve an affected cryptography package
@@ -215,11 +215,12 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Closed review items
 
 <details>
-<summary>107 closed items</summary>
+<summary>108 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
+| R125 | P3 | Pilot complete locally | `docs/repository-improvement-review` (working tree) | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 | R123 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
 | R122 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
 | R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |

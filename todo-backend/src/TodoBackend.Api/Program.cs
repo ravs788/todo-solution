@@ -81,6 +81,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>
 {
+    options.AddOperationTransformer<TodoCreateOpenApi>();
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
         var settings = context.ApplicationServices.GetRequiredService<IOptions<ApiOptions>>();

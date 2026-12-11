@@ -67,6 +67,14 @@ bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-d
 
 The six CRUD cases use unique owned records and assert exact-ID cleanup. The API case above creates its own Todo and can run independently. Shared-history checks use real keyboard Undo and toolbar Redo after route changes. The drag case creates its own owner and 12 Todos, reorders on page two, checks the submitted full order, and verifies it after reload. The case removes its Todos, and the account remains until the in-memory backend stops. The case covers desktop dragging.
 
+## Todo API contract pilot
+
+The [contract checks](api-tests/api-todo-contract.spec.ts) read the Development OpenAPI document and compare declared statuses, media types, and representative body fields with live responses for Todo lookup and creation. HTTP 400 can return Problem Details or a legacy string, depending on the validation path and requested media type. These cases run with the API regression project, including main-branch CI.
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --managed-api --headed --retries=0 api-tests/api-todo-contract.spec.ts
+```
+
 ## Flaky-gate pilot
 
 The opt-in [pilot config](playwright.flaky-gate.config.ts) collects only `runner-checks`, outside normal projects. It needs installed Chromium, but no running app:
