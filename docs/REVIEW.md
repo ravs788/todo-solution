@@ -14,6 +14,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Small-commit workflow review · December 11, 2026
+
+Scope on `fix/design-pattern-review` at `a2439b2` covers the [repository commit rules](../AGENTS.md#repository-workflow) and this review record. The documentation review confirmed that the rule calls for one clear purpose per commit, reviewable steps for larger work, and staged changes limited to that purpose. It aligns with the existing [contribution guide](CONTRIBUTING.md#before-a-commit) and per-commit review requirements. No actionable findings. The Markdown-only exception applied. No runtime tests were needed for the workflow wording.
+
 ## Generated artifact ignore backport review · December 10, 2026
 
 Scope: `.gitignore` and this review record on `main` at `2b4150b`. Switching from the SPA feature branch exposed 64 generated files under `artifacts/spa/`; the root ignore rule existed only in the unmerged `fix/spa-production-hosting` commit `cb7fa9b`. Apply that same `/artifacts/` rule here without importing the hosting implementation. No generated files are deleted or committed. This records the existing artifact-ignore work rather than creating a duplicate finding; existing ledger findings/statuses are unchanged.

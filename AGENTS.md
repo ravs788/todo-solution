@@ -27,6 +27,9 @@ Run the applicable review skills before creating or amending a commit on any bra
 
 ## Repository workflow
 
+- Give each commit one clear purpose. Keep it to one feature, behavior change, bug fix, or logical step within a larger change.
+- Split larger changes at reviewable boundaries. Keep related implementation, tests, and documentation together where needed so each commit is coherent and verifiable. Prefer more focused commits to a single large commit.
+- Before committing, inspect the staged diff. Stage only the files or hunks that serve the commit's purpose, and leave unrelated work for its own commit.
 - Prefer targeted edits to existing files.
 - Prefer focused test cases when verifying a specific change.
 - In Jest tests that depend on mocked modules, declare mocks before loading the module under test. Use `require()` when import order would otherwise load the real module first.
