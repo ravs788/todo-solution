@@ -47,22 +47,24 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>2 items pending verification</summary>
+<summary>3 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
 | R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
+| R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>82 closed items</summary>
+<summary>83 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
@@ -2330,3 +2332,34 @@ Staged scope on `feat/quality-dashboard-full-tests` based on `4f5c78b`: dashboar
 | security-review | Renderer reload is restricted to the fixed checkout source under the local viewer process. History, reports and HTTP requests supply data only. Verified the loopback binding, existing HTML escaping and CSP, and static command argument lists. Staged files contain no generated reports, credentials, dependency changes or CI permission changes. No new advisory scan or broader audit. |
 
 Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CRLF-aware staged whitespace verified. Existing R57, R60, R67, R73, R82 and R83 remain open or pending at their recorded scope.
+
+
+<a id="r91"></a>
+### R91. Markdown-only changes run application CI and can create false test history
+
+- **Priority/status** — P3, implemented locally December 11, 2026. Hosted workflow verification pending.
+- **Evidence and impact** — Both application workflows ran all applicable jobs for a Markdown-only diff. Leaving the required workflow untriggered can leave its check pending. Skipping the job families also needs an explicit marker so the dashboard does not interpret the missing reports as regression gaps.
+- **Resolution and acceptance** — Classify ordinary Markdown across the complete event diff. Skip the PR smoke, main regression and opted-in PR mutation tests only on a verified docs-only result. Retain a successful documentation-only aggregate under the original check name and omit its run from quality metrics. Unknown diffs and changes to any other file, symlink or file mode continue through the usual validation. Scheduled and manual mutation runs continue as configured.
+- **Verification** — actionlint passed. A scratch Git repository confirmed Markdown edits/deletions/renames, an unusual filename, a 311-file mixed diff, symlink and executable changes, and an unavailable comparison. Fixture metadata confirmed no metric records for a successful documentation marker and an unchanged Playwright producer-policy fingerprint. GitHub job execution and branch-protection behavior were not exercised.
+
+<a id="r92"></a>
+### R92. CI classifier can load imports from the checkout
+
+- **Priority/status** — P3, fixed December 11, 2026.
+- **Evidence and impact** — The new classifier uses only standard Python modules, but executing a script by filename normally adds its directory to the import path. Checking only whether the classifier file changed would leave its imports able to resolve to another newly checked-in file.
+- **Resolution and acceptance** — Use Python isolated mode for the GitHub classifier step. Git comparisons still run before deciding whether the selected test jobs can skip. Verified the actual shell step in a scratch repository for ordinary Markdown, a change to the classifier, and an unavailable baseline.
+
+## Documentation-only CI pre-commit review · December 11, 2026
+
+Staged scope on `ci/skip-tests-for-docs-only` based on `a736130`: the shared diff classifier, reusable PR/main and mutation job conditions, dashboard workflow and CI collector, exact Playwright policy aliases, focused regressions, and guides and ledger. R91 is implemented locally with hosted validation pending. R92 was corrected in the reviewed snapshot.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Confirmed GitHub event SHA comparison, conservative fallback for unavailable history or a modified classifier, and independent test/mutation jobs for ordinary changes. The existing `build-and-test` check ID and failure propagation are preserved. Successful docs-only markers add no metric records; the exact new workflow alias retains the previous API/UI policy fingerprint. |
+| test-review | Examined fixtures for unusual filenames, mixed diffs, file modes, failed git comparisons, and both successful and skipped documentation markers. Reused same-code classifier and collector fixture evidence from implementation. Exercised the final classifier workflow step in a scratch Git repository for Markdown, classifier changes, and missing history. No application or Python unit suite was executed for this commit. |
+| coverage-review | Manual Git scenarios distinguish Markdown edits/deletions/renames from a 311-file mixed change, code renamed to Markdown, symlinks, executable files, and uncertain diffs. Fixture metadata verifies removal of artificial dashboard gaps and stable policy identity. No fresh measured coverage or hosted execution. |
+| documentation-review | Checked the Markdown-only definition, failure defaults, opt-in mutation and scheduled/manual behavior, and dashboard history rules against the sources. Related local references resolve. Branch settings and hosted results were not inspected. |
+| test-modernization-skill | Verified current [GitHub required-check guidance](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks), [reusable workflow outputs](https://docs.github.com/en/actions/how-tos/reuse-automations/reuse-workflows), [status expressions](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#status-check-functions), and the [Git raw diff format](https://git-scm.com/docs/git-diff#_raw_output_format). Keep the existing runners, tool pins, test selection, and report formats. |
+| security-review | R92 corrected. Classifier checkout is read-only with persisted credentials disabled. SHA and filename data are treated as arguments or NUL-delimited data. Only the fixed modified producer digest is added as an alias, while the previous fingerprints and existing source identity/artifact validation remain in force. Dashboard metadata checks run with read permissions. No credential, publisher permission, dependency, or artifact policy expansion. |
+
+Actionlint 1.7.12 and staged whitespace checks passed. Hosted Markdown-only and mixed-change workflow execution remain pending under R91.

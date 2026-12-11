@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -17,6 +18,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import quality_ci as ci
 import quality_metrics as metrics
+from ci_changed_paths import docs_only
 
 REPOSITORY = {'id': 1, 'full_name': 'ravs788/todo-solution', 'default_branch': 'main'}
 
@@ -99,6 +101,23 @@ class CollectionTests(unittest.TestCase):
         self.assertEqual(output['records'][0]['provenance']['artifactId'], '1')
         self.assertIn('policyFingerprint', output['records'][0]['provenance'])
 
+    def test_documentation_only_run_does_not_collect_artifacts_or_score_gaps(self):
+        api = SourceAPI()
+        jobs = [{'name': 'run-regression-tests / build-and-test', 'conclusion': 'success',
+                 'steps': [{'name': 'Documentation-only changes', 'conclusion': 'success'}]}]
+        api.pages = Mock(side_effect=lambda path, field: jobs if field == 'jobs' else self.fail('Unexpected artifacts request'))
+        snapshot, issues = self.collect(api)
+        self.assertEqual(snapshot, document())
+        self.assertEqual(issues, [])
+
+    def test_skipped_marker_step_does_not_hide_executed_tests(self):
+        api = SourceAPI()
+        api.jobs.append({'name': 'run-regression-tests / build-and-test', 'conclusion': 'success',
+                         'steps': [{'name': 'Documentation-only changes', 'conclusion': 'skipped'}]})
+        snapshot, issues = self.collect(api)
+        self.assertEqual(len(snapshot['records']), 6)
+        self.assertEqual(issues, [])
+
     def test_fork_pr_wrong_workflow_and_incomplete_runs_are_rejected(self):
         for key, value in [('event', 'pull_request'), ('head_branch', 'feature'), ('status', 'in_progress'),
                            ('path', '.github/workflows/other/merge-tests.yml'), ('head_repository', {'id': 2})]:
@@ -111,6 +130,22 @@ class CollectionTests(unittest.TestCase):
         api = SourceAPI()
         api.run['name'] = 'An arbitrary display title'
         self.assertEqual(ci.verify_run(api, '100', REPOSITORY)[1], 'merge-tests.yml')
+
+    def test_ci_path_classification_requires_every_record_to_be_ordinary_markdown(self):
+        markdown = b':100644 100644 a b M\0docs/line\nbreak.md\0'
+        for diff, expected in (
+            (markdown, True),
+            (markdown + b':100644 000000 a 0 D\0src/renamed.py\0', False),
+            (markdown + b':000000 120000 0 a A\0docs/link.md\0', False),
+            (markdown + b':100644 100755 a b M\0README.md\0', False),
+            (b'', False),
+        ):
+            with self.subTest(diff=diff), patch('ci_changed_paths.subprocess.run', return_value=Mock(stdout=diff)):
+                self.assertIs(docs_only('a' * 40, 'b' * 40), expected)
+
+    def test_unavailable_diff_does_not_skip_ci(self):
+        with patch('ci_changed_paths.subprocess.run', side_effect=subprocess.CalledProcessError(128, ['git', 'diff'])):
+            self.assertFalse(docs_only('a' * 40, 'b' * 40))
 
     def test_expired_missing_and_skipped_layers_stay_gaps(self):
         api = SourceAPI()
@@ -175,12 +210,10 @@ class CollectionTests(unittest.TestCase):
                 ci.read_zip(zip_bytes([(name, b'payload')]))
 
     def test_reviewed_workflow_aliases_share_one_execution_policy(self):
-        api = SourceAPI()
-        first = ci.policy(api, 'a'*40, 'playwright-api-regression-v1')
-        original = api.source
-        block = b'      - name: Check Bash and batch launcher mapping\n        run: python3 -B sh-scripts/check_script_mapping.py\n'
-        api.source = lambda commit, name: original(commit, name).replace(block, b'') if name == '.github/workflows/reusable-test-template.yml' else original(commit, name)
-        self.assertEqual(ci.policy(api, 'a'*40, 'playwright-api-regression-v1'), first)
+        retained_fingerprint = '323b6fefb403f409f50640488ce5d390ea3aea8fed0842f3e5656cc672510233'
+        for project in ('api', 'ui'):
+            with self.subTest(project=project):
+                self.assertEqual(ci.policy(SourceAPI(), 'a'*40, f'playwright-{project}-regression-v1'), retained_fingerprint)
 
     def test_policy_changes_cannot_silently_reuse_the_same_series(self):
         first, later = record('100'), record('101')

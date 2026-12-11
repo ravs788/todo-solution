@@ -22,11 +22,17 @@ defaults:
   run:
     shell: bash
 jobs:
+  changes:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'mutation-testing')
+    uses: ./.github/workflows/classify-ci-changes.yml
+
   backend:
     name: Backend mutation tests (advisory score)
+    needs: changes
     if: >-
+      ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' &&
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'mutation-testing')) &&
-      (github.event_name != 'workflow_dispatch' || inputs.layer != 'frontend')
+      (github.event_name != 'workflow_dispatch' || inputs.layer != 'frontend') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -59,9 +65,11 @@ jobs:
 
   frontend:
     name: Frontend mutation tests (advisory score)
+    needs: changes
     if: >-
+      ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' &&
       (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'mutation-testing')) &&
-      (github.event_name != 'workflow_dispatch' || inputs.layer != 'backend')
+      (github.event_name != 'workflow_dispatch' || inputs.layer != 'backend') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
