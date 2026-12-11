@@ -6,6 +6,9 @@ Images are expected at docs/blog/images/<post>/figure-NN.png (rendered by render
 
 Each Mermaid block must contain one comment line `%% alt: <description>`; it becomes the
 image's alt text and is removed from the code sent to the renderer.
+
+A screenshot is a line of its own, `![<alt text>](images/<post>/screenshot-<name>.png)`. Like a
+diagram, it can be followed by an italic caption line.
 """
 import html, json, re
 from pathlib import Path
@@ -28,6 +31,14 @@ def inline(t):
     t = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', t)
     return t
 
+def caption(lines, i):
+    """Skip blank lines after a figure; return (figcaption HTML or '', next line index)."""
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and re.fullmatch(r'\*[^*].*\*', lines[i].strip()):
+        return f'<figcaption>{inline(lines[i].strip()[1:-1])}</figcaption>', i + 1
+    return '', i
+
 def convert(md, key, diagrams):
     lines = md.split('\n')
     out, i, fig = [], 0, 0
@@ -48,15 +59,19 @@ def convert(md, key, diagrams):
                 raise BuildError(f'post {key}: diagram {fig} (line {i + 1}) needs exactly one "{ALT_PREFIX}<description>" line')
             code = [x for x in block if not x.strip().startswith(ALT_PREFIX)]
             diagrams.append({'post': key, 'file': name, 'code': '\n'.join(code) + '\n'})
-            i = j + 1
-            while i < len(lines) and not lines[i].strip():
-                i += 1
-            cap = ''
-            if i < len(lines) and re.fullmatch(r'\*[^*].*\*', lines[i].strip()):
-                cap = f'<figcaption>{inline(lines[i].strip()[1:-1])}</figcaption>'
-                i += 1
+            cap, i = caption(lines, j + 1)
             alt = html.escape(alts[0])
             out.append(f'<figure class="wp-block-image size-large"><img src="images/{key}/{name}" alt="{alt}"/>{cap}</figure>')
+            continue
+        m = re.fullmatch(r'!\[([^\]]*)\]\(([^)]*)\)', ln.strip())
+        if m:
+            alt, src = m.group(1).strip(), m.group(2).strip()
+            if not alt:
+                raise BuildError(f'post {key}: image at line {i + 1} needs alt text')
+            if not re.fullmatch(rf'images/{key}/screenshot-[a-z0-9-]+\.png', src):
+                raise BuildError(f'post {key}: image at line {i + 1} must be images/{key}/screenshot-<name>.png')
+            cap, i = caption(lines, i + 1)
+            out.append(f'<figure class="wp-block-image size-large"><img src="{src}" alt="{html.escape(alt)}"/>{cap}</figure>')
             continue
         if ln.startswith('```'):
             j = i + 1
@@ -93,7 +108,7 @@ def convert(md, key, diagrams):
             out.append(f'<blockquote class="wp-block-quote"><p>{inline(ln[2:])}</p></blockquote>'); i += 1; continue
         if ln.strip():
             para = []
-            while i < len(lines) and lines[i].strip() and (not para or not re.match(r'(#{1,6} |```|\||- |\d+\. |> |---$)', lines[i])):
+            while i < len(lines) and lines[i].strip() and (not para or not re.match(r'(#{1,6} |```|\||- |\d+\. |> |---$|!\[)', lines[i])):
                 para.append(lines[i].strip()); i += 1
             out.append(f'<p>{inline(" ".join(para))}</p>'); continue
         i += 1
