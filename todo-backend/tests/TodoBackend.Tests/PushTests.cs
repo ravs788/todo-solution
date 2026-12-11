@@ -18,6 +18,90 @@ public sealed class PushTests
     private CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task ConfiguredVapidIdentityKeepsAStoredSubscriptionUsableAfterRestart()
+    {
+        var directory = Directory.CreateTempSubdirectory("todo-vapid-");
+        var databasePath = Path.Combine(directory.FullName, "push.db");
+        var identity = VapidHelper.GenerateVapidKeys();
+        identity.Subject = "mailto:test@example.invalid";
+        var request = ValidRequest();
+
+        try
+        {
+            await using (var first = new ApiFactory(databasePath, vapid: identity))
+            {
+                using var owner = await first.CreateUserClient("push-restart-owner");
+                Assert.Equal(identity.PublicKey, await ReadPublicKey(owner));
+                using var registered = await owner.PostAsJsonAsync("/api/push/subscribe", request, Cancellation);
+                Assert.Equal(HttpStatusCode.OK, registered.StatusCode);
+            }
+
+            await using var restarted = new ApiFactory(databasePath, vapid: identity);
+            using var client = restarted.CreateClient();
+            Assert.Equal(identity.PublicKey, await ReadPublicKey(client));
+            using var login = await client.PostAsJsonAsync("/api/auth/login",
+                new { username = "push-restart-owner", password = "synthetic-password" }, Cancellation);
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+            client.DefaultRequestHeaders.Authorization = new("Bearer",
+                await login.Content.ReadAsStringAsync(Cancellation));
+            var registrations = await client.GetFromJsonAsync<List<SubscriptionSummary>>(
+                "/api/push/subscriptions", Cancellation);
+            Assert.Equal(request.Endpoint, Assert.Single(registrations!).Endpoint);
+
+            await using var scope = restarted.Services.CreateAsyncScope();
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            var registration = await database.PushSubscriptions.SingleAsync(Cancellation);
+            var handler = new CapturingHandler(201);
+            using var transport = new HttpClient(handler);
+            var sender = new WebPushSender(transport, scope.ServiceProvider.GetRequiredService<VapidDetails>());
+            Assert.Equal(PushOutcome.Sent, await sender.Send(registration, "restart-check", Cancellation));
+            Assert.Contains(identity.PublicKey, handler.VapidHeaders);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("malformed")]
+    [InlineData("mismatched")]
+    [InlineData("subject")]
+    public async Task InvalidVapidConfigurationFailsStartupWithoutDisclosingTheKey(string invalid)
+    {
+        var identity = VapidHelper.GenerateVapidKeys();
+        identity.Subject = invalid == "subject" ? "file:///invalid-contact" : "mailto:test@example.invalid";
+        identity.PublicKey = invalid switch
+        {
+            "missing" => null!,
+            "malformed" => "not-a-p256-key",
+            "mismatched" => VapidHelper.GenerateVapidKeys().PublicKey,
+            _ => identity.PublicKey
+        };
+        var directory = Directory.CreateTempSubdirectory("todo-invalid-vapid-");
+        var databasePath = Path.Combine(directory.FullName, "push.db");
+        try
+        {
+            await using var factory = new ApiFactory(databasePath, vapid: identity);
+            var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+            Assert.Contains(invalid == "subject" ? "Vapid:Subject" : "Vapid:PublicKey", error.Message);
+            Assert.False(error.ToString().Contains(identity.PrivateKey, StringComparison.Ordinal));
+            Assert.False(File.Exists(databasePath));
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    private async Task<string> ReadPublicKey(HttpClient client)
+    {
+        var payload = await client.GetFromJsonAsync<Dictionary<string, string>>("/api/push/public-key", Cancellation);
+        return Assert.Single(payload!).Value;
+    }
+
+    [Fact]
     public async Task SubscriptionLifecycleIsOwnedIdempotentAndRedacted()
     {
         await using var factory = new ApiFactory();
@@ -198,10 +282,14 @@ public sealed class PushTests
         public bool HasAuthorization { get; private set; }
         public int EncryptedLength { get; private set; }
         public bool ContainsPlaintext { get; private set; }
+        public string VapidHeaders { get; private set; } = "";
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             HasAuthorization = request.Headers.Contains("Authorization");
+            VapidHeaders = string.Join(' ', request.Headers
+                .Where(header => header.Key == "Authorization" || header.Key == "Crypto-Key")
+                .SelectMany(header => header.Value));
             var bytes = await request.Content!.ReadAsByteArrayAsync(cancellationToken);
             EncryptedLength = bytes.Length;
             ContainsPlaintext = System.Text.Encoding.UTF8.GetString(bytes).Contains("synthetic-private-payload", StringComparison.Ordinal);

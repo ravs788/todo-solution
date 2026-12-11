@@ -115,7 +115,7 @@ Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/ru
 
 On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
 
-The database keeps application records, including stored push subscriptions. File mode is available only in Development. The VAPID key still changes at restart, so re-enable browser push afterward.
+The database keeps application records, including stored push subscriptions. File mode is available only in Development.
 
 Startup applies the checked-in EF Core migrations to the configured file. Files created by the original Development implementation are adopted only if their schema matches the initial migration. For an unrecognized schema, startup stops before seeding. Stop the host and make a private copy of the database before running a newer build. Keep database copies outside source control.
 
@@ -124,6 +124,18 @@ Startup applies the checked-in EF Core migrations to the configured file. Files 
 Set `Authentication:JwtSigningKey` in .NET User Secrets for local development or supply it through a backend secret provider. The environment variable is `Authentication__JwtSigningKey`. The value must be Base64 encoding at least 64 cryptographically random bytes. Use a distinct key for each environment and independent deployment.
 
 With the same key and the same persisted account, an unexpired token still works after a restart. The backend checks the current account status and role on each protected request. Replacing the key invalidates old tokens, so users must sign in again. When the setting is omitted, the backend generates a key for that process. Startup rejects a configured key that is malformed or too short. [ASP.NET Core secret storage](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+
+### Keep browser push across restarts
+
+Generate a VAPID P-256 key pair once with a trusted Web Push tool. Configure both values through backend settings and keep the private key in a secret provider.
+
+| Setting | Environment variable | Value |
+| --- | --- | --- |
+| `Vapid:PublicKey` | `Vapid__PublicKey` | Unpadded Base64URL public key in uncompressed P-256 format |
+| `Vapid:PrivateKey` | `Vapid__PrivateKey` | Unpadded Base64URL private scalar of 32 bytes |
+| `Vapid:Subject` | `Vapid__Subject` | Optional contact using a `mailto:` address or HTTPS URL |
+
+Reuse the same pair with the same database file to keep saved subscriptions associated with the same push identity. If both keys are omitted, the backend generates a new pair per process. Startup rejects partial, invalid, or mismatched pairs. Changing the pair requires users to subscribe again with the new public key. [VAPID subscription restriction](https://www.rfc-editor.org/rfc/rfc8292.html#section-4)
 
 ## Verify a change
 

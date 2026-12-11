@@ -42,11 +42,7 @@ builder.Services.AddDbContext<TodoDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<TodoDatabaseStorage>().ConnectionString));
 
 builder.Services.AddSingleton(services =>
-{
-    var identity = VapidHelper.GenerateVapidKeys();
-    identity.Subject = "mailto:developer@example.invalid";
-    return identity;
-});
+    VapidIdentity.Load(services.GetRequiredService<IConfiguration>()));
 builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddSingleton<ReminderGate>();
 builder.Services.AddScoped<ReminderProcessor>();
@@ -95,8 +91,9 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
-// Reject an invalid signing key before modifying the database or accepting requests.
+// Reject invalid signing keys before modifying the database or accepting requests.
 _ = app.Services.GetRequiredService<TokenService>();
+_ = app.Services.GetRequiredService<VapidDetails>();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
