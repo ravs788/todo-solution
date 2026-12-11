@@ -55,7 +55,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 |---|---|---|---|---|---|
 | R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
 | R111 | P2 | Open — single-host Production storage verified locally; live push pending | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
-| R116 | P2 | Open | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
+| R116 | P2 | Open — single-host delivery limits documented | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 | R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
 | R114 | P3 | Open — managed CI trial awaiting hosted verification | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
@@ -124,9 +124,10 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r116"></a>
 #### R116. Reminder delivery can repeat after an interrupted send
 
-- **Priority/status** — P2, open for durable or multi-instance deployments.
-- **Evidence and impact** — The worker already uses a 30-second `PeriodicTimer` and creates an async scope per tick. The processor records the outcome after the external push call. With durable state, a crash after provider acceptance and before the outcome is written can leave a delivery eligible for replay. The current in-memory host loses the pending work on restart. [Worker](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderWorker.cs) · [Processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs)
-- **Action and acceptance** — Evaluate transactional outbox records with a stable delivery ID, atomic claims, and expiring leases once persistence is available. Verify simultaneous claims, reclaim after a worker crash, and stale completion after a reminder edit. Document delivery semantics for the send/record gap and verify best-effort duplicate suppression where supported. An outbox and lease alone cannot guarantee exactly-once delivery through a provider that does not honor the idempotency key. [Persistence prerequisite](#r111)
+- **Priority/status** — P2, open for deployments that need stronger delivery guarantees or multiple active workers. Single-host Production guidance documents best-effort delivery and possible duplicates after restart.
+- **Evidence and impact** — The worker uses a 30-second `PeriodicTimer` and creates an async scope per tick. The processor records the outcome after the external push call. With file-backed SQLite, a crash after provider acceptance and before the outcome is written can leave a delivery eligible for replay. In-memory databases lose pending work when the host restarts. [Worker](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderWorker.cs) · [Processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs)
+- **Action and acceptance** — If multiple active workers or stronger recovery guarantees become a requirement, evaluate transactional outbox records with a stable delivery ID, atomic claims, and expiring leases. Verify simultaneous claims, reclaim after a worker crash, stale completion after a reminder edit, and best-effort duplicate suppression where supported. Exactly-once delivery also requires the provider to honor the idempotency key. [Persistence details](#r111)
+- **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged R116 changes in `GETTING_STARTED.md`, `REVIEW.md`, and `plans/repository-improvement-plan.md`. Traced the scan of pending reminders, provider call, and subsequent SQLite update, and verified the local cross-references. Updated the finding to reflect the existing file-backed mode and the plan's revisit criteria. No remaining actionable documentation findings. The Markdown-only exception applies. No runtime or live provider tests were run. [Production storage setup](GETTING_STARTED.md#configure-single-host-production-storage)
 
 <a id="r117"></a>
 #### R117. Reordering sends the full list and can overwrite another session’s order

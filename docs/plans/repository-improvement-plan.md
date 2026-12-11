@@ -21,7 +21,7 @@ If a real-data deployment is imminent, bring step 3 forward and complete it befo
 | Finding | Decision and revisit trigger |
 | --- | --- |
 | [R112](../REVIEW.md#r112) · Launcher duplication | Keep Bash and batch wrappers and their parity check. Extract a shared implementation when a workflow needs another substantial change on both platforms or a parity regression recurs. |
-| [R116](../REVIEW.md#r116) · Reminder delivery | For a single-host deployment, document best-effort delivery and possible duplicate sends. Revisit durable claims and an outbox before adding a second active worker or promising recovery after interruption. |
+| [R116](../REVIEW.md#r116) · Reminder delivery | **Documented for single-host Production.** Browser reminders are best effort and can repeat after an interrupted send. Revisit durable claims and an outbox before adding a second active worker or promising recovery after interruption. [Production setup](../GETTING_STARTED.md#configure-single-host-production-storage) |
 | [R117](../REVIEW.md#r117) · Full-list ordering | Keep transactional full-list reordering for current list sizes. Step 4 verified overlapping changes within one workspace. Revisit an order version if users lose order changes across sessions, and fractional indexing if measured reorder cost warrants it. |
 | [R118](../REVIEW.md#r118) · Password recovery | Keep C11 disabled. Revisit when a recovery channel is approved and self-service recovery is a release requirement. |
 | [R119](../REVIEW.md#r119) · Push retry policy | Keep the existing attempt budget, backoff, and terminal expiry handling. Revisit if provider throttling or repeated transient failures show a concrete need for jitter or a provider-level policy. |

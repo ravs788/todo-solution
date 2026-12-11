@@ -129,6 +129,8 @@ Start with a new file. Production rejects Development files, including older one
 - Supply the [VAPID key pair and contact](#keep-browser-push-across-restarts) if push reminders are enabled. For a deployment without push delivery, set `Reminders__Enabled=false`.
 - Before upgrading, stop the application and back up the database. Startup applies the checked-in migrations before readiness. Restore a Production backup to the configured path while the host is stopped, and retain the signing secrets separately to preserve session and push identity.
 
+Browser reminders are best effort. If the backend stops after the push provider accepts a send and before SQLite records it, the restarted worker may send the same reminder again. Use one backend instance per database file and a separate alerting system for workflows that require confirmed delivery. [Reminder delivery behavior](ARCHITECTURE.md#reminders-and-webpush)
+
 ### Keep login sessions across restarts
 
 Set `Authentication:JwtSigningKey` in .NET User Secrets for local development or supply it through a backend secret provider. The environment variable is `Authentication__JwtSigningKey`. The value must be Base64 encoding at least 64 cryptographically random bytes. Use a distinct key for each environment and independent deployment.
