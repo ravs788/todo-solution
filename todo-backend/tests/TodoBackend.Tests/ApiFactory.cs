@@ -6,19 +6,29 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using TodoBackend.Api.Data;
+using WebPush;
 using Xunit;
 
 namespace TodoBackend.Tests;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public sealed class ApiFactory(string? databaseFilePath = null, string? jwtSigningKey = null,
+    VapidDetails? vapid = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(databaseFilePath is null ? "Testing" : "Development");
         builder.ConfigureAppConfiguration((context, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Reminders:Enabled"] = "false",
+                ["Database:FilePath"] = databaseFilePath,
+                ["Authentication:JwtSigningKey"] = jwtSigningKey,
+                ["Vapid:PublicKey"] = vapid?.PublicKey,
+                ["Vapid:PrivateKey"] = vapid?.PrivateKey,
+                ["Vapid:Subject"] = vapid?.Subject,
+                ["DevelopmentData:Enabled"] = "false",
+                ["DevelopmentAdmin:Username"] = null,
+                ["DevelopmentAdmin:Password"] = null,
                 ["BootstrapAdmin:Username"] = null,
                 ["BootstrapAdmin:Password"] = null
             }));

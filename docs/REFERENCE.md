@@ -13,6 +13,7 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `DevelopmentData:Enabled` / `DevelopmentData__Enabled` | false; public fixture seeding requires Development as well |
 | `BootstrapAdmin:Username`, `BootstrapAdmin:Password` / `BootstrapAdmin__Username`, `BootstrapAdmin__Password` | required in Production, optional together elsewhere; creates an ACTIVE ADMIN if absent; username has no surrounding whitespace, password minimum 12 characters / maximum 72 UTF-8 bytes; existing ACTIVE ADMIN is preserved, conflicting role/status stops startup |
 | `DevelopmentAdmin:Username`, `DevelopmentAdmin:Password` | unset; both required to bootstrap a new local ACTIVE ADMIN in Development; existing accounts are preserved |
+| `Database:FilePath` / `Database__FilePath` | unset uses in-memory SQLite. An absolute path opts into a file in Development or single-host Production. Production file mode requires a configured JWT key and VAPID settings when reminders are enabled. |
 | `Reminders:Enabled` / `Reminders__Enabled` | true; false disables the worker's polling loop |
 | `REACT_APP_API_BASE_URL` | frontend saved `.env`: `http://localhost:8082`; process environment overrides it; also adjusts Vite’s development proxy target; explicit empty string uses same-origin URLs |
 | `E2E_API_BASE_URL` | Playwright only: default `http://localhost:8082/api` (includes `/api`) |
@@ -23,7 +24,7 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `PW_SUPPRESS_CONSOLE` | Node-side spec console output suppressed unless set to `false` |
 | `PW_FLAKY_GATE_CONTROL` | only the opt-in pilot config: `disabled` selects its positive control |
 
-There is no configurable CORS origin list: [Program.cs](../todo-backend/src/TodoBackend.Api/Program.cs) permits `http://localhost:3000`. Test URL overrides do not change frontend routing or CORS. There are no email, SQL Server, persistent JWT-key or persistent VAPID-key settings.
+There is no configurable CORS origin list: [Program.cs](../todo-backend/src/TodoBackend.Api/Program.cs) permits `http://localhost:3000`. Test URL overrides do not change frontend routing or CORS. Use `Authentication__JwtSigningKey` for a stable [JWT signing key](GETTING_STARTED.md#keep-login-sessions-across-restarts) and `Vapid__PublicKey` and `Vapid__PrivateKey` for a stable [VAPID key pair](GETTING_STARTED.md#keep-browser-push-across-restarts). There are no email or SQL Server settings.
 
 ## Test commands and reports
 

@@ -14,6 +14,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Issue-first workflow review · December 11, 2026
+
+`documentation-review` checked the staged [repository workflow](../AGENTS.md#repository-workflow) and this review entry. The rule requires a new or existing GitHub issue with an outcome and acceptance criteria before implementing a feature or addressing an actionable review comment. The issue links complement the ledger's existing finding IDs and align with the contribution guide. No actionable findings. The Markdown-only exception applies. No application tests were run.
+
 ## Design-pattern branch pre-push review · December 11, 2026
 
 Reviewed the outgoing range on `fix/design-pattern-review` from GitHub tip `26efba6` through `bb3471a` and the documentation commit containing this entry. The scope includes push ownership and reminder behavior, Undo restore receipts, same-account last-save-wins verification, local coverage import, and the move from per-commit to pre-push reviews. All six skills apply. No new actionable finding was identified in this pass.
@@ -48,39 +52,214 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 
 ## Open review items
 
+**Issue tracking documentation review · December 11, 2026** — `documentation-review` checked the staged issue links and R57/R67 evidence updates. All 17 issue links match the open and pending finding IDs, and the report and advisory notes retain their verification limits. The Markdown-only exception applies to this commit. No application tests were rerun.
+
 <details open>
-<summary>2 open items</summary>
+<summary>13 open items (5 with follow-up work, 8 deferred)</summary>
 
-| ID | Priority | Status | Closed in | Item | Area |
-|---|---|---|---|---|---|
-| R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
-
+| ID | Priority | Status | Closed in | Item | Area | GitHub |
+|---|---|---|---|---|---| --- |
+| R57 | P2 | Open — executable parse5 path fixed; configured-registry findings need approved advisory evidence | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance | [#60](https://github.com/ravs788/todo-solution/issues/60) |
+| R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
+| R116 | P2 | Deferred — revisit for stronger delivery guarantees or multiple workers | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees | [#70](https://github.com/ravs788/todo-solution/issues/70) |
+| R127 | P2 | Open — apply the patched SDK and verify actual deployment runtimes | — | [The .NET SDK pin still selects an affected runtime](#r127) | Backend / runtime | [#77](https://github.com/ravs788/todo-solution/issues/77) |
+| R67 | P3 | Open — local Playwright failure and retry verified; hosted Allure and failure/retry evidence for the CI profiles pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting | [#62](https://github.com/ravs788/todo-solution/issues/62) |
+| R112 | P3 | Deferred — revisit when a substantial change spans both platforms or parity regresses | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability | [#67](https://github.com/ravs788/todo-solution/issues/67) |
+| R114 | P3 | Blocked — managed trial and baseline need a published PR revision | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle | [#68](https://github.com/ravs788/todo-solution/issues/68) |
+| R117 | P3 | Deferred — revisit if users lose ordering changes across sessions | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering | [#71](https://github.com/ravs788/todo-solution/issues/71) |
+| R118 | P3 | Deferred — revisit when a channel is approved and self-service recovery is required | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery | [#72](https://github.com/ravs788/todo-solution/issues/72) |
+| R119 | P3 | Deferred — revisit on provider throttling or repeated transient failures | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience | [#73](https://github.com/ravs788/todo-solution/issues/73) |
+| R120 | P3 | Deferred — revisit if a new endpoint duplicates a rule or exposes inconsistent enforcement | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization | [#74](https://github.com/ravs788/todo-solution/issues/74) |
+| R121 | P3 | Deferred — revisit if repeated fixture setup drifts or obscures assertions | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders | [#75](https://github.com/ravs788/todo-solution/issues/75) |
+| R124 | P3 | Deferred — keep serial CI through the lifecycle trial, then measure duration before a parallel pilot | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution | [#76](https://github.com/ravs788/todo-solution/issues/76) |
 
 </details>
+
+See the [repository improvement plan](plans/repository-improvement-plan.md) for implementation order, completion criteria, and when to revisit accepted trade-offs.
+
+### Repository improvement findings · December 11, 2026
+
+<a id="r111"></a>
+#### R111. Host restarts erase application data and signing identities
+
+- **Priority/status** — P2, open. Development and single-host Production file mode are verified locally, including migration, restore, and configured JWT and VAPID continuity. Live push delivery verification is pending.
+- **Evidence and impact** — The backend builds a process-local SQLite connection with `SqliteOpenMode.Memory` and generates JWT and VAPID identities at startup. Restarting erases users, Todos, tags, subscriptions, and reminder state. Previously issued sessions and browser push registrations also become unusable. This limits use beyond disposable environments. [Backend startup](../todo-backend/src/TodoBackend.Api/Program.cs) · [Data lifecycle](../README.md#data-and-supported-features) · [Earlier runtime decision](#c04-runtime-scope-adjustment--december-9-2026)
+- **Action and acceptance** — Evaluate opt-in file-backed SQLite for local and demo runs and an external EF Core provider such as PostgreSQL or SQL Server for shared deployments. Verify that users, Todos, and tags survive a restart and that tests still get isolated in-memory databases. Define secure storage and rotation for the actual JWT signing key and VAPID key pair. Where continuity is supported, verify that an unexpired token and existing push subscription still work after restart. Evaluate ASP.NET Core Data Protection for protecting stored key material and a secrets store for provisioning it.
+- **Development file verification** — Headed Playwright CLI created a Todo with a tag and priority, then reopened the same file in a separate .NET process with seeding disabled. The account could sign in and read the same Todo and tag. The old JWT was rejected and the VAPID key changed. A third process using default in-memory storage saw none of that Todo data. The browser and test hosts were closed. [Local storage setup](GETTING_STARTED.md#keep-local-data-across-restarts)
+- **CI regression** — The existing .NET suite now includes a restart case that writes to a temporary file, signs in again on a second host with seeding disabled, and checks the saved Todo and tag. Both hosts are disposed and the temporary directory is deleted after the case. Hosted verification awaits a branch push. [Lifecycle tests](../todo-backend/tests/TodoBackend.Tests/FinalLifecycleTests.cs)
+- **Migration and restore verification** — Ten focused xUnit lifecycle tests passed, including fresh file creation, adoption of the initial schema, rejection of an unrelated schema, and default memory isolation. Headed Playwright verified that a restored copy of the original Development file retained its account, Todo, tag, and priority after adoption. The original file remained without migration history. No hosted run occurred. [Migration startup](../todo-backend/src/TodoBackend.Api/Data/TodoDatabaseSchema.cs)
+- **JWT continuity verification** — Two independent hosts reopened the same database. With the same configured key, the original JWT remained valid. With a replacement key, the original JWT was rejected and a fresh login succeeded. Malformed, undersized, and blank keys failed startup before the database file was created. All 34 focused authentication and lifecycle tests passed. The existing expiry and generated-key isolation tests also passed. [JWT key setup](GETTING_STARTED.md#keep-login-sessions-across-restarts)
+- **VAPID continuity verification** — Two independent hosts used the same configured VAPID pair and database. The restarted host published the same public key, returned the existing subscription to its owner, and used that key in the request to a fake push transport. Missing, malformed, or mismatched keys and an invalid subject failed startup before a database file was created. All 48 focused push, reminder, and lifecycle tests passed. No live push-provider delivery was exercised. [VAPID key setup](GETTING_STARTED.md#keep-browser-push-across-restarts)
+- **Production storage verification** — All 38 focused .NET tests passed. Production accepts a new file or one initialized by this application in Production, rejects marked and older unmarked seeded Development files, and requires stable signing keys as appropriate for the reminder configuration. Headed Playwright used two separate loopback processes in Production mode. The second process accepted the original JWT and returned the persisted Todo and tag. The browser and processes were closed. No hosted deployment or real push delivery was exercised. [Production storage setup](GETTING_STARTED.md#configure-single-host-production-storage)
+- **Live push verification attempt (December 11, 2026)** — Two isolated headed Chrome runs failed to complete enrollment against a local Production-mode host. On retry, Chrome reported a secure context, granted notifications, and an active service worker, but the browser had no subscription and the SQLite subscription table was empty. The cause of the enrollment failure remains unconfirmed. Both browser sessions and test hosts were closed. Live delivery after restart remains open. To close it, enroll a real browser, restart with the same database and VAPID identity, and verify that a reminder arrives on the original subscription.
+
+**Documentation-only commit review · December 11, 2026** — `documentation-review` checked the staged R111 evidence and acceptance criteria in `docs/REVIEW.md` against the saved headed Chrome output, both SQLite subscription counts, and the documented VAPID setup. No actionable documentation findings. The Markdown-only exception applies. No tests were rerun for this commit. Live provider delivery and the cause of the enrollment failure remain unverified.
+
+<a id="r112"></a>
+#### R112. Platform launchers duplicate task orchestration
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — `sh-scripts/` and `bat-scripts/` maintain paired launchers, with additional platform helpers under `scripts/`. The paired inventory catches missing counterparts. Changes to environment setup, arguments, or exit handling can still require synchronized edits. [Launcher inventory](SCRIPTS.md) · [Platform parity finding](#r73)
+- **Action and acceptance** — Evaluate a shared task runner, such as npm scripts backed by Node or a cross-platform PowerShell CLI. Consolidate one representative task and verify argument forwarding, environment setup, and exit codes on Windows and a Unix-like platform. Document the canonical entry point and any compatibility wrappers.
+
+<a id="r113"></a>
+#### R113. The root README buries setup in operational and historical detail
+
+- **Priority/status** — P3, closed locally in `da0b8b2`.
+- **Evidence and impact** — The README combines quickstart and architecture with Java rollback instructions, a single-spec ordering recipe, and the flaky-gate pilot. This makes first-run instructions harder to scan. [Root README](../README.md)
+- **Action and acceptance** — Keep prerequisites, startup, architecture, and the basic test entry points in the README. Move detailed Playwright recipes and migration rollback instructions to the relevant guides under `docs/`. Verify that setup commands remain runnable and that links lead to the relocated material.
+- **Verification** — The root setup and basic test commands match their previous versions. The focused recipes, flaky-gate commands, and Java archive instructions remain available in the linked guides. Verified command text and local anchors without executing the application suites. The final quickstart check with a self-starting Playwright launcher belongs to [R114](#r114).
+
+<a id="r114"></a>
+#### R114. Playwright relies on separately managed app processes
+
+- **Priority/status** — P3, open. Managed local API and desktop UI runs are implemented and verified. The CI smoke trial is configured and awaits a hosted run.
+- **Evidence and impact** — The local launcher expects an already running frontend and seeded backend, and Playwright's global setup checks fixture login. CI already starts and stops its own preview apps in separate workflow steps. Local contributors must coordinate startup, and the two environments maintain different lifecycle paths. [Local test instructions](../README.md#tests) · [Playwright config](../tests-e2e/playwright.config.ts) · [CI workflow](../.github/workflows/reusable-test-template.yml)
+- **Action and acceptance** — Evaluate Playwright's `webServer` configuration for a managed local and CI mode. Consider .NET Aspire or Docker Compose if the same orchestration also needs to serve day-to-day development or additional dependencies. Verify that one command from a clean checkout with dependencies installed starts the required services, waits for readiness and seeded login, and tears down only its own processes after success or failure. Preserve explicit URL overrides for externally managed environments and verify that API-only runs do not need the frontend. [Playwright web server guidance](https://playwright.dev/docs/test-webserver)
+- **Local API verification** — With the headed Playwright Test runner, one existing Todo API case passed using the managed seeded host. The launcher released its port after success and after an intentional assertion failure. A separate occupied-port check refused to start and preserved the existing listener. The same API case passed with an explicit URL to an independently started seeded host, which remained healthy after Playwright exited. The checks ran on macOS without a frontend. [Managed API command](../tests-e2e/README.md#api-tests-with-a-managed-backend)
+- **Local UI verification** — The headed desktop login test passed with the managed React frontend and seeded backend. Both ports were released after the run. With the frontend port occupied, Playwright stopped the backend it had started and preserved the existing frontend-port listener. [Managed UI command](../tests-e2e/README.md#ui-tests-with-managed-services)
+- **CI trial** — The separate trial selects the existing `@smoke` cases, enables service output, and uploads reports under its own artifact names. Actionlint passed. Local headed runs with `CI=true` discovered the same cases as the standard launcher and passed one API and one UI case. Both produced JSON, JUnit, HTML, and startup output, and released their ports. Compare the workflows on the same pull request before switching the existing acceptance jobs. [Trial workflow](../.github/workflows/managed-playwright-trial.yml)
+- **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged comparison checklist, plan status, and R114 record against the PR workflow triggers, smoke filters, artifact names, logs, and documentation-only skip condition. Local links resolve. No actionable findings. The Markdown-only exception applies. No tests were rerun and hosted comparison remains pending. [Hosted smoke comparison](../tests-e2e/README.md#compare-the-hosted-smoke-runs)
+- **Pre-push correction (December 11, 2026)** — P2, fixed locally within R114. Playwright inherits the launcher environment. A developer's `Database__FilePath` could point the managed seeded process at their persistent SQLite file. The managed command now explicitly clears that setting with a command-line override. External API overrides continue to use the explicitly selected host. [Managed Playwright config](../tests-e2e/playwright.managed.config.ts)
+
+<a id="r115"></a>
+#### R115. GitHub description, topics, and license
+
+- **Priority/status** — P3, implemented locally. GitHub license detection is pending.
+- **Evidence and impact** — The initial review found an empty description, no topics, and no detected license. GitHub now shows the description and all four topics (`dotnet`, `react`, `playwright`, and `qa-automation`). [GitHub repository](https://github.com/ravs788/todo-solution)
+- **Action and acceptance** — Add a short description and relevant topics. Place the approved license at the repository root and confirm GitHub detects it after publication.
+- **Verification** — The local root license uses ISC, matching the private frontend package's existing declaration. The root README links to it, and the notice uses Ravi Shankar, the repository's configured Git author name. GitHub description and topics were previously verified. License detection awaits publication. [Root license](../LICENSE)
+
+<a id="r116"></a>
+#### R116. Reminder delivery can repeat after an interrupted send
+
+- **Priority/status** — P2, open for deployments that need stronger delivery guarantees or multiple active workers. Single-host Production guidance documents best-effort delivery and possible duplicates after restart.
+- **Evidence and impact** — The worker uses a 30-second `PeriodicTimer` and creates an async scope per tick. The processor records the outcome after the external push call. With file-backed SQLite, a crash after provider acceptance and before the outcome is written can leave a delivery eligible for replay. In-memory databases lose pending work when the host restarts. [Worker](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderWorker.cs) · [Processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs)
+- **Action and acceptance** — If multiple active workers or stronger recovery guarantees become a requirement, evaluate transactional outbox records with a stable delivery ID, atomic claims, and expiring leases. Verify simultaneous claims, reclaim after a worker crash, stale completion after a reminder edit, and best-effort duplicate suppression where supported. Exactly-once delivery also requires the provider to honor the idempotency key. [Persistence details](#r111)
+- **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged R116 changes in `GETTING_STARTED.md`, `REVIEW.md`, and `plans/repository-improvement-plan.md`. Traced the scan of pending reminders, provider call, and subsequent SQLite update, and verified the local cross-references. Updated the finding to reflect the existing file-backed mode and the plan's revisit criteria. No remaining actionable documentation findings. The Markdown-only exception applies. No runtime or live provider tests were run. [Production storage setup](GETTING_STARTED.md#configure-single-host-production-storage)
+
+<a id="r117"></a>
+#### R117. Reordering sends the full list and can overwrite another session’s order
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The drag handler submits all visible-order IDs. The service loads the owner's list, validates ownership, and recomputes sort positions within a transaction. Two sessions can submit conflicting snapshots, and a later order can replace an earlier one. [Drag handler](../todo-frontend/src/components/TodoList.js) · [Reorder service](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoService.cs)
+- **Action and acceptance** — Evaluate a move-by-neighbor contract with fractional position keys or LexoRank and an application-managed order version if stale reorder detection is required. Verify same-account concurrent moves, preserved pagination and untouched items, key collisions and rebalancing. Measure rows written on ordinary moves. Preserve the chosen last-save-wins policy for submitted Todo edit fields and the existing version guard for reminder completion. [EF Core concurrency guidance](https://learn.microsoft.com/en-us/ef/core/saving/concurrency)
+
+<a id="r118"></a>
+#### R118. Define a safe feature boundary for password recovery
+
+- **Priority/status** — P3, open as a design follow-up. C11 remains deferred.
+- **Evidence and impact** — The UI exposes an unavailable screen and the backend has no recovery workflow. If recovery is approved later, independently enabled UI and API paths could give users inconsistent behavior. [Unavailable UI](../todo-frontend/src/components/RecoveryUnavailable.js) · [Security boundaries](SECURITY.md) · [Historical recovery finding](#r1)
+- **Action and acceptance** — When C11 is authorized, evaluate a default-off configuration flag shared by UI and API behavior, an isolated recovery feature, and a pluggable server-side email sender. Verify the disabled state, enumeration-resistant responses, token expiry and single use, and local delivery through a test email sink before enabling the feature.
+
+<a id="r119"></a>
+#### R119. Review Web Push retry policy and transient failure handling
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The processor persists a three-attempt retry budget and backoff. The sender distinguishes expired subscriptions from retryable failures, and expired subscriptions are removed. The design feedback proposes jitter and resilience policies to handle transient provider failures at scale. [Retry processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs) · [Sender](../todo-backend/src/TodoBackend.Api/Features/Push/WebPushSender.cs)
+- **Action and acceptance** — Compare the existing scheduled retry policy with bounded jitter or a Polly pipeline for transient provider failures. Keep expired endpoints terminal and prevent nested retry policies from multiplying attempts. Verify transient recovery, terminal expiry, cancellation, and the total retry budget with controlled time and a fake sender.
+
+<a id="r120"></a>
+#### R120. Review reusable authorization policies across feature routes
+
+- **Priority/status** — P3, open as a maintainability assessment.
+- **Evidence and impact** — The bearer handler reloads active account status, Admin requires the ADMIN role declaratively, and Todo and push operations scope data access to the authenticated owner. New routes must compose these checks consistently. [Bearer handler](../todo-backend/src/TodoBackend.Api/Features/Auth/DatabaseBearerHandler.cs) · [Admin controller](../todo-backend/src/TodoBackend.Api/Features/Admin/AdminController.cs) · [Ownership boundaries](ARCHITECTURE.md)
+- **Action and acceptance** — Evaluate named policies and resource-based handlers where they remove repeated decisions. Retain owner-scoped database queries and verify unchanged denial behavior for anonymous, pending, regular, and cross-owner callers, including account status changes after sign-in.
+
+<a id="r121"></a>
+#### R121. Dynamic test scenarios repeat fixture setup
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The repository shares seeded account definitions, while dynamic C# HTTP and Playwright ordering scenarios construct their own request data. Similar setup can drift as required fields change. [Playwright account fixture](../tests-e2e/fixtures/accounts.ts) · [Ordering scenario](../tests-e2e/ui-tests/todo-drag-drop.spec.ts) · [Native HTTP scenarios](../todo-backend/tests/TodoBackend.Tests/TodoHttpTests.cs)
+- **Action and acceptance** — Pilot fluent builders or named fixture factories where setup actually repeats. Verify that purpose-specific data, unique ownership, invalid-input overrides, cleanup, and meaningful assertions stay explicit in representative C# and TypeScript cases.
+
+<a id="r122"></a>
+#### R122. Todo list snapshots and optimistic mutations need a shared reconciliation rule
+
+- **Priority/status** — P3, closed locally.
+- **Evidence and impact** — Undo and Redo already use command objects and serialize history actions. Drag reordering applies an optimistic list snapshot and restores the previous snapshot on failure. Reads and other mutations can complete on different timelines, making the list's response and rollback rules important when actions overlap. [History manager](../todo-frontend/src/hooks/useHistory.js) · [Todo list](../todo-frontend/src/components/TodoList.js)
+- **Action and acceptance** — Evaluate a shared mutation reconciliation path with the existing state model or a server-state cache such as TanStack Query or SWR. Keep history and other UI state session-scoped. Verify that delayed reads and failed reorders cannot overwrite a newer successful mutation, that rapid Undo/Redo remains ordered, and that a sign-out discards pending updates. [Related ordering issue](#r117)
+- **Verification** — Three regression cases failed before the fix and passed afterward. The list now queues refreshes during inline writes, rejects list results superseded by a mutation, and avoids rolling back a newer history update. A session-switch check verifies an old reorder failure cannot update the new workspace. All 84 focused Jest tests passed. Headed Chrome held a reorder request, restored a task using Undo against the local API, and verified that the visible list matched server order after the forced failure. Same-account ordering across independent sessions remains tracked under R117.
+
+<a id="r123"></a>
+#### R123. Recover browser push registration after identity or subscription changes
+
+- **Priority/status** — P3, closed locally for user-initiated recovery.
+- **Evidence and impact** — The browser subscription can survive a backend restart that changes the VAPID key and drops the server registration. Settings checks the account registration when it loads. Delivery-side expiry and authentication failures also require different recovery actions. [Push settings hook](../todo-frontend/src/hooks/usePushNotifications.js) · [Service worker](../todo-frontend/public/sw.js) · [Account ownership finding](#r104)
+- **Action and acceptance** — Keep recovery tied to an explicit action in the signed-in workspace. Settings checks expiry, ownership, and the current VAPID key when the browser exposes its key. Reconnect replaces the browser subscription even if its server key still matches, while Enable can reuse a valid subscription. A 401 prompts the user to sign in again before changing the browser subscription. This path works without relying on the service worker's `pushsubscriptionchange` event. [Browser event support](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/pushsubscriptionchange_event)
+- **Verification** — All 36 focused Jest tests passed. They cover expired and mismatched subscriptions, same-key replacement, an expired session, and a session switch during the browser lookup. In headed Chrome, Settings showed Disabled when a simulated browser subscription used an old VAPID key, replaced it once on Reconnect, and the actual local API saved the new endpoint. Live push-provider delivery remains unverified. The test browser and app processes were closed.
+
+<a id="r124"></a>
+#### R124. Playwright parallelism depends on account isolation
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The API project is pinned to one worker and CI passes `--workers=1`; the general local configuration permits three workers. Unique Todo names help cleanup, while shared accounts can still expose account-wide state such as list order. [Playwright config](../tests-e2e/playwright.config.ts) · [CI workflow](../.github/workflows/reusable-test-template.yml)
+- **Action and acceptance** — Pilot parallel workers for state-mutating tests with worker-scoped accounts and per-test record ownership. Verify retries, cleanup, and independent execution across worker slots, and compare duration and failures with the serial baseline. [Playwright worker-scoped authentication](https://playwright.dev/docs/auth#moderate-one-account-per-parallel-worker)
+
+<a id="r125"></a>
+#### R125. OpenAPI does not cover all response contracts
+
+- **Priority/status** — P3, pilot complete locally for Todo lookup and creation.
+- **Evidence and impact** — Startup already configures Problem Details and generates OpenAPI. Controller actions can return several status codes and body formats without corresponding response metadata, so generated contracts can omit responses the application returns. [OpenAPI configuration](../todo-backend/src/TodoBackend.Api/Program.cs) · [Representative Todo controller](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs)
+- **Action and acceptance** — Pilot explicit response schemas and RFC 9457 error payloads on representative endpoints. Use controller response metadata or typed results if a Minimal API is justified. Add Playwright checks comparing observed status, media type, and body shape with the generated document, while retaining behavioral assertions and accounting for existing clients. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
+- **Verification** — Added response metadata for Todo lookup and creation. The first generated document showed that MVC retained the legacy string schema for HTTP 400 but omitted the Problem Details media type. A Todo-create operation transformer adds that media type and leaves runtime responses intact. Two headed Playwright contract cases and five existing Todo API tests passed. The contract checks cover success, 403, hidden cross-owner records (404), HTTP 400 validation and legacy strings, and consumed restore keys (410). The rest of the API and hosted CI are outside this pilot’s verification. [Focused check command](../tests-e2e/README.md#todo-api-contract-pilot)
+
+<a id="r126"></a>
+#### R126. Authentication dependencies resolve an affected cryptography package
+
+- **Priority/status** — P2, fixed locally December 11, 2026.
+- **Evidence and impact** — NuGet reported NU1903 for `Microsoft.Bcl.Cryptography` 10.0.2 during migration tooling setup. The existing JWT dependency chain already resolved this version, which falls in the advisory's denial-of-service range. [GitHub advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
+- **Action and acceptance** — Pin the package to the first patched 10.0.x version, retain the existing JWT API, and verify that the direct and transitive references resolve to the patched version. `dotnet nuget why` confirmed 10.0.16, the build completed without warnings, and the focused lifecycle tests passed, including login after restart. The CI report policy retains earlier fingerprints and adds the exact new package and tool manifest fingerprints. [Package versions](../todo-backend/Directory.Packages.props) · [Report policy](../quality-dashboard/ci-policy.json)
+
+<a id="r127"></a>
+#### R127. The .NET SDK pin still selects an affected runtime
+
+- **Priority/status** — P2, open. The standalone package update is tracked separately in [R126](#r126).
+- **Evidence and impact** — `global.json` pins SDK 10.0.404, and the inspected local SDK supplies runtime 10.0.15. Microsoft's advisory identifies runtime 10.0.16 as patched for CVE-2026-128145 and ships it with SDK 10.0.405. Actual deployment runtimes were not inspected. [SDK pin](../todo-backend/global.json) · [Microsoft advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [.NET 10 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- **Action and acceptance** — Advance the SDK pin to a patched .NET 10 SDK. Verify hosted startup on runtime 10.0.16 or newer, update affected report provenance, and verify the actual runtime on deployed hosts. Rebuild any affected self-contained distributions. [GitHub issue #77](https://github.com/ravs788/todo-solution/issues/77)
 
 ## Blocked or verification pending
 
 <details open>
-<summary>5 items pending verification</summary>
+<summary>5 implemented items pending verification</summary>
 
-| ID | Priority | Status | Closed in | Item | Area |
-|---|---|---|---|---|---|
-| R82 | P2 | Implemented (hosted verification pending) | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
-| R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
-| R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
-| R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
-| R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
+| ID | Priority | Status | Closed in | Item | Area | GitHub |
+|---|---|---|---|---|---| --- |
+| R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets | [#64](https://github.com/ravs788/todo-solution/issues/64) |
+| R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching | [#61](https://github.com/ravs788/todo-solution/issues/61) |
+| R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity | [#63](https://github.com/ravs788/todo-solution/issues/63) |
+| R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling | [#65](https://github.com/ravs788/todo-solution/issues/65) |
+| R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata | [#69](https://github.com/ravs788/todo-solution/issues/69) |
 
 </details>
+
+## Repository improvement pre-push review · December 11, 2026
+
+Reviewed the outgoing changes from GitHub `main` at `8a7d14d` through the local issue-link commit `39a0aa0` and the managed database isolation correction in this commit. The scope includes the managed Playwright trial, SQLite storage and migrations, signing identity continuity, Todo list and push recovery, the OpenAPI pilot, CI report fingerprints, and related documentation.
+
+| Skill | Outcome and verification |
+| --- | --- |
+| code-review | Traced data store selection and migration, key validation before database writes, list response and rollback guards, push registration, and OpenAPI response metadata. Fixed inherited SQLite configuration for the Playwright-owned backend under R114. Explicit external hosts still bypass the managed process. |
+| test-review | Rechecked assertions for restart persistence, key rotation, unrelated database rejection, stale reads and reorder rollback, expired push registrations, and observed API response formats. Ran the managed backend command with a disposable file path in its environment. Headed Playwright confirmed both fixture logins and the file remained byte-for-byte unchanged. Closed the browser and host. The existing Playwright-managed lifecycle results and focused native/Jest/contract evidence remain recorded under their findings. |
+| coverage-review | Mapped the changed behavior to R111, R114, R122, R123, and R125. Reused the focused lifecycle and browser results where the implementation and assertions still match. The new isolation check covers the inherited path and seeded login. No fresh measured coverage, full regression, or live provider delivery was collected. |
+| documentation-review | Checked managed versus external service instructions, Production file and signing-key prerequisites, the hosted comparison steps, and the issue links for all outstanding entries. Hosted checks, Windows execution, and the live push verification remain outstanding. |
+| test-modernization-skill | Checked the pinned Playwright 1.55.1 managed configuration against Playwright's process and environment documentation. Checked the EF migration approach against Microsoft's startup migration guidance. Single-host migration and bounded smoke coverage fit this trial. Keep the existing acceptance jobs until R114 is verified. [Playwright web server](https://playwright.dev/docs/test-webserver) · [EF Core migration guidance](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) |
+| security-review | Reviewed storage selection, JWT/VAPID configuration, and the read-only smoke workflow's checkout credentials and artifact paths. The package patch under R126 and the outstanding runtime update under R127 are separate. Verified the exact two backend manifest fingerprints accepted by the dashboard. R57 still lacks approved evidence for the remaining configured-registry advisories. No private audit or hosted deployment scan ran. [Microsoft runtime advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) |
+
+Actionlint and the CRLF-aware diff check passed. The managed backend isolation change was verified through its configured launch command and headed HTTP checks. No new full-suite run or hosted trial was performed.
 
 ## Closed review items
 
 <details>
-<summary>103 closed items</summary>
+<summary>109 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
+| R125 | P3 | Pilot complete locally | `docs/repository-improvement-review` (working tree) | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
+| R123 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
+| R122 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
+| R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |
 | R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
 | R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |
 | R108 | P3 | Fixed locally | `fix/solid-review-items` (this change) | [Toast tests call the removed window helper](#r108) | Frontend / test compatibility |
@@ -102,6 +281,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R93 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this merge) | [Consolidated Playwright defaults invalidate a reviewed file hash](#r93) | CI / source report compatibility |
 | R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
 | R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
+| R89 | P3 | Closed locally | `docs/repository-improvement-review` (this commit) | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
@@ -1829,6 +2009,8 @@ R57 remains open. This follow-up uses public evidence at the user's direction. T
 
 **Local implementation after `c1ea1e0`.** Node 24 and Jest 30.5.2 use `@jest/environment-jsdom-abstract@30.5.2` and `jsdom@27.4.0`. The executable jsdom path resolves `parse5@8.1.1`. `@types/jsdom` still lists parse5 7.3.0 as a type dependency. The first pilot exposed 11 push-service tests replacing read-only browser globals. Stubbing the relevant APIs on the real window and navigator preserved the scenarios. A clean locked install passed 29 Jest suites (191 tests and one existing skip), preserved the measured coverage counts and built production assets. The bounded Stryker report validated at 18 kills and two survivors in the isolated checkout. New frontend v2 profiles pin the Jest environment and dependency lockfile. All 100 focused Python dashboard tests passed, including v1/v2 profile selection and rejection of a changed environment. A read-only replay retained the historical v1 records without publishing any history. Hosted verification for v2 remains pending. `uri-js` has no verified compatible patch in the current ESLint/Ajv chain, and the configured-registry discrepancy remains open. [Jest adapter source](https://github.com/jestjs/jest/blob/v30.5.2/packages/jest-environment-jsdom-abstract/src/index.ts) · [jsdom release](https://github.com/jsdom/jsdom/releases/tag/27.4.0) · [parse5 fix](https://github.com/inikulin/parse5/releases/tag/v8.1.1) · [uri-js advisory](https://github.com/advisories/GHSA-ffpj-9hx9-929p)
 
+**Public `uri-js` release check, December 11, 2026.** The public registry's latest ESLint release is 10.16.0 and requires Ajv `^6.14.0`. Ajv 6.15.0 is the newest 6.x release and still requires `uri-js` `^4.2.2`. The newest `uri-js` is 4.4.1, which remains affected. Those versions match the frontend lockfile's development-only lint chain. Ajv 8.20.0 uses `fast-uri`, but the installed ESLint code imports a draft-04 schema from Ajv 6, so overriding to Ajv 8 would bypass ESLint's declared compatibility. Revisit when a compatible upstream release removes or fixes the dependency. The public check queried only package metadata. No audit, lockfile change, or upgrade was attempted. [ESLint package metadata](https://registry.npmjs.org/eslint/10.16.0) · [Ajv package metadata](https://registry.npmjs.org/ajv/6.15.0) · [Ajv 8 release notes](https://github.com/ajv-validator/ajv/releases/tag/v8.17.0) · [uri-js advisory](https://github.com/advisories/GHSA-ffpj-9hx9-929p)
+
 ## Backend Hot Reload launcher review · December 10, 2026
 
 Scope: exact staged `sh-scripts/run_csharp_backend.sh`, backend README, getting-started instructions and this record on `feat/configured-admin-bootstrap`, based on `8bc4e6f`. Replace the shared launcher's `dotnet run` with `dotnet watch --project src/TodoBackend.Api -- run -- "$@"`. The normal and seeded wrappers inherit watching; preserve the backend working directory/SDK pin, default environment, explicit environment overrides, seed option and quoted application arguments. This is a local development change; the published Production DLL command remains unchanged.
@@ -1977,6 +2159,7 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 - **Collector follow-up** — The C# and Jest execution profiles read the existing TRX and JUnit artifacts under the same source run, attempt, artifact and policy checks as the other CI metrics. Only counts enter history. Explicit skips are outside the denominator. Missing or incomplete reports have no score. A read-only replay of run 48727059368 imported 140 C# passes and showed an unavailable legacy Jest result. A headed check verified those two cards and a local file-keyed Jest import of 191 passes and one skip. The focused Python fixtures cover a test failure, setup errors, unsupported retries, duplicate file-keyed identities and an aborted TRX. Hosted imports from the new producers, real failed/retried report verification, and Allure remain pending.
 - **Allure follow-up** — Allure 3.34.1 renders normalized results from the existing TRX, file-keyed Jest JUnit, and primary Playwright JSON artifacts. The read-only GitHub import confines selection to one completed default-branch regression attempt and verifies report origin and available archive digest. A real [hosted source run](https://github.com/ravs788/todo-solution/actions/runs/48756341176) reconciled to 444 cases, with 439 passed and five skipped across all four layers. A derived fixture showed one native failure, one broken Jest setup import, four Playwright skips, and one Playwright retry grouped with its final result. The new workflow is available for manual dispatch on the default branch after merge. Actual failed and retried source runs, tooling-only execution results, and hosted Allure publication are separate verification work.
 - **Local regeneration** — [The local command](TEST_REPORTS.md#retained-local-runs) builds a fresh standalone Allure report from retained TRX, Jest JUnit and Playwright JSON files. The report gives each source run its own identities and lists excluded inputs in `source.json`. No source files or test-runner configuration are changed by regeneration.
+- **Retained Playwright report verification (December 11, 2026)** — Replayed two unmodified, retained runner reports through the local Allure collector in an isolated workspace. The UI run had 178 passes, five skips, and one final failure. The deliberate flaky-gate control had a failed first attempt and passed on retry. The generated Allure report showed 185 cases, 179 passes, five skips, one final failure, and one retry whose final result was counted once as a pass. The input hashes matched the originals. The strict CI importer rejected both historical reports because the reporter version differs from the pinned profile. This verifies the local Playwright path. The hosted workflow and failure/retry evidence for its pinned source profiles remain pending.
 - **Automatic CI follow-up** — The report workflow listens for completed default-branch regression attempts, imports the triggering attempt and skips documentation-only runs. Manual backfill remains available. Source jobs and required check names are unchanged. Hosted triggering and artifact publication still need verification on `main`.
 
 
@@ -2408,9 +2591,11 @@ Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CR
 <a id="r89"></a>
 ### R89. Expose database-backed readiness separately from liveness
 
-- **Priority/status** — P3, implemented December 11, 2026. Failure-path execution pending.
+- **Priority/status** — P3, closed locally December 11, 2026. Verified healthy, unavailable, and recovered application-table states in Production mode.
 - **Evidence and impact** — The API had process liveness and a legacy database connection response. The legacy query can succeed against an empty SQLite database because it does not access an application table.
 - **Resolution and acceptance** — Use a tagged application-table check for `/health/ready` and keep `/health/live` independent of database availability. Retain the existing `/api/db-health` contract. A healthy packaged Production host returned the expected three responses in headed Playwright. Build compiled the focused integration assertion for readiness HTTP 503 with a generic body and liveness HTTP 200 after an injected database failure. The native assertion was not executed.
+- **Failure-path verification, December 11, 2026** — Built the current Release API and used headed Playwright CLI against an isolated Production host with disposable file-backed SQLite. Readiness returned `200 Healthy` at startup, `503 Unhealthy` while the `app_user` table was temporarily renamed, and `200 Healthy` after restoration without restarting the host. Liveness stayed `200 Healthy` and the legacy database probe retained its `200` connection-success response throughout. The test browser and host were closed. The native interceptor assertion was not rerun.
+- **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged R89 closure and review index updates. Verified the three saved headed Playwright results, the probe implementation, the index counts, and the outstanding prerequisites against the detailed findings and improvement plan. No actionable documentation findings. The Markdown-only exception applies. No tests were rerun for the commit review. Hosted and native Windows verification remain pending where recorded.
 
 <a id="r90"></a>
 ### R90. Publish staging can cross volumes or nest into an occupied destination

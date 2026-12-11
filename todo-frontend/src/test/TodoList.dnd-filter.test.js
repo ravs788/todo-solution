@@ -60,7 +60,7 @@ describe("TodoList - filters and drag-and-drop branches", () => {
     axiosModule.__mockGet.mockResolvedValue({ data: todos });
     const TodoList = require("../components/TodoList").default;
 
-    render(
+    return render(
       <ThemeProvider>
         <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
           <ToastProvider>
@@ -112,6 +112,103 @@ describe("TodoList - filters and drag-and-drop branches", () => {
     });
     expect(screen.getByRole("row", { name: /Todo: Refreshed task,/i })).toBeInTheDocument();
     expect(screen.queryByRole("row", { name: /Todo: Stale task,/i })).not.toBeInTheDocument();
+  });
+
+  test("a failed reorder does not replace an updated list with its old snapshot", async () => {
+    const { __mockGet: get, __mockPut: put } = require("axios");
+    const first = { id: 1, title: "Original first task", completed: false };
+    const second = { id: 2, title: "Second task", completed: false };
+    let failReorder;
+    put.mockReturnValueOnce(new Promise((_, reject) => { failReorder = reject; }));
+    renderListWith([first, second]);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Move down: Original first task" }));
+    expect(put).toHaveBeenCalledWith("/todos/reorder", [2, 1]);
+    get.mockResolvedValue({ data: [{ ...first, title: "Updated first task" }, second] });
+    await act(async () => window.dispatchEvent(new CustomEvent("refresh-todos", { detail: { source: "history" } })));
+    await act(async () => failReorder(new Error("Order update failed")));
+
+    expect(await screen.findByRole("row", { name: /Todo: Updated first task,/ })).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Todo: Original first task,/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Could not save the new order/)).toBeInTheDocument();
+  });
+
+  test("a refresh requested during deletion does not bring back the deleted task", async () => {
+    const { __mockGet: get, __mockDelete: remove } = require("axios");
+    const task = { id: 3, title: "Delete during refresh", completed: false };
+    const retained = { id: 4, title: "Keep after refresh", completed: false };
+    let serverTodos = [task, retained];
+    let finishDelete;
+    let finishRead;
+    remove.mockReturnValueOnce(new Promise(resolve => { finishDelete = resolve; }));
+    renderListWith(serverTodos);
+    const row = await screen.findByRole("row", { name: /Todo: Delete during refresh,/ });
+    fireEvent.click(within(row).getByRole("button", { name: "Delete" }));
+    expect(remove).toHaveBeenCalledWith("/todos/3");
+
+    get.mockImplementationOnce(() => {
+      const snapshot = serverTodos;
+      return new Promise(resolve => { finishRead = () => resolve({ data: snapshot }); });
+    });
+    fireEvent(window, new Event("refresh-todos"));
+    await act(async () => {
+      serverTodos = [retained];
+      finishDelete({});
+    });
+    await act(async () => finishRead());
+
+    expect(screen.getByRole("row", { name: /Todo: Keep after refresh,/ })).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Todo: Delete during refresh,/ })).not.toBeInTheDocument();
+  });
+
+  test("a failed reorder preserves a task restored by Undo while the save was pending", async () => {
+    const { __mockGet: get, __mockPut: put, __mockDelete: remove, __mockPost: restore } = require("axios");
+    const first = { id: 1, title: "First task", completed: false };
+    const second = { id: 2, title: "Second task", completed: false };
+    const deleted = { id: 3, title: "Task to restore", completed: false };
+    const restored = { ...deleted, id: 4 };
+    let failReorder;
+    put.mockReturnValueOnce(new Promise((_, reject) => { failReorder = reject; }));
+    remove.mockResolvedValueOnce({});
+    restore.mockResolvedValueOnce({ data: restored });
+    renderListWith([first, second, deleted]);
+
+    const row = await screen.findByRole("row", { name: /Todo: Task to restore,/ });
+    fireEvent.click(within(row).getByRole("button", { name: "Delete" }));
+    const undo = await screen.findByRole("button", { name: "Undo - Todo deleted successfully" });
+    fireEvent.click(screen.getByRole("button", { name: "Move down: First task" }));
+    get.mockResolvedValue({ data: [first, second, restored] });
+    fireEvent.click(undo);
+    await screen.findByRole("row", { name: /Todo: Task to restore,/ });
+    await act(async () => failReorder(new Error("Order update failed")));
+
+    expect(await screen.findByRole("row", { name: /Todo: Task to restore,/ })).toBeInTheDocument();
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
+
+  test("a failed reorder from the previous session cannot affect the next workspace", async () => {
+    const { __mockGet: get, __mockPut: put } = require("axios");
+    let failReorder;
+    put.mockReturnValueOnce(new Promise((_, reject) => { failReorder = reject; }));
+    localStorage.setItem("jwtToken", "first-session");
+    const workspace = renderListWith([
+      { id: 1, title: "Old session first", completed: false },
+      { id: 2, title: "Old session second", completed: false }
+    ]);
+    fireEvent.click(await screen.findByRole("button", { name: "Move down: Old session first" }));
+    expect(put).toHaveBeenCalledWith("/todos/reorder", [2, 1]);
+    fireEvent(window, new Event("refresh-todos"));
+
+    workspace.unmount();
+    localStorage.setItem("jwtToken", "second-session");
+    renderListWith([{ id: 3, title: "New session task", completed: false }]);
+    await screen.findByRole("row", { name: /Todo: New session task,/ });
+    const readsInBothSessions = get.mock.calls.length;
+    await act(async () => failReorder(new Error("Old session failed")));
+
+    expect(screen.getByRole("row", { name: /Todo: New session task,/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Could not save the new order/)).not.toBeInTheDocument();
+    expect(get).toHaveBeenCalledTimes(readsInBothSessions);
   });
 
   test("an inline deletion can be undone with its task metadata intact", async () => {

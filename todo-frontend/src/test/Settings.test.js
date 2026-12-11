@@ -175,6 +175,26 @@ describe("Settings Component", () => {
     expect(screen.getByText(/Something went wrong/i)).toBeInTheDocument();
   });
 
+  test("offers reconnect when the browser still has a subscription that is disabled on the server", async () => {
+    const reconnectNotifications = jest.fn().mockResolvedValue(true);
+    const enableNotifications = jest.fn();
+    mockUsePushNotifications.mockReturnValue({
+      isSupported: true,
+      isSubscribed: false,
+      hasBrowserSubscription: true,
+      permission: "granted",
+      reconnectNotifications,
+      enableNotifications
+    });
+
+    renderWithProviders(<Settings />);
+    fireEvent.click(screen.getByRole("button", { name: "Reconnect notifications" }));
+
+    expect(await screen.findByText("Push notifications reconnected successfully!")).toBeInTheDocument();
+    expect(reconnectNotifications).toHaveBeenCalledTimes(1);
+    expect(enableNotifications).not.toHaveBeenCalled();
+  });
+
   test("Shows current status and permission labels", () => {
     mockUsePushNotifications.mockReturnValue({
       isSupported: true,

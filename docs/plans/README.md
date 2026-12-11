@@ -2,6 +2,10 @@
 
 [Documentation](../README.md) · [Completed plans archive](archive/README.md)
 
+## Active plans
+
+- [Repository improvement plan](repository-improvement-plan.md) covers proposed work, completion criteria, and accepted trade-offs for R111–R125.
+
 ## Deferred work
 
 - [C# migration history and deferred recovery](../architecture/csharp-migration-plan.md): local migration complete; C11 email recovery remains deferred and disabled.

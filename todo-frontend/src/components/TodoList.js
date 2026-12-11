@@ -41,8 +41,11 @@ const TodoList = () => {
   const [reordering, setReordering] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
-  const reorderLock = useRef(false);
+  const writePending = useRef(false);
+  const readPending = useRef(false);
+  const refreshQueued = useRef(false);
   const requestVersion = useRef(0);
+  const mutationVersion = useRef(0);
   const [reload, setReload] = useState(0);
   const [dragId, setDragId] = useState(null);
   const [titleFilter, setTitleFilter] = useState("");
@@ -50,12 +53,27 @@ const TodoList = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const captureSession = () => {
+    const token = localStorage.getItem("jwtToken");
+    return () => mounted.current && localStorage.getItem("jwtToken") === token;
+  };
+
+  const finishWrite = () => {
+    writePending.current = false;
+    if (refreshQueued.current) {
+      refreshQueued.current = false;
+      setReload(version => version + 1);
+    }
+  };
+
   const moveTodo = async (fromId, targetId) => {
-    if (historyBusy || reorderLock.current || loading || loadError || titleFilter || completedFilter || fromId === targetId) return;
+    if (historyBusy || writePending.current || readPending.current || loading || loadError || titleFilter || completedFilter || fromId === targetId) return;
     const from = todos.findIndex(t => t.id === fromId);
     const to = todos.findIndex(t => t.id === targetId);
     if (from < 0 || to < 0) return;
-    reorderLock.current = true;
+    writePending.current = true;
+    const isCurrent = captureSession();
+    const version = mutationVersion.current;
     setReordering(true);
     setReorderError("");
     const previous = todos;
@@ -63,24 +81,38 @@ const TodoList = () => {
     next.splice(to, 0, next.splice(from, 1)[0]);
     setTodos(next);
     try { await api.put("/todos/reorder", next.map(t => t.id)); }
-    catch { setTodos(previous); setReorderError("Could not save the new order. The previous order has been restored."); }
-    finally { reorderLock.current = false; setReordering(false); }
+    catch {
+      if (!isCurrent()) return;
+      if (mutationVersion.current === version) {
+        setTodos(previous);
+        setReorderError("Could not save the new order. The previous order has been restored.");
+      } else {
+        refreshQueued.current = true;
+        setReorderError("Could not save the new order. The task list will refresh.");
+      }
+    } finally {
+      if (isCurrent()) { finishWrite(); setReordering(false); }
+    }
   };
 
-  // Create command factory
-  const commands = createCommands(setTodos, showToast, push);
+  // Undo and Redo can complete while a list refresh or reorder is pending.
+  const commands = createCommands(update => {
+    if (!mounted.current) return;
+    mutationVersion.current++;
+    setTodos(update);
+  }, showToast, push);
 
 
   const handleDelete = async (todo) => {
-    if (historyBusy || reorderLock.current) return;
-    reorderLock.current = true;
+    if (historyBusy || writePending.current || readPending.current) return;
+    writePending.current = true;
+    const isCurrent = captureSession();
     setDeletingId(todo.id);
     setDeleteError("");
-    const startingToken = localStorage.getItem("jwtToken");
     try {
       const command = commands.deleteTodoCommand(todo.id, todo);
       await command.do();
-      if (!mounted.current || localStorage.getItem("jwtToken") !== startingToken) return;
+      if (!isCurrent()) return;
       if (!window.__PLAYWRIGHT_TEST_MODE) {
         showToast("Todo deleted successfully", "success", {
           action: "Undo",
@@ -92,8 +124,10 @@ const TodoList = () => {
         });
       }
     } catch {
-      setDeleteError("Unable to delete todo. Check the task list before retrying if the connection was interrupted.");
-    } finally { reorderLock.current = false; setDeletingId(null); }
+      if (isCurrent()) setDeleteError("Unable to delete todo. Check the task list before retrying if the connection was interrupted.");
+    } finally {
+      if (isCurrent()) { finishWrite(); setDeletingId(null); }
+    }
   };
 
   useReminderScheduler();
@@ -101,16 +135,24 @@ const TodoList = () => {
   useEffect(() => {
     let active = true;
     const fetchTodos = async () => {
+      if (writePending.current) {
+        refreshQueued.current = true;
+        return;
+      }
       const version = ++requestVersion.current;
+      const mutation = mutationVersion.current;
+      const token = localStorage.getItem("jwtToken");
+      const isLatest = () => active && version === requestVersion.current && localStorage.getItem("jwtToken") === token;
+      readPending.current = true;
       setLoading(true);
       setLoadError("");
       try {
         const response = await api.get("/todos");
-        if (active && version === requestVersion.current) setTodos(response.data);
+        if (isLatest() && mutation === mutationVersion.current) setTodos(response.data);
       } catch {
-        if (active && version === requestVersion.current) setLoadError("Unable to load todos. Check your connection or sign in again, then retry.");
+        if (isLatest() && mutation === mutationVersion.current) setLoadError("Unable to load todos. Check your connection or sign in again, then retry.");
       } finally {
-        if (active && version === requestVersion.current) setLoading(false);
+        if (isLatest()) { readPending.current = false; setLoading(false); }
       }
     };
     if (user?.status === "ACTIVE") fetchTodos();

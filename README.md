@@ -1,6 +1,6 @@
 # Todo solution
 
-React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
+React frontend with an ASP.NET Core C# backend and SQLite storage.
 The .NET solution is [TodoBackend.slnx](todo-backend/TodoBackend.slnx).
 Java/Maven were retired from the active tree in C18.
 
@@ -58,11 +58,7 @@ through environment variables or .NET User Secrets for a local admin.
 
 ## Data and supported features
 
-Each host owns a relational SQLite **in-memory** database. Stopping or restarting
-it permanently clears users, Todos, tags, subscriptions, and reminder state.
-JWT/VAPID signing identities also change. Recreate accounts, sign in again and
-resubscribe to push after a restart. No disk/SQL Server persistence or data import
-is provided.
+SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, tags, subscriptions, and reminder state. For persistence, configure a [local Development file](docs/GETTING_STARTED.md#keep-local-data-across-restarts) or [single-host Production storage](docs/GETTING_STARTED.md#configure-single-host-production-storage).
 
 The backend supports registration/login, admin approval, owner-scoped Todo CRUD,
 priority/tags/ordering, frontend undo/redo, WebPush subscriptions and reminders.
@@ -135,65 +131,14 @@ includes runtime JS/JSX sources, excluding test files and test setup. Reports ar
 and branch denominators are nonzero. The measured baseline and its limits are in
 the review ledger; no arbitrary coverage threshold is imposed.
 
-## Diagnostics and rollback history
+## Diagnostics and detailed guides
 
-`GET /health/live` reports process liveness. `GET /health/ready` checks an
-application database table and returns 200 when ready or 503 on failure.
-`GET /api/db-health` retains its legacy response.
-Development OpenAPI: http://localhost:8082/openapi/v1.json.
+`GET /health/live` reports process liveness. `GET /health/ready` checks the database and returns 503 when it is unavailable. `GET /api/db-health` retains its legacy response. Development OpenAPI is at http://localhost:8082/openapi/v1.json.
 
-The complete coexistence revision is `68646e4`, also tagged locally as
-`archive/java-backend`. To inspect/restore Java, stop local app processes first,
-then create a separate branch/worktree from that revision. For example:
+- [Troubleshooting](docs/GETTING_STARTED.md#troubleshooting)
+- [Focused Playwright checks](tests-e2e/README.md#focused-checks) and [flaky-gate pilot](tests-e2e/README.md#flaky-gate-pilot)
+- [Migration history and Java archive](docs/architecture/csharp-migration-plan.md#c18-repository-retirement-result)
 
-```sh
-git worktree add ../todo-java-reference 68646e4
-```
+## License
 
-That revision uses independent Java data; it cannot recover C# memory writes. It also retains the historical Java findings listed in the review ledger.
-The archive tag is local. The migration branch retains the rollback commit in its history, so use the SHA above when the tag is unavailable. Old deployment and
-architecture proposals retain historical labels and are not operational setup.
-
-[Migration status and decisions](docs/architecture/csharp-migration-plan.md) ·
-[Test migration map](docs/architecture/csharp-test-migration.md) ·
-[API contracts](docs/architecture/csharp-migration-contracts.md) ·
-[Review ledger](docs/REVIEW.md)
-
-If switching branches leaves the frontend reporting a missing module that exists in the
-checkout, stop and restart only the frontend after selecting Node 24. Keep the
-backend running to preserve its in-memory data. See [troubleshooting](docs/GETTING_STARTED.md#troubleshooting) for other setup issues.
-
-### Focused ordering regression
-
-With Node 24, the seeded C# API and frontend running, run from the repository root:
-
-```bash
-bash sh-scripts/run_playwright_tests.sh csharp --project=ui ui-tests/todo-drag-drop.spec.ts --workers=1 --retries=0
-```
-
-The scenario creates its own approved ordering owner and 12 Todos, drags on page two, checks the submitted full order, reloads to verify persistence, and removes its own Todos. The temporary account remains until the in-memory backend stops; touch dragging is outside this desktop gesture scenario.
-
-### Flaky-test gate pilot
-
-The normal Playwright run also writes `tests-e2e/test-results/csharp/results.json`; inspect each test's `status` and `results` attempts to track retry incidence. CI currently uses `--retries=0`. The stricter retry gate remains an opt-in pilot while normal-run evidence is collected.
-
-From the repository root with Node 24 and the matching Chromium installed:
-
-```bash
-# Expected exit 1: the deliberately failing first attempt passes on retry,
-# but failOnFlakyTests rejects the flaky result. No running app is needed.
-bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
-
-# Expected exit 0: the identical control is flaky but the gate is disabled.
-PW_FLAKY_GATE_CONTROL=disabled bash sh-scripts/run_playwright_tests.sh csharp --config playwright.flaky-gate.config.ts
-```
-
-Both runs use headless Chromium by default and write JSON under `tests-e2e/test-results/flaky-gate/{enforced,control}/results.json`. Each report must contain exactly one flaky case with a failed attempt followed by a passed attempt, and no unexpected failure. The intentional fault is in `runner-checks`, outside every normal API/UI project, so it is never part of the application acceptance suite.
-
-To check Todo API isolation while the seeded C# backend is running:
-
-```bash
-bash sh-scripts/run_playwright_tests.sh csharp --project=api api-tests/api-todos.spec.ts --grep 'should get todo by id' --workers=1 --retries=0
-```
-
-Every Todo API case creates and deletes its own uniquely named Todo; the single-case command does not rely on the creation test running first.
+[ISC License](LICENSE)

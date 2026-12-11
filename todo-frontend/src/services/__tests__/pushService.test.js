@@ -195,7 +195,7 @@ describe("pushService - feature support and init()", () => {
     const service = require('../../services/pushService').default;
     global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ publicKey: 'current-host-key' }) });
     expect(await service.getVapidPublicKey()).toBe('current-host-key');
-    expect(global.fetch).toHaveBeenLastCalledWith('https://api.example.test/api/push/public-key', {});
+    expect(global.fetch).toHaveBeenLastCalledWith('https://api.example.test/api/push/public-key', { cache: 'no-store' });
     service.subscription = { toJSON: () => ({ endpoint: 'https://push.example.test/owned' }) };
     global.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
     await service.registerWithBackend();
@@ -207,7 +207,7 @@ describe("pushService - feature support and init()", () => {
     const service = require('../../services/pushService').default;
     await service.init();
     const previous = { options: { applicationServerKey: new Uint8Array([1, 2, 3]).buffer }, unsubscribe: jest.fn().mockResolvedValue(true) };
-    service.subscription = previous;
+    pushManager.getSubscription.mockResolvedValue(previous);
     await service.subscribe('BAUG');
     expect(previous.unsubscribe).toHaveBeenCalledTimes(1);
     expect(pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ applicationServerKey: new Uint8Array([4, 5, 6]) }));
@@ -219,6 +219,60 @@ describe("pushService - feature support and init()", () => {
     service.subscription = previous;
     await expect(service.unsubscribe()).rejects.toThrow('could not be removed');
     expect(service.subscription).toBe(previous);
+  });
+
+  test("account registration is inactive after key rotation, even when the endpoint is still stored", async () => {
+    const service = require('../../services/pushService').default;
+    const subscription = { endpoint: 'https://example.com/old', options: { applicationServerKey: new Uint8Array([1, 2, 3]).buffer } };
+    global.fetch.mockResolvedValueOnce({ ok: true, json: async () => [{ endpoint: subscription.endpoint }] })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ publicKey: 'BAUG' }) });
+
+    await expect(service.isRegistered(subscription, 'owner-token')).resolves.toBe(false);
+  });
+
+  test("an expired browser subscription is inactive even if its stored registration still exists", async () => {
+    const service = require('../../services/pushService').default;
+    const expired = { endpoint: 'https://example.com/old', expirationTime: Date.now() - 1 };
+    await expect(service.isRegistered(expired, 'owner-token')).resolves.toBe(false);
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  test("a 401 while checking owner registrations asks the user to sign in again", async () => {
+    const service = require('../../services/pushService').default;
+    global.fetch.mockResolvedValueOnce({ ok: false, status: 401 });
+    await expect(service.getRegistrations('expired-token')).rejects.toThrow('Sign in again');
+  });
+
+  test("reconnect replaces an existing subscription even when its server key matches", async () => {
+    const { pushManager } = makeSupportedEnv();
+    const service = require('../../services/pushService').default;
+    await service.init();
+    const previous = { options: { applicationServerKey: new Uint8Array([4, 5, 6]).buffer }, unsubscribe: jest.fn().mockResolvedValue(true) };
+    pushManager.getSubscription.mockResolvedValue(previous);
+
+    await expect(service.subscribe('BAUG')).resolves.toBe(previous);
+    expect(previous.unsubscribe).not.toHaveBeenCalled();
+    expect(pushManager.subscribe).not.toHaveBeenCalled();
+    await service.subscribe('BAUG', { replace: true });
+    expect(previous.unsubscribe).toHaveBeenCalledTimes(1);
+    expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
+  });
+
+  test("a session change before a pending browser lookup completes prevents replacing the subscription", async () => {
+    const { pushManager } = makeSupportedEnv();
+    const service = require('../../services/pushService').default;
+    await service.init();
+    let finishLookup;
+    pushManager.getSubscription.mockReturnValue(new Promise(resolve => { finishLookup = resolve; }));
+    const isCurrent = jest.fn().mockReturnValue(true);
+    const operation = service.subscribe('BAUG', { replace: true, isCurrent });
+    isCurrent.mockReturnValue(false);
+    const unsubscribe = jest.fn();
+    finishLookup({ unsubscribe });
+
+    await expect(operation).resolves.toBeNull();
+    expect(unsubscribe).not.toHaveBeenCalled();
+    expect(pushManager.subscribe).not.toHaveBeenCalled();
   });
 
   test("urlB64ToUint8Array converts base64url -> Uint8Array", async () => {

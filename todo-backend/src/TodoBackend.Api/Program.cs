@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using TodoBackend.Api.Features.Auth;
 using TodoBackend.Api.Features.Health;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TodoBackend.Api.Data;
@@ -38,29 +37,12 @@ builder.Services.AddOptions<BootstrapAdminOptions>()
         "BootstrapAdmin:Password must contain at least 12 characters and at most 72 UTF-8 bytes.")
     .ValidateOnStart();
 
-builder.Services.AddSingleton(services =>
-{
-    var settings = new SqliteConnectionStringBuilder
-    {
-        DataSource = $"todo-{Guid.NewGuid():N}",
-        Mode = SqliteOpenMode.Memory,
-        Cache = SqliteCacheMode.Shared,
-        ForeignKeys = true,
-        Pooling = false
-    };
-    var connection = new SqliteConnection(settings.ConnectionString);
-    connection.Open();
-    return connection;
-});
+builder.Services.AddSingleton<TodoDatabaseStorage>();
 builder.Services.AddDbContext<TodoDbContext>((services, options) =>
-    options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
+    options.UseSqlite(services.GetRequiredService<TodoDatabaseStorage>().ConnectionString));
 
 builder.Services.AddSingleton(services =>
-{
-    var identity = VapidHelper.GenerateVapidKeys();
-    identity.Subject = "mailto:developer@example.invalid";
-    return identity;
-});
+    VapidIdentity.Load(services.GetRequiredService<IConfiguration>()));
 builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddSingleton<ReminderGate>();
 builder.Services.AddScoped<ReminderProcessor>();
@@ -72,8 +54,20 @@ builder.Services.AddScoped<TodoService>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddScoped<BootstrapAdminSeeder>();
 builder.Services.AddSingleton<PasswordService>();
-builder.Services.AddSingleton(services => new TokenService(
-    Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));
+builder.Services.AddSingleton(services =>
+{
+    var configuredKey = services.GetRequiredService<IConfiguration>()["Authentication:JwtSigningKey"];
+    var key = configuredKey ?? Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+    try
+    {
+        return new TokenService(key, services.GetRequiredService<TimeProvider>(), TimeSpan.FromMinutes(30));
+    }
+    catch (Exception error) when (error is ArgumentException or FormatException)
+    {
+        throw new InvalidOperationException(
+            "Authentication:JwtSigningKey must be Base64 that decodes to at least 64 bytes.");
+    }
+});
 builder.Services.AddAuthentication("Bearer")
     .AddScheme<AuthenticationSchemeOptions, DatabaseBearerHandler>("Bearer", options => { });
 builder.Services.AddAuthorization();
@@ -87,6 +81,7 @@ builder.Services.AddHealthChecks()
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi(options =>
 {
+    options.AddOperationTransformer<TodoCreateOpenApi>();
     options.AddDocumentTransformer((document, context, cancellationToken) =>
     {
         var settings = context.ApplicationServices.GetRequiredService<IOptions<ApiOptions>>();
@@ -97,10 +92,38 @@ builder.Services.AddOpenApi(options =>
 
 var app = builder.Build();
 
+// Reject invalid signing keys before modifying the database or accepting requests.
+_ = app.Services.GetRequiredService<TokenService>();
+_ = app.Services.GetRequiredService<VapidDetails>();
+
+var fileBacked = app.Services.GetRequiredService<TodoDatabaseStorage>().IsFileBacked;
+if (fileBacked && app.Environment.IsProduction())
+{
+    if (builder.Configuration["Authentication:JwtSigningKey"] is null)
+    {
+        throw new InvalidOperationException("Production SQLite requires Authentication:JwtSigningKey.");
+    }
+    if (builder.Configuration.GetValue("Reminders:Enabled", true) &&
+        (builder.Configuration["Vapid:PublicKey"] is null ||
+         builder.Configuration["Vapid:PrivateKey"] is null ||
+         builder.Configuration["Vapid:Subject"] is null))
+    {
+        throw new InvalidOperationException(
+            "Production SQLite with push reminders requires Vapid:PublicKey, Vapid:PrivateKey, and Vapid:Subject.");
+    }
+}
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
-    await database.Database.EnsureCreatedAsync();
+    if (fileBacked)
+    {
+        await TodoDatabaseSchema.MigrateFile(database, app.Environment.IsProduction());
+    }
+    else
+    {
+        await database.Database.EnsureCreatedAsync();
+    }
     await scope.ServiceProvider.GetRequiredService<BootstrapAdminSeeder>().Seed();
     if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("DevelopmentData:Enabled", false))
     {

@@ -8,6 +8,7 @@ jest.mock("../../services/pushService", () => ({
     isSupported: true,
     init: jest.fn(),
     isRegistered: jest.fn(),
+    getRegistrations: jest.fn(),
     getBrowserSubscription: jest.fn(),
     getPermissionStatus: jest.fn(),
     requestPermission: jest.fn(),
@@ -34,6 +35,7 @@ function Harness() {
     isLoading,
     error,
     enableNotifications,
+    reconnectNotifications,
     disableNotifications,
     checkStatus
   } = usePushNotifications();
@@ -46,6 +48,7 @@ function Harness() {
       <div data-testid="loading">{String(isLoading)}</div>
       <div data-testid="error">{error || ""}</div>
       <button onClick={() => { Promise.resolve(enableNotifications()).catch(() => {}); }}>enable</button>
+      <button onClick={() => { Promise.resolve(reconnectNotifications()).catch(() => {}); }}>reconnect</button>
       <button onClick={() => { Promise.resolve(disableNotifications()).catch(() => {}); }}>disable</button>
       <button onClick={checkStatus}>check</button>
     </div>
@@ -65,6 +68,7 @@ describe("usePushNotifications", () => {
     pushService.isSupported = true;
     pushService.getBrowserSubscription.mockResolvedValue(browserSubscription);
     pushService.isRegistered.mockResolvedValue(false);
+    pushService.getRegistrations.mockResolvedValue([]);
     localStorage.setItem('jwtToken', token);
   });
 
@@ -183,5 +187,35 @@ describe("usePushNotifications", () => {
       expect(screen.getByTestId("subscribed").textContent).toBe("true");
       expect(screen.getByTestId("permission").textContent).toBe("granted");
     });
+  });
+
+  test("reconnect asks the browser to replace its subscription and registers the replacement", async () => {
+    pushService.init.mockResolvedValue(true);
+    pushService.getPermissionStatus.mockReturnValue("granted");
+    pushService.getVapidPublicKey.mockResolvedValue("current-key");
+    const replacement = { endpoint: "new-endpoint" };
+    pushService.subscribe.mockResolvedValue(replacement);
+    pushService.registerWithBackend.mockResolvedValue({});
+
+    renderHarness();
+    await waitFor(() => expect(pushService.isRegistered).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("reconnect"));
+
+    await waitFor(() => expect(pushService.registerWithBackend).toHaveBeenCalledWith(replacement, token));
+    expect(pushService.subscribe).toHaveBeenCalledWith("current-key", expect.objectContaining({ replace: true }));
+  });
+
+  test("reconnect with an expired session leaves the browser subscription alone", async () => {
+    pushService.init.mockResolvedValue(true);
+    pushService.getPermissionStatus.mockReturnValue("granted");
+    pushService.getRegistrations.mockRejectedValue(new Error("Sign in again to manage push notifications."));
+
+    renderHarness();
+    await waitFor(() => expect(pushService.isRegistered).toHaveBeenCalled());
+    fireEvent.click(screen.getByText("reconnect"));
+
+    await screen.findByText("Sign in again to manage push notifications.");
+    expect(pushService.subscribe).not.toHaveBeenCalled();
+    expect(pushService.registerWithBackend).not.toHaveBeenCalled();
   });
 });

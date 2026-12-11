@@ -46,7 +46,7 @@ In one terminal, from the repository root:
 bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 ```
 
-`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards the in-memory data and signing identities. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
+`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards in-memory data and generated keys. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
 
 In a second terminal, from the repository root:
 
@@ -76,7 +76,7 @@ The frontend is built for the origin root, with an explicitly empty `REACT_APP_A
 
 Direct requests or browser refreshes on extensionless frontend URLs such as `/settings`, `/create` and `/todo/42` serve `index.html`; React Router then handles the route and login state. Static files are served normally. `/api`, `/health` and `/openapi` are reserved for server endpoints and never rewritten to HTML, including unknown paths. Missing assets return 404. Only GET/HEAD requests use the SPA fallback. Without a bundled `wwwroot/index.html`, the host keeps its API-only behavior.
 
-The deployment continues to use ephemeral in-memory storage and host-local signing keys. Production ignores public development seeding and creates only its configured bootstrap admin at startup. Publishing does not provision persistent storage, other users or email recovery. Public frontend assets are anonymous; the existing API enforces authentication and permissions.
+The deployment uses ephemeral in-memory storage unless you [enable single-host Production storage](#configure-single-host-production-storage). Production ignores public development seeding and bootstraps its configured administrator when absent. The publish script packages the application. Provision storage, secrets, and HTTPS as part of deployment.
 
 ## Configure the initial administrator
 
@@ -96,13 +96,60 @@ Use a free port if a backend is already running. Production startup fails before
 
 Startup creates an ACTIVE ADMIN with a BCrypt password hash before public development fixtures run. Repeated bootstrap preserves an existing ACTIVE ADMIN's password/role/status. A matching non-admin or inactive account causes an error instead of being promoted, reactivated or overwritten. If configured credentials use the public development fixture's `admin` name, configured credentials take precedence; the public fixture password will not log in. Avoid that combination when running fixture-based E2E tests.
 
-Changing these settings does not reset an existing account's password. With the current in-memory database, every host restart recreates the configured admin but loses other accounts and records; this is not persistence or password recovery. Other users register normally and require approval. No sample Todos, tags or browser push subscriptions are created by bootstrap. The old `DevelopmentAdmin` settings remain supported only in Development.
+Changing these settings does not reset an existing account's password. With the default in-memory database, every host restart recreates the configured admin and discards other accounts and records. Other users register normally and require approval. No sample Todos, tags or browser push subscriptions are created by bootstrap. The old `DevelopmentAdmin` settings remain supported only in Development.
 
 ## Data lifetime and stopping
 
-Stop each owned terminal process with Ctrl+C. Stopping the backend permanently discards all in-memory accounts, Todos, tags, subscriptions and reminder state. Its JWT signing key and WebPush VAPID identity also change on restart. Recreate data, sign in again and resubscribe to push. There is no persisted database, import step or automatic backup.
+Stop each owned terminal process with Ctrl+C. By default, stopping the backend discards its in-memory accounts, Todos, tags, subscriptions and reminder state. Generated JWT and VAPID keys change across restarts.
 
 Restarting only the frontend preserves backend data. Email/password recovery is unavailable; its UI is disabled. A fresh seeded host is the simplest reset when discarding local data is intentional.
+
+### Keep local data across restarts
+
+Development can opt into file-backed SQLite. Use a private, writable directory outside the public web root and the repository. From the repository root:
+
+```bash
+mkdir -p -m 700 "$HOME/.local/share/todo-solution"
+Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/run_backend_seeded.sh
+```
+
+On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
+
+The database keeps application records, including stored push subscriptions. Use this file only in Development.
+
+Startup applies the checked-in EF Core migrations to the configured file. Files created by the original Development implementation are adopted only if their schema matches the initial migration. For an unrecognized schema, startup stops before seeding. Stop the host and make a private copy of the database before running a newer build. Keep database copies outside source control.
+
+### Configure single-host Production storage
+
+Point `Database__FilePath` at an absolute path in a private, writable directory on a durable local volume, for example `/var/lib/todo-solution/todos.db`. Keep the database outside the application bundle and the public web root. Run one application instance per file. Use a client/server database when multiple hosts need shared writes. [SQLite guidance on network files](https://sqlite.org/useovernet.html)
+
+Start with a new file. Production rejects Development files, including older ones with an existing schema and no environment marker. Development rejects files initialized in Production.
+
+- Supply the [bootstrap administrator credentials](#configure-the-initial-administrator) and a stable [JWT signing key](#keep-login-sessions-across-restarts) through backend secrets.
+- Supply the [VAPID key pair and contact](#keep-browser-push-across-restarts) if push reminders are enabled. For a deployment without push delivery, set `Reminders__Enabled=false`.
+- Before upgrading, stop the application and back up the database. Startup applies the checked-in migrations before readiness. Restore a Production backup to the configured path while the host is stopped, and retain the signing secrets separately to preserve session and push identity.
+
+Browser reminders are best effort. If the backend stops after the push provider accepts a send and before SQLite records it, the restarted worker may send the same reminder again. Use one backend instance per database file and a separate alerting system for workflows that require confirmed delivery. [Reminder delivery behavior](ARCHITECTURE.md#reminders-and-webpush)
+
+### Keep login sessions across restarts
+
+Set `Authentication:JwtSigningKey` in .NET User Secrets for local development or supply it through a backend secret provider. The environment variable is `Authentication__JwtSigningKey`. The value must be Base64 encoding at least 64 cryptographically random bytes. Use a distinct key for each environment and independent deployment.
+
+With the same key and the same persisted account, an unexpired token still works after a restart. The backend checks the current account status and role on each protected request. Replacing the key invalidates old tokens, so users must sign in again. When the setting is omitted, the backend generates a key for that process. Startup rejects a configured key that is malformed or too short. [ASP.NET Core secret storage](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
+
+### Keep browser push across restarts
+
+Generate a VAPID P-256 key pair once with a trusted Web Push tool. Configure both values through backend settings and keep the private key in a secret provider.
+
+| Setting | Environment variable | Value |
+| --- | --- | --- |
+| `Vapid:PublicKey` | `Vapid__PublicKey` | Unpadded Base64URL public key in uncompressed P-256 format |
+| `Vapid:PrivateKey` | `Vapid__PrivateKey` | Unpadded Base64URL private scalar of 32 bytes |
+| `Vapid:Subject` | `Vapid__Subject` | Optional contact using a `mailto:` address or HTTPS URL |
+
+Reuse the same pair with the same database file to keep saved subscriptions associated with the same push identity. If both keys are omitted, the backend generates a new pair per process. Startup rejects partial, invalid, or mismatched pairs. Changing the pair requires users to subscribe again with the new public key. [VAPID subscription restriction](https://www.rfc-editor.org/rfc/rfc8292.html#section-4)
+
+In Settings, use **Reconnect notifications** if an existing browser subscription stops receiving reminders. Reconnect replaces the browser subscription and registers its replacement for the signed-in account. If your session has expired, sign in again before retrying.
 
 ## Verify a change
 

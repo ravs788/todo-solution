@@ -1,3 +1,4 @@
+using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -13,6 +14,9 @@ public sealed class TodoController(TodoService service) : ControllerBase
         (await service.List(User.Identity!.Name!, cancellationToken)).Select(TodoResponse.From).ToList();
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<TodoResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     public async Task<IActionResult> Find(int id, CancellationToken cancellationToken)
     {
         var todo = await service.Find(id, User.Identity!.Name!, cancellationToken);
@@ -20,6 +24,10 @@ public sealed class TodoController(TodoService service) : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType<TodoResponse>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+    [ProducesResponseType<string>(StatusCodes.Status400BadRequest, MediaTypeNames.Text.Plain, MediaTypeNames.Application.Json)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, "application/problem+json")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status410Gone, "application/problem+json")]
     public async Task<IActionResult> Create(TodoRequest request, CancellationToken cancellationToken,
         [FromHeader(Name = "Idempotency-Key")] string? restoreKey = null)
     {

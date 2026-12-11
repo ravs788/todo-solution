@@ -28,15 +28,11 @@ class PushNotificationService {
         scope: '/'
       });
 
-     
       // Wait for the service worker to be ready
       await navigator.serviceWorker.ready;
 
       // Check for existing subscription
       this.subscription = await this.registration.pushManager.getSubscription();
-
-      if (this.subscription) {
-      }
 
       return true;
     } catch (error) {
@@ -61,31 +57,46 @@ class PushNotificationService {
   }
 
   // Subscribe to push notifications
-  async subscribe(vapidPublicKey) {
+  async subscribe(vapidPublicKey, { replace = false, isCurrent = () => true } = {}) {
     if (!this.registration) {
       throw new Error('Service worker not initialized');
     }
 
     try {
-      // Convert VAPID key to Uint8Array
       const applicationServerKey = this.urlB64ToUint8Array(vapidPublicKey);
+      const pushManager = this.registration.pushManager;
+      const previous = await pushManager.getSubscription();
+      if (!isCurrent()) return null;
+      this.subscription = previous;
 
-      const previousKey = this.subscription?.options?.applicationServerKey;
-      if (this.subscription && previousKey && (new Uint8Array(previousKey).length !== applicationServerKey.length || new Uint8Array(previousKey).some((value, index) => value !== applicationServerKey[index]))) {
+      if (previous) {
+        if (!replace && !this.isExpired(previous) && this.usesServerKey(previous, applicationServerKey)) {
+          return previous;
+        }
         await this.unsubscribe();
       }
-      // Subscribe to push notifications
-      this.subscription = await this.registration.pushManager.subscribe({
+      if (!isCurrent()) return null;
+      this.subscription = await pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: applicationServerKey
+        applicationServerKey
       });
-
-      
       return this.subscription;
     } catch (error) {
       console.error('Failed to subscribe to push notifications:', error);
       throw error;
     }
+  }
+
+  usesServerKey(subscription, applicationServerKey) {
+    const previousKey = subscription.options?.applicationServerKey;
+    if (!previousKey) return true;
+    const bytes = new Uint8Array(previousKey);
+    return bytes.length === applicationServerKey.length &&
+      bytes.every((value, index) => value === applicationServerKey[index]);
+  }
+
+  isExpired(subscription) {
+    return subscription.expirationTime != null && subscription.expirationTime <= Date.now();
   }
 
   // Unsubscribe from push notifications
@@ -126,7 +137,9 @@ class PushNotificationService {
     const options = body === undefined ? (token ? { headers } : {}) : {
       method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     };
+    if (path === 'public-key') options.cache = 'no-store';
     const response = await fetch(`${apiBase}/api/push/${path}`, options);
+    if (response.status === 401) throw new Error('Sign in again to manage push notifications.');
     let data = {};
     try { data = await response.json(); } catch { /* Non-JSON failure responses use a safe message. */ }
     if (!response.ok) throw new Error(data.error || 'Unable to update push notifications. Check your session and connection.');
@@ -140,9 +153,15 @@ class PushNotificationService {
   }
 
   async isRegistered(subscription, token) {
-    if (!subscription || !token) return false;
-    const registrations = await this.backendRequest('subscriptions', undefined, token);
-    return registrations.some(item => item.endpoint === subscription.endpoint);
+    if (!subscription || !token || this.isExpired(subscription)) return false;
+    const registrations = await this.getRegistrations(token);
+    if (!registrations.some(item => item.endpoint === subscription.endpoint)) return false;
+    if (!subscription.options?.applicationServerKey) return true;
+    return this.usesServerKey(subscription, this.urlB64ToUint8Array(await this.getVapidPublicKey()));
+  }
+
+  async getRegistrations(token) {
+    return this.backendRequest('subscriptions', undefined, token);
   }
 
   async registerWithBackend(subscription = this.subscription, token) {
