@@ -35,6 +35,7 @@ flowchart LR
         end
         P --> U --> E
     end
+%% alt: CI pipeline: pull requests run the smoke suite and merges to main run everything, both through one reusable workflow with three stages: prepare, unit tests, and end-to-end tests.
 ```
 
 *One reusable workflow, two callers. The only difference between them is the tag.*
@@ -52,6 +53,7 @@ xychart-beta
     x-axis ["Day 1", "Day 2", "Day 3"]
     y-axis "Commits" 0 --> 22
     bar [5, 18, 20]
+%% alt: Bar chart of commits per day while adding end-to-end tests to CI: 5, then 18, then 20.
 ```
 
 Most of those commits touched one file:
@@ -62,6 +64,7 @@ pie showData
     title 39 commits on the end-to-end branch
     "Edited the reusable workflow" : 28
     "Everything else" : 11
+%% alt: Pie chart: of 39 commits on the end-to-end branch, 28 edited the reusable workflow and 11 changed other files.
 ```
 
 Looking back at the diffs, the failures fall into a handful of categories, and most of them are worth knowing about.
@@ -117,6 +120,7 @@ flowchart LR
         e2e --- rep2[reports inside tests-e2e/]
     end
     Before ==> After
+%% alt: Folder change: end-to-end tests moved from the repository root into a self-contained tests-e2e package with its own configuration, test folders, test data and reports.
 ```
 
 **What fixed it:** moving the end-to-end tests into their own folder, with their own `package.json`, Playwright configuration and report output. A test suite that is a self-contained package is much easier to install and run in any environment.
@@ -140,6 +144,7 @@ sequenceDiagram
     CI->>PW: Run tests
     PW->>FE: Drive the browser
     FE->>BE: API calls
+%% alt: Readiness sequence: the CI job starts the backend and frontend, waits until both respond, then runs Playwright against them.
 ```
 
 Later this grew into a proper preflight check: before tests run, confirm that the backend is up and seeded with the data the tests expect, and fail with a clear message if it isn't.
@@ -161,6 +166,7 @@ flowchart LR
     style B fill:#fff1c1,stroke:#b08900
     style C fill:#e0f0ff,stroke:#1d4ed8
     style D fill:#d8f3dc,stroke:#2d6a4f
+%% alt: Test data evolution: local data that already existed, then a SQL seed script, then accounts created at backend start-up, and finally tests that create their own data.
 ```
 
 *How test data evolved, from "it works on my machine" to tests that own their data.*
@@ -185,6 +191,7 @@ flowchart LR
     M([Merge to main]) --> U2[Unit and integration tests<br/>backend and frontend] --> S2["Playwright API and UI tests<br/>every test"]
     style S1 fill:#fff1c1,stroke:#b08900
     style S2 fill:#d8f3dc,stroke:#2d6a4f
+%% alt: What each pipeline runs: pull requests run unit and integration tests then smoke-tagged Playwright tests; merges to main run unit and integration tests then every Playwright test.
 ```
 
 The pull-request pipeline stayed quick, and the merge pipeline stayed thorough.
@@ -208,6 +215,7 @@ flowchart TB
     Slow ~~~ Fast
     style Slow fill:#fde2e4,stroke:#c9184a
     style Fast fill:#d8f3dc,stroke:#2d6a4f
+%% alt: Two loops: what happened was fail, try a plausible fix, push, wait, repeat; what works better is read the first error, reproduce locally, change one thing, and push once.
 ```
 
 What would have shortened it:

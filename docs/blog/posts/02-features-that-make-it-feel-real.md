@@ -23,6 +23,7 @@ mindmap
     Look and feel
       Dark mode
       Mobile layout
+%% alt: Mind map of features: accounts (registration, admin approval, paginated user lists), tasks (tags, priorities and dates, drag-and-drop order, undo and redo), reminders (service worker, web push, in-app toasts), look and feel (dark mode, mobile layout).
 ```
 
 ## A better admin workflow
@@ -46,6 +47,7 @@ stateDiagram-v2
         Status is checked on
         every protected request
     end note
+%% alt: Account states: registering creates a pending account that cannot sign in; an admin approval makes it active, and status is checked on every protected request.
 ```
 
 An approval step changes the security model in a useful way. Signing in is no longer just "does the password match?" but also "is this account active?". That check has to happen everywhere, not only on the login page. When the backend was later rewritten, this became a firm rule: every protected request reloads the account's current role and status, so an account that is suspended after signing in loses access straight away.
@@ -64,6 +66,7 @@ sequenceDiagram
     A-->>T: ["work", "workout"]
     U->>T: Picks "work", presses Enter
     T-->>U: Tag shown as a removable chip
+%% alt: Tag suggestions: as the user types, the tag input asks the API for matching tags and shows the chosen tag as a removable chip.
 ```
 
 The tag work also improved pagination of the task list, and added a round of new tests. That pattern, where a feature commit also refactors and adds tests, repeats through this phase. Not every feature arrived that cleanly. Some shipped with tests fixed or added just after.
@@ -79,6 +82,7 @@ flowchart LR
     V -- dark --> D["surface: charcoal<br/>text: off-white"]
     style L fill:#ffffff,stroke:#999,color:#111
     style D fill:#2b2b2b,stroke:#999,color:#f5f5f5
+%% alt: Theme: components refer to named colours, and the active light or dark theme supplies the values behind those names.
 ```
 
 *Components refer to named colours. Switching theme swaps the values behind the names, not the components.*
@@ -120,6 +124,7 @@ sequenceDiagram
         B-->>U: Show notification
         S->>S: Mark reminder as sent
     end
+%% alt: Reminder sequence: the browser creates a push subscription and registers it with the API; every 30 seconds the scheduler finds due reminders, sends a push message, the service worker shows a notification, and the reminder is marked sent.
 ```
 
 Push notifications have a lot of moving parts that the app does not control: browser permission prompts, service worker lifecycles, subscription keys that expire, and push services that can fail or throttle. This feature set the agenda for a lot of later hardening: retries with backoff, cleaning up expired subscriptions safely, keeping the server's push identity stable across restarts, and being honest that "the push service accepted it" is not the same as "a person saw it".
@@ -170,6 +175,7 @@ classDiagram
     Command <|.. ToggleTodoCommand
     HistoryManager o-- Command : stores
     KeyboardShortcuts --> HistoryManager : calls
+%% alt: Undo and redo design: keyboard shortcuts call a history manager that stores command objects; delete, create, update and toggle commands each provide execute and undo.
 ```
 
 What happens on the stacks when a user deletes a task, undoes it, then redoes it:
@@ -193,6 +199,7 @@ flowchart LR
     end
     S1 -- "Ctrl+Z<br/>task restored" --> S2
     S2 -- "Ctrl+Shift+Z<br/>task deleted again" --> S3
+%% alt: Undo and redo stacks: after a delete the command is on the undo stack; undo moves it to the redo stack and restores the task; redo moves it back and deletes the task again.
 ```
 
 The hooks for commands, history and shortcuts each came with their own unit tests.
@@ -225,6 +232,7 @@ sequenceDiagram
     A->>D: Commit
     A-->>L: 200 OK
     Note over L,A: If the save fails, the list returns to the previous order
+%% alt: Reorder sequence: the user drags a task, the list updates immediately and sends the full order to the API, which saves every position in one transaction; on failure the list returns to the previous order.
 ```
 
 The same change added a large batch of tests: details, delete, settings, the top bar, reminder toasts, password reset, and drag-and-drop with filters, on both backend and frontend.
@@ -264,6 +272,7 @@ erDiagram
         string p256dhKey
         string authKey
     }
+%% alt: Data model after the feature phase: a user owns Todos and registers push subscriptions; Todos have activity type, dates, priority, position and reminder fields, and many-to-many tags.
 ```
 
 *Compared with part 1, a Todo gained an activity type, an end date, a priority, a position, a reminder and tags. Users gained push subscriptions.*
