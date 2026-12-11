@@ -50,6 +50,14 @@ Set `E2E_API_BASE_URL` to reuse an existing seeded API while Playwright manages 
 
 The [Managed Playwright Smoke Trial](../.github/workflows/managed-playwright-trial.yml) runs the existing `@smoke` cases in separate API and UI jobs on pull requests that change the managed launcher, configuration, or frontend proxy. It uploads its own JSON, JUnit, HTML, and service logs for comparison with the existing PR smoke jobs.
 
+### Compare the hosted smoke runs
+
+After publishing the trial branch, use the **Managed Playwright Smoke Trial** and **PR Smoke Suite** runs for the same pull request and revision. A documentation-only PR skips the baseline acceptance jobs, so use a revision that runs both workflows.
+
+1. For `api` and `ui`, compare `managed-playwright-trial-<project>` with `csharp-preview-results-<project>`. Check that the JSON and JUnit reports show the same smoke cases and outcomes and that the HTML reports open.
+2. Confirm both managed jobs reach the smoke cases after fixture-login preflight. Use `managed-playwright.log` to confirm that only the UI job starts the frontend and to diagnose any startup or preflight failure.
+3. Record both Actions run links, the tested revision, and any differences in [R114](../docs/REVIEW.md#r114). Review the results before switching the existing CI acceptance jobs to managed services.
+
 ## Layout and data
 
 `api-tests` covers HTTP behavior; `ui-tests` uses page objects under `pages`. Shared development accounts come from [the root JSON](../test-data/development-accounts.json) through [fixtures/accounts.ts](fixtures/accounts.ts). Scenario JSON under `test-data` and `api-test-data` selects role keys resolved by `withAccount`. Dynamic applicants/ordering owners use purpose prefixes and unique suffixes. Tests clean up owned records where supported; accounts remain until the in-memory host stops. Do not reset or delete unrelated data.
