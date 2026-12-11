@@ -137,6 +137,8 @@ Generate a VAPID P-256 key pair once with a trusted Web Push tool. Configure bot
 
 Reuse the same pair with the same database file to keep saved subscriptions associated with the same push identity. If both keys are omitted, the backend generates a new pair per process. Startup rejects partial, invalid, or mismatched pairs. Changing the pair requires users to subscribe again with the new public key. [VAPID subscription restriction](https://www.rfc-editor.org/rfc/rfc8292.html#section-4)
 
+In Settings, use **Reconnect notifications** if an existing browser subscription stops receiving reminders. Reconnect replaces the browser subscription and registers its replacement for the signed-in account. If your session has expired, sign in again before retrying.
+
 ## Verify a change
 
 See [test commands and reports](REFERENCE.md#test-commands-and-reports). Native .NET and Jest suites do not need separately running apps. Playwright API/UI checks need the seeded backend and frontend. UI runs are headless by default; append `--headed` or `--debug` when debugging locally. Recovery cases remain explicitly deferred and are not evidence of recovery support.

@@ -49,7 +49,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>16 open items</summary>
+<summary>15 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -66,7 +66,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R120 | P3 | Open | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
 | R121 | P3 | Open | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
 | R122 | P3 | Open | — | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
-| R123 | P3 | Open | — | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
 | R124 | P3 | Open | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
 | R125 | P3 | Open | — | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 
@@ -172,9 +171,10 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r123"></a>
 #### R123. Recover browser push registration after identity or subscription changes
 
-- **Priority/status** — P3, open.
+- **Priority/status** — P3, closed locally for user-initiated recovery.
 - **Evidence and impact** — The browser subscription can survive a backend restart that changes the VAPID key and drops the server registration. Settings checks the account registration when it loads. Delivery-side expiry and authentication failures also require different recovery actions. [Push settings hook](../todo-frontend/src/hooks/usePushNotifications.js) · [Service worker](../todo-frontend/public/sw.js) · [Account ownership finding](#r104)
-- **Action and acceptance** — Evaluate `pushsubscriptionchange` where supported and provide an active-session re-subscribe path when the browser subscription or server identity no longer matches. Verify expired subscription, backend restart, expired login, and account switch. Keep recovery tied to the authenticated account and offer a prompt when user action is required. [Browser event support](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/pushsubscriptionchange_event)
+- **Action and acceptance** — Keep recovery tied to an explicit action in the signed-in workspace. Settings checks expiry, ownership, and the current VAPID key when the browser exposes its key. Reconnect replaces the browser subscription even if its server key still matches, while Enable can reuse a valid subscription. A 401 prompts the user to sign in again before changing the browser subscription. This path works without relying on the service worker's `pushsubscriptionchange` event. [Browser event support](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/pushsubscriptionchange_event)
+- **Verification** — All 36 focused Jest tests passed. They cover expired and mismatched subscriptions, same-key replacement, an expired session, and a session switch during the browser lookup. In headed Chrome, Settings showed Disabled when a simulated browser subscription used an old VAPID key, replaced it once on Reconnect, and the actual local API saved the new endpoint. Live push-provider delivery remains unverified. The test browser and app processes were closed.
 
 <a id="r124"></a>
 #### R124. Playwright parallelism depends on account isolation
@@ -215,11 +215,12 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Closed review items
 
 <details>
-<summary>105 closed items</summary>
+<summary>106 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
+| R123 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
 | R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |
 | R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
 | R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |
