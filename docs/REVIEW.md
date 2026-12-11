@@ -32,12 +32,15 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>2 open items</summary>
+<summary>5 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R44 | P2 | Reopened — confirmation toast bypasses shared history | — | [Toolbar, keyboard and toast actions must share history](#r44) | Frontend / history |
 | R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R101 | P2 | Open | — | [Routing and account state can diverge across tabs](#r101) | Frontend / session ownership |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
+| R102 | P3 | Open | — | [Push registration acknowledges updated keys without saving them](#r102) | Backend / push subscriptions |
 
 
 </details>
@@ -60,10 +63,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>91 closed items</summary>
+<summary>93 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R103 | P2 | Fixed locally | `feat/allure-execution-report` (this change) | [The Bash compatibility fix changes the Jest report policy hash](#r103) | CI / report compatibility |
+| R100 | P3 | Fixed locally | `feat/allure-execution-report` (this change) | [Task mutation tests can count requests before interception](#r100) | Tests / Playwright |
+| R99 | P2 | Fixed locally | `feat/allure-execution-report` (this change) | [Bash 3.2 stops Jest before it runs in CI mode](#r99) | Tests / launchers |
 | R83 | P3 | Assessment complete locally | `fix/address-review-ledger` (this change) | [Plan cost-effective hosting for the solution and supporting parts](#r83) | Deployment / operating cost |
 | R98 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard redesign lacked tests for its new summary and grouping](#r98) | Tests / quality dashboard |
 | R97 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard labels and counts can mislead after filtering](#r97) | Quality dashboard / usability |
@@ -111,7 +117,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R47 | P3 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Preflight messages misdiagnose timeouts, inactive accounts and non-local backends](#r47) | Tests |
 | R46 | P2 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [An unseeded backend fails every login-dependent E2E case with no stated cause](#r46) | Tests / developer workflow |
 | R45 | P2 | Closed locally | `e2e-seeded-preflight-and-tablet-drag` (this change) | [Tablet drag-and-drop drops outside the viewport](#r45) | Tests |
-| R44 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Keyboard and toolbar history use different managers and allow overlapping commands](#r44) | Frontend |
 | R43 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Cross-screen focus and notification feedback remain inconsistent](#r43) | Frontend |
 | R42 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Push settings use a stale identity and misreport failed removal](#r42) | Frontend |
 | R41 | P2 | Closed locally | `feat/ui-modernization-implementation` (this change) | [Delete undo loses metadata and redo repeats history registration](#r41) | Frontend |
@@ -1396,15 +1401,18 @@ Scope: this milestone’s staged frontend, focused tests and documentation. 195 
 
 
 <a id="r44"></a>
-### R44. Keyboard and toolbar history use different managers and allow overlapping commands
+### R44. Toolbar, keyboard and toast actions must share history
 
-- **Priority/status** — P2; closed locally, December 9, 2026.
+- **Priority/status** — P2; initial fix verified locally December 9, 2026 on `feat/ui-modernization-implementation`. Reopened December 11, 2026 for the confirmation toast path below.
 - **Evidence/impact** — useKeyboardShortcuts calls useHistory() directly, creating an empty manager separate from UndoRedoProvider. TodoList also maintains local history for toast Undo. HistoryManager has no pending-operation guard, so repeated commands can overlap; completion after clear can repopulate cleared stacks.
 - **Action/resolution** — U10 will connect shortcut/list actions to shared history, serialize undo/redo and prevent an older operation from repopulating cleared history.
 - **Acceptance** — Real UI shortcut undo/redo persists the expected task; deferred unit cases prove one in-flight operation and clear invalidates its completion. Keep existing toolbar behavior and verify failures.
 
 
 - **Verified resolution** — U10 connects shortcut/list actions to UndoRedoProvider, serializes pending Undo/Redo, invalidates completions after clear/new writes and blocks list mutation controls during history work. Session-token guards prevent an older deletion from registering history in another login. Stored metadata no longer enables no-op commands after reload. Native deferred-operation/session tests pass; real shortcut Undo after route changes, toolbar Redo, restored fields and reload-disabled history pass across primary/mobile/tablet/desktop.
+
+- **SOLID follow-up** — The details view passes task data into the delete confirmation route. That route registers the command with shared history, then its toast invokes `command.undo()` directly. The manager still has the original delete on its Undo stack. Using toolbar Undo while the toast is active, or immediately after using toast Undo, can issue a second restore request and add a duplicate task. Make `HistoryManager` own command transitions and identity checks. Verify that using the toast, toolbar or keyboard in either order sends at most one restore for the deletion and leaves a single valid Redo. [Confirmation callback](../todo-frontend/src/components/TodoDelete.js#L29) · [Command registration](../todo-frontend/src/hooks/useCommands.js#L169) · [Stack transitions](../todo-frontend/src/hooks/useHistory.js#L71)
+- **Review comment** — Exercise two consecutive deletions with both notifications still visible. An action on the first notification must target its own deletion or be unavailable. It must never restore the second task. Cover the confirmation route and the task list because they currently invoke Undo differently. [Confirmation toast](../todo-frontend/src/components/TodoDelete.js#L33) · [Task list toast](../todo-frontend/src/components/TodoList.js#L99)
 
 ## U09 Responsive and accessibility hardening review · December 9, 2026
 
@@ -1933,7 +1941,7 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 <a id="r67"></a>
 ### R67. Provide one entry point for all test reports
 
-- **Priority/status** — P3; open, requested December 10, 2026. The dashboard publishes coverage, mutation, and Playwright API/UI results. The test report index is available. The C# and Jest CI pass-rate collector is implemented locally. Hosted verification and Allure integration remain open.
+- **Priority/status** — P3; open, requested December 10, 2026. The report index and hosted C# and Jest pass-rate cards are available. Allure generation and the manual workflow are implemented locally. Hosted Allure publication and verification from actual failed and retried runner reports remain pending.
 - **Evidence/impact** — Native tests produce TRX, Jest produces JUnit XML, Playwright produces HTML/JSON/JUnit, coverage uses separate native/frontend outputs, and the mutation pilots produce Stryker HTML/JSON. Preflight and report-validator checks also need explicit result export. GitHub Actions groups artifacts by run, but there is no unified report landing page. The frontend script’s old Allure report cleanup does not establish an active integration.
 - **Proposed action** — Evaluate **Allure Report 3** as the execution-results view within one report hub, with separate coverage summaries/native reports and mutation metrics/Stryker reports. Include backend, Jest, API/UI and tooling checks. Pilot the official [Playwright](https://allurereport.org/docs/playwright/) and [Jest](https://allurereport.org/docs/jest/) integrations against our pinned versions and custom Jest environment. The [xUnit adapter documentation](https://allurereport.org/docs/xunit/) currently lists v2 support; verify a compatible xUnit v3 result-export/import route rather than assuming direct adapter support. Preserve existing frameworks and raw reports. Coverage and mutation metrics must remain distinct from execution pass/fail counts.
 - **CI/run ownership** — Add a final reporting job that collects uniquely named artifacts after the parallel jobs, including failed/partial runs. Identify commit, run ID, layer, scope, environment and retries; show missing/not-run results explicitly. Separate manual mutation runs from ordinary PR acceptance and prevent stale or duplicate results from inflating totals. Preserve test-job failures and current parallelism; measure report-generation cost. Provide a local generation/open command and a CI report bundle; decide separately whether an access-controlled hosted URL is needed.
@@ -1942,6 +1950,9 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 - **December 11 follow-up** — The [test report index](TEST_REPORTS.md) links the dashboard, Actions artifacts, and local diagnostics. Reconciled the original TRX and JUnit files for [regression run 48727059368](https://github.com/ravs788/todo-solution/actions/runs/48727059368): C# 140 passed, Jest 188 passed and one skipped. This is a reference case for a future importer. The selected xUnit version is v3 and the direct Allure adapter documents v2, so the pilot still needs a compatible TRX or JUnit route and explicit failure, skip, and retry verification.
 - **Local report pilot** — Rendered C# and Jest CI pass-rate cards from that run's artifacts. A headed Playwright check verified 140 C# passes, 188 Jest passes and one skip, plus unavailable counts when the Jest file was absent. The historical Jest file contains 10 repeated case labels across suite elements and omits source-file identity. Counts reconcile by suite occurrence for the local preview. A strict producer should include file identities and report setup errors, proven locally with `JEST_JUNIT_ADD_FILE_ATTRIBUTE=true` and `JEST_JUNIT_REPORT_TEST_SUITE_ERRORS=true` on Jest JUnit 17. The new file-keyed result reconciled to 191 passes and one skip. Missing results, a setup error and an unsupported retry representation became unavailable. Keep legacy results provisional and verify real failing and retried reports before enabling trusted collection. No CI write or Allure integration was performed. [Jest JUnit reporter options](https://github.com/jest-community/jest-junit#configuration)
 - **Collector follow-up** — The C# and Jest execution profiles read the existing TRX and JUnit artifacts under the same source run, attempt, artifact and policy checks as the other CI metrics. Only counts enter history. Explicit skips are outside the denominator. Missing or incomplete reports have no score. A read-only replay of run 48727059368 imported 140 C# passes and showed an unavailable legacy Jest result. A headed check verified those two cards and a local file-keyed Jest import of 191 passes and one skip. The focused Python fixtures cover a test failure, setup errors, unsupported retries, duplicate file-keyed identities and an aborted TRX. Hosted imports from the new producers, real failed/retried report verification, and Allure remain pending.
+- **Allure follow-up** — Allure 3.34.1 renders normalized results from the existing TRX, file-keyed Jest JUnit, and primary Playwright JSON artifacts. The read-only GitHub import confines selection to one completed default-branch regression attempt and verifies report origin and available archive digest. A real [hosted source run](https://github.com/ravs788/todo-solution/actions/runs/48756341176) reconciled to 444 cases, with 439 passed and five skipped across all four layers. A derived fixture showed one native failure, one broken Jest setup import, four Playwright skips, and one Playwright retry grouped with its final result. The new workflow is available for manual dispatch on the default branch after merge. Actual failed and retried source runs, tooling-only execution results, and hosted Allure publication are separate verification work.
+- **Local regeneration** — [The local command](TEST_REPORTS.md#retained-local-runs) builds a fresh standalone Allure report from retained TRX, Jest JUnit and Playwright JSON files. The report gives each source run its own identities and lists excluded inputs in `source.json`. No source files or test-runner configuration are changed by regeneration.
+- **Automatic CI follow-up** — The report workflow listens for completed default-branch regression attempts, imports the triggering attempt and skips documentation-only runs. Manual backfill remains available. Source jobs and required check names are unchanged. Hosted triggering and artifact publication still need verification on `main`.
 
 
 ## MT01–MT03 checkpoint commit review · December 10, 2026
@@ -2532,3 +2543,70 @@ Staged on `fix/address-review-ledger` from `c1ea1e0`. Scope includes the Jest DO
 | documentation-review | Checked job names, exact attempt artifacts, profiler and launcher commands, scope labels, retention and local versus hosted states against the staged implementation. The ledger records R57 and R67 as open and R82 as awaiting hosted verification. Headed dashboard proof and a read-only historical replay cover the user-visible distinctions. |
 | test-modernization-skill | Checked the current [GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [Coverlet VSTest settings](https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/VSTestIntegration.md), [Stryker configuration](https://stryker-mutator.io/docs/stryker-js/configuration/) and the [pinned Jest adapter](https://github.com/jestjs/jest/blob/v30.5.2/packages/jest-environment-jsdom-abstract/src/index.ts). Retain the normal regression runners and use separate advisory profiles for the additional scope. Actionlint passed. No hosted execution or xUnit v3 Allure compatibility is inferred. |
 | security-review | Verified lockfile downloads use the public npm registry and production package versions are unchanged. The executable jsdom path uses [parse5 8.1.1](https://github.com/inikulin/parse5/releases/tag/v8.1.1); the retained type-only path and unresolved uri-js and configured-registry evidence remain in R57. Checked UTF-8 and XML/report bounds, archive member selection, artifact origin and digest checks, attempt separation, stable profile hashes and read-only workflow producer permissions. Raw test names and failures stay in source artifacts. No configured-registry audit or hosted reader/writer permissions test was performed. |
+
+## R67 Allure integration commit review · December 11, 2026
+
+Staged from `de10c21` on `feat/allure-execution-report`. Scope includes the report converter, pinned standalone Allure generator, manual read-only GitHub workflow and R67 documentation. Existing test runner and Quality Dashboard collection configurations are outside this commit.
+
+| Skill | Outcome and verification |
+|---|---|
+| code-review | Traced the four source formats through per-attempt selection, normalization, report generation and publication. Added the source workflow conclusion and artifact IDs to the manifest during review so readers can distinguish the combined test outcome from the source workflow's overall outcome and locate each artifact. Missing, ambiguous or incomplete source files become a broken import entry. |
+| test-review | Reused headed verification of the standalone HTML generated from real xUnit v3, Jest and Playwright outputs. A derived fixture exercises one failed test, a setup failure and a failed Playwright attempt followed by a passing retry. The retry stays grouped and the final result is counted once. Actual hosted failed and retried reports remain pending. |
+| coverage-review | Reconciled 444 case identities across the four real source layers. Allure rendered 439 passed and five skipped. The fixture retained 223 cases and one retry while reporting one failed and one broken entry. This verifies reporting behavior; no application code-coverage changes or estimates are claimed. |
+| documentation-review | Checked pinned Node installation, local generation and source manifest instructions against the executed commands, and verified the manual workflow, output paths and seven-day artifact retention with Actionlint and staged inspection. The report guide identifies the original diagnostic artifacts and marks hosted publication pending. |
+| test-modernization-skill | Checked [Allure 3 configuration](https://allurereport.org/docs/v3/configure/), [test identities and retry grouping](https://allurereport.org/docs/how-it-works-test-identifiers/) and the [direct xUnit adapter's compatibility](https://allurereport.org/docs/xunit/). Retaining xUnit v3, Jest and Playwright and converting their existing reports avoids changes to test execution or reporting on required jobs. |
+| security-review | Checked the reporting-only lockfile's public registry URLs and exact CLI pin, the GitHub read-only permissions, disabled persistent checkout credentials, bound archive reads, attempt timestamps, artifact origin and optional digest validation. The generator publishes case names and outcomes. Failure text, logs, traces and attachments stay in the originating job. The published artifact remains under GitHub repository access. Checked the [GitHub Actions artifact API](https://docs.github.com/en/rest/actions/artifacts). No comprehensive reporting dependency audit or remotely enforced access check was run. |
+
+R67 remains open for publication via the new default-branch workflow and verification with actual failed and retried reports.
+
+<a id="r99"></a>
+### R99. Bash 3.2 stops Jest before it runs in CI mode
+
+- **Priority/status** — P2, fixed locally December 11, 2026.
+- **Evidence/impact** — With `CI=true`, macOS Bash 3.2 treated the Jest launcher's empty configuration array as an unbound variable under `set -u`. The launcher had already cleared the old results and Jest produced no replacement report.
+- **Resolution** — Prepend the local Jest configuration to the positional arguments only when CI is unset. The CI path forwards the original arguments without an empty array.
+- **Acceptance** — Verified argument forwarding under Bash 3.2 with CI set and unset. The real CI-mode coverage rerun passed 221 Jest tests with one existing skip and wrote a fresh JUnit report.
+
+<a id="r100"></a>
+### R100. Task mutation tests can count requests before interception
+
+- **Priority/status** — P3, fixed locally December 11, 2026.
+- **Evidence/impact** — The headed full run reported one flaky delete test. The button was disabled, but the test counted zero requests before Playwright's asynchronous route handler observed the first request. The same test passed on retry.
+- **Resolution** — Wait for the first intercepted request before testing repeat submission. Keep the response pending and the exact request-count assertions for both the blocked submission and the explicit retry.
+- **Acceptance** — Verified 36 passes with retries disabled: the create, update and delete cases each ran three times on all four configured UI viewports.
+
+<a id="r101"></a>
+### R101. Routing and account state can diverge across tabs
+
+- **Priority/status** — P2, open December 11, 2026.
+- **Evidence/impact** — `App` observes storage events for routing. `AuthProvider` reads storage only on mount and on its own login or logout calls. If another tab changes the signed-in account, the first tab can keep the previous username or admin affordances while API clients read the new token. The server still enforces authorization. [Routing token](../todo-frontend/src/App.js#L93) · [Account state](../todo-frontend/src/context/AuthContext.js#L20) · [Request token](../todo-frontend/src/components/TodoList.js#L17)
+- **Action and acceptance** — Give one session owner responsibility for applying token changes and publishing the current account to routes and API consumers. Verify logout and account switches in two tabs, including clearing role-dependent UI and discarding prior-account work.
+- **Review comment** — Keep an admin tab open while a second tab signs out and signs in as a regular user. Check that the first tab updates the displayed identity, removes admin navigation, and discards any response started under the old session.
+
+<a id="r102"></a>
+### R102. Push registration acknowledges updated keys without saving them
+
+- **Priority/status** — P3, open December 11, 2026.
+- **Evidence/impact** — The controller validates a submitted subscription and returns success. `SubscriptionService.Save` leaves an existing user/endpoint row unchanged, including its keys. If the same endpoint is submitted with new valid keys, delivery continues using the stored old keys. The cryptographic validation policy also lives on the EF-backed persistence service and is called from both the controller and sender. [Registration](../todo-backend/src/TodoBackend.Api/Features/Push/PushController.cs#L19) · [Persistence](../todo-backend/src/TodoBackend.Api/Features/Push/SubscriptionService.cs#L49) · [Send path](../todo-backend/src/TodoBackend.Api/Features/Push/WebPushSender.cs#L16)
+- **Action and acceptance** — Keep subscription validation independent of storage and give registration explicit save-or-update semantics. Verify that a repeated identical registration leaves one row and a same-endpoint registration with new valid keys delivers using the new keys.
+- **Review comment** — Submit two valid registrations for the same user and endpoint with different keys. Check that the second registration leaves one row and that the delivery path reads the second key pair. A successful HTTP response alone cannot verify this behavior.
+
+<a id="r103"></a>
+### R103. The Bash compatibility fix changes the Jest report policy hash
+
+- **Priority/status** — P2, fixed locally December 11, 2026. Identified in code, coverage and security review.
+- **Evidence/impact** — The launcher is a pinned input in both `frontend-coverage-v2` and `frontend-execution-v1`. The R99 fix changes its SHA-256 while retaining the Jest arguments, dependencies and report configuration for CI. The collector would reject new Jest execution and coverage reports without the updated approval. [CI policy](../quality-dashboard/ci-policy.json) · [Policy validation](../sh-scripts/quality_ci.py)
+- **Resolution and acceptance** — Add the exact staged launcher digest as an alias in both profiles. A local policy replay confirmed that each accepts the previous and new launcher and emits the same fingerprint for both. Verify collection from a post-merge attempt when its artifacts are available.
+
+## Allure automation and test-run follow-up commit review · December 11, 2026
+
+Staged against `ad88b78` on `feat/allure-execution-report`. Scope covers the automatic regression report workflow and source-attempt selection, local Allure conversion and launchers, the launcher map and report guide, the Jest launcher and CI policy compatibility fix, the Playwright request-count synchronization, and this ledger. R44, R101 and R102 record application findings from the SOLID review. Their fixes remain open.
+
+| Skill | Outcome and verification |
+|---|---|
+| code-review | Traced the workflow gate, exact source attempt, documentation-only path, report parsing, grouping, and shell exit propagation. Fixed R103 after reviewing the launcher as a protected CI source file. Actionlint passed. A read-only GitHub replay imported all four expected artifacts for attempt 1 of run 48756341176 and rendered 444 cases with 439 passed and five skipped. Hosted trigger behavior and publication remain pending under R67. |
+| test-review | The Playwright case waits for interception with the response held, then retains exact request counts for the blocked duplicate and successful retry. Reused the matching 36 headed checks across the four configured viewports with retries disabled. Reused the Bash 3.2 argument check with CI set and unset and the CI-mode Jest rerun with 221 passed and one skipped. |
+| coverage-review | Reused the local report containing 588 cases and one grouped retry across native, Jest and headed Playwright inputs. The CI replay covers source selection and successful import, and the policy replay checks fingerprint continuity for Jest coverage and execution. Hosted documentation-only, failed and retried attempts still need verification. No new changed-line coverage measurements were collected. |
+| documentation-review | Matched the pinned CLI installation, launcher arguments, workflow event, artifact location and retention to implementation. The launcher map verified all 18 Bash and batch pairs. Windows execution was inspected statically. |
+| test-modernization-skill | Checked the official guidance for [Playwright polling](https://playwright.dev/docs/test-assertions#expectpoll), [Allure case identity](https://allurereport.org/docs/how-it-works-test-identifiers/), and [GitHub completion events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run). The changes use installed Playwright 1.55.1 and Allure 3.34.1 on Node 24 and preserve existing runners and artifact formats. |
+| security-review | Checked same-repository/default-branch restrictions, read-only token permissions, disabled Git credential persistence, isolated npm install without lifecycle scripts, artifact origin/digest and ZIP bounds, and local report path checks. The archived artifact contains test identifiers and statuses. No new package or lockfile change, advisory scan, or hosted permissions validation. [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use) |

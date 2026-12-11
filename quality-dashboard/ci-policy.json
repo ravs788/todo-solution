@@ -12,7 +12,10 @@
     "frontend-coverage-v2": {
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
       ".github/workflows/reusable-test-template.yml": "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532",
-      "sh-scripts/run_frontend_tests.sh": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+      "sh-scripts/run_frontend_tests.sh": {
+        "baseline": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+        "aliases": ["c6ccca4019d657aaf6f6c5fc33329fc0016ec25143028e9895aa1142ebcdc195"]
+      },
       "sh-scripts/with_node.sh": "cd9867f86609047c9f6588ad25d0e65fd2c7606e3ca3ac426ac1392d0179ac7c",
       "todo-frontend/jest.config.js": "fe88035caa346e1b31d2e5f95bebb30bcba9f7463026ec70c9ad068071346ab0",
       "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",
@@ -89,7 +92,10 @@
     "frontend-execution-v1": {
       ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
       ".github/workflows/reusable-test-template.yml": "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532",
-      "sh-scripts/run_frontend_tests.sh": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+      "sh-scripts/run_frontend_tests.sh": {
+        "baseline": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+        "aliases": ["c6ccca4019d657aaf6f6c5fc33329fc0016ec25143028e9895aa1142ebcdc195"]
+      },
       "sh-scripts/with_node.sh": "cd9867f86609047c9f6588ad25d0e65fd2c7606e3ca3ac426ac1392d0179ac7c",
       "todo-frontend/jest.config.js": "fe88035caa346e1b31d2e5f95bebb30bcba9f7463026ec70c9ad068071346ab0",
       "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",

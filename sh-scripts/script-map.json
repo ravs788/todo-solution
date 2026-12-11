@@ -22,6 +22,11 @@
       "purpose": "Run C# and Jest, or use --full for coverage, headed Playwright, tooling, and mutation"
     },
     {
+      "shell": "sh-scripts/run_allure_report.sh",
+      "batch": "bat-scripts/run_allure_report.bat",
+      "purpose": "Generate and open an Allure execution report from retained local runs"
+    },
+    {
       "shell": "sh-scripts/run_backend.sh",
       "batch": "bat-scripts/run_backend.bat",
       "purpose": "Alias for C# backend startup with dotnet watch"
