@@ -32,7 +32,7 @@ From the repository root, run the API project with Playwright starting and stopp
 bash sh-scripts/run_playwright_tests.sh csharp --managed-api --headed --retries=0
 ```
 
-The managed backend uses `127.0.0.1:18082` and an isolated in-memory database. Playwright fails if that port is occupied. The run verifies both fixture logins before executing any case. No frontend process is needed. To target an already running seeded backend, set `E2E_API_BASE_URL` to its API base, including `/api`. Playwright will leave that process running.
+The managed backend uses `127.0.0.1:18082` and an isolated in-memory database, even when `Database__FilePath` is set in the shell. Playwright fails if that port is occupied. The run verifies both fixture logins before executing any case. No frontend process is needed. To target an already running seeded backend, set `E2E_API_BASE_URL` to its API base, including `/api`. Playwright will leave that process running.
 
 Managed API reports are under `tests-e2e/test-results/managed-api/` and `tests-e2e/pw-html-report/managed-api/`.
 

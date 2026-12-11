@@ -16,10 +16,10 @@ const webServer: Extract<TestConfig['webServer'], unknown[]> = [];
 if (backendPort) {
   webServer.push({
     name: 'Seeded API',
-    command: `dotnet run --project src/TodoBackend.Api --no-launch-profile -- --urls http://127.0.0.1:${backendPort} --DevelopmentData:Enabled=true`,
+    command: `dotnet run --project src/TodoBackend.Api --no-launch-profile -- --urls http://127.0.0.1:${backendPort} --DevelopmentData:Enabled=true --Database:FilePath=`,
     cwd: path.join(__dirname, '..', 'todo-backend'),
     env: { ASPNETCORE_ENVIRONMENT: 'Development', DOTNET_ENVIRONMENT: 'Development' },
-    // Startup creates the schema and seeds accounts before opening the listener.
+    // Create a fresh in-memory schema and seed accounts before opening the listener.
     // The existing global setup then verifies both development logins.
     port: backendPort,
     reuseExistingServer: false,

@@ -51,13 +51,14 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 **Issue tracking documentation review · December 11, 2026** — `documentation-review` checked the staged issue links and R57/R67 evidence updates. All 17 issue links match the open and pending finding IDs, and the report and advisory notes retain their verification limits. The Markdown-only exception applies to this commit. No application tests were rerun.
 
 <details open>
-<summary>12 open items (4 with follow-up work, 8 deferred)</summary>
+<summary>13 open items (5 with follow-up work, 8 deferred)</summary>
 
 | ID | Priority | Status | Closed in | Item | Area | GitHub |
 |---|---|---|---|---|---| --- |
 | R57 | P2 | Open — executable parse5 path fixed; configured-registry findings need approved advisory evidence | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance | [#60](https://github.com/ravs788/todo-solution/issues/60) |
 | R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
 | R116 | P2 | Deferred — revisit for stronger delivery guarantees or multiple workers | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees | [#70](https://github.com/ravs788/todo-solution/issues/70) |
+| R127 | P2 | Open — apply the patched SDK and verify actual deployment runtimes | — | [The .NET SDK pin still selects an affected runtime](#r127) | Backend / runtime | [#77](https://github.com/ravs788/todo-solution/issues/77) |
 | R67 | P3 | Open — local Playwright failure and retry verified; hosted Allure and failure/retry evidence for the CI profiles pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting | [#62](https://github.com/ravs788/todo-solution/issues/62) |
 | R112 | P3 | Deferred — revisit when a substantial change spans both platforms or parity regresses | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability | [#67](https://github.com/ravs788/todo-solution/issues/67) |
 | R114 | P3 | Blocked — managed trial and baseline need a published PR revision | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle | [#68](https://github.com/ravs788/todo-solution/issues/68) |
@@ -115,6 +116,7 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 - **Local UI verification** — The headed desktop login test passed with the managed React frontend and seeded backend. Both ports were released after the run. With the frontend port occupied, Playwright stopped the backend it had started and preserved the existing frontend-port listener. [Managed UI command](../tests-e2e/README.md#ui-tests-with-managed-services)
 - **CI trial** — The separate trial selects the existing `@smoke` cases, enables service output, and uploads reports under its own artifact names. Actionlint passed. Local headed runs with `CI=true` discovered the same cases as the standard launcher and passed one API and one UI case. Both produced JSON, JUnit, HTML, and startup output, and released their ports. Compare the workflows on the same pull request before switching the existing acceptance jobs. [Trial workflow](../.github/workflows/managed-playwright-trial.yml)
 - **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged comparison checklist, plan status, and R114 record against the PR workflow triggers, smoke filters, artifact names, logs, and documentation-only skip condition. Local links resolve. No actionable findings. The Markdown-only exception applies. No tests were rerun and hosted comparison remains pending. [Hosted smoke comparison](../tests-e2e/README.md#compare-the-hosted-smoke-runs)
+- **Pre-push correction (December 11, 2026)** — P2, fixed locally within R114. Playwright inherits the launcher environment. A developer's `Database__FilePath` could point the managed seeded process at their persistent SQLite file. The managed command now explicitly clears that setting with a command-line override. External API overrides continue to use the explicitly selected host. [Managed Playwright config](../tests-e2e/playwright.managed.config.ts)
 
 <a id="r115"></a>
 #### R115. GitHub description, topics, and license
@@ -205,6 +207,13 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 - **Evidence and impact** — NuGet reported NU1903 for `Microsoft.Bcl.Cryptography` 10.0.2 during migration tooling setup. The existing JWT dependency chain already resolved this version, which falls in the advisory's denial-of-service range. [GitHub advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
 - **Action and acceptance** — Pin the package to the first patched 10.0.x version, retain the existing JWT API, and verify that the direct and transitive references resolve to the patched version. `dotnet nuget why` confirmed 10.0.16, the build completed without warnings, and the focused lifecycle tests passed, including login after restart. The CI report policy retains earlier fingerprints and adds the exact new package and tool manifest fingerprints. [Package versions](../todo-backend/Directory.Packages.props) · [Report policy](../quality-dashboard/ci-policy.json)
 
+<a id="r127"></a>
+#### R127. The .NET SDK pin still selects an affected runtime
+
+- **Priority/status** — P2, open. The standalone package update is tracked separately in [R126](#r126).
+- **Evidence and impact** — `global.json` pins SDK 10.0.404, and the inspected local SDK supplies runtime 10.0.15. Microsoft's advisory identifies runtime 10.0.16 as patched for CVE-2026-128145 and ships it with SDK 10.0.405. Actual deployment runtimes were not inspected. [SDK pin](../todo-backend/global.json) · [Microsoft advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) · [.NET 10 downloads](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- **Action and acceptance** — Advance the SDK pin to a patched .NET 10 SDK. Verify hosted startup on runtime 10.0.16 or newer, update affected report provenance, and verify the actual runtime on deployed hosts. Rebuild any affected self-contained distributions. [GitHub issue #77](https://github.com/ravs788/todo-solution/issues/77)
+
 ## Blocked or verification pending
 
 <details open>
@@ -219,6 +228,21 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 | R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata | [#69](https://github.com/ravs788/todo-solution/issues/69) |
 
 </details>
+
+## Repository improvement pre-push review · December 11, 2026
+
+Reviewed the outgoing changes from GitHub `main` at `8a7d14d` through the local issue-link commit `39a0aa0` and the managed database isolation correction in this commit. The scope includes the managed Playwright trial, SQLite storage and migrations, signing identity continuity, Todo list and push recovery, the OpenAPI pilot, CI report fingerprints, and related documentation.
+
+| Skill | Outcome and verification |
+| --- | --- |
+| code-review | Traced data store selection and migration, key validation before database writes, list response and rollback guards, push registration, and OpenAPI response metadata. Fixed inherited SQLite configuration for the Playwright-owned backend under R114. Explicit external hosts still bypass the managed process. |
+| test-review | Rechecked assertions for restart persistence, key rotation, unrelated database rejection, stale reads and reorder rollback, expired push registrations, and observed API response formats. Ran the managed backend command with a disposable file path in its environment. Headed Playwright confirmed both fixture logins and the file remained byte-for-byte unchanged. Closed the browser and host. The existing Playwright-managed lifecycle results and focused native/Jest/contract evidence remain recorded under their findings. |
+| coverage-review | Mapped the changed behavior to R111, R114, R122, R123, and R125. Reused the focused lifecycle and browser results where the implementation and assertions still match. The new isolation check covers the inherited path and seeded login. No fresh measured coverage, full regression, or live provider delivery was collected. |
+| documentation-review | Checked managed versus external service instructions, Production file and signing-key prerequisites, the hosted comparison steps, and the issue links for all outstanding entries. Hosted checks, Windows execution, and the live push verification remain outstanding. |
+| test-modernization-skill | Checked the pinned Playwright 1.55.1 managed configuration against Playwright's process and environment documentation. Checked the EF migration approach against Microsoft's startup migration guidance. Single-host migration and bounded smoke coverage fit this trial. Keep the existing acceptance jobs until R114 is verified. [Playwright web server](https://playwright.dev/docs/test-webserver) · [EF Core migration guidance](https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying) |
+| security-review | Reviewed storage selection, JWT/VAPID configuration, and the read-only smoke workflow's checkout credentials and artifact paths. The package patch under R126 and the outstanding runtime update under R127 are separate. Verified the exact two backend manifest fingerprints accepted by the dashboard. R57 still lacks approved evidence for the remaining configured-registry advisories. No private audit or hosted deployment scan ran. [Microsoft runtime advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) |
+
+Actionlint and the CRLF-aware diff check passed. The managed backend isolation change was verified through its configured launch command and headed HTTP checks. No new full-suite run or hosted trial was performed.
 
 ## Closed review items
 
