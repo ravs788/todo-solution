@@ -10,10 +10,11 @@ Credentials are read from ~/.config/todo-blog/wordpress.env (never from the repo
     WP_APP_PASSWORD=<application password>
 
 Progress is stored in docs/blog/wordpress/upload-state.json so reruns reuse uploaded
-images and update the same drafts instead of creating duplicates. Posts are always
+images (re-uploading any whose content hash changed) and update the same posts instead of
+creating duplicates. Posts are always
 created as drafts; updates keep each post's current status (draft or published).
 """
-import json, re, sys, urllib.parse, xmlrpc.client
+import hashlib, json, re, sys, urllib.parse, xmlrpc.client
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +66,60 @@ class Client:
         return getattr(self.rpc.wp, method)(self.blog, self.user, self.password, *args)
 
 
+def https(url):
+    """WordPress returns http media URLs; posts are served over https."""
+    return 'https://' + url[len('http://'):] if url.startswith('http://') else url
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def publish(wp, state, posts, read_html, root, save, log=print):
+    """Upload changed images and create or update each post.
+
+    state holds {'media': {rel: {id, url, sha256}}, 'posts': {key: {id, link}}} and is passed
+    to save() after every change, so an interrupted run never repeats completed work.
+    """
+    for post in posts:
+        key = post['key']
+        body = read_html(post['html'])
+
+        def upload(match):
+            rel, alt = match.group(1), match.group(2)
+            file = root / rel
+            digest = sha256(file)
+            known = state['media'].get(rel)
+            if not known or known.get('sha256') != digest:
+                media = wp.call('uploadFile', {
+                    'name': f"todo-blog-part{int(key)}-{file.name}",
+                    'type': 'image/png',
+                    'bits': xmlrpc.client.Binary(file.read_bytes()),
+                })
+                state['media'][rel] = {'id': int(media['id']), 'url': https(media['url']), 'sha256': digest}
+                save(state)
+                log(f"  {'re-uploaded changed' if known else 'uploaded'} {rel}")
+            m = state['media'][rel]
+            return f'<img src="{https(m["url"])}" alt="{alt}" class="wp-image-{m["id"]}"/>'
+
+        body = re.sub(r'<img src="(images/[^"]+)" alt="([^"]*)"/>', upload, body)
+        content = {'post_type': 'post', 'post_status': 'draft', 'post_title': post['title'], 'post_content': body}
+        if key in state['posts']:
+            content.pop('post_status')  # never unpublish or republish an existing post
+            post_id = state['posts'][key]['id']
+            wp.call('editPost', post_id, content)
+            action = 'updated'
+        else:
+            post_id = int(wp.call('newPost', content))
+            state['posts'][key] = {'id': post_id}
+            save(state)  # record the new post before anything else can fail
+            action = 'created'
+        saved = wp.call('getPost', post_id, ['post_status', 'link'])
+        state['posts'][key] = {'id': post_id, 'link': saved.get('link')}
+        save(state)
+        log(f"Post {action}: {post['title']} (id {post_id}, status {saved['post_status']})")
+
+
 def main():
     env = load_env()
     wp = Client(env)
@@ -72,45 +127,10 @@ def main():
     print(f"Signed in to {blog['blogName']} ({blog['url']}) as {wp.user}")
     if '--check' in sys.argv:
         return
-
     state = json.loads(STATE.read_text()) if STATE.exists() else {'media': {}, 'posts': {}}
     posts = json.loads((WP / 'posts.json').read_text())
-    for post in posts:
-        key = post['key']
-        body = (WP / post['html']).read_text()
-
-        def upload(match):
-            rel, alt = match.group(1), match.group(2)
-            if rel not in state['media']:
-                file = ROOT / rel
-                media = wp.call('uploadFile', {
-                    'name': f"todo-blog-part{int(key)}-{file.name}",
-                    'type': 'image/png',
-                    'bits': xmlrpc.client.Binary(file.read_bytes()),
-                })
-                state['media'][rel] = {'id': int(media['id']), 'url': media['url']}
-                STATE.write_text(json.dumps(state, indent=1))
-                print(f'  uploaded {rel}')
-            m = state['media'][rel]
-            return f'<img src="{m["url"]}" alt="{alt}" class="wp-image-{m["id"]}"/>'
-
-        body = re.sub(r'<img src="(images/[^"]+)" alt="([^"]*)"/>', upload, body)
-        content = {'post_type': 'post', 'post_status': 'draft', 'post_title': post['title'], 'post_content': body}
-        if key in state['posts']:
-            content.pop('post_status')  # never unpublish or republish an existing post
-            wp.call('editPost', state['posts'][key]['id'], content)
-            post_id, action = state['posts'][key]['id'], 'updated'
-        else:
-            post_id, action = int(wp.call('newPost', content)), 'created'
-        saved = wp.call('getPost', post_id, ['post_status', 'link'])
-        state['posts'][key] = {'id': post_id, 'link': saved.get('link')}
-        STATE.write_text(json.dumps(state, indent=1))
-        print(f"Post {action}: {post['title']} (id {post_id}, status {saved['post_status']})")
-
-
-def alt_plain(text):
-    return (text.replace('&quot;', '"').replace('&#x27;', "'").replace('&lt;', '<')
-            .replace('&gt;', '>').replace('&amp;', '&'))
+    publish(wp, state, posts, lambda name: (WP / name).read_text(), ROOT,
+            lambda st: STATE.write_text(json.dumps(st, indent=1) + '\n'))
 
 
 if __name__ == '__main__':

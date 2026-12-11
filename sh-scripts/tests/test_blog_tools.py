@@ -1,6 +1,8 @@
 """Focused tests for the blog publishing tools in docs/blog/tools (issue #81)."""
+import hashlib
 import importlib.util
 import signal
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,6 +17,7 @@ def load(name):
 
 
 build = load('build_wordpress')
+upload = load('upload_wordpress')
 
 
 class Timeout:
@@ -91,6 +94,91 @@ class SeriesLinkTests(unittest.TestCase):
         body = '<p><em>Previously: earlier work.</em></p>'
         self.assertEqual(build.add_series_links(body, 2, {}), body)
         self.assertIn('<a href="https://blog.example/p1">Previously</a>:', build.add_series_links(body, 2, {1: 'https://blog.example/p1'}))
+
+
+class FakeWordPress:
+    def __init__(self, fail_get_post=False):
+        self.calls = []
+        self.fail_get_post = fail_get_post
+        self.next_id = 500
+
+    def call(self, method, *args):
+        self.calls.append((method, args))
+        if method == 'uploadFile':
+            self.next_id += 1
+            return {'id': str(self.next_id), 'url': f'http://files.example/{args[0]["name"]}'}
+        if method == 'newPost':
+            return '700'
+        if method == 'editPost':
+            return True
+        if method == 'getPost':
+            if self.fail_get_post:
+                raise ConnectionError('network down')
+            return {'post_status': 'draft', 'link': f'https://blog.example/?p={args[0]}'}
+        raise AssertionError(method)
+
+    def methods(self):
+        return [m for m, _ in self.calls]
+
+
+class PublishTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        (self.root / 'images' / '01').mkdir(parents=True)
+        self.image = self.root / 'images' / '01' / 'figure-01.png'
+        self.image.write_bytes(b'first render')
+        self.html = '<p>Hi</p><img src="images/01/figure-01.png" alt="Alt"/>'
+        self.posts = [{'key': '01', 'title': 'Part 1', 'html': 'p1.html'}]
+        self.saved = []
+
+    def run_publish(self, wp, state):
+        upload.publish(wp, state, self.posts, lambda name: self.html, self.root,
+                       lambda st: self.saved.append(repr(st)), log=lambda *_: None)
+        return state
+
+    def test_new_image_and_post_are_uploaded_with_https_urls(self):
+        wp = FakeWordPress()
+        state = self.run_publish(wp, {'media': {}, 'posts': {}})
+        self.assertEqual(wp.methods(), ['uploadFile', 'newPost', 'getPost'])
+        media = state['media']['images/01/figure-01.png']
+        self.assertEqual(media, {'id': 501, 'url': 'https://files.example/todo-blog-part1-figure-01.png',
+                                 'sha256': hashlib.sha256(b'first render').hexdigest()})
+        content = wp.calls[1][1][0]
+        self.assertEqual(content['post_status'], 'draft')
+        self.assertIn('<img src="https://files.example/todo-blog-part1-figure-01.png" alt="Alt" class="wp-image-501"/>', content['post_content'])
+        self.assertEqual(state['posts']['01'], {'id': 700, 'link': 'https://blog.example/?p=700'})
+
+    def test_unchanged_image_is_reused_and_existing_post_keeps_its_status(self):
+        state = {'media': {'images/01/figure-01.png': {'id': 42, 'url': 'http://files.example/old.png',
+                                                       'sha256': hashlib.sha256(b'first render').hexdigest()}},
+                 'posts': {'01': {'id': 95, 'link': 'https://blog.example/part-1'}}}
+        wp = FakeWordPress()
+        self.run_publish(wp, state)
+        self.assertEqual(wp.methods(), ['editPost', 'getPost'])
+        post_id, content = wp.calls[0][1]
+        self.assertEqual(post_id, 95)
+        self.assertNotIn('post_status', content)
+        self.assertIn('src="https://files.example/old.png"', content['post_content'])
+
+    def test_changed_image_is_uploaded_again(self):
+        state = {'media': {'images/01/figure-01.png': {'id': 42, 'url': 'https://files.example/old.png',
+                                                       'sha256': hashlib.sha256(b'first render').hexdigest()}},
+                 'posts': {'01': {'id': 95}}}
+        self.image.write_bytes(b'second render')
+        wp = FakeWordPress()
+        self.run_publish(wp, state)
+        self.assertEqual(wp.methods(), ['uploadFile', 'editPost', 'getPost'])
+        self.assertEqual(state['media']['images/01/figure-01.png']['id'], 501)
+
+    def test_new_post_id_is_saved_before_a_later_failure(self):
+        state = {'media': {}, 'posts': {}}
+        with self.assertRaises(ConnectionError):
+            self.run_publish(FakeWordPress(fail_get_post=True), state)
+        self.assertEqual(state['posts']['01'], {'id': 700})
+        self.assertIn("'posts': {'01': {'id': 700}}", self.saved[-1])
+        retry = FakeWordPress()
+        self.run_publish(retry, state)
+        self.assertEqual(retry.methods(), ['editPost', 'getPost'])
 
 
 if __name__ == '__main__':
