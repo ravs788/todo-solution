@@ -161,6 +161,59 @@ describe("TodoUpdate", () => {
     });
   });
 
+  it("loads an unavailable task again after the user retries", async () => {
+    axios.get.mockRejectedValueOnce(new Error("Connection interrupted"));
+    renderUpdate();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load this todo");
+    expect(screen.queryByLabelText("Title")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Retry loading todo" }));
+
+    expect(await screen.findByLabelText("Title")).toHaveValue("Task 1");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(axios.get.mock.calls.map(([url]) => url)).toEqual(["/api/todos/1", "/api/todos/1"]);
+  });
+
+  it("preserves the start date and submits the edited reminder, priority and tags", async () => {
+    axios.get.mockResolvedValueOnce({ data: {
+      title: "Plan release", activityType: "definite", completed: false,
+      startDate: "2023-08-15T10:00:00", reminderAt: "2026-12-14T09:30:00",
+      tags: ["release", { id: 2, name: "docs" }], priority: "LOW"
+    } });
+    renderUpdate();
+
+    expect(await screen.findByLabelText("Title")).toHaveValue("Plan release");
+    const start = screen.getByLabelText("Start Date");
+    expect(start).toHaveAttribute("readonly");
+    expect(screen.getByLabelText(/Reminder At/)).toHaveValue("2026-12-14T09:30");
+    fireEvent.change(screen.getByLabelText(/Reminder At/), { target: { value: "2026-12-15T11:30" } });
+    fireEvent.change(screen.getByLabelText("Priority"), { target: { value: "HIGH" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove docs" }));
+    fireEvent.click(screen.getByLabelText("Completed"));
+    fireEvent.click(screen.getByRole("button", { name: "Update Todo" }));
+
+    expect(await screen.findByText("Home")).toBeInTheDocument();
+    expect(axios.put).toHaveBeenCalledWith("/api/todos/1", {
+      title: "Plan release", activityType: "definite", completed: true,
+      startDate: new Date("2023-08-15T10:00").toISOString(),
+      endDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      reminderAt: "2026-12-15T11:30", tags: ["release"], priority: "HIGH"
+    }, expect.any(Object));
+  });
+
+  it.each([401, 403])("keeps edits when saving returns HTTP %s", async status => {
+    axios.put.mockRejectedValueOnce({ response: { status } });
+    renderUpdate();
+
+    fireEvent.change(await screen.findByLabelText("Title"), { target: { value: "Revised task" } });
+    fireEvent.click(screen.getByRole("button", { name: "Update Todo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your session cannot save this todo");
+    expect(screen.getByLabelText("Title")).toHaveValue("Revised task");
+    expect(screen.getByRole("button", { name: "Update Todo" })).toBeEnabled();
+    expect(screen.queryByText("Home")).not.toBeInTheDocument();
+  });
+
   it("shows error message if update fails", async () => {
     axios.put.mockRejectedValueOnce(new Error("Network error"));
     renderUpdate();

@@ -9,8 +9,6 @@
  */
 
 describe("pushService - feature support and init()", () => {
-  const origNavigator = global.navigator;
-  const origWindow = global.window;
   const origNotification = global.Notification;
   const origFetch = global.fetch;
   const origApiBase = process.env.REACT_APP_API_BASE_URL;
@@ -19,11 +17,6 @@ describe("pushService - feature support and init()", () => {
     process.env.REACT_APP_API_BASE_URL = "";
     localStorage.clear();
     jest.resetModules();
-    // Provide base window and navigator with required minimal stubs
-    global.window = { ...origWindow };
-    global.navigator = { ...origNavigator };
-    // Ensure atob exists for urlB64ToUint8Array
-    global.atob = (b64) => Buffer.from(b64, "base64").toString("binary");
     // Silence logs in test output
     jest.spyOn(console, "warn").mockImplementation(() => {});
     jest.spyOn(console, "error").mockImplementation(() => {});
@@ -39,11 +32,10 @@ describe("pushService - feature support and init()", () => {
   afterEach(() => {
     if (origApiBase === undefined) delete process.env.REACT_APP_API_BASE_URL; else process.env.REACT_APP_API_BASE_URL = origApiBase;
     jest.restoreAllMocks();
-    global.navigator = origNavigator;
-    global.window = origWindow;
+    delete navigator.serviceWorker;
+    delete window.PushManager;
     global.Notification = origNotification;
     global.fetch = origFetch;
-    delete global.atob;
   });
 
   function makeSupportedEnv() {

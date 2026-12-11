@@ -63,8 +63,36 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  backend-hand-authored:
+    name: Backend hand-authored coverage
+    needs: changes
+    if: >-
+      ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' &&
+      (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'mutation-testing')) &&
+      (github.event_name != 'workflow_dispatch' || inputs.layer != 'frontend') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend/global.json
+      - name: Measure hand-authored coverage with the full native suite
+        working-directory: todo-backend
+        run: >-
+          dotnet test TodoBackend.slnx --configuration Release
+          --results-directory "$GITHUB_WORKSPACE/artifacts/hand-authored-coverage"
+          --collect:"XPlat Code Coverage" --settings coverage.hand-authored.runsettings
+      - name: Upload hand-authored coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-backend-hand-authored-${{ github.run_attempt }}
+          path: artifacts/hand-authored-coverage/**/coverage.cobertura.xml
+          if-no-files-found: error
+          retention-days: 7
+
   frontend:
-    name: Frontend mutation tests (advisory score)
+    name: ${{ matrix.scope == 'history' && 'Frontend history mutation tests' || 'Frontend mutation tests (advisory score)' }}
     needs: changes
     if: >-
       ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' &&
@@ -72,6 +100,10 @@ jobs:
       (github.event_name != 'workflow_dispatch' || inputs.layer != 'backend') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [completion, history]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,14 +114,36 @@ jobs:
       - name: Install locked frontend dependencies
         run: npm ci --prefix todo-frontend
       - name: Run frontend mutations and validate results
+        if: matrix.scope == 'completion'
         run: |
           mkdir -p artifacts/mutation/frontend
           bash sh-scripts/run_frontend_mutation_tests.sh 2>&1 | tee artifacts/mutation/frontend/runner.log
       - name: Upload frontend mutation reports and logs
-        if: always()
+        if: always() && matrix.scope == 'completion'
         uses: actions/upload-artifact@v4
         with:
           name: mutation-frontend-${{ github.run_attempt }}
           path: artifacts/mutation/frontend/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Run frontend history mutations and validate results
+        if: matrix.scope == 'history'
+        run: |
+          root="$GITHUB_WORKSPACE"
+          mkdir -p "$root/artifacts/mutation/frontend-history"
+          report_dir="$(mktemp -d "$root/artifacts/mutation/frontend-history/run.XXXXXX")"
+          (
+            cd todo-frontend
+            MUTATION_REPORT_DIR="$report_dir" bash ../sh-scripts/with_node.sh \
+              node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.history.config.mjs
+          ) 2>&1 | tee "$root/artifacts/mutation/frontend-history/runner.log"
+          MUTATION_INVOCATION_HASH="$(printf %s stryker.history.config.mjs | sha256sum | cut -d ' ' -f 1)" \
+            python3 -B sh-scripts/check_mutation_report.py "$report_dir" --require-killed --layer frontend
+      - name: Upload frontend history mutation reports and logs
+        if: always() && matrix.scope == 'history'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-frontend-history-${{ github.run_attempt }}
+          path: artifacts/mutation/frontend-history/
           if-no-files-found: error
           retention-days: 7

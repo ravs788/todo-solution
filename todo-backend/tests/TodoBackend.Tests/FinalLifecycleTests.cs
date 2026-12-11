@@ -15,6 +15,28 @@ public sealed class FinalLifecycleTests
     private CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
     [Fact]
+    public async Task FirstCompletionPersistsTheEndDateProvidedByTheClient()
+    {
+        await using var factory = new ApiFactory();
+        using var client = await factory.CreateUserClient("completion-owner");
+        using var created = await client.PostAsJsonAsync("/api/todos", new { title = "Verify release" }, Cancellation);
+        Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+        var todo = (await created.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!;
+        var confirmedEnd = new DateTime(2026, 12, 1, 15, 30, 0);
+        Assert.False(todo.Completed);
+
+        using var updated = await client.PutAsJsonAsync($"/api/todos/{todo.Id}",
+            new { completed = true, endDate = confirmedEnd }, Cancellation);
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+
+        using var retrieved = await client.GetAsync($"/api/todos/{todo.Id}", Cancellation);
+        Assert.Equal(HttpStatusCode.OK, retrieved.StatusCode);
+        var persisted = (await retrieved.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!;
+        Assert.True(persisted.Completed);
+        Assert.Equal(confirmedEnd, persisted.EndDate);
+    }
+
+    [Fact]
     public async Task RestartDropsFinalEntitiesSessionsAndPushIdentityWithoutCreatingDatabaseFiles()
     {
         string token;

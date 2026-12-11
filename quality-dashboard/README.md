@@ -1,6 +1,6 @@
 # Quality metrics dashboard
 
-[Plan and milestones](../docs/plans/archive/quality-dashboard/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
+[Test reports](../docs/TEST_REPORTS.md) · [Plan and milestones](../docs/plans/archive/quality-dashboard/quality-dashboard-plan.md) · [R67](../docs/REVIEW.md#r67)
 
 QD01–QD05 provide a Python 3.10+ stdlib collector, reviewed scope profiles, durable CI history and a standalone HTML dashboard. No backend/frontend dependency changes or running services are needed. CI collection and durable history now use the separate [Quality Dashboard workflow](CI.md). Default-branch scores persist on `quality-history`; [QD05 completion evidence](VERIFICATION.md) records hosted bundle and real history verification. Local imports are still supported separately.
 
@@ -28,14 +28,28 @@ From the repository root, with your actual report and context paths:
 
 ```bash
 python3 -B sh-scripts/quality_metrics.py collect --profile backend-coverage-v1 --context context.json --report path/to/coverage.cobertura.xml --output artifacts/quality-dashboard/backend-coverage.json
-python3 -B sh-scripts/quality_metrics.py collect --profile frontend-coverage-v1 --context context.json --report path/to/coverage-summary.json --output artifacts/quality-dashboard/frontend-coverage.json
+python3 -B sh-scripts/quality_metrics.py collect --profile frontend-coverage-v2 --context context.json --report path/to/coverage-summary.json --output artifacts/quality-dashboard/frontend-coverage.json
 python3 -B sh-scripts/quality_metrics.py collect --profile backend-mutation-v1 --context context.json --report path/to/mutation-report.json --mutation-summary path/to/summary.json --output artifacts/quality-dashboard/backend-mutation.json
-python3 -B sh-scripts/quality_metrics.py collect --profile frontend-mutation-v1 --context context.json --report path/to/mutation-report.json --mutation-summary path/to/summary.json --output artifacts/quality-dashboard/frontend-mutation.json
+python3 -B sh-scripts/quality_metrics.py collect --profile frontend-mutation-v2 --context context.json --report path/to/mutation-report.json --mutation-summary path/to/summary.json --output artifacts/quality-dashboard/frontend-mutation.json
 ```
 
 Use separate context files when reports come from different runs or environments. Mutation imports reconcile source summary digest, counts, clean tree, layer, tool, tested commit and workflow run ID; the report must include a known killed mutant. For coverage, context and tool/profile selection are caller-supplied claims: verify them against the originating workflow before importing. This local importer does not authenticate GitHub data or establish artifact trust for a privileged publisher. Exact runtime details remain in the originating workflow/mutation summary; QD03 will export those with CI identity.
 
 Pass **one exact report file**. Do not add percentages or blindly combine overlapping Cobertura outputs. The verified native artifact contains two byte-identical copies; select one verified copy. Different/overlapping reports need an explicit aggregation decision. Counts drive percentages; rounded source percentages are not authoritative. Zero denominators become unavailable, while malformed counts, DTD/entity XML, unsupported schemas, oversized files and incomplete mutation reports fail with a nonzero exit status.
+
+C# hand-authored line and branch coverage and all four full-suite Jest coverage metrics have an advisory target above 80%. The bounded TodoService and frontend history mutation profiles have an advisory target above 90%. Assembly-wide C# coverage and completion-guard-only mutation remain visible as reference series. The latest attempt determines target status, even when the card retains an older eligible score. The dashboard evaluates each scope independently using the original counts. [Quality target review](../docs/REVIEW.md#r82)
+
+The C# hand-authored profile uses the full native suite and omits only ASP.NET Core's generated OpenAPI XML comment file. The Optional Mutation Tests workflow produces this report. To collect it locally:
+
+```bash
+mkdir -p "$PWD/artifacts/quality-dashboard"
+coverage_dir="$(mktemp -d "$PWD/artifacts/quality-dashboard/hand-authored.XXXXXX")"
+(cd todo-backend && dotnet test TodoBackend.slnx --configuration Release \
+  --results-directory "$coverage_dir" --collect:"XPlat Code Coverage" --settings coverage.hand-authored.runsettings)
+python3 -B sh-scripts/quality_metrics.py collect --profile backend-coverage-hand-authored-v1 --context context.json --report path/to/coverage.cobertura.xml --output artifacts/quality-dashboard/backend-hand-authored.json
+```
+
+Use the Cobertura report under `$coverage_dir` and give it its own context. The dashboard labels it **Hand-authored coverage**. Continue importing the full assembly result under `backend-coverage-v1`.
 
 To record a gap, omit report paths and use `--status unavailable --reason "Source report missing"`. Other supported gap statuses are `failed`, `cancelled`, `skipped` and `invalid`. This preserves a source run in the five-run window without inventing a score. The context’s workflow conclusion and the metric’s validity are separate: a valid layer can be retained when a different layer fails.
 

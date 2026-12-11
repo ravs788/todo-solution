@@ -9,6 +9,17 @@
       "todo-frontend/jest.config.js": "1e89b4947f68a969f56f440466692edb775bf3bb3787db35e5dc945919463714",
       "todo-frontend/package.json": "d5155dc2e4892921166de38d4fe1e5a8ef5af3af15c80e8fbb10bc59a55d5b5b"
     },
+    "frontend-coverage-v2": {
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532",
+      "sh-scripts/run_frontend_tests.sh": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+      "sh-scripts/with_node.sh": "cd9867f86609047c9f6588ad25d0e65fd2c7606e3ca3ac426ac1392d0179ac7c",
+      "todo-frontend/jest.config.js": "fe88035caa346e1b31d2e5f95bebb30bcba9f7463026ec70c9ad068071346ab0",
+      "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",
+      "todo-frontend/package-lock.json": "7616aca06ca4a88ff865ff8889b8b7d307705d213385468b188e3ac890575f3d",
+      "todo-frontend/src/test/BrowserEnvironment.cjs": "69e17d8748f0ba766065721da15f4147896235195ca6df68989679ab64dee4ed",
+      ".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
     "backend-mutation-v1": {
       "todo-backend/tests/TodoBackend.Tests/stryker-config.json": "247f1f230290e2790358b951a1db857ad3b10422697074423f04d77480cdb279",
       "todo-backend/.config/dotnet-tools.json": "53637fa36fabdc143eae4b2a2ad4a6797221d64c7fed32eb59e40afba9012d0e"
@@ -17,6 +28,15 @@
       "todo-frontend/stryker.config.mjs": "bfa3d5f2f777f74a61d6599ef6abd338fdf3a51be31039eaa0293e07e2e1079e",
       "todo-frontend/jest.mutation.config.cjs": "363047d4059641f37f7caa616b3c92a677b4ff2d4884adfe2cebc23c739f00a2",
       "todo-frontend/package.json": "d5155dc2e4892921166de38d4fe1e5a8ef5af3af15c80e8fbb10bc59a55d5b5b"
+    },
+    "frontend-mutation-v2": {
+      "todo-frontend/stryker.config.mjs": "bfa3d5f2f777f74a61d6599ef6abd338fdf3a51be31039eaa0293e07e2e1079e",
+      "todo-frontend/jest.mutation.config.cjs": "363047d4059641f37f7caa616b3c92a677b4ff2d4884adfe2cebc23c739f00a2",
+      "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",
+      "todo-frontend/src/test/MutationEnvironment.cjs": "8644c3e7f23630b7193804a886478c221613c9f7b34cef7c7f49afbb84a30142",
+      "todo-frontend/package-lock.json": "7616aca06ca4a88ff865ff8889b8b7d307705d213385468b188e3ac890575f3d",
+      "todo-frontend/src/test/BrowserEnvironment.cjs": "69e17d8748f0ba766065721da15f4147896235195ca6df68989679ab64dee4ed",
+      ".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
     },
     "playwright-api-regression-v1": {
       "tests-e2e/playwright.config.ts": "14badf2dd9b538e71e25ec8683c6a443a18d84c7890f49c518cda44c820d3b8e",
@@ -57,6 +77,47 @@
           "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532"
         ]
       }
+    },
+    "backend-execution-v1": {
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532",
+      "sh-scripts/run_csharp_tests.sh": "fc64116f43835802f69a34acd3ea38d36bd22826ade52c9beec61b55cf8a3eab",
+      "todo-backend/global.json": "5d9f7839d9ec35739ede461f8ab097a24129d3d454d3d04815ac10bf67d83b88",
+      "todo-backend/Directory.Packages.props": "7e931029c7623166027d28a9342bc8426a3e658cc97f3207d1ade7ff705ae649",
+      "todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj": "396393d34161f256c3e9d65eef0fdaa8cad34782284682cabf692853b95a8065"
+    },
+    "frontend-execution-v1": {
+      ".github/workflows/merge-tests.yml": "a982785ac4c15dbf6d5d9ea769d0e5619803426eaf678c7b65ff4dc8e1f0cc02",
+      ".github/workflows/reusable-test-template.yml": "483000b2b69a66d25d385b88bf49aa6db964c7e2eb4e8c217dca085f0431b532",
+      "sh-scripts/run_frontend_tests.sh": "5407326012259a97857453a155f929d289423071f5fa6fd94af1e1512baba1bb",
+      "sh-scripts/with_node.sh": "cd9867f86609047c9f6588ad25d0e65fd2c7606e3ca3ac426ac1392d0179ac7c",
+      "todo-frontend/jest.config.js": "fe88035caa346e1b31d2e5f95bebb30bcba9f7463026ec70c9ad068071346ab0",
+      "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",
+      "todo-frontend/package-lock.json": "7616aca06ca4a88ff865ff8889b8b7d307705d213385468b188e3ac890575f3d",
+      "todo-frontend/src/test/BrowserEnvironment.cjs": "69e17d8748f0ba766065721da15f4147896235195ca6df68989679ab64dee4ed",
+      ".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    "backend-coverage-hand-authored-v1": {
+      ".github/workflows/mutation-tests.yml": "803dc7d504e3c9d32af43e76d0d8b5cb7485d415680e4d8717edad90d4d61cc7",
+      "todo-backend/global.json": "5d9f7839d9ec35739ede461f8ab097a24129d3d454d3d04815ac10bf67d83b88",
+      "todo-backend/coverage.hand-authored.runsettings": "17b5d805b50fd563bd20804ea715cdc4c3d4240b73f08dc527b6359bbbb11b51",
+      "todo-backend/Directory.Packages.props": "7e931029c7623166027d28a9342bc8426a3e658cc97f3207d1ade7ff705ae649",
+      "todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj": "396393d34161f256c3e9d65eef0fdaa8cad34782284682cabf692853b95a8065"
+    },
+    "frontend-history-mutation-v1": {
+      ".github/workflows/mutation-tests.yml": "803dc7d504e3c9d32af43e76d0d8b5cb7485d415680e4d8717edad90d4d61cc7",
+      "sh-scripts/with_node.sh": "cd9867f86609047c9f6588ad25d0e65fd2c7606e3ca3ac426ac1392d0179ac7c",
+      "sh-scripts/check_mutation_report.py": "f992cbd4d0a665278211aa66b6eb3ffa10d022e3601523c81ed3c286eecdf225",
+      "todo-frontend/stryker.history.config.mjs": "464f1704c2083fe9bb79c24c6a4ca0051f67c92a7f86bd0b306d8b0d8b9459e3",
+      "todo-frontend/stryker.config.mjs": "bfa3d5f2f777f74a61d6599ef6abd338fdf3a51be31039eaa0293e07e2e1079e",
+      "todo-frontend/jest.history-mutation.config.cjs": "113c2fa9366c376ffb6a9b8dabceeea3700f5ec638b70bdf87e9fbd28b839f7b",
+      "todo-frontend/jest.mutation.config.cjs": "363047d4059641f37f7caa616b3c92a677b4ff2d4884adfe2cebc23c739f00a2",
+      "todo-frontend/jest.config.js": "fe88035caa346e1b31d2e5f95bebb30bcba9f7463026ec70c9ad068071346ab0",
+      "todo-frontend/src/test/MutationEnvironment.cjs": "8644c3e7f23630b7193804a886478c221613c9f7b34cef7c7f49afbb84a30142",
+      "todo-frontend/package.json": "65ed438c4ec5543f680370a13d7ffbe46a81bc0710426a987674233e5f36d30b",
+      "todo-frontend/package-lock.json": "7616aca06ca4a88ff865ff8889b8b7d307705d213385468b188e3ac890575f3d",
+      "todo-frontend/src/test/BrowserEnvironment.cjs": "69e17d8748f0ba766065721da15f4147896235195ca6df68989679ab64dee4ed",
+      ".nvmrc": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
     }
   }
 }

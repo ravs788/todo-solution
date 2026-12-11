@@ -44,6 +44,19 @@ def document(*records):
     return {'schemaVersion': 1, 'records': list(records)}
 
 
+TRX = b"""<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<Times start="2026-12-10T10:00:00Z" finish="2026-12-10T10:00:01Z"/>
+<Results><UnitTestResult testId="one" outcome="Passed"/><UnitTestResult testId="two" outcome="NotExecuted"/></Results>
+<ResultSummary outcome="Completed"><Counters total="2" executed="1" passed="1" failed="0"/></ResultSummary>
+</TestRun>"""
+JUNIT = b"""<testsuites time="1" tests="3" errors="0" failures="1">
+<testsuite tests="3" errors="0" failures="1" skipped="1">
+<testcase file="unit.js" classname="Unit" name="one"/>
+<testcase file="unit.js" classname="Unit" name="two"><failure>private text</failure></testcase>
+<testcase file="unit.js" classname="Unit" name="three"><skipped/></testcase>
+</testsuite></testsuites>"""
+
+
 class SourceAPI:
     repository = REPOSITORY['full_name']
 
@@ -52,21 +65,27 @@ class SourceAPI:
                     'repository': {'id': 1}, 'head_repository': {'id': 1}, 'head_branch': 'main', 'event': 'push',
                     'status': 'completed', 'conclusion': 'success', 'head_sha': 'a'*40, 'run_attempt': 1, 'run_started_at': '2026-12-10T10:00:00Z'}
         xml = b'<coverage lines-covered="3" lines-valid="4" branches-covered="1" branches-valid="2"/>'
-        frontend = json.dumps({'total': {'lines': {'covered': 3, 'total': 4}, 'branches': {'covered': 1, 'total': 2}}}).encode()
+        frontend = json.dumps({'total': {'lines': {'covered': 3, 'total': 4}, 'branches': {'covered': 1, 'total': 2},
+                                                  'statements': {'covered': 5, 'total': 6}, 'functions': {'covered': 7, 'total': 8}}}).encode()
         def playwright(project):
             return json.dumps({'config': {'version': '1.55.1', 'metadata': {'backend': 'csharp'}, 'shard': None, 'projects': [{'name': project, 'repeatEach': 1}]},
                 'errors': [], 'suites': [{'specs': [{'id': 'case-one', 'tests': [{'projectName': project, 'projectId': project, 'expectedStatus': 'passed', 'status': 'expected', 'results': [{'retry': 0, 'status': 'passed'}]}]}]}],
                 'stats': {'expected': 1, 'unexpected': 0, 'flaky': 0, 'skipped': 0, 'duration': 100.5}}).encode()
         self.zips = {1: zip_bytes([('one/coverage.cobertura.xml', xml), ('copy/coverage.cobertura.xml', xml)]),
                      2: zip_bytes([('coverage-summary.json', frontend)]),
-                     3: zip_bytes([('csharp/results.json', playwright('api'))]), 4: zip_bytes([('csharp/results.json', playwright('ui'))])}
+                     3: zip_bytes([('csharp/results.json', playwright('api'))]), 4: zip_bytes([('csharp/results.json', playwright('ui'))]),
+                     5: zip_bytes([('run-2026.trx', TRX), ('other/coverage.cobertura.xml', xml)]),
+                     6: zip_bytes([('junit.xml', JUNIT)])}
         self.jobs = [{'name': 'run-regression-tests / backend-tests', 'conclusion': 'success'},
-                     {'name': 'run-regression-tests / frontend-build', 'conclusion': 'success'},
+                     {'name': 'run-regression-tests / frontend-build', 'conclusion': 'success',
+                      'steps': [{'name': 'Frontend tests', 'conclusion': 'success'}]},
                      {'name': 'run-regression-tests / Acceptance (api)', 'conclusion': 'success'},
                      {'name': 'run-regression-tests / Acceptance (ui)', 'conclusion': 'success'}]
         self.artifacts = []
-        for index, layer in [(1, 'backend'), (2, 'frontend'), (3, 'api'), (4, 'ui')]:
-            self.artifacts.append({'id': index, 'name': f'code-coverage-{layer}' if index <= 2 else f'csharp-preview-results-{layer}', 'size_in_bytes': len(self.zips[index]),
+        names = ['code-coverage-backend', 'code-coverage-frontend', 'csharp-preview-results-api',
+                 'csharp-preview-results-ui', 'csharp-test-results', 'frontend-test-results']
+        for index, name in enumerate(names, 1):
+            self.artifacts.append({'id': index, 'name': name, 'size_in_bytes': len(self.zips[index]),
                 'expired': False, 'created_at': '2026-12-10T10:01:00Z', 'expires_at': '2026-12-17T10:01:00Z',
                 'digest': 'sha256:' + hashlib.sha256(self.zips[index]).hexdigest(),
                 'workflow_run': {'id': 100, 'repository_id': 1, 'head_repository_id': 1, 'head_sha': 'a'*40}})
@@ -96,10 +115,80 @@ class CollectionTests(unittest.TestCase):
     def test_authentic_shapes_reconcile_and_identical_native_copies_are_not_summed(self):
         output, issues = self.collect(SourceAPI())
         self.assertEqual(issues, [])
-        self.assertEqual([r['value'] for r in output['records']], [75, 50, 75, 50, 100, 100])
+        self.assertEqual([r['value'] for r in output['records']], [75, 50, 75, 50, 83.33333333333333, 87.5, 100, 100, 100, 50])
+        self.assertEqual(output['records'][-1]['counts']['details']['skipped'], 1)
+        self.assertNotIn('private text', json.dumps(output))
         self.assertEqual(output['records'][0]['counts']['total'], 4)
         self.assertEqual(output['records'][0]['provenance']['artifactId'], '1')
         self.assertIn('policyFingerprint', output['records'][0]['provenance'])
+
+    def test_current_frontend_coverage_uses_a_separate_profile(self):
+        api = SourceAPI()
+        output, issues = self.collect(api)
+        self.assertEqual(issues, [])
+        frontend = [r for r in output['records'] if r['series']['layer'] == 'frontend']
+        self.assertEqual([r['series']['profile'] for r in frontend],
+                         ['frontend-coverage-v2'] * 4 + ['frontend-execution-v1'])
+        self.assertEqual(ci.frontend_profile(api, 'a' * 40, 'mutation'), 'frontend-mutation-v2')
+        self.assertNotEqual(ci.policy(api, 'a' * 40, 'frontend-coverage-v2'),
+                            ci.policy(api, 'a' * 40, 'frontend-mutation-v2'))
+
+    def test_legacy_manifest_keeps_existing_profile_ids(self):
+        source = SourceAPI()
+        manifest = b'{"devDependencies":{"jest-environment-jsdom":"30.5.2"}}'
+        baseline = {ci.FRONTEND_MANIFEST: hashlib.sha256(manifest).hexdigest()}
+        review = {'profiles': {'frontend-coverage-v1': baseline, 'frontend-mutation-v1': baseline}}
+        with patch.object(source, 'source', return_value=manifest), patch.object(metrics, 'load', return_value=review):
+            self.assertEqual(ci.frontend_profile(source, 'a' * 40, 'coverage'), 'frontend-coverage-v1')
+            self.assertEqual(ci.frontend_profile(source, 'a' * 40, 'mutation'), 'frontend-mutation-v1')
+
+    def test_jest_coverage_requires_the_test_step_to_pass(self):
+        for test_state, expected in (('failure', 'unavailable'), ('success', 'valid')):
+            api = SourceAPI()
+            frontend_job = api.jobs[1]
+            frontend_job['conclusion'] = 'failure'
+            frontend_job['steps'][0]['conclusion'] = test_state
+            with self.subTest(test_state=test_state):
+                report, issues = self.collect(api)
+                self.assertEqual(issues, [])
+                coverage = [record for record in report['records'] if record['series']['profile'] == 'frontend-coverage-v2']
+                self.assertEqual([record['status'] for record in coverage], [expected] * 4)
+                if test_state == 'failure':
+                    self.assertTrue(all(record['value'] is None for record in coverage))
+
+    def test_changed_dom_environment_cannot_fill_a_current_profile(self):
+        api = SourceAPI()
+        original_source = api.source
+        with patch.object(api, 'source', side_effect=lambda commit, name:
+                          b'changed environment' if name == 'todo-frontend/src/test/BrowserEnvironment.cjs'
+                          else original_source(commit, name)):
+            output, issues = self.collect(api)
+            self.assertTrue(any('frontend-coverage-v2' in issue for issue in issues))
+            frontend = [r for r in output['records'] if r['series']['layer'] == 'frontend']
+            self.assertEqual([r['status'] for r in frontend], ['invalid'] * 5)
+            with self.assertRaises(ValueError):
+                ci.policy(api, 'a' * 40, 'frontend-mutation-v2')
+
+    def test_execution_setup_errors_and_ambiguous_reports_cannot_score(self):
+        for member, data, expected in (
+            ('junit.xml', JUNIT.replace(b'errors="0"', b'errors="1"', 1), 'unavailable'),
+            ('junit.xml', JUNIT.replace(b'<failure>private text</failure>', b'<rerunFailure/>'), 'invalid'),
+            ('junit.xml', JUNIT.replace(b'name="two"', b'name="one"'), 'invalid'),
+            ('run.trx', TRX.replace(b'outcome="Completed"', b'outcome="Aborted"'), 'unavailable'),
+        ):
+            api = SourceAPI()
+            index = 5 if member.endswith('.trx') else 6
+            archive = zip_bytes([(member, data)])
+            api.zips[index] = archive
+            api.artifacts[index - 1].update(digest='sha256:' + hashlib.sha256(archive).hexdigest(),
+                                            size_in_bytes=len(archive))
+            with self.subTest(member=member, expected=expected):
+                output, issues = self.collect(api)
+                record = next(row for row in output['records'] if row['provenance'].get('artifactId') == str(index)
+                              or row['series']['profile'] == ('backend-execution-v1' if index == 5 else 'frontend-execution-v1'))
+                self.assertEqual(record['status'], expected)
+                self.assertIsNone(record['value'])
+                self.assertEqual(bool(issues), expected == 'invalid')
 
     def test_documentation_only_run_does_not_collect_artifacts_or_score_gaps(self):
         api = SourceAPI()
@@ -115,7 +204,7 @@ class CollectionTests(unittest.TestCase):
         api.jobs.append({'name': 'run-regression-tests / build-and-test', 'conclusion': 'success',
                          'steps': [{'name': 'Documentation-only changes', 'conclusion': 'skipped'}]})
         snapshot, issues = self.collect(api)
-        self.assertEqual(len(snapshot['records']), 6)
+        self.assertEqual(len(snapshot['records']), 10)
         self.assertEqual(issues, [])
 
     def test_fork_pr_wrong_workflow_and_incomplete_runs_are_rejected(self):
@@ -154,15 +243,17 @@ class CollectionTests(unittest.TestCase):
         api.jobs[1]['conclusion'] = 'skipped'
         output, issues = self.collect(api)
         self.assertFalse(issues)
-        self.assertEqual([r['status'] for r in output['records']], ['unavailable', 'unavailable', 'skipped', 'skipped', 'unavailable', 'unavailable'])
+        self.assertEqual([r['status'] for r in output['records']], ['unavailable', 'unavailable', 'skipped', 'skipped', 'skipped', 'skipped',
+                          'unavailable', 'unavailable', 'unavailable', 'skipped'])
         self.assertTrue(all(r['value'] is None for r in output['records']))
 
     def test_partial_rerun_does_not_reuse_unexecuted_layer(self):
         api = SourceAPI()
         api.jobs.pop()
         output, _ = self.collect(api)
-        self.assertEqual(output['records'][-1]['status'], 'skipped')
-        self.assertIn('not executed', output['records'][-1]['reason'])
+        ui = next(record for record in output['records'] if record['series']['layer'] == 'ui')
+        self.assertEqual(ui['status'], 'skipped')
+        self.assertIn('not executed', ui['reason'])
 
     def test_artifacts_from_old_attempt_cannot_supply_current_scores(self):
         api = SourceAPI()
@@ -225,12 +316,12 @@ class CollectionTests(unittest.TestCase):
     def test_new_execution_series_do_not_refetch_expired_retained_coverage(self):
         api = SourceAPI()
         original, _ = self.collect(api)
-        retained = original['records'][:4]
+        retained = original['records'][:6]
         for artifact in api.artifacts[:2]: artifact['expired'] = True
         output, issues = ci.collect_run(api, api.run, 'merge-tests.yml', REPOSITORY, retained)
         self.assertFalse(issues)
-        self.assertEqual(output['records'][:4], retained)
-        self.assertEqual([r['value'] for r in output['records'][-2:]], [100, 100])
+        self.assertEqual(output['records'][:6], retained)
+        self.assertEqual([r['value'] for r in output['records'][6:]], [100, 100, 100, 50])
 
     def test_retained_scores_survive_raw_artifact_expiry_and_replay(self):
         api = SourceAPI()
@@ -242,6 +333,63 @@ class CollectionTests(unittest.TestCase):
             restored = metrics.load(Path(directory)/'history.json')
         self.assertEqual(restored, metrics.merge(saved))
         self.assertTrue(all(r['status'] == 'valid' for r in restored['records']))
+
+    def test_r82_scopes_use_separate_attempt_artifacts(self):
+        api = SourceAPI()
+        api.jobs = [{'name': job, 'conclusion': 'success'} for job in (
+            'Backend hand-authored coverage', 'Frontend history mutation tests',
+            'Frontend mutation tests (advisory score)')]
+        api.artifacts = []
+        cases = [
+            ('coverage-backend-hand-authored-1', 'coverage.cobertura.xml',
+             b'<coverage lines-covered="654" lines-valid="680" branches-covered="219" branches-valid="232">'
+             b'<packages><package><classes><class filename="Program.cs"/></classes></package></packages></coverage>', {}),
+        ]
+        for artifact_name, killed, total in [('mutation-frontend-history-1', 95, 100), ('mutation-frontend-1', 18, 20)]:
+            survivors = total - killed
+            mutants = [{'status': 'Killed'}] * killed + [{'status': 'Survived'}] * survivors
+            files = {'src/hooks/useCompletionGuard.js': {'mutants': mutants}}
+            if artifact_name == 'mutation-frontend-history-1':
+                files = {'src/hooks/useCompletionGuard.js': {'mutants': mutants[:20]},
+                         'src/hooks/useKeyboardShortcuts.js': {'mutants': mutants[20:]}}
+            raw = json.dumps({'files': files}).encode()
+            payload = {'reportSha256': hashlib.sha256(raw).hexdigest(), 'commit': 'a' * 40,
+                       'githubRunId': '100', 'workingTreeDirty': False, 'layer': 'frontend',
+                       'toolVersion': '10.1.1', 'runtimeVersion': 'v24.0.0', 'scopeFingerprint': 'b' * 64,
+                       'counts': {'Killed': killed, 'Survived': survivors}}
+            cases.append((artifact_name, 'mutation-report.json', raw, {'summary.json': json.dumps(payload).encode()}))
+        for index, (name, file, raw, extras) in enumerate(cases, 1):
+            archive = zip_bytes([(file, raw), *extras.items()])
+            api.zips[index] = archive
+            api.artifacts.append({'id': index, 'name': name, 'size_in_bytes': len(archive), 'expired': False,
+                                  'created_at': '2026-12-10T10:01:00Z', 'expires_at': '2026-12-17T10:01:00Z',
+                                  'digest': 'sha256:' + hashlib.sha256(archive).hexdigest(),
+                                  'workflow_run': {'id': 100, 'repository_id': 1, 'head_repository_id': 1, 'head_sha': 'a' * 40}})
+
+        output, issues = ci.collect_run(api, api.run, 'mutation-tests.yml', REPOSITORY)
+        self.assertEqual(issues, [])
+        results = {(r['series']['profile'], r['series']['metric']): r for r in output['records']}
+        self.assertEqual(results[('backend-coverage-hand-authored-v1', 'branch')]['value'], 100 * 219 / 232)
+        self.assertEqual(results[('frontend-mutation-v2', 'mutation')]['value'], 90)
+        self.assertEqual(results[('frontend-history-mutation-v1', 'mutation')]['value'], 95)
+
+        # A completion-only report cannot satisfy the history profile even with valid archive provenance.
+        history_index = next(item['id'] for item in api.artifacts if item['name'] == 'mutation-frontend-history-1')
+        completion_index = next(item['id'] for item in api.artifacts if item['name'] == 'mutation-frontend-1')
+        history_artifact = api.artifacts[history_index - 1]
+        history_artifact.update(digest='sha256:' + hashlib.sha256(api.zips[completion_index]).hexdigest(),
+                                size_in_bytes=len(api.zips[completion_index]))
+        api.zips[history_index] = api.zips[completion_index]
+        invalid, issues = ci.collect_run(api, api.run, 'mutation-tests.yml', REPOSITORY)
+        selected = next(r for r in invalid['records'] if r['series']['profile'] == 'frontend-history-mutation-v1')
+        self.assertEqual(selected['status'], 'invalid')
+        self.assertIsNone(selected['value'])
+        self.assertTrue(any('report files differ' in issue for issue in issues))
+
+        api.run.update(run_attempt=2, run_started_at='2026-12-10T11:00:00Z')
+        rerun, issues = ci.collect_run(api, api.run, 'mutation-tests.yml', REPOSITORY)
+        self.assertEqual(issues, [])
+        self.assertTrue(all(r['value'] is None for r in rerun['records']))
 
     def test_ci_pr_context_cannot_enter_history_writer(self):
         env = {'GITHUB_ACTIONS': 'true', 'GITHUB_REPOSITORY': REPOSITORY['full_name'],

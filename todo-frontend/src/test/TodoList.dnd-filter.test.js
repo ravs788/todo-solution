@@ -1,21 +1,26 @@
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { act, render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "../context/ThemeContext";
 import { UndoRedoProvider } from "../context/UndoRedoContext";
 import { ToastProvider } from "../context/ToastContext";
 import AuthContext from "../context/AuthContext";
+import ToastContainer from "../components/ToastContainer";
 
 /**
  * Mock axios.create() instance used by TodoList as `api`.
- * We expose __mockGet and __mockPut so tests can control responses.
+ * Expose request mocks so tests can control responses.
  */
 jest.mock("axios", () => {
   const mockGet = jest.fn();
   const mockPut = jest.fn();
+  const mockDelete = jest.fn();
+  const mockPost = jest.fn();
   const instance = {
     get: (...args) => mockGet(...args),
     put: (...args) => mockPut(...args),
+    delete: (...args) => mockDelete(...args),
+    post: (...args) => mockPost(...args),
     interceptors: {
       request: { use: jest.fn() },
     },
@@ -27,6 +32,8 @@ jest.mock("axios", () => {
     create,
     __mockGet: mockGet,
     __mockPut: mockPut,
+    __mockDelete: mockDelete,
+    __mockPost: mockPost,
   };
 });
 
@@ -35,10 +42,18 @@ describe("TodoList - filters and drag-and-drop branches", () => {
     const axiosModule = require("axios");
     axiosModule.__mockGet.mockReset();
     axiosModule.__mockPut.mockReset();
+    axiosModule.__mockDelete.mockReset();
+    axiosModule.__mockPost.mockReset();
     // Ensure environment base is set to avoid accidental network calls
     process.env.REACT_APP_API_BASE_URL = "";
     // Clear localStorage effects if any
     localStorage.clear();
+  });
+
+  afterEach(() => {
+    delete window.__undo_toast_id;
+    delete window.__undo_toast_for_id;
+    delete window.__toastContext;
   });
 
   function renderListWith(todos) {
@@ -53,11 +68,116 @@ describe("TodoList - filters and drag-and-drop branches", () => {
             <MemoryRouter>
               <UndoRedoProvider><TodoList /></UndoRedoProvider>
             </MemoryRouter>
+            <ToastContainer />
           </ToastProvider>
         </AuthContext.Provider>
       </ThemeProvider>
     );
   }
+
+  test("a failed initial load can be retried from the task list", async () => {
+    const { __mockGet: get } = require("axios");
+    get.mockRejectedValueOnce(new Error("Connection interrupted"));
+    renderListWith([{ id: 1, title: "Recovered task", completed: false }]);
+
+    const retry = await screen.findByRole("button", { name: "Retry loading todos" });
+    expect(screen.getByText(/Unable to load todos/)).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    fireEvent.click(retry);
+
+    expect(await screen.findByRole("row", { name: /Todo: Recovered task,/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Unable to load todos/)).not.toBeInTheDocument();
+    expect(get.mock.calls).toEqual([["/todos"], ["/todos"]]);
+  });
+
+  test("a late initial response does not overwrite a newer refresh", async () => {
+    const { __mockGet: get } = require("axios");
+    let finishOriginal;
+    let finishRefresh;
+    get.mockReturnValueOnce(new Promise(resolve => { finishOriginal = resolve; }));
+    get.mockReturnValueOnce(new Promise(resolve => { finishRefresh = resolve; }));
+    renderListWith([]);
+
+    expect(screen.getByText(/Loading todos/)).toBeInTheDocument();
+    fireEvent(window, new Event("refresh-todos"));
+    expect(get.mock.calls).toEqual([["/todos"], ["/todos"]]);
+
+    await act(async () => {
+      finishRefresh({ data: [{ id: 2, title: "Refreshed task", completed: false }] });
+    });
+    expect(screen.getByRole("row", { name: /Todo: Refreshed task,/i })).toBeInTheDocument();
+
+    await act(async () => {
+      finishOriginal({ data: [{ id: 1, title: "Stale task", completed: false }] });
+    });
+    expect(screen.getByRole("row", { name: /Todo: Refreshed task,/i })).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Todo: Stale task,/i })).not.toBeInTheDocument();
+  });
+
+  test("an inline deletion can be undone with its task metadata intact", async () => {
+    const { __mockDelete: remove, __mockPost: restore } = require("axios");
+    const todo = { id: 3, title: "Review release", description: "Team checklist", completed: false,
+      activityType: "regular", startDate: "2026-12-11T10:00:00", reminderAt: "2026-12-12T10:00:00",
+      priority: "HIGH", tags: ["release", { id: 7, name: "team" }] };
+    remove.mockResolvedValueOnce({});
+    restore.mockResolvedValueOnce({ data: { ...todo, id: 4 } });
+    renderListWith([todo]);
+
+    const row = await screen.findByRole("row", { name: /Todo: Review release,/ });
+    expect(within(row).getByText("release")).toBeInTheDocument();
+    expect(within(row).getByText("team")).toBeInTheDocument();
+    fireEvent.click(within(row).getByRole("button", { name: "Delete" }));
+
+    const undo = await screen.findByRole("button", { name: "Undo - Todo deleted successfully" });
+    expect(screen.queryByRole("row", { name: /Todo: Review release,/ })).not.toBeInTheDocument();
+    expect(remove).toHaveBeenCalledWith("/todos/3");
+    fireEvent.click(undo);
+
+    expect(await screen.findByRole("row", { name: /Todo: Review release,/ })).toBeInTheDocument();
+    expect(restore).toHaveBeenCalledWith("/todos", expect.objectContaining({
+      title: "Review release", priority: "HIGH", reminderAt: todo.reminderAt,
+      activityType: "regular", tags: ["release", "team"]
+    }));
+    expect(screen.queryByRole("button", { name: "Undo - Todo deleted successfully" })).not.toBeInTheDocument();
+  });
+
+  test("a failed inline deletion keeps the task visible and allows another attempt", async () => {
+    const { __mockDelete: remove } = require("axios");
+    remove.mockRejectedValueOnce(new Error("Connection interrupted"));
+    const consoleError = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      renderListWith([{ id: 5, title: "Keep this task", completed: false }]);
+      const row = await screen.findByRole("row", { name: /Todo: Keep this task,/ });
+      fireEvent.click(within(row).getByRole("button", { name: "Delete" }));
+
+      expect(await screen.findByText(/Unable to delete todo/)).toBeInTheDocument();
+      expect(within(row).getByRole("button", { name: "Delete" })).toBeEnabled();
+      expect(screen.queryByRole("button", { name: /Undo - Todo deleted/ })).not.toBeInTheDocument();
+      expect(remove).toHaveBeenCalledTimes(1);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
+
+  test("title filtering disables reordering until filters are cleared", async () => {
+    renderListWith([
+      { id: 1, title: "Release checklist", completed: false },
+      { id: 2, title: "Quarterly review", completed: false }
+    ]);
+    const first = await screen.findByRole("row", { name: /Todo: Release checklist,/ });
+    const filter = screen.getByRole("textbox", { name: "Filter by Title" });
+    fireEvent.change(filter, { target: { value: "RELEASE" } });
+
+    expect(screen.getByText("1 todo match your filters")).toBeInTheDocument();
+    expect(screen.queryByRole("row", { name: /Todo: Quarterly review,/ })).not.toBeInTheDocument();
+    expect(within(first).getByRole("button", { name: "Move down: Release checklist" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(filter).toHaveValue("");
+    expect(screen.getByRole("row", { name: /Todo: Quarterly review,/ })).toBeInTheDocument();
+    expect(within(first).getByRole("button", { name: "Move down: Release checklist" })).toBeEnabled();
+  });
 
   test("filters by completed status: All, Completed, Not Completed branches", async () => {
     const todos = [

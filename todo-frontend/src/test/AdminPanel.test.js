@@ -97,6 +97,57 @@ it("shows loading while fetching", async () => {
       );
     });
 
+    it("keeps a pending user actionable when approval fails", async () => {
+      fetch
+        .mockResolvedValueOnce({ ok: true, json: async () => [
+          { id: 42, username: "pending-member", status: " PENDING " }
+        ] })
+        .mockResolvedValueOnce({ ok: false })
+        .mockResolvedValueOnce({ ok: true, json: async () => [
+          { id: 42, username: "pending-member", status: "PENDING" }
+        ] });
+      render(<MemoryRouter><AdminPanel /></MemoryRouter>);
+
+      fireEvent.click(await screen.findByRole("button", { name: "Approve" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Failed to approve user");
+      expect(screen.getByText("pending-member")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Approve" })).toBeEnabled();
+      expect(fetch.mock.calls[1][0]).toMatch(/\/api\/admin\/approve-user\/42$/);
+      expect(fetch.mock.calls[1][1]).toMatchObject({ method: "POST" });
+
+      fireEvent.click(screen.getByRole("button", { name: "Refresh users" }));
+      expect(await screen.findByRole("button", { name: "Approve" })).toBeEnabled();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("refreshes after a failed load and paginates the active users", async () => {
+      const users = Array.from({ length: 6 }, (_, index) => ({
+        id: index + 1, username: `member-${index + 1}`, status: "ACTIVE"
+      }));
+      fetch
+        .mockResolvedValueOnce({ ok: false })
+        .mockResolvedValueOnce({ ok: true, json: async () => [
+          ...users, { id: 100, username: "admin", status: "ACTIVE" }
+        ] });
+      render(<MemoryRouter><AdminPanel /></MemoryRouter>);
+
+      expect(await screen.findByRole("alert")).toHaveTextContent("Failed to fetch users");
+      fireEvent.click(screen.getByRole("button", { name: "Refresh users" }));
+
+      expect(await screen.findByText("Page 1 of 2")).toBeInTheDocument();
+      expect(screen.getByText("member-6")).toBeInTheDocument();
+      expect(screen.queryByText("admin", { exact: true })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Prev" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+      expect(screen.getByText("member-1")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
+      fireEvent.click(screen.getByRole("button", { name: "Prev" }));
+      expect(screen.getByText("member-6")).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
     it("approves user and removes from list", async () => {
       // Initial fetch: only pending user (no active, so auto-switches to PENDING)
       fetch

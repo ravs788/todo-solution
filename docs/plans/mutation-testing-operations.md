@@ -15,6 +15,22 @@ bash sh-scripts/run_frontend_mutation_tests.sh
 
 The scripts use fresh `artifacts/mutation/<layer>/run.*` directories. They never restart development hosts. Native tests use isolated in-memory fixtures. Tool arguments may be forwarded for diagnosis, but changed arguments/scope require a new comparison; the summary hashes arguments without storing their raw values. Scores are advisory for the configured scopes: Basic TodoService mutations with 21 selected cases, and completion-guard mutations with three hook tests. Native Stryker uses preview MTP with coverage optimization off; standard native tests still use VSTest. No mutation result cache is reused.
 
+### Frontend history scope
+
+The optional local history run includes the completion guard and the undo/redo keyboard shortcuts. It has its own baseline and reports. From the repository root:
+
+```bash
+mkdir -p "$PWD/artifacts/mutation/frontend-history"
+report_dir="$(mktemp -d "$PWD/artifacts/mutation/frontend-history/run.XXXXXX")"
+(
+  cd todo-frontend
+  MUTATION_REPORT_DIR="$report_dir" bash ../sh-scripts/with_node.sh \
+    node node_modules/@stryker-mutator/core/bin/stryker.js run stryker.history.config.mjs
+) && python3 -B sh-scripts/check_mutation_report.py "$report_dir" --require-killed
+```
+
+Read the total and per-file scores in `mutation-report.html`. The optional GitHub workflow runs the completion-guard reference and the history profile as independent jobs. See [R82](../REVIEW.md#r82) for the local baseline and hosted acceptance criteria.
+
 ## GitHub execution
 
 The separate [Optional Mutation Tests workflow](../../.github/workflows/mutation-tests.yml) supports:
@@ -23,11 +39,11 @@ The separate [Optional Mutation Tests workflow](../../.github/workflows/mutation
 - Manual dispatch after the workflow exists on the default branch: Actions → Optional Mutation Tests → Run workflow, choose `both`, `backend` or `frontend`.
 - Weekly full agreed scope on the default branch: Sunday 02:37 UTC / 08:07 IST, after merge. Scheduled delivery can be delayed by GitHub.
 
-The two jobs run independently on Ubuntu 24.04 with one mutation worker each, a 20-minute cap and read-only repository permissions. Dependency downloads are cached; mutated workspaces, app state and reports are not. There is no dependency from the normal required aggregate. No external dashboard upload occurs. Reports contain source: retain them within repository artifact access, with seven-day retention.
+The mutation jobs run independently on Ubuntu 24.04 with one worker each, a 20-minute cap and read-only repository permissions. The backend selection also runs the full C# suite under the hand-authored coverage profile. Dependency downloads are cached for the mutation jobs. The workflow is separate from the normal required aggregate. Reports contain source and are retained within repository artifact access for seven days.
 
 ## Report identity and interpretation
 
-Download `mutation-backend-<attempt>` and `mutation-frontend-<attempt>` from the Actions run. Each contains `runner.log`, fresh run directories, tool HTML/JSON, `summary.json` and `summary.md`. The job summary shows counts by status. The JSON summary includes tested Git commit (PR checkout normally tests the merge commit), dirty-state indicator, UTC time, workflow run ID, exact tool/runtime/Python versions, reported test count where available, invocation hash, scope fingerprint and raw report SHA-256. A missing runner test inventory is `null`, not a claimed zero-test baseline; consult the dry-run log. The fingerprint includes component source/tests/config/lockfile plus shared fixture and launcher/checker inputs. It is a reproducibility identifier, not a security signature. Deleting or changing relevant files/configuration/versions requires revalidation.
+Download `mutation-backend-<attempt>`, `mutation-frontend-<attempt>` and `mutation-frontend-history-<attempt>` from the Actions run. Each contains `runner.log`, tool HTML/JSON and report summaries. The hand-authored C# coverage report is in `coverage-backend-hand-authored-<attempt>`. The mutation JSON summary includes tested Git commit (PR checkout usually tests the merge commit), dirty-state indicator, UTC time, workflow run ID, tool/runtime/Python versions, reported test count where available, invocation hash, scope fingerprint and raw report SHA-256. A missing runner test inventory is `null`; consult the dry-run log. The scope fingerprint covers component sources, tests, configuration, lockfile and shared inputs. Revalidate when those inputs change.
 
 Keep layer counts separate; mutation scores are not line coverage. Local final native result is 52 killed among 52 executed (plus 33 ignored records); frontend is 18 killed and two reviewed equivalent survivors. See triage for scope and survivor evidence. These are bounded results, not an application-wide quality score.
 

@@ -18,12 +18,14 @@ METRIC_GROUPS = {
               {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
     'playwright': ('Playwright', 'End-to-end API and browser projects.',
                    {'primary': 'Primary projects', 'ui-projects': 'Device projects'}),
-    'coverage': ('Code coverage', 'Line and branch coverage of the application code.',
+    'coverage': ('Code coverage', 'Line, branch, statement and function coverage, where reported.',
                  {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
     'mutation': ('Mutation testing', 'Share of injected faults the tests detect, within the bounded mutation scope.',
                  {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
 }
-METRIC_ORDER = {'line': 0, 'branch': 1, 'passRate': 2, 'mutation': 3}
+METRIC_ORDER = {'line': 0, 'branch': 1, 'statement': 2, 'function': 3, 'passRate': 4, 'mutation': 5}
+REFERENCE_PROFILES = {'backend-coverage-v1', 'frontend-mutation-v1', 'frontend-mutation-v2'}
+R82_PREFERRED_PROFILES = {'backend-coverage-hand-authored-v1', 'frontend-history-mutation-v1'}
 PLAYWRIGHT_ORDER = {'api': 0, 'ui': 1, 'ui-mobile': 2, 'ui-tablet': 3, 'ui-desktop': 4}
 PLAYWRIGHT_PROJECT_LABELS = {
     'ui': 'UI pass rate',
@@ -155,6 +157,14 @@ def card_title(identity):
     local = identity['repository'].startswith('local/')
     source = 'Local' if local else 'CI'
     if metric != 'passRate':
+        if identity['profile'] == 'backend-coverage-hand-authored-v1':
+            return f'Hand-authored {metric} coverage · {source}'
+        if identity['profile'] == 'backend-coverage-v1':
+            return f'Assembly-wide {metric} coverage · {source}'
+        if identity['profile'] == 'frontend-history-mutation-v1':
+            return f'History mutation score · {source}'
+        if identity['profile'] in {'frontend-mutation-v1', 'frontend-mutation-v2'}:
+            return f'Completion guard mutation score · {source}'
         measure = 'mutation score' if metric == 'mutation' else f'{metric} coverage'
         return f'{measure.capitalize()} · {source}'
 
@@ -171,6 +181,22 @@ def card_title(identity):
         count = selection[1]
         label += f" · {count} {'test' if count == '1' else 'tests'}"
     return f'{label} · {source}'
+
+
+def target_indicator(record):
+    if record['series']['profile'] in REFERENCE_PROFILES:
+        return '<p class="metric-target">Reference scope</p>'
+    threshold = {'line': 80, 'branch': 80, 'statement': 80, 'function': 80, 'mutation': 90}.get(record['series']['metric'])
+    if threshold is None:
+        return ''
+    counts = record['counts']
+    if record['status'] != 'valid' or not counts or not counts['total']:
+        state, label = 'unavailable', 'No result for latest attempt'
+    elif 100 * counts['covered'] > threshold * counts['total']:
+        state, label = 'met', 'Target met'
+    else:
+        state, label = 'unmet', 'Target unmet'
+    return f'<p class="metric-target" data-target="{state}">{label} · &gt;{threshold}% for this scope</p>'
 
 
 def card(series, index):
@@ -220,7 +246,7 @@ def card(series, index):
     return f'''<article class="card" data-change="{change}" {attributes} aria-labelledby="card-{index}">
 <div class="card-heading"><h4 id="card-{index}">{esc(title)}</h4><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
 <p class="subtle card-source">{esc(ref_label(identity['ref']))} · {esc(identity['environment'])}</p>
-<p class="score">{score(latest)}</p><p class="delta change-{change}">{esc(delta)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}
+<p class="score">{score(latest)}</p>{target_indicator(newest)}<p class="delta change-{change}">{esc(delta)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}
 {trend(recent, index)}<p class="subtle latest">Latest eligible score · {latest_text}</p>{alert}
 <div class="card-more"><details class="details history"><summary>Run history · {len(recent)} of {series['runCount']}</summary><dl class="stats">{''.join(extrema)}</dl>
 <div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
@@ -311,7 +337,9 @@ def headline_sources(summaries, matches):
         return datetime.fromisoformat(metrics.timestamp(s['latest']['run']['startedAt']))
     chosen = {}
     candidates = [s for s in summaries if s['latest'] and matches(s['series'])]
-    for s in sorted(candidates, key=lambda s: (s['series']['repository'].startswith('local/'), -started(s).timestamp())):
+    for s in sorted(candidates, key=lambda s: (s['series']['repository'].startswith('local/'),
+                                                s['series']['profile'] not in R82_PREFERRED_PROFILES,
+                                                -started(s).timestamp())):
         chosen.setdefault(measure_key(s['series']), s)
     return [chosen[key] for key in sorted(chosen)]
 

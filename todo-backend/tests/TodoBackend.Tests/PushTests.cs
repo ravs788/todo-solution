@@ -76,9 +76,45 @@ public sealed class PushTests
     [InlineData("http://localhost/push")]
     [InlineData("https://127.0.0.1/push")]
     [InlineData("https://example.invalid/push")]
-    public void UnsafeDeliveryTargetsAreRejected(string endpoint)
+    [InlineData(null)]
+    [InlineData("https://fcm.googleapis.com/push#fragment")]
+    [InlineData("https://fcm.googleapis.com:8443/push")]
+    public void UnsafeDeliveryTargetsAreRejected(string? endpoint)
     {
         Assert.False(SubscriptionService.IsValid(ValidRequest() with { Endpoint = endpoint }));
+    }
+
+    [Theory]
+    [InlineData("https://updates.push.services.mozilla.com/push")]
+    [InlineData("https://delivery.push.services.mozilla.com/push")]
+    [InlineData("https://web.push.apple.com/push")]
+    [InlineData("https://delivery.push.apple.com:443/push")]
+    public void SupportedDeliveryTargetsAreAccepted(string endpoint)
+    {
+        Assert.True(SubscriptionService.IsValid(ValidRequest() with { Endpoint = endpoint }));
+    }
+
+    [Fact]
+    public void SubscriptionRequiresBothKeys()
+    {
+        var request = ValidRequest();
+        var keys = request.Keys!;
+        Assert.False(SubscriptionService.IsValid(request with { Keys = null }));
+        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = null } }));
+        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { Auth = null } }));
+    }
+
+    [Fact]
+    public void SubscriptionRejectsWrongKeyLengthsAndPointFormat()
+    {
+        var request = ValidRequest();
+        var keys = request.Keys!;
+        var shortPoint = Base64UrlEncoder.Encode(new byte[64]);
+        var invalidPointFormat = Base64UrlEncoder.Encode(new byte[65]);
+        var shortAuthSecret = Base64UrlEncoder.Encode(new byte[15]);
+        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = shortPoint } }));
+        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = invalidPointFormat } }));
+        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { Auth = shortAuthSecret } }));
     }
 
     [Fact]
