@@ -49,22 +49,22 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>12 open items</summary>
+<summary>12 open items (4 with follow-up work, 8 deferred)</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R111 | P2 | Open — single-host Production storage verified locally; live push pending | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
-| R116 | P2 | Open — single-host delivery limits documented | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
-| R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
-| R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
-| R114 | P3 | Open — managed CI trial awaiting hosted verification | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
-| R117 | P3 | Open | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
-| R118 | P3 | Open — C11 remains deferred | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
-| R119 | P3 | Open | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
-| R120 | P3 | Open | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
-| R121 | P3 | Open | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
-| R124 | P3 | Open | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
+| R57 | P2 | Open — executable parse5 path fixed; configured-registry findings need approved advisory evidence | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
+| R116 | P2 | Deferred — revisit for stronger delivery guarantees or multiple workers | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
+| R67 | P3 | Open — hosted Allure verification needs the workflow on `main`; importer verification needs actual failed and retried reports | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
+| R112 | P3 | Deferred — revisit when a substantial change spans both platforms or parity regresses | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
+| R114 | P3 | Blocked — managed trial and baseline need a published PR revision | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
+| R117 | P3 | Deferred — revisit if users lose ordering changes across sessions | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
+| R118 | P3 | Deferred — revisit when a channel is approved and self-service recovery is required | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
+| R119 | P3 | Deferred — revisit on provider throttling or repeated transient failures | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
+| R120 | P3 | Deferred — revisit if a new endpoint duplicates a rule or exposes inconsistent enforcement | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
+| R121 | P3 | Deferred — revisit if repeated fixture setup drifts or obscures assertions | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
+| R124 | P3 | Deferred — keep serial CI through the lifecycle trial, then measure duration before a parallel pilot | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
 
 </details>
 
@@ -206,23 +206,22 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Blocked or verification pending
 
 <details open>
-<summary>6 items pending verification</summary>
+<summary>5 implemented items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R82 | P2 | Implemented (hosted verification pending) | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
-| R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
-| R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
-| R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
-| R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
-| R115 | P3 | Implemented (GitHub license detection pending) | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
+| R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
+| R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
+| R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
+| R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
+| R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>108 closed items</summary>
+<summary>109 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -252,6 +251,7 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 | R93 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this merge) | [Consolidated Playwright defaults invalidate a reviewed file hash](#r93) | CI / source report compatibility |
 | R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
 | R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
+| R89 | P3 | Closed locally | `docs/repository-improvement-review` (this commit) | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
@@ -2558,9 +2558,11 @@ Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CR
 <a id="r89"></a>
 ### R89. Expose database-backed readiness separately from liveness
 
-- **Priority/status** — P3, implemented December 11, 2026. Failure-path execution pending.
+- **Priority/status** — P3, closed locally December 11, 2026. Verified healthy, unavailable, and recovered application-table states in Production mode.
 - **Evidence and impact** — The API had process liveness and a legacy database connection response. The legacy query can succeed against an empty SQLite database because it does not access an application table.
 - **Resolution and acceptance** — Use a tagged application-table check for `/health/ready` and keep `/health/live` independent of database availability. Retain the existing `/api/db-health` contract. A healthy packaged Production host returned the expected three responses in headed Playwright. Build compiled the focused integration assertion for readiness HTTP 503 with a generic body and liveness HTTP 200 after an injected database failure. The native assertion was not executed.
+- **Failure-path verification, December 11, 2026** — Built the current Release API and used headed Playwright CLI against an isolated Production host with disposable file-backed SQLite. Readiness returned `200 Healthy` at startup, `503 Unhealthy` while the `app_user` table was temporarily renamed, and `200 Healthy` after restoration without restarting the host. Liveness stayed `200 Healthy` and the legacy database probe retained its `200` connection-success response throughout. The test browser and host were closed. The native interceptor assertion was not rerun.
+- **Documentation-only commit review (December 11, 2026)** — `documentation-review` checked the staged R89 closure and review index updates. Verified the three saved headed Playwright results, the probe implementation, the index counts, and the outstanding prerequisites against the detailed findings and improvement plan. No actionable documentation findings. The Markdown-only exception applies. No tests were rerun for the commit review. Hosted and native Windows verification remain pending where recorded.
 
 <a id="r90"></a>
 ### R90. Publish staging can cross volumes or nest into an occupied destination
