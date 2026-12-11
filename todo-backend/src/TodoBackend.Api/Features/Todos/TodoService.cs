@@ -17,6 +17,30 @@ public sealed class TodoService(TodoDbContext database, TimeProvider clock)
     public async Task<TodoItem> Create(TodoRequest request, string username, CancellationToken cancellationToken)
     {
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var todo = await Insert(request, username, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return todo;
+    }
+
+    public async Task<TodoItem?> Restore(TodoRequest request, string username, Guid operationId,
+        CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var previous = await database.TodoRestores.FindAsync([username, operationId], cancellationToken);
+        if (previous is not null)
+        {
+            return await Find(previous.TodoId, username, cancellationToken);
+        }
+
+        var todo = await Insert(request, username, cancellationToken);
+        database.TodoRestores.Add(new TodoRestore { Username = username, OperationId = operationId, TodoId = todo.Id });
+        await database.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return todo;
+    }
+
+    private async Task<TodoItem> Insert(TodoRequest request, string username, CancellationToken cancellationToken)
+    {
         var lastIndex = await database.Todos.Where(todo => todo.Username == username)
             .MaxAsync(todo => todo.SortIndex, cancellationToken);
         var todo = new TodoItem
@@ -35,7 +59,6 @@ public sealed class TodoService(TodoDbContext database, TimeProvider clock)
         };
         database.Todos.Add(todo);
         await database.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
         return todo;
     }
 

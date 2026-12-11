@@ -1,8 +1,8 @@
 # Repository instructions
 
-## Required reviews before every commit
+## Required reviews before every push
 
-Run the applicable review skills before creating or amending a commit on any branch. A commit request also requests this review. Use the exact staged diff and read the surrounding implementation and configuration needed to assess its impact.
+Run the applicable review skills before pushing to any branch. A push request also requests this review. Local commits and amendments can accumulate before the pre-push review. Review all outgoing commits and their changes relative to the destination branch tip, or the relevant common base for a new branch. Read the surrounding implementation and configuration needed to assess the impact.
 
 | Skill | What it checks |
 | --- | --- |
@@ -13,20 +13,23 @@ Run the applicable review skills before creating or amending a commit on any bra
 | `test-modernization-skill` | Fit with current upstream guidance and the repository’s pinned versions |
 | `security-review` | Dependency advisories, credentials, trust boundaries, and artifact publication |
 
-- **Markdown-only commits** require only `documentation-review`. Any staged non-Markdown file, including a deletion or a comment-only edit, requires all six skills.
-- Read and apply each required skill. Revisit affected findings if the staged content changes after review. Reuse verification evidence only when the relevant code, assertions, and environment still match.
-- Follow the active test execution instructions. Record execution, coverage, and upstream verification limits accurately. If a required skill or mandatory review step is unavailable, explain the blocker before committing. An explicit user exception can authorize proceeding.
+- **Markdown-only pushes** require only `documentation-review`. Any non-Markdown change in the outgoing commits, including a deletion or a comment-only edit, requires all six skills.
+- Read and apply each required skill. Recheck affected review outcomes if the outgoing scope changes after review. Reuse verification evidence only when the relevant code, assertions, and environment still match.
+- Follow the active test execution instructions. Record execution, coverage, and upstream verification limits accurately. If a required skill or mandatory review step is unavailable, explain the blocker before pushing. An explicit user exception can authorize proceeding.
 
 ## Required review records
 
-- Log every actionable review finding in `docs/REVIEW.md` when it is identified, including findings discovered during implementation or fixed before a commit. Keep its evidence, action, status, and acceptance criteria so the resolution can be verified. Reuse an existing finding ID when the issue is already tracked.
+- Log every actionable review finding in `docs/REVIEW.md` when it is identified, including findings discovered during implementation or fixed before a push. Keep its evidence, action, status, and acceptance criteria so the resolution can be verified. Reuse an existing finding ID when the issue is already tracked.
 
-- Record each applicable skill’s outcome in [docs/REVIEW.md](docs/REVIEW.md) and include the ledger update in the same commit or amendment. Include the review date, staged scope, verification performed, and any limits. For a skill with no findings or no applicable changes, record the outcome and reason.
+- Record each applicable skill’s outcome in [docs/REVIEW.md](docs/REVIEW.md) and include the ledger update in one of the outgoing commits. Include the review date, reviewed commit range, verification performed, and any limits. For a skill with no findings or no applicable changes, record the outcome and reason.
 - Reuse existing finding IDs for tracked items and assign the next available ID to new findings. Record the priority, evidence, impact, action, status, and acceptance criteria. Attribute overlapping findings to the relevant skills and redact sensitive evidence.
-- Summarize the review outcomes and any remaining findings in the commit handoff. For Markdown-only commits, state that the documentation-only exception applied.
+- Summarize the review outcomes and any remaining findings in the push handoff. For Markdown-only pushes, state that the documentation-only exception applied.
 
 ## Repository workflow
 
+- Give each commit one clear purpose. Keep it to one feature, behavior change, bug fix, or logical step within a larger change.
+- Split larger changes at reviewable boundaries. Keep related implementation, tests, and documentation together where needed so each commit is coherent and verifiable. Prefer more focused commits to a single large commit.
+- Before committing, inspect the staged diff. Stage only the files or hunks that serve the commit's purpose, and leave unrelated work for its own commit.
 - Prefer targeted edits to existing files.
 - Prefer focused test cases when verifying a specific change.
 - In Jest tests that depend on mocked modules, declare mocks before loading the module under test. Use `require()` when import order would otherwise load the real module first.

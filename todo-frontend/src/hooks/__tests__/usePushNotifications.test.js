@@ -7,7 +7,8 @@ jest.mock("../../services/pushService", () => ({
   default: {
     isSupported: true,
     init: jest.fn(),
-    isSubscribed: jest.fn(),
+    isRegistered: jest.fn(),
+    getBrowserSubscription: jest.fn(),
     getPermissionStatus: jest.fn(),
     requestPermission: jest.fn(),
     getVapidPublicKey: jest.fn(),
@@ -19,6 +20,7 @@ jest.mock("../../services/pushService", () => ({
   }
 }));
 
+const AuthContext = require("../../context/AuthContext").default;
 const usePushNotifications = require("../usePushNotifications").default;
 
 const pushService = require("../../services/pushService").default;
@@ -50,17 +52,28 @@ function Harness() {
   );
 }
 
+const token = "test-session";
+const browserSubscription = { endpoint: "browser-endpoint" };
+const renderHarness = () => render(
+  <AuthContext.Provider value={{ token }}><Harness /></AuthContext.Provider>
+);
+
 describe("usePushNotifications", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // default supported
     pushService.isSupported = true;
+    pushService.getBrowserSubscription.mockResolvedValue(browserSubscription);
+    pushService.isRegistered.mockResolvedValue(false);
+    localStorage.setItem('jwtToken', token);
   });
+
+  afterEach(() => localStorage.removeItem("jwtToken"));
 
   test("initializes: unsupported environment sets isSupported=false and skips init", async () => {
     pushService.isSupported = false;
 
-    render(<Harness />);
+    renderHarness();
 
     expect(screen.getByTestId("supported").textContent).toBe("false");
     // error should be empty, no loading
@@ -72,10 +85,9 @@ describe("usePushNotifications", () => {
 
   test("initializes: supported environment calls init, sets subscription and permission", async () => {
     pushService.init.mockResolvedValue(true);
-    pushService.isSubscribed.mockReturnValue(false);
     pushService.getPermissionStatus.mockReturnValue("default");
 
-    render(<Harness />);
+    renderHarness();
 
     await waitFor(() => {
       expect(pushService.init).toHaveBeenCalled();
@@ -83,20 +95,23 @@ describe("usePushNotifications", () => {
 
     expect(screen.getByTestId("supported").textContent).toBe("true");
     expect(screen.getByTestId("subscribed").textContent).toBe("false");
+    expect(pushService.isRegistered).toHaveBeenCalledWith(browserSubscription, token);
     expect(screen.getByTestId("permission").textContent).toBe("default");
     expect(screen.getByTestId("error").textContent).toBe("");
   });
 
   test("enableNotifications: requests permission, subscribes and registers backend", async () => {
     pushService.init.mockResolvedValue(true);
-    pushService.isSubscribed.mockReturnValue(false);
     pushService.getPermissionStatus.mockReturnValue("default");
-    pushService.requestPermission.mockResolvedValue("granted");
+    pushService.requestPermission.mockImplementation(async () => {
+      pushService.getPermissionStatus.mockReturnValue("granted");
+      return "granted";
+    });
     pushService.getVapidPublicKey.mockResolvedValue("VAPID_KEY");
     pushService.subscribe.mockResolvedValue({ endpoint: "ep" });
     pushService.registerWithBackend.mockResolvedValue({ ok: true });
 
-    render(<Harness />);
+    renderHarness();
 
     // wait for init
     await waitFor(() => expect(pushService.init).toHaveBeenCalled());
@@ -114,16 +129,15 @@ describe("usePushNotifications", () => {
     expect(pushService.requestPermission).toHaveBeenCalled();
     expect(pushService.getVapidPublicKey).toHaveBeenCalled();
     expect(pushService.subscribe).toHaveBeenCalled();
-    expect(pushService.registerWithBackend).toHaveBeenCalled();
+    expect(pushService.registerWithBackend).toHaveBeenCalledWith({ endpoint: "ep" }, token);
   });
 
   test("enableNotifications: propagates error and sets error state", async () => {
     pushService.init.mockResolvedValue(true);
-    pushService.isSubscribed.mockReturnValue(false);
     pushService.getPermissionStatus.mockReturnValue("default");
     pushService.requestPermission.mockRejectedValue(new Error("deny"));
 
-    render(<Harness />);
+    renderHarness();
     await waitFor(() => expect(pushService.init).toHaveBeenCalled());
 
     fireEvent.click(screen.getByText("enable"));
@@ -134,34 +148,33 @@ describe("usePushNotifications", () => {
     });
   });
 
-  test("disableNotifications: unregisters backend and unsubscribes, then sets subscribed=false", async () => {
+  test("disableNotifications: disables the account registration and preserves the browser subscription, then sets subscribed=false", async () => {
     pushService.init.mockResolvedValue(true);
-    pushService.isSubscribed.mockReturnValue(true);
+    pushService.isRegistered.mockResolvedValue(true);
     pushService.getPermissionStatus.mockReturnValue("granted");
     pushService.unregisterFromBackend.mockResolvedValue(undefined);
     pushService.unsubscribe.mockResolvedValue(true);
 
-    render(<Harness />);
+    renderHarness();
     await waitFor(() => expect(pushService.init).toHaveBeenCalled());
 
     fireEvent.click(screen.getByText("disable"));
 
     await waitFor(() => {
-      expect(pushService.unregisterFromBackend).toHaveBeenCalled();
-      expect(pushService.unsubscribe).toHaveBeenCalled();
+      expect(pushService.unregisterFromBackend).toHaveBeenCalledWith(browserSubscription, token);
+      expect(pushService.unsubscribe).not.toHaveBeenCalled();
       expect(screen.getByTestId("subscribed").textContent).toBe("false");
     });
   });
 
   test("checkStatus: reads subscription and permission from service", async () => {
     pushService.init.mockResolvedValue(true);
-    pushService.isSubscribed.mockReturnValue(false);
     pushService.getPermissionStatus.mockReturnValue("default");
 
-    render(<Harness />);
+    renderHarness();
     await waitFor(() => expect(pushService.init).toHaveBeenCalled());
 
-    pushService.getSubscription.mockReturnValue({ endpoint: "x" });
+    pushService.isRegistered.mockResolvedValue(true);
     pushService.getPermissionStatus.mockReturnValue("granted");
 
     fireEvent.click(screen.getByText("check"));

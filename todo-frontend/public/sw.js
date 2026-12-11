@@ -35,7 +35,7 @@ self.addEventListener('push', event => {
   }
 
   const options = {
-    body: data.body || 'You have a new reminder',
+    body: 'Open your workspace to view your reminders.',
     tag: data.tag,
     icon: data.icon || '/logo192.png',
     badge: data.badge || '/logo192.png',
@@ -59,7 +59,7 @@ self.addEventListener('push', event => {
   };
 
   event.waitUntil(
-    self.registration.showNotification(data.title || 'Todo Reminder', options)
+    self.registration.showNotification('Todo Reminder', options)
   );
 });
 

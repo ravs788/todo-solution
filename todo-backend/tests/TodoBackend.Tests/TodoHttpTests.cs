@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using TodoBackend.Api.Features.Todos;
@@ -9,6 +10,86 @@ namespace TodoBackend.Tests;
 public sealed class TodoHttpTests
 {
     private CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task LastSuccessfulSaveWinsWhenTwoSessionsEditTheSameTask()
+    {
+        const string username = "shared-owner";
+        await using var factory = new ApiFactory();
+        using var firstSession = await factory.CreateUserClient(username);
+        using var secondSession = factory.CreateClient();
+        using var login = await secondSession.PostAsJsonAsync("/api/auth/login",
+            new { username, password = "synthetic-password" }, Cancellation);
+        login.EnsureSuccessStatusCode();
+        secondSession.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", await login.Content.ReadAsStringAsync(Cancellation));
+
+        using var created = await firstSession.PostAsJsonAsync("/api/todos",
+            new TodoRequest { Title = "Original title", Priority = "medium" }, Cancellation);
+        created.EnsureSuccessStatusCode();
+        var taskId = (await created.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!.Id;
+        var path = $"/api/todos/{taskId}";
+        var firstDraft = (await firstSession.GetFromJsonAsync<TodoResponse>(path, Cancellation))!;
+        var secondDraft = (await secondSession.GetFromJsonAsync<TodoResponse>(path, Cancellation))!;
+        Assert.Equal(firstDraft.Title, secondDraft.Title);
+        Assert.Equal("MEDIUM", secondDraft.Priority);
+
+        using var firstSave = await firstSession.PutAsJsonAsync(path,
+            new TodoRequest { Title = firstDraft.Title, Priority = "high" }, Cancellation);
+        Assert.Equal(HttpStatusCode.OK, firstSave.StatusCode);
+        Assert.Equal("HIGH", (await firstSave.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!.Priority);
+
+        using var secondSave = await secondSession.PutAsJsonAsync(path,
+            new TodoRequest { Title = "New title", Priority = secondDraft.Priority }, Cancellation);
+        Assert.Equal(HttpStatusCode.OK, secondSave.StatusCode);
+        var saved = (await firstSession.GetFromJsonAsync<TodoResponse>(path, Cancellation))!;
+        Assert.Equal("New title", saved.Title);
+        Assert.Equal("MEDIUM", saved.Priority);
+    }
+
+    [Fact]
+    public async Task RestoreRetriesReplayTheOwnedTaskAndDoNotResurrectItAfterRedo()
+    {
+        await using var factory = new ApiFactory();
+        using var owner = await factory.CreateUserClient("owner");
+        using var other = await factory.CreateUserClient("other");
+        var key = Guid.NewGuid();
+
+        async Task<HttpResponseMessage> Restore(HttpClient client, Guid operation)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/todos")
+            {
+                Content = JsonContent.Create(new TodoRequest { Title = "Restore", Priority = "high", Tags = ["work"] })
+            };
+            request.Headers.Add("Idempotency-Key", operation.ToString());
+            return await client.SendAsync(request, Cancellation);
+        }
+
+        var requests = new[] { Restore(owner, key), Restore(owner, key) };
+        await Task.WhenAll(requests);
+        using var first = await requests[0];
+        using var retry = await requests[1];
+        first.EnsureSuccessStatusCode();
+        retry.EnsureSuccessStatusCode();
+        var restored = (await first.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!;
+        var replayed = (await retry.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!;
+        Assert.Equal(restored.Id, replayed.Id);
+        Assert.Equal("HIGH", replayed.Priority);
+        Assert.Equal("work", Assert.Single(replayed.Tags).Name);
+        Assert.Single((await owner.GetFromJsonAsync<List<TodoResponse>>("/api/todos", Cancellation))!);
+        using var independent = await Restore(other, key);
+        independent.EnsureSuccessStatusCode();
+        Assert.NotEqual(restored.Id, (await independent.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!.Id);
+
+        using var redo = await owner.DeleteAsync($"/api/todos/{restored.Id}", Cancellation);
+        Assert.Equal(HttpStatusCode.NoContent, redo.StatusCode);
+        using var expired = await Restore(owner, key);
+        Assert.Equal(HttpStatusCode.Gone, expired.StatusCode);
+        Assert.Empty((await owner.GetFromJsonAsync<List<TodoResponse>>("/api/todos", Cancellation))!);
+        using var newUndo = await Restore(owner, Guid.NewGuid());
+        newUndo.EnsureSuccessStatusCode();
+        Assert.NotEqual(restored.Id, (await newUndo.Content.ReadFromJsonAsync<TodoResponse>(Cancellation))!.Id);
+    }
 
     [Fact]
     public async Task CrudPersistsLegacyFieldsAndKeepsOwnersIsolated()

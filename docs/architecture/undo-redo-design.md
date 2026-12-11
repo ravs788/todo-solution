@@ -6,7 +6,7 @@ This describes the active implementation after UI modernization. Earlier broader
 
 ## Supported behavior
 
-Deleting a Todo through the list or the details confirmation registers a reversible command. Undo recreates the owned Todo through the API, preserving supported activity/completion/date/tag/priority/reminder fields. The backend assigns a new ID and appends the recreated task to its order. Redo deletes that recreated ID. A failed operation reports an error and keeps the command available for an explicit retry; inspect the task list first when a connection failure leaves the server outcome uncertain.
+Deleting a Todo through the list or the details confirmation registers a reversible command. Undo recreates the owned Todo through the API, preserving supported activity/completion/date/tag/priority/reminder fields. The backend assigns a new ID and appends the recreated task to its order. The command sends a UUID in the `Idempotency-Key` header and retains it when retrying after a lost response. Within the running host, the server records the restoration under the current account in the same transaction as the task. A retry returns the existing task. If it was already deleted, the server returns HTTP 410. A successful Redo deletes the recreated task and clears the command's key so a later Undo starts a new restore.
 
 The command factory also contains create/update/toggle implementations, but the current create and edit forms save directly through HTTP. They do not expose create/edit Undo. Administration is outside task history.
 
@@ -27,7 +27,7 @@ History survives React route changes while the provider stays mounted. A full pa
 
 A failed Undo/Redo returns the command to its original stack if that history generation is still current. A new login or backend restart is an independent session. API ownership and authorization remain server responsibilities.
 
-The [toast container](../../todo-frontend/src/components/ToastContainer.js) awaits actions, suppresses repeated clicks and retains an error when an action rejects. Ordinary notices use polite status announcements; errors use alerts. The UI gives explicit retry guidance and does not provide backend idempotency or prove the outcome of an interrupted write.
+The [toast container](../../todo-frontend/src/components/ToastContainer.js) awaits actions, suppresses repeated clicks and retains an error when an action rejects. Ordinary notices use polite status announcements; errors use alerts. Restore receipts last for the life of the backend process. Ordinary creates without an idempotency key still create a new task for each successful request.
 
 ## Verification
 

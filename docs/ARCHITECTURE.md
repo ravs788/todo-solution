@@ -33,13 +33,15 @@ Stopping the host destroys data and its JWT/VAPID signing identities. A new host
 
 ## Editing, order and history
 
+Concurrent edits to the same task use last-save-wins for submitted fields. If two sessions load the same task, a later successful save can overwrite an earlier value with a stale value from its form.
+
 Todo CRUD supports activity type, completion, priority, tags and reminders. Reordering submits the owner's full ID order and persists positions transactionally. The React command/history context coordinates delete undo/redo with API calls across routes; create/edit forms save directly. Full reload/logout clears executable history. History is client state rather than a durable backend audit log. Read [the undo/redo design](architecture/undo-redo-design.md) for the implementation approach and migration notes for historical changes.
 
 ## Reminders and WebPush
 
 The hosted worker wakes every 30 seconds and resolves a scoped processor. It selects due Todos for ACTIVE owners with subscriptions, processes at most 100 per scan and serializes scans within a host. A send attempt visits the owner's subscriptions. An expired result removes a subscription only if its stored keys still match the keys used for that send. Re-registering the same endpoint for the same owner updates the stored keys in place. Retryable outcomes remain eligible with backoff, up to three attempts. Editing a reminder changes its version so stale send results cannot overwrite a newer reminder's state.
 
-A successful provider response marks the reminder sent; it does not prove a person saw a notification. A crash between external delivery and recording success can duplicate delivery. The notification tag includes Todo ID/version for service-worker replacement. Subscriptions and VAPID keys must be recreated after a backend restart. `Reminders__Enabled=false` disables polling; no email sender exists.
+A successful provider response marks the reminder sent; it does not prove a person saw a notification. A crash between external delivery and recording success can duplicate delivery. Browser notifications show a generic message, with a tag for service-worker replacement. Settings checks whether the current account owns the browser's endpoint. Explicitly enabling notifications can transfer an existing endpoint when the browser supplies its current keys. Disabling removes the account registration while retaining the reusable browser subscription. The task list can show a due reminder once per task revision in a session when that browser has no active push registration for the account. Subscriptions and VAPID keys must be recreated after a backend restart. `Reminders__Enabled=false` disables backend polling; no email sender exists.
 
 ## Verification boundaries
 

@@ -23,7 +23,10 @@ public sealed class PushController(SubscriptionService subscriptions, VapidDetai
         {
             return BadRequest(new { error = "Invalid subscription data" });
         }
-        await subscriptions.Save(UserId, request, cancellationToken);
+        if (!await subscriptions.Save(UserId, request, cancellationToken))
+        {
+            return Conflict(new { error = "This browser subscription could not be transferred. Reconnect with a new subscription." });
+        }
         return Ok(new { message = "Subscription saved successfully" });
     }
 

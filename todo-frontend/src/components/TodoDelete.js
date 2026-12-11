@@ -15,10 +15,10 @@ export default function TodoDelete() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { showToast } = useToast();
-  const { undo } = useUndoRedo();
+  const { undo, push } = useUndoRedo();
   const location = useLocation();
   const todoData = location.state?.todoData;
-  const commands = createCommands(() => {}, showToast);
+  const commands = createCommands(() => {}, showToast, push);
   const lock = useRef(false);
   const captureCompletion = useCompletionGuard();
   const [busy, setBusy] = useState(false);

@@ -137,7 +137,7 @@ describe("TodoList - filters and drag-and-drop branches", () => {
     expect(restore).toHaveBeenCalledWith("/todos", expect.objectContaining({
       title: "Review release", priority: "HIGH", reminderAt: todo.reminderAt,
       activityType: "regular", tags: ["release", "team"]
-    }));
+    }), expect.objectContaining({ headers: { "Idempotency-Key": expect.any(String) } }));
     expect(screen.queryByRole("button", { name: "Undo - Todo deleted successfully" })).not.toBeInTheDocument();
   });
 

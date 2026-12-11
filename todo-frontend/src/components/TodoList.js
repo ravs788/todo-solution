@@ -32,7 +32,7 @@ const TodoList = () => {
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const { user } = useContext(AuthContext);
-  const { undo, isBusy: historyBusy } = useUndoRedo();
+  const { undo, push, isBusy: historyBusy } = useUndoRedo();
   const { showToast } = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -68,7 +68,7 @@ const TodoList = () => {
   };
 
   // Create command factory
-  const commands = createCommands(setTodos, showToast);
+  const commands = createCommands(setTodos, showToast, push);
 
 
   const handleDelete = async (todo) => {
