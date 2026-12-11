@@ -18,17 +18,37 @@ namespace TodoBackend.Tests;
 public sealed class FoundationTests
 {
     [Theory]
-    [InlineData("Development")]
-    [InlineData("Production")]
-    public async Task LivenessReturnsHealthy(string environment)
+    [InlineData("Development", "/health/live")]
+    [InlineData("Development", "/health/ready")]
+    [InlineData("Production", "/health/live")]
+    [InlineData("Production", "/health/ready")]
+    public async Task HealthyHostServesBothProbesAnonymously(string environment, string path)
     {
         await using var factory = CreateFactory(environment);
         using var client = factory.CreateClient();
 
-        using var response = await client.GetAsync("/health/live", TestContext.Current.CancellationToken);
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("Healthy", await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task DatabaseFailureMakesHostUnreadyWithoutAffectingLiveness()
+    {
+        var connections = new RejectConnectionsInterceptor();
+        await using var factory = CreateFactory("Production").WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services => services.AddDbContext<TodoDbContext>(options =>
+                options.AddInterceptors(connections))));
+        using var client = factory.CreateClient();
+        connections.Reject = true;
+
+        using var readiness = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+        using var liveness = await client.GetAsync("/health/live", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, readiness.StatusCode);
+        Assert.Equal("Unhealthy", await readiness.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(HttpStatusCode.OK, liveness.StatusCode);
     }
 
     [Theory]
