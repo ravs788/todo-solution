@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -93,21 +95,27 @@ public sealed class FinalLifecycleTests
         Assert.NotEqual(publicKey, await anonymous.GetStringAsync("/api/push/public-key", Cancellation));
     }
 
-    [Fact]
-    public async Task ReopeningDevelopmentDatabasePreservesAccountTodoAndTag()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReopeningDevelopmentDatabasePreservesDataAndChecksSigningKey(bool reuseSigningKey)
     {
         var directory = Directory.CreateTempSubdirectory("todo-file-lifecycle-");
         var databasePath = Path.Combine(directory.FullName, "restart.db");
         const string username = "file-lifecycle-owner";
         const string title = "Persisted across restart";
         const string tagName = "restart-check";
+        var originalKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        var restartedKey = reuseSigningKey ? originalKey : Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
 
         try
         {
             int todoId;
-            await using (var first = new ApiFactory(databasePath))
+            AuthenticationHeaderValue originalSession;
+            await using (var first = new ApiFactory(databasePath, originalKey))
             {
                 using var owner = await first.CreateUserClient(username);
+                originalSession = Assert.IsType<AuthenticationHeaderValue>(owner.DefaultRequestHeaders.Authorization);
                 using var created = await owner.PostAsJsonAsync("/api/todos",
                     new { title, tags = new[] { tagName }, priority = "HIGH" }, Cancellation);
                 Assert.Equal(HttpStatusCode.OK, created.StatusCode);
@@ -118,8 +126,12 @@ public sealed class FinalLifecycleTests
 
             Assert.True(File.Exists(databasePath), "The first host should create the configured SQLite file.");
 
-            await using var reopened = new ApiFactory(databasePath);
+            await using var reopened = new ApiFactory(databasePath, restartedKey);
             using var client = reopened.CreateClient();
+            client.DefaultRequestHeaders.Authorization = originalSession;
+            using var oldSession = await client.GetAsync("/api/push/status", Cancellation);
+            Assert.Equal(reuseSigningKey ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, oldSession.StatusCode);
+
             await using var scope = reopened.Services.CreateAsyncScope();
             var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
             Assert.NotEmpty(await database.Database.GetAppliedMigrationsAsync(Cancellation));
@@ -137,6 +149,31 @@ public sealed class FinalLifecycleTests
             Assert.Equal(title, saved.Title);
             Assert.Equal("HIGH", saved.Priority);
             Assert.Equal(tagName, Assert.Single(saved.Tags).Name);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("invalid-configured-signing-key")]
+    [InlineData("c2hvcnQ=")]
+    [InlineData("")]
+    public async Task InvalidConfiguredJwtKeyFailsBeforeCreatingDatabase(string signingKey)
+    {
+        var directory = Directory.CreateTempSubdirectory("todo-invalid-signing-key-");
+        var databasePath = Path.Combine(directory.FullName, "restart.db");
+        try
+        {
+            await using var factory = new ApiFactory(databasePath, signingKey);
+            var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+            Assert.Contains("Authentication:JwtSigningKey", error.Message);
+            if (signingKey.Length > 0)
+            {
+                Assert.DoesNotContain(signingKey, error.ToString());
+            }
+            Assert.False(File.Exists(databasePath));
         }
         finally
         {

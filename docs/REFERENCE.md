@@ -23,7 +23,7 @@ Backend defaults come from [appsettings.json](../todo-backend/src/TodoBackend.Ap
 | `PW_SUPPRESS_CONSOLE` | Node-side spec console output suppressed unless set to `false` |
 | `PW_FLAKY_GATE_CONTROL` | only the opt-in pilot config: `disabled` selects its positive control |
 
-There is no configurable CORS origin list: [Program.cs](../todo-backend/src/TodoBackend.Api/Program.cs) permits `http://localhost:3000`. Test URL overrides do not change frontend routing or CORS. There are no email, SQL Server, persistent JWT-key or persistent VAPID-key settings.
+There is no configurable CORS origin list: [Program.cs](../todo-backend/src/TodoBackend.Api/Program.cs) permits `http://localhost:3000`. Test URL overrides do not change frontend routing or CORS. Use `Authentication__JwtSigningKey` to provide a stable [JWT signing key](GETTING_STARTED.md#keep-login-sessions-across-restarts). There are no email, SQL Server, or persistent VAPID-key settings.
 
 ## Test commands and reports
 

@@ -25,9 +25,9 @@ The command factory also contains create/update/toggle implementations, but the 
 
 History survives React route changes while the provider stays mounted. A full page reload, logout, or cross-tab account switch discards executable history. On mount the provider discards stored metadata because it cannot recreate executable commands.
 
-A failed Undo/Redo returns the command to its original stack if that history generation is still current. A new login or backend restart is an independent session. API ownership and authorization remain server responsibilities.
+A failed Undo/Redo returns the command to its original stack if that history generation is still current. Signing in again starts a fresh workspace history. A backend restart can preserve the current sign-in and restore receipts when file-backed storage and a stable JWT signing key are configured. API ownership and authorization remain server responsibilities.
 
-The [toast container](../../todo-frontend/src/components/ToastContainer.js) awaits actions, suppresses repeated clicks and retains an error when an action rejects. Ordinary notices use polite status announcements; errors use alerts. Restore receipts last for the life of the backend process. Ordinary creates without an idempotency key still create a new task for each successful request.
+The [toast container](../../todo-frontend/src/components/ToastContainer.js) awaits actions, suppresses repeated clicks and retains an error when an action rejects. Ordinary notices use polite status announcements; errors use alerts. Restore receipts share the lifetime of the configured database. Ordinary creates without an idempotency key still create a new task for each successful request.
 
 ## Verification
 

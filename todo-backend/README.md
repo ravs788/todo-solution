@@ -23,7 +23,7 @@ bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 
 The launcher uses `dotnet watch` for local development. Supported C# edits hot reload on save; unsupported edits or startup/service-registration changes can still require a host restart. Existing `dotnet run` processes must be restarted once through the launcher to enable watching. See [Hot Reload behavior](https://learn.microsoft.com/en-us/aspnet/core/test/hot-reload?view=aspnetcore-10.0).
 
-API: http://localhost:8082. It expects the frontend origin http://localhost:3000. Public fixtures and registration/approval steps are in [getting started](../docs/GETTING_STARTED.md). Stopping this process destroys data and JWT/VAPID identities; restarting the frontend alone does not.
+API: http://localhost:8082. It expects the frontend origin http://localhost:3000. Public fixtures and registration/approval steps are in [getting started](../docs/GETTING_STARTED.md). Stopping the backend discards default in-memory data and generated keys. Development can opt into [file-backed storage](../docs/GETTING_STARTED.md#keep-local-data-across-restarts) and [a stable JWT signing key](../docs/GETTING_STARTED.md#keep-login-sessions-across-restarts).
 
 For native build/test commands, set the working directory to `todo-backend`:
 

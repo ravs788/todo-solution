@@ -58,8 +58,20 @@ builder.Services.AddScoped<TodoService>();
 builder.Services.AddScoped<DevelopmentDataSeeder>();
 builder.Services.AddScoped<BootstrapAdminSeeder>();
 builder.Services.AddSingleton<PasswordService>();
-builder.Services.AddSingleton(services => new TokenService(
-    Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)), TimeProvider.System, TimeSpan.FromMinutes(30)));
+builder.Services.AddSingleton(services =>
+{
+    var configuredKey = services.GetRequiredService<IConfiguration>()["Authentication:JwtSigningKey"];
+    var key = configuredKey ?? Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+    try
+    {
+        return new TokenService(key, services.GetRequiredService<TimeProvider>(), TimeSpan.FromMinutes(30));
+    }
+    catch (Exception error) when (error is ArgumentException or FormatException)
+    {
+        throw new InvalidOperationException(
+            "Authentication:JwtSigningKey must be Base64 that decodes to at least 64 bytes.");
+    }
+});
 builder.Services.AddAuthentication("Bearer")
     .AddScheme<AuthenticationSchemeOptions, DatabaseBearerHandler>("Bearer", options => { });
 builder.Services.AddAuthorization();
@@ -82,6 +94,9 @@ builder.Services.AddOpenApi(options =>
 });
 
 var app = builder.Build();
+
+// Reject an invalid signing key before modifying the database or accepting requests.
+_ = app.Services.GetRequiredService<TokenService>();
 
 await using (var scope = app.Services.CreateAsyncScope())
 {

@@ -10,7 +10,7 @@ using Xunit;
 
 namespace TodoBackend.Tests;
 
-public sealed class ApiFactory(string? databaseFilePath = null) : WebApplicationFactory<Program>
+public sealed class ApiFactory(string? databaseFilePath = null, string? jwtSigningKey = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -20,6 +20,7 @@ public sealed class ApiFactory(string? databaseFilePath = null) : WebApplication
             {
                 ["Reminders:Enabled"] = "false",
                 ["Database:FilePath"] = databaseFilePath,
+                ["Authentication:JwtSigningKey"] = jwtSigningKey,
                 ["DevelopmentData:Enabled"] = "false",
                 ["DevelopmentAdmin:Username"] = null,
                 ["DevelopmentAdmin:Password"] = null,

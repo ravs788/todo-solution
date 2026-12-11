@@ -46,7 +46,7 @@ In one terminal, from the repository root:
 bash sh-scripts/run_backend.sh --DevelopmentData:Enabled=true
 ```
 
-`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards the in-memory data and signing identities. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
+`bash sh-scripts/run_backend_seeded.sh` runs the same seeded command and forwards any extra app arguments. Both launchers use `dotnet watch`: supported C# edits apply through Hot Reload when saved. Startup/service-registration changes and unsupported edits can still require a host restart, which discards in-memory data and generated keys. Switching an already-running `dotnet run` host to watch mode requires one initial restart; editing the script alone does not change that process.
 
 In a second terminal, from the repository root:
 
@@ -100,7 +100,7 @@ Changing these settings does not reset an existing account's password. With the 
 
 ## Data lifetime and stopping
 
-Stop each owned terminal process with Ctrl+C. By default, stopping the backend discards its in-memory accounts, Todos, tags, subscriptions and reminder state. Its JWT signing key and WebPush VAPID identity change on every restart. Sign in again and resubscribe to push.
+Stop each owned terminal process with Ctrl+C. By default, stopping the backend discards its in-memory accounts, Todos, tags, subscriptions and reminder state. Generated JWT and VAPID keys change across restarts.
 
 Restarting only the frontend preserves backend data. Email/password recovery is unavailable; its UI is disabled. A fresh seeded host is the simplest reset when discarding local data is intentional.
 
@@ -115,9 +115,15 @@ Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/ru
 
 On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
 
-The database keeps application records, including stored push subscriptions. JWT and VAPID keys are still process-local, so sign in and re-enable push after a restart. File mode is available only in Development.
+The database keeps application records, including stored push subscriptions. File mode is available only in Development. The VAPID key still changes at restart, so re-enable browser push afterward.
 
 Startup applies the checked-in EF Core migrations to the configured file. Files created by the original Development implementation are adopted only if their schema matches the initial migration. For an unrecognized schema, startup stops before seeding. Stop the host and make a private copy of the database before running a newer build. Keep database copies outside source control.
+
+### Keep login sessions across restarts
+
+Set `Authentication:JwtSigningKey` in .NET User Secrets for local development or supply it through a backend secret provider. The environment variable is `Authentication__JwtSigningKey`. The value must be Base64 encoding at least 64 cryptographically random bytes. Use a distinct key for each environment and independent deployment.
+
+With the same key and the same persisted account, an unexpired token still works after a restart. The backend checks the current account status and role on each protected request. Replacing the key invalidates old tokens, so users must sign in again. When the setting is omitted, the backend generates a key for that process. Startup rejects a configured key that is malformed or too short. [ASP.NET Core secret storage](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0)
 
 ## Verify a change
 
