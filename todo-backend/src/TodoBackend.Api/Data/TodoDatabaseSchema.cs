@@ -9,19 +9,40 @@ namespace TodoBackend.Api.Data;
 internal static class TodoDatabaseSchema
 {
     private const string InitialMigration = "20261211132020_InitialSqlite";
+    private const int DevelopmentFileId = 0x544F4444; // TODD
+    private const int ProductionFileId = 0x544F4450; // TODP
 
-    public static async Task MigrateFile(TodoDbContext database)
+    public static async Task MigrateFile(TodoDbContext database, bool production)
     {
+        var expectedFileId = production ? ProductionFileId : DevelopmentFileId;
         var history = database.GetService<IHistoryRepository>();
         await using (var transaction = await database.Database.BeginTransactionAsync())
         {
-            if ((await history.GetAppliedMigrationsAsync()).Count == 0)
+            var fileId = (await database.Database.SqlQueryRaw<int>("PRAGMA application_id;").ToListAsync()).Single();
+            if (fileId != 0 && fileId != expectedFileId)
+            {
+                throw new InvalidOperationException("Database:FilePath belongs to a different environment or application.");
+            }
+
+            var applied = await history.GetAppliedMigrationsAsync();
+            if (applied.Count == 0 || (production && fileId == 0))
             {
                 var existingSchema = await ReadSchema(database);
+                if (production && (applied.Count > 0 || existingSchema.Count > 0))
+                {
+                    throw new InvalidOperationException(
+                        "Production requires a new SQLite file or a database initialized by this application in Production.");
+                }
                 if (existingSchema.Count > 0)
                 {
                     await AdoptInitialSchema(database, history, existingSchema);
                 }
+            }
+
+            if (fileId == 0)
+            {
+                var stamp = production ? "PRAGMA application_id = 0x544F4450;" : "PRAGMA application_id = 0x544F4444;";
+                await database.Database.ExecuteSqlRawAsync(stamp);
             }
             await transaction.CommitAsync();
         }

@@ -21,9 +21,9 @@ internal sealed class TodoDatabaseStorage : IDisposable
         }
         else
         {
-            if (!environment.IsDevelopment())
+            if (!environment.IsDevelopment() && !environment.IsProduction())
             {
-                throw new InvalidOperationException("Database:FilePath is available only in Development.");
+                throw new InvalidOperationException("Database:FilePath is available only in Development and Production.");
             }
             if (!Path.IsPathFullyQualified(filePath))
             {

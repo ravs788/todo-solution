@@ -96,12 +96,29 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<TokenService>();
 _ = app.Services.GetRequiredService<VapidDetails>();
 
+var fileBacked = app.Services.GetRequiredService<TodoDatabaseStorage>().IsFileBacked;
+if (fileBacked && app.Environment.IsProduction())
+{
+    if (builder.Configuration["Authentication:JwtSigningKey"] is null)
+    {
+        throw new InvalidOperationException("Production SQLite requires Authentication:JwtSigningKey.");
+    }
+    if (builder.Configuration.GetValue("Reminders:Enabled", true) &&
+        (builder.Configuration["Vapid:PublicKey"] is null ||
+         builder.Configuration["Vapid:PrivateKey"] is null ||
+         builder.Configuration["Vapid:Subject"] is null))
+    {
+        throw new InvalidOperationException(
+            "Production SQLite with push reminders requires Vapid:PublicKey, Vapid:PrivateKey, and Vapid:Subject.");
+    }
+}
+
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
-    if (scope.ServiceProvider.GetRequiredService<TodoDatabaseStorage>().IsFileBacked)
+    if (fileBacked)
     {
-        await TodoDatabaseSchema.MigrateFile(database);
+        await TodoDatabaseSchema.MigrateFile(database, app.Environment.IsProduction());
     }
     else
     {

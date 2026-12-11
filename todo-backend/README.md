@@ -38,7 +38,7 @@ Use `/health/live` for process liveness, `/health/ready` for database-backed rea
 
 ## Combined SPA hosting
 
-The API optionally serves a published React bundle from `wwwroot`. [Publish both components](../docs/GETTING_STARTED.md#publish-the-spa-and-api-together) with `bash sh-scripts/publish_spa.sh`; extensionless client routes fall back to `index.html`, while API/health/OpenAPI paths and missing assets retain server responses. Without the bundle, this remains an API-only host. Production data is still in memory and development seeding stays disabled.
+The API optionally serves a published React bundle from `wwwroot`. [Publish both components](../docs/GETTING_STARTED.md#publish-the-spa-and-api-together) with `bash sh-scripts/publish_spa.sh`; extensionless client routes fall back to `index.html`, while API/health/OpenAPI paths and missing assets retain server responses. Without the bundle, this remains an API-only host. Production uses in-memory storage by default and supports [opt-in storage for one host](../docs/GETTING_STARTED.md#configure-single-host-production-storage). Development seeding stays disabled in Production.
 
 ## Initial administrator
 
@@ -54,7 +54,7 @@ dotnet ef migrations add DescribeModelChange --project src/TodoBackend.Api --out
 dotnet ef migrations has-pending-model-changes --project src/TodoBackend.Api
 ```
 
-Review the migration and its model snapshot with the model change. A Development host applies pending migrations when it opens a configured database file. [Development storage setup](../docs/GETTING_STARTED.md#keep-local-data-across-restarts)
+Review the migration and its model snapshot with the model change. A file-backed host applies pending migrations on startup. [Development storage setup](../docs/GETTING_STARTED.md#keep-local-data-across-restarts) · [Production storage setup](../docs/GETTING_STARTED.md#configure-single-host-production-storage)
 
 ## Mutation testing
 

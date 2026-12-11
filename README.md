@@ -58,7 +58,7 @@ through environment variables or .NET User Secrets for a local admin.
 
 ## Data and supported features
 
-SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, tags, subscriptions, and reminder state. Development can opt into [a local SQLite file](docs/GETTING_STARTED.md#keep-local-data-across-restarts), [a stable JWT signing key](docs/GETTING_STARTED.md#keep-login-sessions-across-restarts), and [a stable VAPID key pair](docs/GETTING_STARTED.md#keep-browser-push-across-restarts).
+SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, tags, subscriptions, and reminder state. For persistence, configure a [local Development file](docs/GETTING_STARTED.md#keep-local-data-across-restarts) or [single-host Production storage](docs/GETTING_STARTED.md#configure-single-host-production-storage).
 
 The backend supports registration/login, admin approval, owner-scoped Todo CRUD,
 priority/tags/ordering, frontend undo/redo, WebPush subscriptions and reminders.

@@ -76,7 +76,7 @@ The frontend is built for the origin root, with an explicitly empty `REACT_APP_A
 
 Direct requests or browser refreshes on extensionless frontend URLs such as `/settings`, `/create` and `/todo/42` serve `index.html`; React Router then handles the route and login state. Static files are served normally. `/api`, `/health` and `/openapi` are reserved for server endpoints and never rewritten to HTML, including unknown paths. Missing assets return 404. Only GET/HEAD requests use the SPA fallback. Without a bundled `wwwroot/index.html`, the host keeps its API-only behavior.
 
-The deployment continues to use ephemeral in-memory storage and host-local signing keys. Production ignores public development seeding and creates only its configured bootstrap admin at startup. Publishing does not provision persistent storage, other users or email recovery. Public frontend assets are anonymous; the existing API enforces authentication and permissions.
+The deployment uses ephemeral in-memory storage unless you [enable single-host Production storage](#configure-single-host-production-storage). Production ignores public development seeding and bootstraps its configured administrator when absent. The publish script packages the application. Provision storage, secrets, and HTTPS as part of deployment.
 
 ## Configure the initial administrator
 
@@ -96,7 +96,7 @@ Use a free port if a backend is already running. Production startup fails before
 
 Startup creates an ACTIVE ADMIN with a BCrypt password hash before public development fixtures run. Repeated bootstrap preserves an existing ACTIVE ADMIN's password/role/status. A matching non-admin or inactive account causes an error instead of being promoted, reactivated or overwritten. If configured credentials use the public development fixture's `admin` name, configured credentials take precedence; the public fixture password will not log in. Avoid that combination when running fixture-based E2E tests.
 
-Changing these settings does not reset an existing account's password. With the current in-memory database, every host restart recreates the configured admin but loses other accounts and records; this is not persistence or password recovery. Other users register normally and require approval. No sample Todos, tags or browser push subscriptions are created by bootstrap. The old `DevelopmentAdmin` settings remain supported only in Development.
+Changing these settings does not reset an existing account's password. With the default in-memory database, every host restart recreates the configured admin and discards other accounts and records. Other users register normally and require approval. No sample Todos, tags or browser push subscriptions are created by bootstrap. The old `DevelopmentAdmin` settings remain supported only in Development.
 
 ## Data lifetime and stopping
 
@@ -115,9 +115,19 @@ Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/ru
 
 On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
 
-The database keeps application records, including stored push subscriptions. File mode is available only in Development.
+The database keeps application records, including stored push subscriptions. Use this file only in Development.
 
 Startup applies the checked-in EF Core migrations to the configured file. Files created by the original Development implementation are adopted only if their schema matches the initial migration. For an unrecognized schema, startup stops before seeding. Stop the host and make a private copy of the database before running a newer build. Keep database copies outside source control.
+
+### Configure single-host Production storage
+
+Point `Database__FilePath` at an absolute path in a private, writable directory on a durable local volume, for example `/var/lib/todo-solution/todos.db`. Keep the database outside the application bundle and the public web root. Run one application instance per file. Use a client/server database when multiple hosts need shared writes. [SQLite guidance on network files](https://sqlite.org/useovernet.html)
+
+Start with a new file. Production rejects Development files, including older ones with an existing schema and no environment marker. Development rejects files initialized in Production.
+
+- Supply the [bootstrap administrator credentials](#configure-the-initial-administrator) and a stable [JWT signing key](#keep-login-sessions-across-restarts) through backend secrets.
+- Supply the [VAPID key pair and contact](#keep-browser-push-across-restarts) if push reminders are enabled. For a deployment without push delivery, set `Reminders__Enabled=false`.
+- Before upgrading, stop the application and back up the database. Startup applies the checked-in migrations before readiness. Restore a Production backup to the configured path while the host is stopped, and retain the signing secrets separately to preserve session and push identity.
 
 ### Keep login sessions across restarts
 
