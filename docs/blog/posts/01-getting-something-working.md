@@ -35,6 +35,7 @@ flowchart LR
     Browser -- "HTTPS + Bearer token" --> Security
     JPA --> DB[(SQL Server)]
     PW[[Playwright test]] -. drives .-> Browser
+%% alt: Architecture of the first version: the browser runs the React app with an auth context, calls a Spring Boot API through a JWT security filter, REST controllers and Spring Data JPA, backed by SQL Server. A Playwright test drives the browser.
 ```
 
 *The first version: a single-page app, one API, one database, and a browser test driving the whole thing.*
@@ -54,6 +55,7 @@ xychart-beta
     x-axis ["Day 1", "Day 3", "Day 7", "Day 8", "Day 9"]
     y-axis "Commits" 0 --> 18
     bar [2, 16, 3, 10, 3]
+%% alt: Bar chart of commits in the first days: day 1 had 2, day 3 had 16, day 7 had 3, day 8 had 10 and day 9 had 3.
 ```
 
 *Day 3 was the busiest day of the first week, and most of its commits were cleanup: removing generated files and fixing `.gitignore`.*
@@ -78,6 +80,7 @@ flowchart LR
         TF[Run frontend tests]
         TA[Run all tests]
     end
+%% alt: Windows batch scripts and macOS or Linux shell scripts both run the same tasks: run backend, run frontend, run backend tests, run frontend tests, run all tests.
 ```
 
 The scripts mattered more than they seem to. A project that needs a page of instructions to start gets started less often. Over time these scripts grew into the main way to run the app, the tests and the reports, and each one ended up with a matching script for the other platform.
@@ -120,6 +123,7 @@ erDiagram
         datetime startDate
         string username "owner"
     }
+%% alt: Data model: a user with id, username, hashed password, role and status owns many Todos, each with id, title, completed flag, start date and owner username.
 ```
 
 Every request carries a token, and the backend decides what that token is allowed to see:
@@ -140,6 +144,7 @@ sequenceDiagram
     A->>A: Validate token, read username
     A->>D: Todos WHERE owner = username
     A-->>F: Only this user's Todos
+%% alt: Sequence: the user signs in, the API checks the password hash and returns a signed JWT; later the app requests Todos with the token and the API returns only that user's Todos.
 ```
 
 On the backend this touched the JWT token provider, the authentication filter, the user details service and the Todo service. Integration tests checked that one user could not see another user's tasks. Test data moved into JSON files so the tests read as scenarios rather than as setup code.
@@ -156,6 +161,7 @@ flowchart LR
     Profile -- default --> SQL[(SQL Server<br/>installed and running)]
     Profile -- "in-memory" --> H2[(In-memory database<br/>starts empty, nothing to install)]
     H2 --> Uses[Tests · CI · quick demos]
+%% alt: Backend start-up: the default profile uses an installed SQL Server; the in-memory profile starts empty with nothing to install and is used for tests, CI and demos.
 ```
 
 This was a small change with a long tail. The in-memory option became the default for tests and CI, and later, after the backend rewrite, the default way to run the application at all.
@@ -180,6 +186,7 @@ flowchart LR
     R4 --> R5["Issue first<br/>then implementation"]
     style R1 fill:#fde2e4,stroke:#c9184a
     style R5 fill:#d8f3dc,stroke:#2d6a4f
+%% alt: Evolution of the AI rules: two rules, then project instructions, then six reviews before every push, then a review log, then issue-first implementation.
 ```
 
 *How a two-line rules file grew over the life of the project.*
@@ -201,6 +208,7 @@ timeline
           : CI installs fixed
     Day 9 : Badges and docs
           : macOS and Linux scripts
+%% alt: Timeline of the first week: day 1 the app and first test; day 3 scripts, cleanup, deployment templates and CI; day 7 multiple users; day 8 in-memory database and frontend tests; day 9 docs and macOS and Linux scripts.
 ```
 
 ## What I'd tell myself at the start

@@ -2,103 +2,128 @@
  "media": {
   "images/01/figure-01.png": {
    "id": 87,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-01.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-01.png",
+   "sha256": "b6bdad932622fce436d1ecd5874ae04d8fd507248807c4d510f955293bdfd39f"
   },
   "images/01/figure-02.png": {
    "id": 88,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-02.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-02.png",
+   "sha256": "ae693c94251260c2bb13c389293bc51903fffa07a2dd44741746a322dad82ba9"
   },
   "images/01/figure-03.png": {
    "id": 89,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-03.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-03.png",
+   "sha256": "c29dde103a1affa59f74487a723c36ed0c22d0157158f8a912d46b330cb0e85a"
   },
   "images/01/figure-04.png": {
    "id": 90,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-04.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-04.png",
+   "sha256": "817940e1e50f38428d5ab32abf2996292cc8eb564abf03d6bfde48b5d713f5bd"
   },
   "images/01/figure-05.png": {
    "id": 91,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-05.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-05.png",
+   "sha256": "f341f1b56a0b56b8bf3ec6fe708dde3b47a8a8b512b0ffbef522be9665e687f8"
   },
   "images/01/figure-06.png": {
    "id": 92,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-06.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-06.png",
+   "sha256": "d654e4d6b0df68555df7a3b2eb543b1bc3c88d39923468363f906efbf75f5cd7"
   },
   "images/01/figure-07.png": {
    "id": 93,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-07.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-07.png",
+   "sha256": "1476534489fbb204ae22d1dadf733050c2b0dd05ddfd1579f573b7867554447f"
   },
   "images/01/figure-08.png": {
    "id": 94,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-08.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part1-figure-08.png",
+   "sha256": "690ad3c66853aa6bfe69ed242cb05f9813eea35dfef42072568cfa6217ce97de"
   },
   "images/02/figure-01.png": {
    "id": 97,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-01.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-01.png",
+   "sha256": "96db4e443e2b29b23a53a4fab8fd6e9c1903e927b20c97ba1adcbf458cc95f40"
   },
   "images/02/figure-02.png": {
    "id": 98,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-02.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-02.png",
+   "sha256": "bb61c9ea5a6aa44d16839408316372756c527a70eca88ba95a9375cdc3ceeb94"
   },
   "images/02/figure-03.png": {
    "id": 99,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-03.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-03.png",
+   "sha256": "2326631a43168cc0258ea1106baaa359f7447fe31d0c1e1ae3d7a7d21b80b863"
   },
   "images/02/figure-04.png": {
    "id": 100,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-04.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-04.png",
+   "sha256": "a7e097a171ef955a208d53cb4b19a77c1d25be5daab2f1a0a5685164d0f1aff2"
   },
   "images/02/figure-05.png": {
    "id": 101,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-05.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-05.png",
+   "sha256": "60bb09b8694b3a60eafced8b6b902bce5a98d1bee73b8545dbbd9f7bbbd73598"
   },
   "images/02/figure-06.png": {
    "id": 102,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-06.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-06.png",
+   "sha256": "f62769f7fb66e6aa0b3942d208a4e0170c91ee6aee0177ca79eeebd8d308d4e2"
   },
   "images/02/figure-07.png": {
    "id": 103,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-07.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-07.png",
+   "sha256": "15ebe81ef65c0a0c8a7684b443f354095a43eea86713b8eb1698a3d77503d700"
   },
   "images/02/figure-08.png": {
    "id": 104,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-08.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-08.png",
+   "sha256": "bb1cfd02ed2eccf0e11e6f3b2679fbfd6103e5b8397fb70c10ee9049ea931aa4"
   },
   "images/02/figure-09.png": {
    "id": 105,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-09.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part2-figure-09.png",
+   "sha256": "990387c3bab6892e0e64bb73e306c2f4d306de08d42e6e8f3e8cd111d72fcd30"
   },
   "images/03/figure-01.png": {
    "id": 108,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-01.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-01.png",
+   "sha256": "41a0da7f0e1d77d5d0b32c6fa5907edd945a6d0ca5a4d521f3d6495b4c1f68f1"
   },
   "images/03/figure-02.png": {
    "id": 109,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-02.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-02.png",
+   "sha256": "332fc18587df6ff75475d8bd1719d11246790db69efb9bd406ed3fd1bb1f27ab"
   },
   "images/03/figure-03.png": {
    "id": 110,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-03.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-03.png",
+   "sha256": "89ca9e6886fd15973494925c6a7e7f7e6095d07c8437fc3f1c9decea49628afc"
   },
   "images/03/figure-04.png": {
    "id": 111,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-04.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-04.png",
+   "sha256": "d695b2e4e39713d41627edb923e7f0e346e603b5f4e9feff2b0fe67b9db9bbc9"
   },
   "images/03/figure-05.png": {
    "id": 112,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-05.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-05.png",
+   "sha256": "5e41d4989deccf56ee8b3b4a8e923755c8c84f1471b169752bca5768666e3123"
   },
   "images/03/figure-06.png": {
    "id": 113,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-06.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-06.png",
+   "sha256": "b693b532b79dcad1ff44af648e78f1b7517c5d6c32f63ead857ec2574acfbea4"
   },
   "images/03/figure-07.png": {
    "id": 114,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-07.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-07.png",
+   "sha256": "d73e3d38ce079593842e82f5ca854d5cc68a80a35257b5baa55dc96957c26153"
   },
   "images/03/figure-08.png": {
    "id": 115,
-   "url": "http://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-08.png"
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part3-figure-08.png",
+   "sha256": "192744421f46945b0344fe25f779668f9d73360e0a4e8c90cf2819e424d433a7"
   }
  },
  "posts": {
