@@ -49,15 +49,138 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>2 open items</summary>
+<summary>16 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R111 | P2 | Open | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
+| R116 | P2 | Open | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
-
+| R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
+| R114 | P3 | Open | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
+| R115 | P3 | Open — license selection pending | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
+| R117 | P3 | Open | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
+| R118 | P3 | Open — C11 remains deferred | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
+| R119 | P3 | Open | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
+| R120 | P3 | Open | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
+| R121 | P3 | Open | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
+| R122 | P3 | Open | — | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
+| R123 | P3 | Open | — | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
+| R124 | P3 | Open | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
+| R125 | P3 | Open | — | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 
 </details>
+
+See the [repository improvement plan](plans/repository-improvement-plan.md) for implementation order, completion criteria, and when to revisit accepted trade-offs.
+
+### Repository improvement findings · December 11, 2026
+
+<a id="r111"></a>
+#### R111. Host restarts erase application data and signing identities
+
+- **Priority/status** — P2, open.
+- **Evidence and impact** — The backend builds a process-local SQLite connection with `SqliteOpenMode.Memory` and generates JWT and VAPID identities at startup. Restarting erases users, Todos, tags, subscriptions, and reminder state. Previously issued sessions and browser push registrations also become unusable. This limits use beyond disposable environments. [Backend startup](../todo-backend/src/TodoBackend.Api/Program.cs) · [Data lifecycle](../README.md#data-and-supported-features) · [Earlier runtime decision](#c04-runtime-scope-adjustment--december-9-2026)
+- **Action and acceptance** — Evaluate opt-in file-backed SQLite for local and demo runs and an external EF Core provider such as PostgreSQL or SQL Server for shared deployments. Verify that users, Todos, and tags survive a restart and that tests still get isolated in-memory databases. Define secure storage and rotation for the actual JWT signing key and VAPID key pair. Where continuity is supported, verify that an unexpired token and existing push subscription still work after restart. Evaluate ASP.NET Core Data Protection for protecting stored key material and a secrets store for provisioning it.
+
+<a id="r112"></a>
+#### R112. Platform launchers duplicate task orchestration
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — `sh-scripts/` and `bat-scripts/` maintain paired launchers, with additional platform helpers under `scripts/`. The paired inventory catches missing counterparts. Changes to environment setup, arguments, or exit handling can still require synchronized edits. [Launcher inventory](SCRIPTS.md) · [Platform parity finding](#r73)
+- **Action and acceptance** — Evaluate a shared task runner, such as npm scripts backed by Node or a cross-platform PowerShell CLI. Consolidate one representative task and verify argument forwarding, environment setup, and exit codes on Windows and a Unix-like platform. Document the canonical entry point and any compatibility wrappers.
+
+<a id="r113"></a>
+#### R113. The root README buries setup in operational and historical detail
+
+- **Priority/status** — P3, closed locally in `da0b8b2`.
+- **Evidence and impact** — The README combines quickstart and architecture with Java rollback instructions, a single-spec ordering recipe, and the flaky-gate pilot. This makes first-run instructions harder to scan. [Root README](../README.md)
+- **Action and acceptance** — Keep prerequisites, startup, architecture, and the basic test entry points in the README. Move detailed Playwright recipes and migration rollback instructions to the relevant guides under `docs/`. Verify that setup commands remain runnable and that links lead to the relocated material.
+- **Verification** — The root setup and basic test commands match their previous versions. The focused recipes, flaky-gate commands, and Java archive instructions remain available in the linked guides. Verified command text and local anchors without executing the application suites. The final quickstart check with a self-starting Playwright launcher belongs to [R114](#r114).
+
+<a id="r114"></a>
+#### R114. Playwright relies on separately managed app processes
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The local launcher expects an already running frontend and seeded backend, and Playwright's global setup checks fixture login. CI already starts and stops its own preview apps in separate workflow steps. Local contributors must coordinate startup, and the two environments maintain different lifecycle paths. [Local test instructions](../README.md#tests) · [Playwright config](../tests-e2e/playwright.config.ts) · [CI workflow](../.github/workflows/reusable-test-template.yml)
+- **Action and acceptance** — Evaluate Playwright's `webServer` configuration for a managed local and CI mode. Consider .NET Aspire or Docker Compose if the same orchestration also needs to serve day-to-day development or additional dependencies. Verify that one command from a clean checkout with dependencies installed starts the required services, waits for readiness and seeded login, and tears down only its own processes after success or failure. Preserve explicit URL overrides for externally managed environments and verify that API-only runs do not need the frontend. [Playwright web server guidance](https://playwright.dev/docs/test-webserver)
+
+<a id="r115"></a>
+#### R115. GitHub description, topics, and license
+
+- **Priority/status** — P3, open for owner license selection. Description and topics verified on GitHub.
+- **Evidence and impact** — The initial review found an empty description, no topics, and no detected license. GitHub now shows the description and all four topics (`dotnet`, `react`, `playwright`, and `qa-automation`). The checkout still has no tracked license file. [GitHub repository](https://github.com/ravs788/todo-solution)
+- **Action and acceptance** — Add a short GitHub description and relevant topics such as `dotnet`, `react`, `playwright`, and `qa-automation`. Ask the repository owner to select a license before adding its text. Verify the metadata on GitHub and confirm the owner-approved license is visible from the repository root.
+
+<a id="r116"></a>
+#### R116. Reminder delivery can repeat after an interrupted send
+
+- **Priority/status** — P2, open for durable or multi-instance deployments.
+- **Evidence and impact** — The worker already uses a 30-second `PeriodicTimer` and creates an async scope per tick. The processor records the outcome after the external push call. With durable state, a crash after provider acceptance and before the outcome is written can leave a delivery eligible for replay. The current in-memory host loses the pending work on restart. [Worker](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderWorker.cs) · [Processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs)
+- **Action and acceptance** — Evaluate transactional outbox records with a stable delivery ID, atomic claims, and expiring leases once persistence is available. Verify simultaneous claims, reclaim after a worker crash, and stale completion after a reminder edit. Document delivery semantics for the send/record gap and verify best-effort duplicate suppression where supported. An outbox and lease alone cannot guarantee exactly-once delivery through a provider that does not honor the idempotency key. [Persistence prerequisite](#r111)
+
+<a id="r117"></a>
+#### R117. Reordering sends the full list and can overwrite another session’s order
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The drag handler submits all visible-order IDs. The service loads the owner's list, validates ownership, and recomputes sort positions within a transaction. Two sessions can submit conflicting snapshots, and a later order can replace an earlier one. [Drag handler](../todo-frontend/src/components/TodoList.js) · [Reorder service](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoService.cs)
+- **Action and acceptance** — Evaluate a move-by-neighbor contract with fractional position keys or LexoRank and an application-managed order version if stale reorder detection is required. Verify same-account concurrent moves, preserved pagination and untouched items, key collisions and rebalancing. Measure rows written on ordinary moves. Preserve the chosen last-save-wins policy for submitted Todo edit fields and the existing version guard for reminder completion. [EF Core concurrency guidance](https://learn.microsoft.com/en-us/ef/core/saving/concurrency)
+
+<a id="r118"></a>
+#### R118. Define a safe feature boundary for password recovery
+
+- **Priority/status** — P3, open as a design follow-up. C11 remains deferred.
+- **Evidence and impact** — The UI exposes an unavailable screen and the backend has no recovery workflow. If recovery is approved later, independently enabled UI and API paths could give users inconsistent behavior. [Unavailable UI](../todo-frontend/src/components/RecoveryUnavailable.js) · [Security boundaries](SECURITY.md) · [Historical recovery finding](#r1)
+- **Action and acceptance** — When C11 is authorized, evaluate a default-off configuration flag shared by UI and API behavior, an isolated recovery feature, and a pluggable server-side email sender. Verify the disabled state, enumeration-resistant responses, token expiry and single use, and local delivery through a test email sink before enabling the feature.
+
+<a id="r119"></a>
+#### R119. Review Web Push retry policy and transient failure handling
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The processor persists a three-attempt retry budget and backoff. The sender distinguishes expired subscriptions from retryable failures, and expired subscriptions are removed. The design feedback proposes jitter and resilience policies to handle transient provider failures at scale. [Retry processor](../todo-backend/src/TodoBackend.Api/BackgroundServices/ReminderProcessor.cs) · [Sender](../todo-backend/src/TodoBackend.Api/Features/Push/WebPushSender.cs)
+- **Action and acceptance** — Compare the existing scheduled retry policy with bounded jitter or a Polly pipeline for transient provider failures. Keep expired endpoints terminal and prevent nested retry policies from multiplying attempts. Verify transient recovery, terminal expiry, cancellation, and the total retry budget with controlled time and a fake sender.
+
+<a id="r120"></a>
+#### R120. Review reusable authorization policies across feature routes
+
+- **Priority/status** — P3, open as a maintainability assessment.
+- **Evidence and impact** — The bearer handler reloads active account status, Admin requires the ADMIN role declaratively, and Todo and push operations scope data access to the authenticated owner. New routes must compose these checks consistently. [Bearer handler](../todo-backend/src/TodoBackend.Api/Features/Auth/DatabaseBearerHandler.cs) · [Admin controller](../todo-backend/src/TodoBackend.Api/Features/Admin/AdminController.cs) · [Ownership boundaries](ARCHITECTURE.md)
+- **Action and acceptance** — Evaluate named policies and resource-based handlers where they remove repeated decisions. Retain owner-scoped database queries and verify unchanged denial behavior for anonymous, pending, regular, and cross-owner callers, including account status changes after sign-in.
+
+<a id="r121"></a>
+#### R121. Dynamic test scenarios repeat fixture setup
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The repository shares seeded account definitions, while dynamic C# HTTP and Playwright ordering scenarios construct their own request data. Similar setup can drift as required fields change. [Playwright account fixture](../tests-e2e/fixtures/accounts.ts) · [Ordering scenario](../tests-e2e/ui-tests/todo-drag-drop.spec.ts) · [Native HTTP scenarios](../todo-backend/tests/TodoBackend.Tests/TodoHttpTests.cs)
+- **Action and acceptance** — Pilot fluent builders or named fixture factories where setup actually repeats. Verify that purpose-specific data, unique ownership, invalid-input overrides, cleanup, and meaningful assertions stay explicit in representative C# and TypeScript cases.
+
+<a id="r122"></a>
+#### R122. Todo list snapshots and optimistic mutations need a shared reconciliation rule
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — Undo and Redo already use command objects and serialize history actions. Drag reordering applies an optimistic list snapshot and restores the previous snapshot on failure. Reads and other mutations can complete on different timelines, making the list's response and rollback rules important when actions overlap. [History manager](../todo-frontend/src/hooks/useHistory.js) · [Todo list](../todo-frontend/src/components/TodoList.js)
+- **Action and acceptance** — Evaluate a shared mutation reconciliation path with the existing state model or a server-state cache such as TanStack Query or SWR. Keep history and other UI state session-scoped. Verify that delayed reads and failed reorders cannot overwrite a newer successful mutation, that rapid Undo/Redo remains ordered, and that a sign-out discards pending updates. [Related ordering issue](#r117)
+
+<a id="r123"></a>
+#### R123. Recover browser push registration after identity or subscription changes
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The browser subscription can survive a backend restart that changes the VAPID key and drops the server registration. Settings checks the account registration when it loads. Delivery-side expiry and authentication failures also require different recovery actions. [Push settings hook](../todo-frontend/src/hooks/usePushNotifications.js) · [Service worker](../todo-frontend/public/sw.js) · [Account ownership finding](#r104)
+- **Action and acceptance** — Evaluate `pushsubscriptionchange` where supported and provide an active-session re-subscribe path when the browser subscription or server identity no longer matches. Verify expired subscription, backend restart, expired login, and account switch. Keep recovery tied to the authenticated account and offer a prompt when user action is required. [Browser event support](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/pushsubscriptionchange_event)
+
+<a id="r124"></a>
+#### R124. Playwright parallelism depends on account isolation
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — The API project is pinned to one worker and CI passes `--workers=1`; the general local configuration permits three workers. Unique Todo names help cleanup, while shared accounts can still expose account-wide state such as list order. [Playwright config](../tests-e2e/playwright.config.ts) · [CI workflow](../.github/workflows/reusable-test-template.yml)
+- **Action and acceptance** — Pilot parallel workers for state-mutating tests with worker-scoped accounts and per-test record ownership. Verify retries, cleanup, and independent execution across worker slots, and compare duration and failures with the serial baseline. [Playwright worker-scoped authentication](https://playwright.dev/docs/auth#moderate-one-account-per-parallel-worker)
+
+<a id="r125"></a>
+#### R125. OpenAPI does not cover all response contracts
+
+- **Priority/status** — P3, open.
+- **Evidence and impact** — Startup already configures Problem Details and generates OpenAPI. Controller actions can return several status codes and body formats without corresponding response metadata, so generated contracts can omit responses the application returns. [OpenAPI configuration](../todo-backend/src/TodoBackend.Api/Program.cs) · [Representative Todo controller](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs)
+- **Action and acceptance** — Pilot explicit response schemas and RFC 9457 error payloads on representative endpoints. Use controller response metadata or typed results if a Minimal API is justified. Add Playwright checks comparing observed status, media type, and body shape with the generated document, while retaining behavioral assertions and accounting for existing clients. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
 
 ## Blocked or verification pending
 
@@ -77,10 +200,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>103 closed items</summary>
+<summary>104 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |
 | R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
 | R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |
 | R108 | P3 | Fixed locally | `fix/solid-review-items` (this change) | [Toast tests call the removed window helper](#r108) | Frontend / test compatibility |
