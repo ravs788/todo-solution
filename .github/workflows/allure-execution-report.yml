@@ -1,5 +1,10 @@
 name: Allure Execution Report
+run-name: Allure report for regression run ${{ github.event.workflow_run.id || inputs.run_id }}
 on:
+  workflow_run:
+    workflows: [Merge Regression Suite]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       run_id:
@@ -11,36 +16,50 @@ permissions:
   contents: read
 jobs:
   report:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+        (github.event.workflow_run.event == 'push' &&
+          github.event.workflow_run.head_repository.id == github.repository_id &&
+          contains(fromJSON('["success","failure","timed_out"]'), github.event.workflow_run.conclusion)))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: quality-dashboard/allure/package-lock.json
-      - name: Install pinned Allure CLI
-        run: npm ci --prefix quality-dashboard/allure --ignore-scripts --no-audit --no-fund
       - name: Read one regression attempt
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_RUN_ID: ${{ inputs.run_id }}
-        run: >-
-          python3 -B sh-scripts/prepare_allure_report.py --repository "$GITHUB_REPOSITORY"
-          --run-id "$SOURCE_RUN_ID" --output artifacts/allure/results
+        run: |
+          set -- --repository "$GITHUB_REPOSITORY" --run-id "$SOURCE_RUN_ID" --output artifacts/allure/results
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            set -- "$@" --run-attempt "$SOURCE_RUN_ATTEMPT" --skip-docs-only
+          fi
+          python3 -B sh-scripts/prepare_allure_report.py "$@"
+          if [[ -f artifacts/allure/results-source.json ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.prepare.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Install pinned Allure CLI
+        if: steps.prepare.outputs.ready == 'true'
+        run: npm ci --prefix quality-dashboard/allure --ignore-scripts --no-audit --no-fund
       - name: Generate and annotate HTML
-        env:
-          SOURCE_RUN_ID: ${{ inputs.run_id }}
+        if: steps.prepare.outputs.ready == 'true'
         run: |
           bash sh-scripts/with_node.sh node quality-dashboard/allure/node_modules/allure/cli.js \
             generate artifacts/allure/results --config quality-dashboard/allure/allurerc.json \
             -o artifacts/allure/report --report-name "Todo execution · run $SOURCE_RUN_ID"
           cp artifacts/allure/results-source.json artifacts/allure/report/source.json
       - name: Upload Allure report
+        if: steps.prepare.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: allure-execution-report

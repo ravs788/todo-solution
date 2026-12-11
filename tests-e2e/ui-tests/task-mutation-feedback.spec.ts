@@ -30,6 +30,7 @@ for (const operation of ['create', 'update', 'delete']) {
     } else await expect(page.getByText('Todo #811', { exact: true })).toBeVisible();
     const button = page.getByRole('button', { name: operation === 'create' ? 'Create Todo' : operation === 'update' ? 'Update Todo' : 'Yes, Delete', exact: true });
     await button.click();
+    await expect.poll(() => requests).toBe(1);
     await expect(button).toBeDisabled();
     await page.keyboard.press('Enter');
     expect(requests).toBe(1);

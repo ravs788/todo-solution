@@ -10,6 +10,7 @@ Every Bash `.sh` launcher has a same-name Windows `.bat` counterpart. Run Bash w
 | [`open_vscode.sh`](../sh-scripts/open_vscode.sh) | [`open_vscode.bat`](../bat-scripts/open_vscode.bat) | Open VS Code with the pinned Node runtime |
 | [`publish_spa.sh`](../sh-scripts/publish_spa.sh) | [`publish_spa.bat`](../bat-scripts/publish_spa.bat) | Build a new combined SPA/API deployment directory |
 | [`run_all_tests.sh`](../sh-scripts/run_all_tests.sh) | [`run_all_tests.bat`](../bat-scripts/run_all_tests.bat) | Run C# and Jest, or use `--full` for coverage, headed Playwright, tooling, and mutation |
+| [`run_allure_report.sh`](../sh-scripts/run_allure_report.sh) | [`run_allure_report.bat`](../bat-scripts/run_allure_report.bat) | [Generate and open an Allure report from retained local runs](TEST_REPORTS.md#retained-local-runs) |
 | [`run_backend.sh`](../sh-scripts/run_backend.sh) | [`run_backend.bat`](../bat-scripts/run_backend.bat) | Alias for C# backend startup with dotnet watch |
 | [`run_backend_mutation_tests.sh`](../sh-scripts/run_backend_mutation_tests.sh) | [`run_backend_mutation_tests.bat`](../bat-scripts/run_backend_mutation_tests.bat) | Run bounded native mutations and validate fresh reports |
 | [`run_backend_seeded.sh`](../sh-scripts/run_backend_seeded.sh) | [`run_backend_seeded.bat`](../bat-scripts/run_backend_seeded.bat) | Start watch backend with development fixture data |

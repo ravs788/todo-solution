@@ -68,34 +68,46 @@ def jest_report(path):
         yield result('Jest', file, f'{file}: {class_name}: {name}', name, status)
 
 
-def playwright_report(path, project):
-    selected = metrics.profile(f'playwright-{project}-regression-v1')
-    require_complete(metrics.parse_playwright(path, selected))
-    report = metrics.load(path)
-    layer = f'Playwright {project.upper()}'
+def playwright_cases(report):
     pending = list(report['suites'])
     while pending:
         suite = pending.pop()
         pending.extend(suite.get('suites', []))
         for spec in suite.get('specs', []):
-            name = metrics.text(spec.get('title'), 'Playwright title', 4000)
-            file = metrics.text(spec.get('file'), 'Playwright source file', 4000)
             for case in spec['tests']:
-                attempts = sorted(case['results'], key=lambda attempt: attempt['retry'])
-                if not attempts:
-                    yield result(layer, file, spec['id'], name, 'skipped')
-                previous_stop = 0
-                for attempt in attempts:
-                    outcome, expected = attempt['status'], case['expectedStatus']
-                    status = ('skipped' if outcome == 'skipped' or expected == outcome == 'failed'
-                              else 'passed' if outcome == expected == 'passed'
-                              else 'broken' if outcome == 'interrupted' else 'failed')
-                    note = 'Expected failure' if expected == outcome == 'failed' else None
-                    start = round(datetime.fromisoformat(metrics.timestamp(attempt['startTime'])).timestamp() * 1000)
-                    start = max(start, previous_stop + 1)
-                    elapsed = milliseconds(attempt['duration'] / 1000)
-                    previous_stop = start + elapsed
-                    yield result(layer, file, spec['id'], name, status, start, elapsed, note)
+                yield spec, case
+
+
+def playwright_entries(spec, case, layer, include_project=False):
+    name = metrics.text(spec.get('title'), 'Playwright title', 4000)
+    file = metrics.text(spec.get('file'), 'Playwright source file', 4000)
+    key = spec['id']
+    if include_project:
+        project = metrics.text(case.get('projectName'), 'Playwright project')
+        file = f'{project} · {file}'
+        key = f'{project}/{key}'
+    attempts = sorted(case['results'], key=lambda attempt: attempt['retry'])
+    if not attempts and case['expectedStatus'] == 'skipped':
+        yield result(layer, file, key, name, 'skipped')
+    previous_stop = 0
+    for attempt in attempts:
+        outcome, expected = attempt['status'], case['expectedStatus']
+        status = ('skipped' if outcome == 'skipped' or expected == outcome == 'failed'
+                  else 'passed' if outcome == expected == 'passed'
+                  else 'broken' if outcome == 'interrupted' else 'failed')
+        note = 'Expected failure' if expected == outcome == 'failed' else None
+        start = round(datetime.fromisoformat(metrics.timestamp(attempt['startTime'])).timestamp() * 1000)
+        start = max(start, previous_stop + 1)
+        elapsed = milliseconds(attempt['duration'] / 1000)
+        previous_stop = start + elapsed
+        yield result(layer, file, key, name, status, start, elapsed, note)
+
+
+def playwright_report(path, project):
+    selected = metrics.profile(f'playwright-{project}-regression-v1')
+    require_complete(metrics.parse_playwright(path, selected))
+    for spec, case in playwright_cases(metrics.load(path)):
+        yield from playwright_entries(spec, case, f'Playwright {project.upper()}')
 
 
 def unique_file(artifacts, directory, pattern):
@@ -132,27 +144,35 @@ def prepare(artifacts, output, run_id, run_attempt, provenance=None):
     return source
 
 
-def download_run(repository_name, run_id, output):
+def download_run(repository_name, run_id, output, *, run_attempt=None, skip_docs_only=False):
     api = ci.GitHub(repository_name)
     repository = api.request('')
-    run, workflow = ci.verify_run(api, run_id, repository)
+    run, workflow = ci.verify_run(api, run_id, repository, require_completed=run_attempt is None)
     metrics.require(workflow == 'merge-tests.yml', 'Expected Merge Regression Suite')
-    attempt = metrics.integer(run['run_attempt'], 'run attempt')
+    attempt = metrics.integer(run['run_attempt'] if run_attempt is None else run_attempt, 'run attempt')
     metrics.require(attempt > 0, 'Invalid run attempt')
     attempt_run = api.request(f'/actions/runs/{run_id}/attempts/{attempt}')
     metrics.require(attempt_run['head_sha'] == run['head_sha'] and attempt_run['run_attempt'] == attempt,
                     'Run attempt metadata mismatch')
+    metrics.require(attempt_run['status'] == 'completed' and attempt_run['conclusion'] in metrics.CONCLUSIONS,
+                    'Source attempt is incomplete or has an unsupported conclusion')
     started = metrics.timestamp(attempt_run['run_started_at'])
     finished = metrics.timestamp(attempt_run['updated_at'])
     jobs = api.pages(f'/actions/runs/{run_id}/attempts/{attempt}/jobs', 'jobs')
-    metrics.require(not ci.documentation_only_run(jobs), 'The source run was documentation only')
-    artifacts = api.pages(f'/actions/runs/{run_id}/artifacts', 'artifacts')
     inputs = {
         'csharp-test-results': ('results.trx', 'backend-tests'),
         'frontend-test-results': ('junit.xml', 'frontend-build'),
         'csharp-preview-results-api': ('results.json', 'Acceptance (api)'),
         'csharp-preview-results-ui': ('results.json', 'Acceptance (ui)'),
     }
+    skipped = {job['name'].split(' / ')[-1] for job in jobs if job['conclusion'] == 'skipped'}
+    # The three test jobs share a docs-only guard. GitHub can skip acceptance before expanding its matrix.
+    if ci.documentation_only_run(jobs) or (attempt_run['conclusion'] == 'success' and
+                                         {'backend-tests', 'frontend-build'} <= skipped):
+        if skip_docs_only:
+            return attempt, None
+        raise ValueError('The source run was documentation only')
+    artifacts = api.pages(f'/actions/runs/{run_id}/artifacts', 'artifacts')
     artifact_ids = {}
     for name, (file, job) in inputs.items():
         if not any(j['name'].split(' / ')[-1] == job and j['conclusion'] in {'success', 'failure'} for j in jobs):
@@ -192,15 +212,20 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--run-id', required=True)
     parser.add_argument('--run-attempt', type=int)
+    parser.add_argument('--skip-docs-only', action='store_true', help='Exit successfully without generating a report for a docs-only GitHub run')
     args = parser.parse_args()
     if args.repository:
-        if args.run_attempt is not None:
-            parser.error('Repository mode takes the attempt from GitHub')
         with TemporaryDirectory() as directory:
             artifacts = Path(directory)
-            attempt, provenance = download_run(args.repository, args.run_id, artifacts)
+            attempt, provenance = download_run(args.repository, args.run_id, artifacts,
+                                               run_attempt=args.run_attempt, skip_docs_only=args.skip_docs_only)
+            if provenance is None:
+                print('The source run was documentation only. No Allure report generated.')
+                return
             report = prepare(artifacts, args.output, args.run_id, attempt, provenance)
     else:
+        if args.skip_docs_only:
+            parser.error('--skip-docs-only requires --repository')
         if args.run_attempt is None:
             parser.error('--run-attempt is required when reading local artifacts')
         report = prepare(args.artifacts, args.output, args.run_id, args.run_attempt)

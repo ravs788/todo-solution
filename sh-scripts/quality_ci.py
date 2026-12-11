@@ -104,7 +104,7 @@ class GitHub:
         return base64.b64decode(item['content'], validate=False)
 
 
-def verify_run(api, run_id, repository):
+def verify_run(api, run_id, repository, *, require_completed=True):
     metrics.require(re.fullmatch(r'[1-9][0-9]{0,29}', str(run_id)) is not None, 'Invalid run ID')
     run = api.request(f'/actions/runs/{run_id}')
     workflow = PurePosixPath(run['path']).name
@@ -113,7 +113,8 @@ def verify_run(api, run_id, repository):
     metrics.require(registered['path'] == run['path'] and registered['name'] == WORKFLOWS[workflow], 'Registered workflow identity mismatch')
     metrics.require(run['repository']['id'] == repository['id'] and run['head_repository']['id'] == repository['id'], 'Cross-repository source is not eligible')
     metrics.require(run['head_branch'] == repository['default_branch'] and run['event'] in {'push', 'schedule', 'workflow_dispatch'}, 'Only default-branch push/schedule/manual sources are collected')
-    metrics.require(run['status'] == 'completed' and run['conclusion'] in metrics.CONCLUSIONS, 'Source run is incomplete or has an unsupported conclusion')
+    if require_completed:
+        metrics.require(run['status'] == 'completed' and run['conclusion'] in metrics.CONCLUSIONS, 'Source run is incomplete or has an unsupported conclusion')
     metrics.require(re.fullmatch('[0-9a-f]{40}', run['head_sha']) is not None, 'Invalid source commit')
     return run, workflow
 

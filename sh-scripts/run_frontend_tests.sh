@@ -9,6 +9,5 @@ rm -rf todo-frontend/test-results
 rm -rf todo-frontend/allure-report
 echo "Running frontend tests..."
 cd todo-frontend || exit 1
-local_config=()
-if [[ -z "${CI:-}" ]]; then local_config=(--config jest.local.config.cjs); fi
-exec bash ../sh-scripts/with_node.sh npm test -- --ci --watchAll=false "${local_config[@]}" "$@"
+if [[ -z "${CI:-}" ]]; then set -- --config jest.local.config.cjs "$@"; fi
+exec bash ../sh-scripts/with_node.sh npm test -- --ci --watchAll=false "$@"
