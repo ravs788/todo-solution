@@ -78,47 +78,19 @@ const TodoList = () => {
     setDeleteError("");
     const startingToken = localStorage.getItem("jwtToken");
     try {
-    const command = commands.deleteTodoCommand(todo.id, {
-      ...todo,
-      title: todo.title,
-      description: todo.description || "",
-      completed: todo.completed,
-      startDate: todo.startDate,
-      endDate: todo.endDate,
-      tags: todo.tags || [],
-    });
-    await command.do();
-    if (!mounted.current || localStorage.getItem("jwtToken") !== startingToken) return;
-
-    // Prevent multiple toasts: only show Toast if not already present for this todo
-    if (
-      !(window.__undo_toast_id && window.__undo_toast_for_id === todo.id) &&
-      !window.__PLAYWRIGHT_TEST_MODE // If running in E2E mode, do not show the undo toast at all
-    ) {
-      window.__undo_toast_for_id = todo.id;
-      window.__undo_toast_id = showToast("Todo deleted successfully", "success", {
-        action: "Undo",
-        onAction: async () => {
-          const restored = await undo();
-          if (!restored) throw new Error("Unable to restore todo");
-          // Hide this toast immediately after successful undo click
-          if (
-            window.__undo_toast_id &&
-            typeof window.__undo_toast_id === "number" &&
-            window.__toastContext &&
-            window.__toastContext.removeToast
-          ) {
-            window.__toastContext.removeToast(window.__undo_toast_id);
-          }
-          window.__undo_toast_id = undefined;
-          window.__undo_toast_for_id = undefined;
-          // Show "todo deletion undone" toast for 2 seconds (auto‑dismiss)
-          showToast("Todo deletion undone", "info", { duration: 2000 });
-        },
-        persistent: false,
-        duration: 8000,
-      });
-    }
+      const command = commands.deleteTodoCommand(todo.id, todo);
+      await command.do();
+      if (!mounted.current || localStorage.getItem("jwtToken") !== startingToken) return;
+      if (!window.__PLAYWRIGHT_TEST_MODE) {
+        showToast("Todo deleted successfully", "success", {
+          action: "Undo",
+          onAction: async () => {
+            if (!await undo(command.id)) throw new Error("This deletion is no longer the next action to undo.");
+            window.dispatchEvent(new CustomEvent("refresh-todos", { detail: { source: "history" } }));
+          },
+          duration: 8000,
+        });
+      }
     } catch {
       setDeleteError("Unable to delete todo. Check the task list before retrying if the connection was interrupted.");
     } finally { reorderLock.current = false; setDeletingId(null); }

@@ -21,7 +21,7 @@ flowchart LR
 
 ## Authentication and authorization
 
-Registration stores a BCrypt password hash and creates a pending USER. An ADMIN approves the account. Login requires ACTIVE status and returns a signed JWT with a 30-minute lifetime. The frontend stores it in localStorage and sends a bearer header.
+Registration stores a BCrypt password hash and creates a pending USER. An ADMIN approves the account. Login requires ACTIVE status and returns a signed JWT with a 30-minute lifetime. The frontend stores it in localStorage and sends a bearer header. The auth provider observes token changes across tabs and remounts the workspace, clearing history, in-app notifications and view state from the previous session.
 
 Each protected request validates the token and reloads the account's current role/status from the database. Todo reads/writes/reorders and push subscriptions use the authenticated owner. Administration requires the ADMIN role. A successful login does not bypass later account status or ownership checks. Password recovery is deferred; see [security boundaries](SECURITY.md).
 
@@ -37,7 +37,7 @@ Todo CRUD supports activity type, completion, priority, tags and reminders. Reor
 
 ## Reminders and WebPush
 
-The hosted worker wakes every 30 seconds and resolves a scoped processor. It selects due Todos for ACTIVE owners with subscriptions, processes at most 100 per scan and serializes scans within a host. A send attempt visits the owner's subscriptions; expired subscriptions are removed. Retryable outcomes remain eligible with backoff, up to three attempts. Editing a reminder changes its version so stale send results cannot overwrite a newer reminder's state.
+The hosted worker wakes every 30 seconds and resolves a scoped processor. It selects due Todos for ACTIVE owners with subscriptions, processes at most 100 per scan and serializes scans within a host. A send attempt visits the owner's subscriptions. An expired result removes a subscription only if its stored keys still match the keys used for that send. Re-registering the same endpoint for the same owner updates the stored keys in place. Retryable outcomes remain eligible with backoff, up to three attempts. Editing a reminder changes its version so stale send results cannot overwrite a newer reminder's state.
 
 A successful provider response marks the reminder sent; it does not prove a person saw a notification. A crash between external delivery and recording success can duplicate delivery. The notification tag includes Todo ID/version for service-worker replacement. Subscriptions and VAPID keys must be recreated after a backend restart. `Reminders__Enabled=false` disables polling; no email sender exists.
 

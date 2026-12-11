@@ -5,13 +5,6 @@ const ToastContext = createContext();
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
   
-  // Make removeToast globally accessible so apps can close toasts by id
-  if (typeof window !== "undefined") {
-    window.__toastContext = {
-      removeToast: (id) => setToasts(prev => prev.filter(t => t.id !== id))
-    };
-  }
-
   const showToast = useCallback((message, type = 'info', options = {}) => {
     const id = Date.now() + Math.random();
     const toast = {

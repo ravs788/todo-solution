@@ -12,17 +12,18 @@ The command factory also contains create/update/toggle implementations, but the 
 
 ## Shared state and controls
 
-[UndoRedoProvider](../../todo-frontend/src/context/UndoRedoContext.js) owns one [HistoryManager](../../todo-frontend/src/hooks/useHistory.js). The toolbar, list toast action and [keyboard shortcuts](../../todo-frontend/src/hooks/useKeyboardShortcuts.js) use that shared context across client-side route changes.
+[UndoRedoProvider](../../todo-frontend/src/context/UndoRedoContext.js) owns one [HistoryManager](../../todo-frontend/src/hooks/useHistory.js) per authenticated workspace. The toolbar, both delete notifications, and [keyboard shortcuts](../../todo-frontend/src/hooks/useKeyboardShortcuts.js) use that shared context across client-side route changes.
 
 - Ctrl/Cmd+Z performs Undo outside editable fields; Ctrl/Cmd+Shift+Z or Ctrl+Y performs Redo.
 - Native input, textarea, select and content-editable text retain their own editing shortcuts.
 - The toolbar retains its existing two-consecutive-action limit. Keyboard actions operate on available history.
 - The manager caps the stack at 50 commands and allows one pending Undo/Redo operation. The toolbar is disabled while history is updating.
+- A delete notification can undo its own command only while that command is next on the Undo stack. An older or already-used notification cannot undo a different task.
 - Successful history actions refresh the current list. A completed operation cannot repopulate stacks cleared during logout. A delete completing after an account change does not register history or update the new session's list/toasts.
 
 ## Lifetime and failure boundaries
 
-History survives React route changes while the provider stays mounted. It is cleared on logout and full page reload. Serialized metadata cannot recreate executable commands; saved metadata is discarded on mount rather than enabling a no-op Undo. There is no durable server history or cross-user replay.
+History survives React route changes while the provider stays mounted. A full page reload, logout, or cross-tab account switch discards executable history. On mount the provider discards stored metadata because it cannot recreate executable commands.
 
 A failed Undo/Redo returns the command to its original stack if that history generation is still current. A new login or backend restart is an independent session. API ownership and authorization remain server responsibilities.
 

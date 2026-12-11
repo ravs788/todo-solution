@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import "../css/ui.css";
 import Button from "./ui/Button";
 import Feedback from "./ui/Feedback";
+import useCompletionGuard from "../hooks/useCompletionGuard";
 import ThemeToggle from "./ThemeToggle";
 
 const Login = ({ message, onLogin, switchToRegister, onRender }) => {
@@ -12,6 +13,7 @@ const Login = ({ message, onLogin, switchToRegister, onRender }) => {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const submitting = useRef(false);
+  const captureCompletion = useCompletionGuard();
   const { login: authContextLogin } = useContext(AuthContext);
 
 
@@ -25,6 +27,7 @@ const Login = ({ message, onLogin, switchToRegister, onRender }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submitting.current) return;
+    const isCurrent = captureCompletion();
     submitting.current = true;
     setPending(true);
     setError("");
@@ -38,19 +41,20 @@ const Login = ({ message, onLogin, switchToRegister, onRender }) => {
         body: JSON.stringify({ username, password }),
       });
 
+      if (!isCurrent()) return;
       if (!response.ok) {
         setError(response.status === 403 ? "Sign-in is not permitted for this account. Contact your administrator." : response.status >= 500 ? "Sign-in is temporarily unavailable. Please try again." : "Invalid username or password. New accounts require administrator approval.");
         return;
       }
 
       const token = await response.text();
-      localStorage.setItem("jwtToken", token);
+      if (!isCurrent()) return;
       if (typeof authContextLogin === "function") {
         authContextLogin(token);
       }
       if (typeof onLogin === "function") onLogin(token);
     } catch (err) {
-      setError("Login failed. Check your connection and try again.");
+      if (isCurrent()) setError("Login failed. Check your connection and try again.");
     } finally {
       submitting.current = false;
       setPending(false);

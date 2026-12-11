@@ -37,7 +37,7 @@ function Providers({ children }) {
 }
 
 function Controls() {
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
   const idRef = React.useRef(null);
 
   return (
@@ -71,23 +71,19 @@ function Controls() {
       </button>
 
       <button
-        data-testid="show-for-global-remove"
+        data-testid="show-removable-toast"
         onClick={() => {
-          idRef.current = showToast('Global Remove');
+          idRef.current = showToast('Removable Toast');
         }}
       >
-        show-for-global-remove
+        show-removable-toast
       </button>
 
       <button
-        data-testid="call-global-remove"
-        onClick={() => {
-          if (window.__toastContext && idRef.current) {
-            window.__toastContext.removeToast(idRef.current);
-          }
-        }}
+        data-testid="remove-toast"
+        onClick={() => removeToast(idRef.current)}
       >
-        call-global-remove
+        remove-toast
       </button>
     </div>
   );
@@ -320,7 +316,7 @@ describe('ToastContext', () => {
       });
     });
 
-    it('window.__toastContext.removeToast(id) removes toast by id (global removal branch)', async () => {
+    it('removeToast dismisses a toast by its ID', async () => {
       render(
         <Providers>
           <Controls />
@@ -329,14 +325,14 @@ describe('ToastContext', () => {
       );
 
       // Create a toast and record its id
-      fireEvent.click(screen.getByTestId('show-for-global-remove'));
-      await screen.findByText('Global Remove');
+      fireEvent.click(screen.getByTestId('show-removable-toast'));
+      await screen.findByText('Removable Toast');
 
-      // Use the globally exposed remover
-      fireEvent.click(screen.getByTestId('call-global-remove'));
+      // Dismiss the toast by its saved ID
+      fireEvent.click(screen.getByTestId('remove-toast'));
 
       await waitFor(() => {
-        expect(screen.queryByText('Global Remove')).not.toBeInTheDocument();
+        expect(screen.queryByText('Removable Toast')).not.toBeInTheDocument();
       });
     });
 
@@ -384,9 +380,9 @@ describe('ToastContext', () => {
       });
     });
 
-    it('supports persistent: true (no auto-removal) and global window remover', async () => {
+    it('keeps persistent toasts when another toast is dismissed by ID', async () => {
       const ControlsExtra = () => {
-        const { showToast } = useToast();
+        const { showToast, removeToast } = useToast();
         const idRef = React.useRef(null);
         return (
           <>
@@ -397,16 +393,16 @@ describe('ToastContext', () => {
               P
             </button>
             <button
-              data-testid="spawn-global"
+              data-testid="show-removable-toast"
               onClick={() => {
-                idRef.current = showToast('Global Remove');
+                idRef.current = showToast('Removable Toast');
               }}
             >
               G
             </button>
             <button
-              data-testid="global-remove"
-              onClick={() => window.__toastContext?.removeToast(idRef.current)}
+              data-testid="remove-toast"
+              onClick={() => removeToast(idRef.current)}
             >
               X
             </button>
@@ -431,12 +427,13 @@ describe('ToastContext', () => {
       });
       expect(el).toBeInTheDocument();
 
-      // Global window remover path
-      fireEvent.click(screen.getByTestId('spawn-global'));
-      await screen.findByText('Global Remove');
-      fireEvent.click(screen.getByTestId('global-remove'));
+      // Dismiss the second toast by its saved ID
+      fireEvent.click(screen.getByTestId('show-removable-toast'));
+      await screen.findByText('Removable Toast');
+      fireEvent.click(screen.getByTestId('remove-toast'));
       await waitFor(() => {
-        expect(screen.queryByText('Global Remove')).not.toBeInTheDocument();
+        expect(screen.queryByText('Removable Toast')).not.toBeInTheDocument();
+        expect(screen.getByText('Persistent Toast')).toBeInTheDocument();
       });
     });
 

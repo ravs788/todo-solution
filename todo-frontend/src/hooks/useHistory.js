@@ -65,26 +65,27 @@ export class HistoryManager {
     this.notifyListeners();
   }
 
-  async undo() { return this.execute('undo'); }
+  async undo(commandId) { return this.execute('undo', commandId); }
   async redo() { return this.execute('redo'); }
 
-  async execute(direction) {
+  async execute(direction, commandId) {
     if (this.operation) return false;
     const source = direction === 'undo' ? this.undoStack : this.redoStack;
     const destination = direction === 'undo' ? this.redoStack : this.undoStack;
-    if (!source.length) return false;
+    if (!source.length || (commandId !== undefined && source.at(-1).id !== commandId)) return false;
     const command = source.pop();
     const generation = this.generation;
+    const token = localStorage.getItem('jwtToken');
     const operation = {};
     this.operation = operation;
     this.notifyListeners();
     try {
-      await command[direction === 'undo' ? 'undo' : 'do']();
-      if (generation !== this.generation) return false;
+      const outcome = await command[direction === 'undo' ? 'undo' : 'do']();
+      if (outcome === false || generation !== this.generation || localStorage.getItem('jwtToken') !== token) return false;
       destination.push(command);
       return true;
     } catch (error) {
-      if (generation === this.generation) source.push(command);
+      if (generation === this.generation && localStorage.getItem('jwtToken') === token) source.push(command);
       console.error('History action failed:', error);
       return false;
     } finally {
@@ -182,8 +183,8 @@ export const useHistory = (maxSize = 50) => {
     historyManager.push(command);
   }, [historyManager]);
 
-  const undo = useCallback(async () => {
-    return await historyManager.undo();
+  const undo = useCallback(async (commandId) => {
+    return await historyManager.undo(commandId);
   }, [historyManager]);
 
   const redo = useCallback(async () => {

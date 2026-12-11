@@ -1,7 +1,6 @@
 import "@testing-library/jest-dom";
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import TodoDelete from "../components/TodoDelete";
 import AuthContext from "../context/AuthContext";
 import axios from "axios";
 
@@ -48,10 +47,13 @@ jest.mock("../hooks/useCommands", () => ({
   createCommands: (...args) => mockCreateCommands(...args)
 }));
 
+const TodoDelete = require("../components/TodoDelete").default;
+const { UndoRedoProvider } = require("../context/UndoRedoContext");
+
 const renderWithUser = (user) => {
   return render(
     <AuthContext.Provider value={{ user }}>
-      <TodoDelete />
+      <UndoRedoProvider><TodoDelete /></UndoRedoProvider>
     </AuthContext.Provider>
   );
 };

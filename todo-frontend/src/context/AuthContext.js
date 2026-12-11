@@ -1,5 +1,5 @@
 // src/context/AuthContext.js
-import React, { createContext, useState, useEffect } from "react";
+import React, { createContext, useState, useEffect, useCallback, useMemo } from "react";
 
 const AuthContext = createContext();
 
@@ -17,45 +17,49 @@ function parseJwt(token) {
   }
 }
 
+const readToken = () => localStorage.getItem("jwtToken") || "";
+
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(() => ({ token: readToken(), revision: 0 }));
+  const syncSession = useCallback(() => {
+    const token = readToken();
+    setSession(previous => previous.token === token ? previous : {
+      token, revision: previous.revision + 1
+    });
+  }, []);
 
   useEffect(() => {
-    const token = localStorage.getItem("jwtToken");
-    if (token) {
-      const payload = parseJwt(token);
-      if (payload && payload.sub) {
-        setUser({
-          username: payload.sub,
-          role: payload.role || "USER",
-          status: payload.status || "ACTIVE"
-        });
-      }
-    }
-  }, []);
+    const onStorage = event => {
+      if ((!event.storageArea || event.storageArea === localStorage) &&
+          (event.key === "jwtToken" || event.key === null)) syncSession();
+    };
+    window.addEventListener("storage", onStorage);
+    syncSession();
+    return () => window.removeEventListener("storage", onStorage);
+  }, [syncSession]);
 
   const login = (token) => {
     localStorage.setItem("jwtToken", token);
-    const payload = parseJwt(token);
-    if (payload && payload.sub) {
-      setUser({
-        username: payload.sub,
-        role: payload.role || "USER",
-        status: payload.status || "ACTIVE"
-      });
-    } else {
-      setUser(null);
-    }
+    syncSession();
   };
 
   const logout = () => {
     localStorage.removeItem("jwtToken");
     sessionStorage.removeItem("undoRedoHistory");
-    setUser(null);
+    syncSession();
   };
 
+  const user = useMemo(() => {
+    const payload = parseJwt(session.token);
+    return payload?.sub ? {
+      username: payload.sub,
+      role: payload.role || "USER",
+      status: payload.status || "ACTIVE"
+    } : null;
+  }, [session.token]);
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ token: session.token, sessionRevision: session.revision, user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

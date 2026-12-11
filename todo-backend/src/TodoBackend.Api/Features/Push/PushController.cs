@@ -19,7 +19,7 @@ public sealed class PushController(SubscriptionService subscriptions, VapidDetai
     [HttpPost("subscribe")]
     public async Task<IActionResult> Subscribe(SubscriptionRequest request, CancellationToken cancellationToken)
     {
-        if (!SubscriptionService.IsValid(request))
+        if (!SubscriptionValidation.IsValid(request))
         {
             return BadRequest(new { error = "Invalid subscription data" });
         }

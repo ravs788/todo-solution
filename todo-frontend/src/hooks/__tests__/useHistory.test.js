@@ -246,3 +246,19 @@ test('a new write discards an older pending redo destination', async () => {
   expect(manager.undoStack.map(command => command.id)).toEqual(['newer']);
   expect(manager.canRedo).toBe(false);
 });
+
+test('a notification cannot undo a newer deletion or replay one already undone', async () => {
+  const manager = new HistoryManager();
+  const undoFirst = jest.fn();
+  const undoSecond = jest.fn();
+  manager.push(new Command('first', 'delete', jest.fn(), undoFirst));
+  manager.push(new Command('second', 'delete', jest.fn(), undoSecond));
+  expect(await manager.undo('first')).toBe(false);
+  expect(undoFirst).not.toHaveBeenCalled();
+  expect(undoSecond).not.toHaveBeenCalled();
+  expect(await manager.undo()).toBe(true);
+  expect(await manager.undo('second')).toBe(false);
+  expect(undoSecond).toHaveBeenCalledTimes(1);
+  expect(await manager.undo('first')).toBe(true);
+  expect(undoFirst).toHaveBeenCalledTimes(1);
+});
