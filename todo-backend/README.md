@@ -2,7 +2,7 @@
 
 [Project overview](../README.md) · [Documentation](../docs/README.md) · [Configuration](../docs/REFERENCE.md)
 
-ASP.NET Core API with EF Core/SQLite in-memory storage, authentication, admin approval, Todos/tags/order, WebPush and reminder processing. [TodoBackend.slnx](TodoBackend.slnx) contains the API and xUnit integration/unit tests. Use the SDK pin in [global.json](global.json) and keep the full checkout: the API embeds the root shared development-account fixture at build time.
+ASP.NET Core API with EF Core/SQLite storage, authentication, admin approval, Todos/tags/order, WebPush and reminder processing. SQLite defaults to in memory and supports an [opt-in development database file](../docs/GETTING_STARTED.md#keep-local-data-across-restarts). [TodoBackend.slnx](TodoBackend.slnx) contains the API and xUnit integration/unit tests. Use the SDK pin in [global.json](global.json) and keep the full checkout: the API embeds the root shared development-account fixture at build time.
 
 ## Structure
 

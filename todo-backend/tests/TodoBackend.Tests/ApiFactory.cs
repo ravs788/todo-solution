@@ -10,15 +10,19 @@ using Xunit;
 
 namespace TodoBackend.Tests;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public sealed class ApiFactory(string? databaseFilePath = null) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Testing");
+        builder.UseEnvironment(databaseFilePath is null ? "Testing" : "Development");
         builder.ConfigureAppConfiguration((context, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Reminders:Enabled"] = "false",
+                ["Database:FilePath"] = databaseFilePath,
+                ["DevelopmentData:Enabled"] = "false",
+                ["DevelopmentAdmin:Username"] = null,
+                ["DevelopmentAdmin:Password"] = null,
                 ["BootstrapAdmin:Username"] = null,
                 ["BootstrapAdmin:Password"] = null
             }));

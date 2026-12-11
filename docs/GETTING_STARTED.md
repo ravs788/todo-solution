@@ -100,9 +100,22 @@ Changing these settings does not reset an existing account's password. With the 
 
 ## Data lifetime and stopping
 
-Stop each owned terminal process with Ctrl+C. Stopping the backend permanently discards all in-memory accounts, Todos, tags, subscriptions and reminder state. Its JWT signing key and WebPush VAPID identity also change on restart. Recreate data, sign in again and resubscribe to push. There is no persisted database, import step or automatic backup.
+Stop each owned terminal process with Ctrl+C. By default, stopping the backend discards its in-memory accounts, Todos, tags, subscriptions and reminder state. Its JWT signing key and WebPush VAPID identity change on every restart. Sign in again and resubscribe to push.
 
 Restarting only the frontend preserves backend data. Email/password recovery is unavailable; its UI is disabled. A fresh seeded host is the simplest reset when discarding local data is intentional.
+
+### Keep local data across restarts
+
+Development can opt into file-backed SQLite. Use a private, writable directory outside the public web root and the repository. From the repository root:
+
+```bash
+mkdir -p -m 700 "$HOME/.local/share/todo-solution"
+Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/run_backend_seeded.sh
+```
+
+On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
+
+The database keeps application records, including stored push subscriptions. JWT and VAPID keys are still process-local, so sign in and re-enable push after a restart. File mode is available only in Development. The first start initializes a fresh file. Schema upgrades and automatic backups are pending. Stop the host before copying its database, and keep copies outside source control.
 
 ## Verify a change
 

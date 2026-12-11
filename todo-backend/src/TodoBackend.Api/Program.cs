@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using TodoBackend.Api.Features.Auth;
 using TodoBackend.Api.Features.Health;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using TodoBackend.Api.Data;
@@ -38,22 +37,9 @@ builder.Services.AddOptions<BootstrapAdminOptions>()
         "BootstrapAdmin:Password must contain at least 12 characters and at most 72 UTF-8 bytes.")
     .ValidateOnStart();
 
-builder.Services.AddSingleton(services =>
-{
-    var settings = new SqliteConnectionStringBuilder
-    {
-        DataSource = $"todo-{Guid.NewGuid():N}",
-        Mode = SqliteOpenMode.Memory,
-        Cache = SqliteCacheMode.Shared,
-        ForeignKeys = true,
-        Pooling = false
-    };
-    var connection = new SqliteConnection(settings.ConnectionString);
-    connection.Open();
-    return connection;
-});
+builder.Services.AddSingleton<TodoDatabaseStorage>();
 builder.Services.AddDbContext<TodoDbContext>((services, options) =>
-    options.UseSqlite(services.GetRequiredService<SqliteConnection>().ConnectionString));
+    options.UseSqlite(services.GetRequiredService<TodoDatabaseStorage>().ConnectionString));
 
 builder.Services.AddSingleton(services =>
 {

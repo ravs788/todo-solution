@@ -94,6 +94,54 @@ public sealed class FinalLifecycleTests
     }
 
     [Fact]
+    public async Task ReopeningDevelopmentDatabasePreservesAccountTodoAndTag()
+    {
+        var directory = Directory.CreateTempSubdirectory("todo-file-lifecycle-");
+        var databasePath = Path.Combine(directory.FullName, "restart.db");
+        const string username = "file-lifecycle-owner";
+        const string title = "Persisted across restart";
+        const string tagName = "restart-check";
+
+        try
+        {
+            int todoId;
+            await using (var first = new ApiFactory(databasePath))
+            {
+                using var owner = await first.CreateUserClient(username);
+                using var created = await owner.PostAsJsonAsync("/api/todos",
+                    new { title, tags = new[] { tagName }, priority = "HIGH" }, Cancellation);
+                Assert.Equal(HttpStatusCode.OK, created.StatusCode);
+                var todo = Assert.IsType<TodoResponse>(
+                    await created.Content.ReadFromJsonAsync<TodoResponse>(Cancellation));
+                todoId = todo.Id;
+            }
+
+            Assert.True(File.Exists(databasePath), "The first host should create the configured SQLite file.");
+
+            await using var reopened = new ApiFactory(databasePath);
+            using var client = reopened.CreateClient();
+            using var login = await client.PostAsJsonAsync("/api/auth/login",
+                new { username, password = "synthetic-password" }, Cancellation);
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+            client.DefaultRequestHeaders.Authorization = new("Bearer",
+                await login.Content.ReadAsStringAsync(Cancellation));
+
+            using var retrieved = await client.GetAsync($"/api/todos/{todoId}", Cancellation);
+            Assert.Equal(HttpStatusCode.OK, retrieved.StatusCode);
+            var saved = Assert.IsType<TodoResponse>(
+                await retrieved.Content.ReadFromJsonAsync<TodoResponse>(Cancellation));
+            Assert.Equal(todoId, saved.Id);
+            Assert.Equal(title, saved.Title);
+            Assert.Equal("HIGH", saved.Priority);
+            Assert.Equal(tagName, Assert.Single(saved.Tags).Name);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task ConcurrentHostsKeepSameNamedAccountsTodosAndSessionsIndependent()
     {
         await using var first = new ApiFactory();

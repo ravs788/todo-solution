@@ -1,6 +1,6 @@
 # Todo solution
 
-React frontend with an ASP.NET Core C# backend and SQLite in-memory storage.
+React frontend with an ASP.NET Core C# backend and SQLite storage.
 The .NET solution is [TodoBackend.slnx](todo-backend/TodoBackend.slnx).
 Java/Maven were retired from the active tree in C18.
 
@@ -58,11 +58,7 @@ through environment variables or .NET User Secrets for a local admin.
 
 ## Data and supported features
 
-Each host owns a relational SQLite **in-memory** database. Stopping or restarting
-it permanently clears users, Todos, tags, subscriptions, and reminder state.
-JWT/VAPID signing identities also change. Recreate accounts, sign in again and
-resubscribe to push after a restart. No disk/SQL Server persistence or data import
-is provided.
+SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, tags, subscriptions, and reminder state. Development can opt into [a local SQLite file](docs/GETTING_STARTED.md#keep-local-data-across-restarts). JWT and VAPID identities still change on restart, so sign in again and re-enable browser push.
 
 The backend supports registration/login, admin approval, owner-scoped Todo CRUD,
 priority/tags/ordering, frontend undo/redo, WebPush subscriptions and reminders.

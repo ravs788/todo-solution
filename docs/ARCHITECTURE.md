@@ -9,7 +9,7 @@ flowchart LR
   Browser[React browser client] --> API[ASP.NET Core API]
   API --> Auth[Bearer validation and account lookup]
   API --> Features[Todo, tag, approval and push features]
-  Features --> DB[(SQLite in memory)]
+  Features --> DB[(SQLite)]
   Worker[Reminder worker] --> DB
   Worker --> Push[WebPush provider]
   Push --> SW[Browser service worker]
@@ -27,9 +27,9 @@ Each protected request validates the token and reloads the account's current rol
 
 ## Database and application lifetime
 
-Each host generates its own named SQLite in-memory database. A singleton anchor connection keeps it alive. Scoped DbContexts open their own connections to that database; requests do not share one active connection. The schema is created at startup. There is no disk database or SQL Server migration scope.
+By default each host generates a named SQLite in-memory database and a singleton anchor connection keeps it alive. Scoped DbContexts open separate connections. Development can opt into a file-backed database at an absolute `Database:FilePath`, which uses scoped connections without a memory anchor. The initial schema is created at startup. Schema migrations remain pending. [Local storage configuration](GETTING_STARTED.md#keep-local-data-across-restarts)
 
-Stopping the host destroys data and its JWT/VAPID signing identities. A new host is an independent environment, including for tests. Development public fixtures are seeded only when both the Development environment and explicit opt-in flag are present. The account definitions are embedded from the root shared JSON during the build. Before optional public fixtures, configured bootstrap creates an ACTIVE ADMIN when absent. Production requires the BootstrapAdmin credentials at startup; outside Production they are optional together. The new admin stores a BCrypt hash. Existing ACTIVE ADMIN credentials are preserved, and role/status conflicts stop bootstrap instead of modifying an account. Each fresh in-memory host recreates its configured admin, not its previous users or Todos.
+Stopping the host destroys in-memory data and its JWT/VAPID signing identities. Tests use independent in-memory hosts by default. Development public fixtures are seeded only when both the Development environment and explicit opt-in flag are present. The account definitions are embedded from the root shared JSON during the build. Before optional public fixtures, configured bootstrap creates an ACTIVE ADMIN when absent. Production requires the BootstrapAdmin credentials at startup; outside Production they are optional together. The new admin stores a BCrypt hash. Existing ACTIVE ADMIN credentials are preserved, and role/status conflicts stop bootstrap instead of modifying an account. Each fresh in-memory host recreates its configured admin, not its previous users or Todos.
 
 ## Editing, order and history
 
