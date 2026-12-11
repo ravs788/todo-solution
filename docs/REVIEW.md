@@ -14,6 +14,21 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Blog series parts 4–8 pre-push review · December 11, 2026
+
+Reviewed `b667508..HEAD` on `docs/blog-series-parts-4-8` for [#84](https://github.com/ravs788/todo-solution/issues/84): blog parts 4–8 with 23 diagram images, series links in all eight posts, the WordPress upload state, and two notes in `docs/blog/README.md`. No code, tests or tools changed. The images and `upload-state.json` are not Markdown, so all six reviews applied. `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were done manually against the AGENTS.md descriptions, as before.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run at low effort on `main...HEAD`: no findings; nothing in the change runs as code. |
+| test-review (manual) | No test changes. The 17 blog tool tests pass (`python3 -B -m unittest sh-scripts/tests/test_blog_tools.py`). |
+| coverage-review (manual) | No behaviour changed. The build converts all 8 posts and 48 diagrams with alt text; all 48 rendered with the pinned Mermaid 11.17.2, and each of the 23 new images was inspected. |
+| documentation-review (manual) | Facts in parts 4–8 were checked against this ledger, the improvement plan and the repository history; three unsupported claims were corrected before commit. Found R146. Posts name no AI tools and contain no PR numbers or commit hashes, as the author requested. The README now covers publishing a new part and escaping `#`. |
+| test-modernization-skill (manual) | No tools, dependencies or versions changed; Mermaid stays pinned by version and hash. Limit: upstream documentation was not fetched. |
+| security-review | Skill run: no findings. No credentials, app passwords or email addresses in the change; Mermaid source never reaches the published HTML (images only, alt text escaped); every link is a fixed blog permalink or repository path; `upload-state.json` holds only public post and media IDs, URLs and hashes, and the uploader takes file paths from the generated HTML, not from it. |
+
+Verification: all 48 committed image hashes match `upload-state.json`. All eight posts were published on WordPress at the author's request before this review (the uploader creates drafts; parts 4–8 were switched to published with a one-off XML-RPC call), then re-uploaded with the full series links. Each live post returns 200, every image loads, and each links to the other seven parts.
+
 ## Quality dashboard CSS readability review · December 11, 2026
 
 Reviewed `24d5276..6d7ccc1` on `fix/quality-dashboard-css-diagnostics` (two commits) for [#80](https://github.com/ravs788/todo-solution/issues/80). The editor reported 174 problems in `quality-dashboard/dashboard.css`, all from the Salesforce SLDS extension, which this repository does not use. The commits disable that checker for this workspace and raise the dashboard's 10–11px text to 12px (R128).
@@ -283,10 +298,11 @@ Actionlint and the CRLF-aware diff check passed. The managed backend isolation c
 ## Closed review items
 
 <details>
-<summary>127 closed items</summary>
+<summary>128 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R146 | P3 | Fixed | `docs/blog-series-parts-4-8` ([#84](https://github.com/ravs788/todo-solution/issues/84)) | [Mermaid cut diagram text off at `#`](#r146) | Blog / diagrams |
 | R145 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog tool tests leaked state and checked text](#r145) | Tests / blog tools |
 | R144 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Upload stopped when an uploaded image was missing locally](#r144) | Blog tools / upload |
 | R143 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Re-uploaded images left old media unreferenced](#r143) | Blog tools / upload |
@@ -2901,6 +2917,12 @@ Verification: 106 Python tooling tests pass (`python3 -B -m unittest discover -s
 - **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
 - **Evidence and impact** — The timeout guard did not restore the previous SIGALRM handler, publish tests left temporary directories behind, and one assertion compared the `repr()` of saved state.
 - **Resolution and acceptance** — The guard restores the previous handler, tests use `TemporaryDirectory` with cleanup, and saved state is deep-copied and compared as data.
+<a id="r146"></a>
+### R146. Mermaid cut diagram text off at `#`
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-parts-4-8` before commit. Issue [#84](https://github.com/ravs788/todo-solution/issues/84). Found by documentation-review while inspecting rendered images.
+- **Evidence and impact** — In two part 4 sequence diagrams, Mermaid treated `#` as the start of an entity, so participants and messages such as "C# backend" rendered as "C". Readers would have seen wrong labels.
+- **Resolution and acceptance** — Write `#` as `#35;` in those diagrams, and document this in `docs/blog/README.md`. The re-rendered images show "C#" in every participant, message and note.
 
 ## Open review follow-up commit review · December 11, 2026
 
