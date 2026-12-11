@@ -1,5 +1,4 @@
 import { Command, COMMAND_TYPES } from './useHistory';
-import { useUndoRedo } from "../context/UndoRedoContext";
 import axios from 'axios';
 
 // Create axios instance with auth interceptor
@@ -24,18 +23,16 @@ api.interceptors.request.use(
 // Generate unique command ID
 const generateCommandId = () => `cmd_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-export const createCommands = (setTodos, showToast) => {
+// getRandomValues works on HTTP hosts where randomUUID is unavailable.
+const generateRestoreKey = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+};
 
-  // CREATE TODO COMMAND
-  // Always push command to global undo/redo manager if available
-  const { push } = (() => {
-    try {
-      return useUndoRedo();
-    } catch {
-      return { push: null };
-    }
-  })();
-
+export const createCommands = (setTodos, showToast, push) => {
   const createTodoCommand = (todoData) => {
     let createdTodo = null;
 
@@ -162,6 +159,7 @@ export const createCommands = (setTodos, showToast) => {
   const deleteTodoCommand = (todoId, todoData) => {
     let cmd;
     let registered = false;
+    let restoreKey;
     const ownerToken = localStorage.getItem('jwtToken');
     const currentSession = () => localStorage.getItem('jwtToken') === ownerToken;
     const doDelete = async () => {
@@ -172,6 +170,7 @@ export const createCommands = (setTodos, showToast) => {
         await api.delete(`/todos/${idToDelete}`);
 
         if (!currentSession()) return false;
+        restoreKey = undefined;
         setTodos(prevTodos => prevTodos.filter(todo => todo.id !== idToDelete));
         // Do NOT show a toast here; it should be handled explicitly in handleDelete in TodoList.js, to avoid duplicates.
         if (push && !registered) { push(cmd); registered = true; }
@@ -214,12 +213,16 @@ export const createCommands = (setTodos, showToast) => {
             : []
         };
 
-        const response = await api.post('/todos', sanitized);
+        restoreKey ??= generateRestoreKey();
+        const response = await api.post('/todos', sanitized, {
+          headers: { 'Idempotency-Key': restoreKey }
+        });
         const restoredTodo = response.data;
         if (!currentSession()) return restoredTodo;
 
         cmd.meta.todoId = restoredTodo.id;
-        setTodos(prevTodos => [...prevTodos, restoredTodo]);
+        setTodos(prevTodos => prevTodos.some(todo => todo.id === restoredTodo.id)
+          ? prevTodos : [...prevTodos, restoredTodo]);
 
         if (showToast && currentSession()) {
           showToast('Todo deletion undone', 'info', { persistent: true });

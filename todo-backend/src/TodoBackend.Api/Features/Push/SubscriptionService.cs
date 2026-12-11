@@ -9,14 +9,17 @@ public sealed record SubscriptionSummary(long Id, string? Endpoint);
 
 public sealed class SubscriptionService(TodoDbContext database)
 {
-    public Task Save(long userId, SubscriptionRequest request, CancellationToken cancellationToken) =>
-        database.Database.ExecuteSqlInterpolatedAsync($"""
+    public async Task<bool> Save(long userId, SubscriptionRequest request, CancellationToken cancellationToken) =>
+        await database.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO push_subscription (user_id, endpoint, p256dh_key, auth_key)
             VALUES ({userId}, {request.Endpoint}, {request.Keys!.P256dh}, {request.Keys.Auth})
-            ON CONFLICT (user_id, endpoint) DO UPDATE SET
+            ON CONFLICT (endpoint) DO UPDATE SET
+                user_id = excluded.user_id,
                 p256dh_key = excluded.p256dh_key,
                 auth_key = excluded.auth_key
-            """, cancellationToken);
+            WHERE push_subscription.user_id = excluded.user_id
+                OR (push_subscription.p256dh_key = excluded.p256dh_key AND push_subscription.auth_key = excluded.auth_key)
+            """, cancellationToken) > 0;
 
     public Task<int> Remove(long userId, string endpoint, CancellationToken cancellationToken) =>
         database.PushSubscriptions.Where(item => item.UserId == userId && item.Endpoint == endpoint)

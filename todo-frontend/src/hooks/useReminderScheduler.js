@@ -1,53 +1,52 @@
-import { useEffect, useCallback } from 'react';
+import { useContext, useEffect } from 'react';
 import { useToast } from '../context/ToastContext';
 import AuthContext from '../context/AuthContext';
-import { useContext } from 'react';
+import pushService from '../services/pushService';
 
 const useReminderScheduler = () => {
   const { showReminderToast } = useToast();
-  const { user } = useContext(AuthContext);
-
-  const checkReminders = useCallback(async () => {
-    if (!user || user.status !== 'ACTIVE') return;
-
-    try {
-      const token = localStorage.getItem("jwtToken");
-      const apiBase = process.env.REACT_APP_API_BASE_URL;
-      const response = await fetch(`${apiBase}/api/todos`, {
-        headers: {
-          'Authorization': token ? `Bearer ${token}` : '',
-        },
-      });
-      const todos = await response.json();
-
-      const now = new Date();
-      const dueTodos = todos.filter(todo => {
-        if (!todo.reminderAt || todo.reminderStatus !== 'PENDING') return false;
-        const reminderTime = new Date(todo.reminderAt);
-        return reminderTime <= now;
-      });
-
-      dueTodos.forEach(todo => {
-        showReminderToast(todo);
-        // Mark as sent in local state (backend will handle persistence)
-        todo.reminderStatus = 'SENT';
-      });
-    } catch (error) {
-      // Error checking reminders
-    }
-  }, [user, showReminderToast]);
+  const { token, user } = useContext(AuthContext);
 
   useEffect(() => {
-    if (!user || user.status !== 'ACTIVE') return;
+    if (!token || user?.status !== 'ACTIVE') return;
 
-    // Check immediately on mount
+    const controller = new AbortController();
+    let polling = false;
+    const checkReminders = async () => {
+      if (polling) return;
+      polling = true;
+      try {
+        const response = await fetch(`${process.env.REACT_APP_API_BASE_URL}/api/todos`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal
+        });
+        if (!response.ok) return;
+        const todos = await response.json();
+        const now = Date.now();
+        const due = todos.filter(todo => todo.reminderStatus === 'PENDING' &&
+          todo.reminderAt && Date.parse(todo.reminderAt) <= now);
+        if (!due.length || controller.signal.aborted) return;
+
+        // In-app delivery is the fallback when this browser has no registered push endpoint.
+        const registered = await pushService.getBrowserSubscription()
+          .then(subscription => pushService.isRegistered(subscription, token))
+          .catch(() => false);
+        if (!registered && !controller.signal.aborted && localStorage.getItem('jwtToken') === token) {
+          due.forEach(showReminderToast);
+        }
+      } catch {
+        // Retry on the next poll, unless the workspace has closed.
+      } finally {
+        polling = false;
+      }
+    };
     checkReminders();
-
-    // Check every 30 seconds
     const interval = setInterval(checkReminders, 30000);
-
-    return () => clearInterval(interval);
-  }, [user, checkReminders]);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+    };
+  }, [token, user?.status, showReminderToast]);
 };
 
 export default useReminderScheduler;

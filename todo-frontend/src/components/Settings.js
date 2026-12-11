@@ -31,7 +31,7 @@ export default function Settings() {
     <div className="ui-settings-grid">
       <section className="ui-panel" aria-labelledby="push-heading"><h3 id="push-heading">Push Notifications</h3>
         {!isSupported ? <Feedback><strong>Not Supported:</strong> Push notifications are not supported in this browser. In-app reminders remain available while the task list is open.</Feedback> : <>
-          <p className="ui-muted">Receive supported browser notifications for scheduled reminders. Browser permission and a connection to this backend are required.</p>
+          <p className="ui-muted">Enable browser reminders for this account. Enabling on a shared browser moves its notification registration to this account. Browser notifications contain a generic message.</p>
           <p><strong>Status:</strong> {isSubscribed ? 'Enabled in this browser' : 'Disabled'}</p>
           <p><strong>Permission:</strong> {permission === 'granted' ? 'Granted' : permission === 'denied' ? 'Denied' : 'Not requested'}</p>
           {permission === 'denied' && <Feedback><strong>Permission Denied:</strong> Change notification permission in your browser settings, then reload this page.</Feedback>}

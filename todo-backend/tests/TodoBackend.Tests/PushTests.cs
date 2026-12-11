@@ -134,7 +134,9 @@ public sealed class PushTests
         using var owner = await factory.CreateUserClient("owner");
         using var other = await factory.CreateUserClient("other");
         using var first = await owner.PostAsJsonAsync("/api/push/subscribe", ValidRequest(), Cancellation);
-        using var second = await other.PostAsJsonAsync("/api/push/subscribe", ValidRequest(), Cancellation);
+        using var second = await other.PostAsJsonAsync("/api/push/subscribe",
+            ValidRequest() with { Endpoint = "https://fcm.googleapis.com/fcm/send/other-browser" }, Cancellation);
+        second.EnsureSuccessStatusCode();
         await using var scope = factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
         var id = await database.Users.Where(user => user.Username == "owner").Select(user => user.Id).SingleAsync(Cancellation);
@@ -142,6 +144,25 @@ public sealed class PushTests
         Assert.Equal(1, await service.RemoveAll(id, Cancellation));
         Assert.False(await service.HasActive(id, Cancellation));
         Assert.Equal(1, await database.PushSubscriptions.CountAsync(Cancellation));
+    }
+
+    [Fact]
+    public async Task EndpointTransfersOnlyWithTheExistingSubscriptionKeys()
+    {
+        await using var factory = new ApiFactory();
+        using var owner = await factory.CreateUserClient("owner");
+        using var other = await factory.CreateUserClient("other");
+        var browser = ValidRequest();
+        using var initial = await owner.PostAsJsonAsync("/api/push/subscribe", browser, Cancellation);
+        initial.EnsureSuccessStatusCode();
+        using var refused = await other.PostAsJsonAsync("/api/push/subscribe", ValidRequest(), Cancellation);
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Single((await owner.GetFromJsonAsync<List<SubscriptionSummary>>("/api/push/subscriptions", Cancellation))!);
+        Assert.Empty((await other.GetFromJsonAsync<List<SubscriptionSummary>>("/api/push/subscriptions", Cancellation))!);
+        using var transferred = await other.PostAsJsonAsync("/api/push/subscribe", browser, Cancellation);
+        transferred.EnsureSuccessStatusCode();
+        Assert.Empty((await owner.GetFromJsonAsync<List<SubscriptionSummary>>("/api/push/subscriptions", Cancellation))!);
+        Assert.Equal(browser.Endpoint, Assert.Single((await other.GetFromJsonAsync<List<SubscriptionSummary>>("/api/push/subscriptions", Cancellation))!).Endpoint);
     }
 
     [Theory]

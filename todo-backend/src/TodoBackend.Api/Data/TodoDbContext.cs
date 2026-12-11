@@ -7,6 +7,7 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
 {
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<TodoItem> Todos => Set<TodoItem>();
+    public DbSet<TodoRestore> TodoRestores => Set<TodoRestore>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
 
@@ -46,6 +47,11 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
                 value => value!.Value.ToString().ToUpperInvariant(),
                 value => Enum.Parse<ReminderStatus>(value, true));
 
+        var restore = modelBuilder.Entity<TodoRestore>();
+        restore.ToTable("todo_restore");
+        // Keep the receipt after the recreated task is deleted, so old requests cannot recreate it.
+        restore.HasKey(entity => new { entity.Username, entity.OperationId });
+
         var tag = modelBuilder.Entity<Tag>();
         tag.ToTable("tag");
         tag.HasKey(entity => entity.Id);
@@ -69,7 +75,7 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
         subscription.HasKey(entity => entity.Id);
         subscription.Property(entity => entity.Id).HasColumnName("id").ValueGeneratedOnAdd();
         subscription.Property(entity => entity.UserId).HasColumnName("user_id");
-        subscription.HasIndex(entity => new { entity.UserId, entity.Endpoint }).IsUnique();
+        subscription.HasIndex(entity => entity.Endpoint).IsUnique();
         subscription.Property(entity => entity.Endpoint).HasColumnName("endpoint");
         subscription.Property(entity => entity.P256dhKey).HasColumnName("p256dh_key");
         subscription.Property(entity => entity.AuthKey).HasColumnName("auth_key");

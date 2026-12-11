@@ -20,7 +20,8 @@ public sealed class TodoController(TodoService service) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create(TodoRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(TodoRequest request, CancellationToken cancellationToken,
+        [FromHeader(Name = "Idempotency-Key")] string? restoreKey = null)
     {
         if (string.IsNullOrWhiteSpace(request.Title))
         {
@@ -28,7 +29,17 @@ public sealed class TodoController(TodoService service) : ControllerBase
         }
         try
         {
-            return Ok(TodoResponse.From(await service.Create(request, User.Identity!.Name!, cancellationToken)));
+            var username = User.Identity!.Name!;
+            if (restoreKey is null)
+            {
+                return Ok(TodoResponse.From(await service.Create(request, username, cancellationToken)));
+            }
+            if (!Guid.TryParseExact(restoreKey, "D", out var operationId) || operationId == Guid.Empty)
+            {
+                return BadRequest("Idempotency-Key must be a nonempty UUID.");
+            }
+            var restored = await service.Restore(request, username, operationId, cancellationToken);
+            return restored is null ? StatusCode(StatusCodes.Status410Gone) : Ok(TodoResponse.From(restored));
         }
         catch (ArgumentException)
         {

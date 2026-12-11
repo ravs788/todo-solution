@@ -59,6 +59,9 @@ public sealed class ReminderTests : IAsyncLifetime
         Assert.Equal(ReminderStatus.Sent, rows[0].ReminderStatus);
         Assert.Equal(ReminderStatus.Pending, rows[1].ReminderStatus);
         Assert.Contains("reminder-", sender.LastPayload);
+        using var payload = System.Text.Json.JsonDocument.Parse(sender.LastPayload);
+        Assert.False(payload.RootElement.TryGetProperty("title", out _));
+        Assert.False(payload.RootElement.TryGetProperty("body", out _));
     }
 
     [Theory]

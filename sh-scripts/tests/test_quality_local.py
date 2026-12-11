@@ -204,6 +204,26 @@ process.stdout.write(JSON.stringify(events));
             p.write_text(trx(extra='<UriAttachment><A href="coverage.cobertura.xml"/></UriAttachment>'))
             self.assertEqual([r['value'] for r in local.trx_records(p)['records']], [100,75,50])
 
+    def test_vstest_deployment_coverage_wins_over_unrelated_flat_attachment(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            deployed = root / 'deploy' / 'In' / 'agent'
+            deployed.mkdir(parents=True)
+            flat = root / 'agent'
+            flat.mkdir()
+            (deployed / 'coverage.cobertura.xml').write_text(
+                '<coverage lines-covered="3" lines-valid="4" branches-covered="1" branches-valid="2"/>')
+            (flat / 'coverage.cobertura.xml').write_text(
+                '<coverage lines-covered="4" lines-valid="4" branches-covered="2" branches-valid="2"/>')
+            p = root / 'run.trx'
+            attachment = r'<UriAttachment><A href="agent\coverage.cobertura.xml"/></UriAttachment>'
+            p.write_text(trx(extra='<TestSettings><Deployment runDeploymentRoot="deploy"/></TestSettings>' + attachment))
+            self.assertEqual([r['value'] for r in local.trx_records(p)['records']], [100, 75, 50])
+
+            p.write_text(trx(extra='<TestSettings><Deployment runDeploymentRoot="../outside"/></TestSettings>' + attachment))
+            with self.assertRaisesRegex(ValueError, 'deployment escapes'):
+                local.trx_records(p)
+
     def test_mutation_shell_preserves_test_failure_even_when_capture_fails(self):
         repo=Path(__file__).resolve().parents[2]
         with tempfile.TemporaryDirectory() as tmp:

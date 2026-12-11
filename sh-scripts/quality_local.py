@@ -94,12 +94,22 @@ def trx_records(path):
     run = {'id': root.get('id'), 'startedAt': times.get('start'), 'conclusion': 'failure' if failed or result['incomplete'] else 'success'}
     records = [execution(run, result, hashlib.sha256(data).hexdigest())]
     attachments = root.findall('.//t:UriAttachment/t:A', ns)
+    report_root = path.parent.resolve()
+    deployment = root.find('t:TestSettings/t:Deployment', ns)
+    deployment_root = deployment.get('runDeploymentRoot') if deployment is not None else None
     reports = []
     for attachment in attachments:
         href = attachment.get('href', '')
         if href.endswith('coverage.cobertura.xml'):
-            candidate = (path.parent / href).resolve()
-            metrics.require(candidate.is_relative_to(path.parent.resolve()), 'Coverage attachment escapes run directory')
+            attachment_path = href.replace('\\', '/')
+            candidate = (report_root / attachment_path).resolve()
+            metrics.require(candidate.is_relative_to(report_root), 'Coverage attachment escapes run directory')
+            # VSTest emits collector hrefs relative to the deployment's In directory.
+            if deployment_root:
+                run_root = (report_root / deployment_root.replace('\\', '/') / 'In').resolve()
+                metrics.require(run_root.is_relative_to(report_root), 'Coverage deployment escapes run directory')
+                candidate = (run_root / attachment_path).resolve()
+                metrics.require(candidate.is_relative_to(run_root), 'Coverage attachment escapes deployment directory')
             reports.append(candidate)
     if len(reports) == 1:
         for metric, counts in metrics.parse_coverage(reports[0], 'cobertura').items():

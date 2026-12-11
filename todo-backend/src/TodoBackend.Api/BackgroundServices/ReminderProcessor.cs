@@ -56,8 +56,7 @@ public sealed class ReminderProcessor(
 
         var payload = JsonSerializer.Serialize(new
         {
-            title = "Todo Reminder", body = $"Reminder: {todo.Title}",
-            icon = "/logo192.png", badge = "/logo192.png", tag = $"reminder-{todo.Id}-{todo.ReminderVersion}"
+            tag = $"reminder-{todo.Id}-{todo.ReminderVersion}"
         });
         var sent = false;
         foreach (var subscription in subscriptions)
@@ -77,7 +76,7 @@ public sealed class ReminderProcessor(
             }
             if (outcome == PushOutcome.Expired)
             {
-                await database.PushSubscriptions.Where(item => item.Id == subscription.Id &&
+                await database.PushSubscriptions.Where(item => item.Id == subscription.Id && item.UserId == subscription.UserId &&
                     item.P256dhKey == subscription.P256dhKey && item.AuthKey == subscription.AuthKey)
                     .ExecuteDeleteAsync(cancellationToken);
             }

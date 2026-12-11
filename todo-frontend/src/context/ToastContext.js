@@ -1,9 +1,10 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useContext, useState, useCallback, useRef } from 'react';
 
 const ToastContext = createContext();
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  const shownReminders = useRef(new Set());
   
   const showToast = useCallback((message, type = 'info', options = {}) => {
     const id = Date.now() + Math.random();
@@ -30,6 +31,13 @@ export const ToastProvider = ({ children }) => {
     return id;
   }, []);
 
+  const showReminderToast = useCallback(todo => {
+    const key = JSON.stringify([todo.id, todo.reminderVersion ?? todo.reminderAt]);
+    if (shownReminders.current.has(key)) return;
+    shownReminders.current.add(key);
+    showToast(`Reminder: ${todo.title}`, 'info');
+  }, [showToast]);
+
   const removeToast = useCallback((id) => {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
@@ -39,7 +47,7 @@ export const ToastProvider = ({ children }) => {
   }, []);
 
   return (
-    <ToastContext.Provider value={{ toasts, showToast, removeToast, clearToasts }}>
+    <ToastContext.Provider value={{ toasts, showToast, showReminderToast, removeToast, clearToasts }}>
       {children}
     </ToastContext.Provider>
   );

@@ -29,13 +29,6 @@ jest.mock("axios", () => {
 });
 
 const mockHistoryPush = jest.fn();
-// Mock useUndoRedo to avoid invalid hook calls during test execution
-jest.mock('../../context/UndoRedoContext', () => ({
-  useUndoRedo: () => ({
-    push: mockHistoryPush
-  })
-}));
-
 const { createCommands: createCommandsMain } = require('../useCommands');
 const createCommands = createCommandsMain;
 
@@ -51,7 +44,7 @@ describe('useCommands', () => {
   beforeEach(() => {
     mockSetTodos = jest.fn();
     mockShowToast = jest.fn();
-    commands = createCommandsMain(mockSetTodos, mockShowToast);
+    commands = createCommandsMain(mockSetTodos, mockShowToast, mockHistoryPush);
     axiosModule = require("axios");
     axiosModule.__mockPost.mockReset();
     axiosModule.__mockPut.mockReset();
@@ -198,7 +191,8 @@ describe('useCommands', () => {
 
       expect(axiosModule.__mockPost).toHaveBeenCalledWith(
         '/todos',
-        expect.objectContaining({ title: 'Prepare release notes' })
+        expect.objectContaining({ title: 'Prepare release notes' }),
+        expect.objectContaining({ headers: { 'Idempotency-Key': expect.any(String) } })
       );
     });
 
@@ -226,7 +220,7 @@ describe('useCommands', () => {
         tags: ["t1", { name: "t2" }],
       };
 
-      const cmd = createCommandsMain(setTodos, showToast).deleteTodoCommand(initialId, todoData);
+      const cmd = createCommandsMain(setTodos, showToast, mockHistoryPush).deleteTodoCommand(initialId, todoData);
 
       axiosModule.__mockDelete.mockResolvedValue({});
       await cmd.do();
@@ -237,7 +231,7 @@ describe('useCommands', () => {
       expect(state).toEqual([restored]);
       expect(showToast).toHaveBeenCalledWith("Todo deletion undone", "info", { persistent: true });
 
-      expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ priority: 'HIGH', reminderAt: '2026-12-10T12:00:00' }));
+      expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ priority: 'HIGH', reminderAt: '2026-12-10T12:00:00' }), expect.objectContaining({ headers: { 'Idempotency-Key': expect.any(String) } }));
       mockHistoryPush.mockClear();
       // Now do the delete again; it should use restored.id (777), not initialId (33)
       axiosModule.__mockDelete.mockResolvedValueOnce({});
@@ -279,12 +273,32 @@ describe('useCommands', () => {
     const restored = { id: 36, title: 'Release checklist' };
     resolveRestore({ data: restored });
 
-    expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ title: restored.title }));
+    expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ title: restored.title }), expect.objectContaining({ headers: { 'Idempotency-Key': expect.any(String) } }));
     await expect(pending).resolves.toEqual(restored);
     expect(state).toEqual([otherTodo]);
     expect(command.meta.todoId).toBe(11);
     expect(showToast).not.toHaveBeenCalled();
     expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+
+  it('registers one deletion and reuses the restore key until a successful redo', async () => {
+    const restored = { id: 24, title: 'Retryable task' };
+    const command = createCommands(setTodos, showToast, mockHistoryPush).deleteTodoCommand(11, restored);
+    axiosModule.__mockDelete.mockResolvedValue({});
+    axiosModule.__mockPost.mockRejectedValueOnce(new Error('Response lost')).mockResolvedValue({ data: restored });
+
+    await command.do();
+    await expect(command.undo()).rejects.toThrow('Response lost');
+    await command.undo();
+    const keys = () => axiosModule.__mockPost.mock.calls.map(call => call[2].headers['Idempotency-Key']);
+    expect(keys()[0]).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(keys()[1]).toBe(keys()[0]);
+
+    await command.do();
+    await command.undo();
+    expect(keys()[2]).not.toBe(keys()[0]);
+    expect(mockHistoryPush).toHaveBeenCalledTimes(1);
+    expect(mockHistoryPush).toHaveBeenCalledWith(command);
   });
 
   describe('toggleCompleteCommand', () => {
@@ -320,7 +334,7 @@ describe('useCommands', () => {
       axiosModule.__mockPatch
         .mockResolvedValueOnce({ data: reopened })
         .mockResolvedValueOnce({ data: completed });
-      const command = createCommandsMain(setTodos, showToast).toggleCompleteCommand(5, true);
+      const command = createCommandsMain(setTodos, showToast, mockHistoryPush).toggleCompleteCommand(5, true);
 
       await expect(command.do()).resolves.toEqual(reopened);
       expect(axiosModule.__mockPatch).toHaveBeenNthCalledWith(1, '/todos/5', { completed: false });
@@ -339,7 +353,7 @@ describe('useCommands', () => {
       axiosModule.__mockPatch
         .mockResolvedValueOnce({ data: completed })
         .mockRejectedValueOnce(new Error('Undo toggle failed'));
-      const command = createCommandsMain(setTodos, showToast).toggleCompleteCommand(5, false);
+      const command = createCommandsMain(setTodos, showToast, mockHistoryPush).toggleCompleteCommand(5, false);
       state = [{ id: 5, completed: false }];
       await command.do();
       showToast.mockClear();

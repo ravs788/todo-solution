@@ -36,53 +36,15 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>6 open items</summary>
+<summary>2 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R104 | P2 | Open | — | [Browser push subscription state outlives account ownership](#r104) | Frontend and backend / push |
-| R105 | P2 | Open | — | [Retrying an unconfirmed Undo can restore the same task twice](#r105) | Frontend and backend / history |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
-| R106 | P3 | Open | — | [The command factory silently depends on React context](#r106) | Frontend / command construction |
-| R107 | P3 | Open | — | [The in-app reminder poller has no notification consumer](#r107) | Frontend / reminders |
 
 
 </details>
-
-### Design pattern review · December 11, 2026
-
-Reviewed the uncommitted R44, R101 and R102 changes on `feat/allure-execution-report` and traced their callers through React history, session and notifications, the C# push endpoints and reminder worker, and service-worker notification delivery. This was a static review.
-
-The Command pattern gives Undo and Redo one place to order actions. Session-scoped React providers discard the old workspace and its state after an account switch. The backend's push adapter (`IPushSender` and `WebPushSender`) gives the reminder worker a replaceable delivery dependency, with a fake sender already used in tests. EF Core and its scoped `DbContext` provide the persistence boundary for the current SQLite application. [History design](architecture/undo-redo-design.md) · [Application architecture](ARCHITECTURE.md)
-
-<a id="r104"></a>
-#### R104. Browser push subscription state outlives account ownership
-
-- **Priority/status** — P2, open. Pattern reviewed: Singleton and session scope.
-- **Evidence and impact** — The module-level push service reads the browser's existing service-worker subscription, and Settings treats its presence as enabled for the current user. Server registration and removal are account-specific, and the database permits the same endpoint for different users. On a shared browser profile, a previous account's reminder can still display its task title after an account switch. A later sign-in can also show Enabled before the active account has registered that endpoint. [Push service](../todo-frontend/src/services/pushService.js#L18) · [Settings initialization](../todo-frontend/src/hooks/usePushNotifications.js#L15) · [Subscription index](../todo-backend/src/TodoBackend.Api/Data/TodoDbContext.cs#L67) · [Notification display](../todo-frontend/public/sw.js#L28) · [PushManager subscription scope](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/getSubscription)
-- **Action and acceptance** — Keep the browser adapter separate from account-owned registration state and reconcile the exact endpoint for the current account. Define how an endpoint is detached or explicitly transferred when accounts change. Verify that a second account on the same browser cannot inherit Enabled state or receive the prior account's task text.
-
-<a id="r105"></a>
-#### R105. Retrying an unconfirmed Undo can restore the same task twice
-
-- **Priority/status** — P2, open. Pattern reviewed: Command and compensating operations.
-- **Evidence and impact** — Undo restores a deleted task through a create request and only records the replacement ID once a response arrives. History leaves the command on the Undo stack when the request rejects. If the server commits the restore but the response is lost, retrying can create a second task. R44 covers stale notifications and competing controls. The uncertain server outcome is a separate path. [Restore command](../todo-frontend/src/hooks/useCommands.js#L188) · [History failure handling](../todo-frontend/src/hooks/useHistory.js#L82) · [Create endpoint](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs#L22) · [Idempotent compensation guidance](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction)
-- **Action and acceptance** — Give each logical restore operation an identifier scoped to the owner and return the same restored task when that operation is retried. An intentional new Undo after a successful Redo needs a new operation identifier. Verify with a controlled response failure after persistence that retry leaves one task and Redo removes it.
-
-<a id="r106"></a>
-#### R106. The command factory silently depends on React context
-
-- **Priority/status** — P3, open. Pattern reviewed: Factory and dependency injection.
-- **Evidence and impact** — `createCommands` calls a React hook from inside a nested `try` and suppresses failures by using a null history callback. This makes a factory call outside React, or under a missing provider, appear to succeed without recording history. The current list and confirmation route have a provider. [Command factory](../todo-frontend/src/hooks/useCommands.js#L27) · [React Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks)
-- **Action and acceptance** — Resolve the history dependency at the component or custom-hook boundary and pass it explicitly to command construction. Verify that the factory can run in isolation and that each live delete entry point registers exactly once.
-
-<a id="r107"></a>
-#### R107. The in-app reminder poller has no notification consumer
-
-- **Priority/status** — P3, open. Pattern reviewed: polling and notification delivery.
-- **Evidence and impact** — The task list starts a 30-second poller that calls `showReminderToast`. The toast provider exposes `showToast` and has no `showReminderToast` method. When a reminder is due, the call fails inside a caught error and the Settings claim about in-app reminders is unmet. [Poller](../todo-frontend/src/hooks/useReminderScheduler.js#L6) · [Toast provider](../todo-frontend/src/context/ToastContext.js) · [Settings fallback](../todo-frontend/src/components/Settings.js#L33)
-- **Action and acceptance** — Connect the fallback to a supported notification adapter with session-scoped deduplication. Verify that a due reminder appears once across repeated polls with Web Push unavailable, and that a session switch discards the previous account's pending reminder work.
 
 ## Blocked or verification pending
 
@@ -102,11 +64,17 @@ The Command pattern gives Undo and Redo one place to order actions. Session-scop
 ## Closed review items
 
 <details>
-<summary>97 closed items</summary>
+<summary>103 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
+| R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |
 | R108 | P3 | Fixed locally | `fix/solid-review-items` (this change) | [Toast tests call the removed window helper](#r108) | Frontend / test compatibility |
+| R107 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The in-app reminder poller has no notification consumer](#r107) | Frontend / reminders |
+| R106 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The command factory silently depends on React context](#r106) | Frontend / command construction |
+| R105 | P2 | Fixed locally | `fix/design-pattern-review` (working tree) | [Retrying an unconfirmed Undo can restore the same task twice](#r105) | Frontend and backend / history |
+| R104 | P2 | Fixed locally | `fix/design-pattern-review` (working tree) | [Browser push subscription state outlives account ownership](#r104) | Frontend and backend / push |
 | R103 | P2 | Fixed locally | `feat/allure-execution-report` (this change) | [The Bash compatibility fix changes the Jest report policy hash](#r103) | CI / report compatibility |
 | R102 | P3 | Fixed locally | December 11, 2026 (working tree) | [Push registration acknowledges updated keys without saving them](#r102) | Backend / push subscriptions |
 | R101 | P2 | Fixed locally | December 11, 2026 (working tree) | [Routing and account state can diverge across tabs](#r101) | Frontend / session ownership |
@@ -2676,3 +2644,76 @@ Staged against `fba3ecb` on `fix/solid-review-items`. Scope includes R44 history
 | documentation-review | Moved the detailed design findings under Open review items and checked all four anchors. Updated the architecture and Undo/Redo guide for account changes, per-command notification Undo, and key-aware expiry. The guide retains the interrupted-write limitation recorded in R105. |
 | test-modernization-skill | Reviewed the existing React 19, Jest 30, Playwright 1.55.1 and EF Core SQLite 10.0.16 paths. Keying the workspace follows React's state reset guidance. Two tabs in one browser context exercise shared localStorage events, and deterministic fake-sender tests verify key rotation. Retain these approaches for the current stack. [React state reset](https://react.dev/learn/preserving-and-resetting-state) · [Playwright multiple pages](https://playwright.dev/docs/pages) · [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) |
 | security-review | Checked token-derived ownership, session reset, bound SQL values, endpoint and key validation, and the redacted push response. The conflict target uses the existing owner and endpoint index. R104 records the remaining shared-browser subscription ownership issue. No live push-provider delivery or new dependency advisory scan was performed. [EF Core SQL guidance](https://learn.microsoft.com/en-us/ef/core/querying/sql-queries) |
+
+## Design pattern review · December 11, 2026
+
+Reviewed the uncommitted R44, R101 and R102 changes on `feat/allure-execution-report` and traced their callers through React history, session and notifications, the C# push endpoints and reminder worker, and service-worker notification delivery. This was a static review.
+
+The Command pattern gives Undo and Redo one place to order actions. Session-scoped React providers discard the old workspace and its state after an account switch. The backend's push adapter (`IPushSender` and `WebPushSender`) gives the reminder worker a replaceable delivery dependency, with a fake sender already used in tests. EF Core and its scoped `DbContext` provide the persistence boundary for the current SQLite application. [History design](architecture/undo-redo-design.md) · [Application architecture](ARCHITECTURE.md)
+
+<a id="r104"></a>
+### R104. Browser push subscription state outlives account ownership
+
+- **Priority/status** — P2, fixed and verified locally. Pattern reviewed: Singleton and session scope.
+- **Evidence and impact** — The module-level push service reads the browser's existing service-worker subscription, and Settings treats its presence as enabled for the current user. Server registration and removal are account-specific, and the database permits the same endpoint for different users. On a shared browser profile, a previous account's reminder can still display its task title after an account switch. A later sign-in can also show Enabled before the active account has registered that endpoint. [Push service](../todo-frontend/src/services/pushService.js#L18) · [Settings initialization](../todo-frontend/src/hooks/usePushNotifications.js#L15) · [Subscription index](../todo-backend/src/TodoBackend.Api/Data/TodoDbContext.cs#L67) · [Notification display](../todo-frontend/public/sw.js#L28) · [PushManager subscription scope](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/getSubscription)
+- **Action and acceptance** — Keep the browser adapter separate from account-owned registration state and reconcile the exact endpoint for the current account. Define how an endpoint is detached or explicitly transferred when accounts change. Verify that a second account on the same browser cannot inherit Enabled state or receive the prior account's task text.
+- **Verification** — Settings reconciles the active account and actual browser endpoint before showing Enabled. Explicit registration transfers a matching subscription to one owner. Notification payloads and the service worker omit task text. A headed scenario verified account switch, explicit transfer and disable against the local API. A browser check of queued legacy payloads rendered a generic notification. Live push-provider delivery was outside these checks.
+
+<a id="r105"></a>
+### R105. Retrying an unconfirmed Undo can restore the same task twice
+
+- **Priority/status** — P2, fixed and verified locally. Pattern reviewed: Command and compensating operations.
+- **Evidence and impact** — Undo restores a deleted task through a create request and only records the replacement ID once a response arrives. History leaves the command on the Undo stack when the request rejects. If the server commits the restore but the response is lost, retrying can create a second task. R44 covers stale notifications and competing controls. The uncertain server outcome is a separate path. [Restore command](../todo-frontend/src/hooks/useCommands.js#L188) · [History failure handling](../todo-frontend/src/hooks/useHistory.js#L82) · [Create endpoint](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs#L22) · [Idempotent compensation guidance](https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction)
+- **Action and acceptance** — Give each logical restore operation an identifier scoped to the owner and return the same restored task when that operation is retried. An intentional new Undo after a successful Redo needs a new operation identifier. Verify with a controlled response failure after persistence that retry leaves one task and Redo removes it.
+- **Verification** — The restore command retains an owner-scoped operation key until Redo succeeds. A headed test persisted the first restore and dropped its response, then confirmed a retry returned the same task and Redo removed it. Concurrent requests using the same key returned one task for the same owner. Different owners can use the same key independently. A previously consumed key returns HTTP 410 after the restored task is deleted.
+
+<a id="r106"></a>
+### R106. The command factory silently depends on React context
+
+- **Priority/status** — P3, fixed and verified locally. Pattern reviewed: Factory and dependency injection.
+- **Evidence and impact** — `createCommands` calls a React hook from inside a nested `try` and suppresses failures by using a null history callback. This makes a factory call outside React, or under a missing provider, appear to succeed without recording history. The current list and confirmation route have a provider. [Command factory](../todo-frontend/src/hooks/useCommands.js#L27) · [React Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks)
+- **Action and acceptance** — Resolve the history dependency at the component or custom-hook boundary and pass it explicitly to command construction. Verify that the factory can run in isolation and that each live delete entry point registers exactly once.
+- **Verification** — Both live delete entry points inject the history callback into the factory. The headed check exercised the shared history through the deletion and restore flow. The factory can be constructed in isolation without loading the React history context.
+
+<a id="r107"></a>
+### R107. The in-app reminder poller has no notification consumer
+
+- **Priority/status** — P3, fixed and verified locally. Pattern reviewed: polling and notification delivery.
+- **Evidence and impact** — The task list starts a 30-second poller that calls `showReminderToast`. The toast provider exposes `showToast` and has no `showReminderToast` method. When a reminder is due, the call fails inside a caught error and the Settings claim about in-app reminders is unmet. [Poller](../todo-frontend/src/hooks/useReminderScheduler.js#L6) · [Toast provider](../todo-frontend/src/context/ToastContext.js) · [Settings fallback](../todo-frontend/src/components/Settings.js#L33)
+- **Action and acceptance** — Connect the fallback to a supported notification adapter with session-scoped deduplication. Verify that a due reminder appears once across repeated polls with Web Push unavailable, and that a session switch discards the previous account's pending reminder work.
+- **Verification** — The in-app fallback uses the toast provider to deduplicate task revisions within a session. Headed checks showed a due reminder once across polling and reopening the list, then confirmed that signing out aborts old reminder polling before another account signs in.
+
+The focused regressions passed locally on `fix/design-pattern-review` from `a2439b2`: 112 Jest tests in 13 suites and 50 .NET tests. The three headed scenarios passed, and both the frontend production build and .NET build succeeded.
+
+### Shared-account stale edits
+
+The chosen policy is last-save-wins for submitted fields. Added an HTTP regression in [TodoHttpTests.cs](../todo-backend/tests/TodoBackend.Tests/TodoHttpTests.cs) with two clients that sign in separately as the same user. Both read the original task. The first saves a higher priority, and the second submits a new title alongside its stale priority. The final read verifies that the second payload wins for both fields. A headed Playwright API check passed this sequence against the seeded backend.
+
+The subsequent full run passed all 158 C# tests, including the stale-edit regression.
+
+<a id="r109"></a>
+### R109. The local dashboard misses VSTest coverage attachments
+
+- **Priority/status** — P3, fixed locally December 11, 2026.
+- **Evidence and impact** — The local importer interpreted Coverlet attachment links relative to the TRX parent. Actual VSTest reports stored them under `TestSettings/Deployment/@runDeploymentRoot` and its `In` directory. The dashboard declined to import execution and coverage from those completed runs.
+- **Resolution and acceptance** — Resolve links against the TRX-declared deployment when present, preserving the legacy flat layout and rejecting paths outside the expected directory. The Python regression verifies the deployed attachment is selected over a competing flat file and rejects a deployment path outside the run. All 115 tooling tests passed. The local dashboard reported zero import issues after loading the real run.
+
+<a id="r110"></a>
+### R110. Undo key generation depends on a secure browser context
+
+- **Priority/status** — P3, fixed locally December 11, 2026. Identified during code and documentation review.
+- **Evidence and impact** — The new Undo request used `crypto.randomUUID()` when preparing a restore. That method requires a secure context, so Undo could fail before sending a request when serving the SPA over plain HTTP away from localhost. [Crypto.randomUUID](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)
+- **Resolution and acceptance** — Use `crypto.getRandomValues()` to generate a canonical version 4 UUID. The Jest test validates the UUID format and verifies key reuse after a failed restore and rotation after Redo. The full Jest suite passed after the change. No separate HTTP browser run was performed for the final key generator. [Crypto.getRandomValues](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)
+
+## Design-pattern follow-up commit review · December 11, 2026
+
+Staged against `26efba6` on `fix/design-pattern-review`. Scope is R104–R107 and their regressions, the same-account last-save-wins regression, the R109 local dashboard attachment fix, R110 browser compatibility, and the corresponding architecture and ledger updates. The user requested one combined commit for these pending changes.
+
+| Skill | Outcome and verification |
+|---|---|
+| code-review | Traced both delete entry points into shared history, key reuse, owner-scoped restore transactions, and replay after Redo. Checked explicit push ownership transfer, stale expiry handling, fallback polling cancellation, and deployment-relative coverage lookup. Fixed R110 during review. |
+| test-review | Checked delayed and repeated callbacks, both independently authenticated stale-edit clients, live restore replay after a dropped response, explicit push transfer, and a competing coverage attachment fixture. Final full Jest rerun passed 226 tests with one skip. The earlier full run's C# and Playwright paths passed 158 and 204 tests respectively. |
+| coverage-review | Reused the full suite's 597-case execution report and existing coverage and bounded mutation evidence. The 115-test tooling rerun covers the final importer. The new UUID assertion covers the final frontend delta. No changed-line measurement or live provider delivery is claimed. |
+| documentation-review | Reconciled last-save-wins for submitted fields, restore receipt lifetime and HTTP 410 behavior, explicit push transfer, generic notifications, and session-scoped fallback with the implementation. Verified R104–R110 anchors and staged whitespace. Fixed the R110 implementation to keep Undo usable on plain HTTP. |
+| test-modernization-skill | Retained current runners, Playwright 1.55's network interception for the lost-response case, and deterministic native and Jest regressions. Compared the [Playwright route documentation](https://playwright.dev/docs/api/class-route#route-fetch) and [React Rules of Hooks](https://react.dev/reference/rules/rules-of-hooks) to the exercised boundaries. |
+| security-review | Verified account scope for restore keys, transactional receipt persistence, the bound SQLite ownership update, same-endpoint transfer proof, payload redaction, and resolved TRX path containment. The crypto compatibility fix retains cryptographic randomness. No dependency changes, new advisory scan, live push-provider test, or hosted execution. [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) |

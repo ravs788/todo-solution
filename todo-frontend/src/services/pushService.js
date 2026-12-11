@@ -120,26 +120,39 @@ class PushNotificationService {
     return Notification.permission;
   }
 
-  async backendRequest(path, body) {
+  async backendRequest(path, body, token = localStorage.getItem('jwtToken')) {
     const apiBase = (process.env.REACT_APP_API_BASE_URL || '').replace(/\/$/, '');
-    const token = localStorage.getItem('jwtToken');
-    const response = await fetch(`${apiBase}/api/push/${path}`, body === undefined ? {} : {
-      method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body)
-    });
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const options = body === undefined ? (token ? { headers } : {}) : {
+      method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    };
+    const response = await fetch(`${apiBase}/api/push/${path}`, options);
     let data = {};
     try { data = await response.json(); } catch { /* Non-JSON failure responses use a safe message. */ }
     if (!response.ok) throw new Error(data.error || 'Unable to update push notifications. Check your session and connection.');
     return data;
   }
 
-  async registerWithBackend() {
-    if (!this.subscription) throw new Error('No active subscription');
-    return this.backendRequest('subscribe', this.subscription.toJSON());
+  async getBrowserSubscription() {
+    if (!this.isSupported) return null;
+    const registration = await navigator.serviceWorker.getRegistration('/');
+    return registration ? registration.pushManager.getSubscription() : null;
   }
 
-  async unregisterFromBackend() {
-    if (!this.subscription) return;
-    await this.backendRequest('unsubscribe', { endpoint: this.subscription.endpoint });
+  async isRegistered(subscription, token) {
+    if (!subscription || !token) return false;
+    const registrations = await this.backendRequest('subscriptions', undefined, token);
+    return registrations.some(item => item.endpoint === subscription.endpoint);
+  }
+
+  async registerWithBackend(subscription = this.subscription, token) {
+    if (!subscription) throw new Error('No active subscription');
+    return this.backendRequest('subscribe', subscription.toJSON(), token);
+  }
+
+  async unregisterFromBackend(subscription = this.subscription, token) {
+    if (!subscription) return;
+    await this.backendRequest('unsubscribe', { endpoint: subscription.endpoint }, token);
   }
 
   // Utility function to convert VAPID key
@@ -159,7 +172,7 @@ class PushNotificationService {
   }
 
   async getVapidPublicKey() {
-    const data = await this.backendRequest('public-key');
+    const data = await this.backendRequest('public-key', undefined, null);
     if (typeof data.publicKey !== 'string' || !data.publicKey) throw new Error('Push identity is unavailable. Try reconnecting later.');
     return data.publicKey;
   }
