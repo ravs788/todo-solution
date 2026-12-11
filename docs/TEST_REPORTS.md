@@ -33,4 +33,24 @@ The dashboard supports local execution results and separate CI pass rates for C#
 
 The current Jest reporter includes the source file on each case and emits suite setup errors. Legacy JUnit files may lack file identities, so repeated names can occur across suites. Use the original report for those runs and treat case-level identity as unavailable.
 
-Allure Report 3 offers Jest and Playwright integrations. Its direct .NET adapter documents xUnit v2 support, while this repository uses xUnit v3. Pilot a TRX or JUnit import with a known run before choosing an adapter. Reconcile passes, failures, skips and retry behavior with the original results. Include a failed setup fixture and preserve each runner's output. Keep an Allure pilot local and check repository visibility before using GitHub artifacts for delivery. [Allure xUnit compatibility](https://allurereport.org/docs/xunit/) · [Jest](https://allurereport.org/docs/jest/) · [Playwright](https://allurereport.org/docs/playwright/)
+### Allure execution report
+
+Allure 3 combines C# xUnit v3 execution via VSTest TRX, file-keyed Jest JUnit XML, and both primary Playwright JSON reports. The existing runners and artifacts supply the input. Playwright attempts for one test appear together, with the final attempt counted once. An incomplete layer appears as a broken import entry. The report includes test names and statuses. Failure text, logs, traces, and attachments remain in the original artifacts. Coverage and mutation remain in the Quality Dashboard. [Allure test identifiers](https://allurereport.org/docs/how-it-works-test-identifiers/) · [Allure xUnit adapter compatibility](https://allurereport.org/docs/xunit/)
+
+Once the workflow is available on the default branch, open **Actions → Allure Execution Report → Run workflow**, enter a completed default-branch **Merge Regression Suite** run ID, and download the `allure-execution-report` artifact. Extract it and open `index.html`. `source.json` links to the selected attempt and lists its workflow conclusion, artifact IDs, per-layer counts, and source report hashes. The artifact expires after seven days.
+
+To generate a report locally with Node 24, Python 3.10+, and an authenticated GitHub CLI, run from the repository root and replace `RUN_ID` with the source run number:
+
+```bash
+bash sh-scripts/with_node.sh npm ci --prefix quality-dashboard/allure --ignore-scripts --no-audit --no-fund
+mkdir -p "$PWD/artifacts/allure"
+report_root="$(mktemp -d "$PWD/artifacts/allure/run.XXXXXX")"
+python3 -B sh-scripts/prepare_allure_report.py --repository ravs788/todo-solution \
+  --run-id RUN_ID --output "$report_root/results"
+bash sh-scripts/with_node.sh node quality-dashboard/allure/node_modules/allure/cli.js \
+  generate "$report_root/results" --config quality-dashboard/allure/allurerc.json \
+  -o "$report_root/report" --report-name "Todo solution execution report"
+cp "$report_root/results-source.json" "$report_root/report/source.json"
+```
+
+Open `$report_root/report/index.html`. To use files you already downloaded from one attempt, pass `--artifacts PATH --run-attempt ATTEMPT` in place of `--repository`. Supply the directory that contains the four artifact folders and keep their original artifact names.

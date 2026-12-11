@@ -1,0 +1,7 @@
+{
+  "name": "todo-execution-report",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "devDependencies": { "allure": "3.34.1" }
+}
