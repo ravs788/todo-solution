@@ -1,6 +1,6 @@
 # Blog series plan: building the Todo solution
 
-Status: parts 1–3 published on the blog; parts 4–8 planned.
+Status: all eight parts published on the blog.
 Source: the repository's commit history, from the first commit to the current `main`.
 
 ## Editorial decisions
