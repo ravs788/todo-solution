@@ -38,6 +38,16 @@ class CardLayoutTests(unittest.TestCase):
 
 
 class MetricChangeTests(unittest.TestCase):
+    def test_strict_targets_use_unrounded_counts_and_protect_against_stale_scores(self):
+        self.assertIn('data-target="unmet"', dashboard.target_indicator(coverage(1, 80)))
+        self.assertIn('data-target="met"', dashboard.target_indicator(coverage(1, 800001, 1000000)))
+        mutation = coverage(1, 18, 20)
+        mutation['series']['metric'] = 'mutation'
+        self.assertIn('Target unmet · &gt;90%', dashboard.target_indicator(mutation))
+        html = dashboard.card(summary(coverage(1, 90), coverage(2, 0, status='unavailable')), 0)
+        self.assertIn('data-target="unavailable"', html)
+        self.assertIn('90.00%', html)
+
     def test_increase_and_decrease_have_text_direction_and_before_after_scores(self):
         for start,end,direction,label in [(80,85,'increased','↑ Increased'),(85,80,'decreased','↓ Decreased')]:
             data=summary(coverage(1,start),coverage(2,end))

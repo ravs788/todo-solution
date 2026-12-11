@@ -6,7 +6,7 @@
 
 - [Publish the React SPA and ASP.NET Core API together](../GETTING_STARTED.md#publish-the-spa-and-api-together)
 - [Configure the initial administrator](../GETTING_STARTED.md#configure-the-initial-administrator)
-- [Hosting assessment in the review ledger](../REVIEW.md#r83)
+- [Hosting options and monthly cost estimate](HOSTING_ASSESSMENT.md)
 
 Use `/health/live` to check whether the process responds. Use `/health/ready` to check whether the application database is queryable before routing traffic. Readiness returns HTTP 503 when the query fails. See [ASP.NET Core health checks](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0).
 

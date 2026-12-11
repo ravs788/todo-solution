@@ -173,6 +173,20 @@ def card_title(identity):
     return f'{label} · {source}'
 
 
+def target_indicator(record):
+    threshold = {'line': 80, 'branch': 80, 'mutation': 90}.get(record['series']['metric'])
+    if threshold is None:
+        return ''
+    counts = record['counts']
+    if record['status'] != 'valid' or not counts or not counts['total']:
+        state, label = 'unavailable', 'No result for latest attempt'
+    elif 100 * counts['covered'] > threshold * counts['total']:
+        state, label = 'met', 'Target met'
+    else:
+        state, label = 'unmet', 'Target unmet'
+    return f'<p class="metric-target" data-target="{state}">{label} · &gt;{threshold}% for this scope</p>'
+
+
 def card(series, index):
     identity = series['series']
     latest = series['latest']
@@ -220,7 +234,7 @@ def card(series, index):
     return f'''<article class="card" data-change="{change}" {attributes} aria-labelledby="card-{index}">
 <div class="card-heading"><h4 id="card-{index}">{esc(title)}</h4><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
 <p class="subtle card-source">{esc(ref_label(identity['ref']))} · {esc(identity['environment'])}</p>
-<p class="score">{score(latest)}</p><p class="delta change-{change}">{esc(delta)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}
+<p class="score">{score(latest)}</p>{target_indicator(newest)}<p class="delta change-{change}">{esc(delta)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}
 {trend(recent, index)}<p class="subtle latest">Latest eligible score · {latest_text}</p>{alert}
 <div class="card-more"><details class="details history"><summary>Run history · {len(recent)} of {series['runCount']}</summary><dl class="stats">{''.join(extrema)}</dl>
 <div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>

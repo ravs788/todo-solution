@@ -10,6 +10,7 @@ These guides describe the current C#/React application. Choose a guide by task:
 | Publish the application or browse historical hosting options | [Deployment](deployment/README.md) |
 | Understand requests, storage and reminders | [Architecture](ARCHITECTURE.md) |
 | Find settings, test commands and reports | [Reference](REFERENCE.md) |
+| Find a test run's coverage, execution and mutation artifacts | [Test reports](TEST_REPORTS.md) |
 | Find equivalent Bash and Windows launchers | [Script entry points](SCRIPTS.md) |
 | Change code, fixtures or tests | [Contributing](CONTRIBUTING.md) |
 | Understand local identities and diagnostic data | [Security and data handling](SECURITY.md) |

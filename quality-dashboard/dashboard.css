@@ -53,6 +53,9 @@ button{cursor:pointer;white-space:nowrap}button:hover{border-color:var(--accent)
 .badge{flex:none;font-size:11px;line-height:1.4;padding:3px 9px;border-radius:20px;background:var(--mint);color:var(--mint-ink);font-weight:600}
 .badge.gap{background:var(--peach);color:var(--peach-ink)}
 .score{font-size:36px;line-height:1.1;letter-spacing:-.04em;font-weight:700;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.metric-target{font-size:12px;margin:5px 0 0;color:var(--muted);font-weight:600}
+.metric-target[data-target=met]{color:var(--mint-ink)}
+.metric-target[data-target=unmet]{color:var(--peach-ink)}
 .delta{display:block;border-radius:8px;padding:5px 9px;margin:8px 0 0;font-size:12px;overflow-wrap:anywhere}
 .change-increased{background:var(--mint);color:var(--mint-ink);font-weight:650}
 .change-decreased{background:var(--peach);color:var(--peach-ink);font-weight:650}

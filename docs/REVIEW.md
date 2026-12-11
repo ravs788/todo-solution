@@ -32,14 +32,13 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>4 open items</summary>
+<summary>3 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
-| R57 | P2 | Open — additional source verification pending | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R82 | P2 | Open — targets agreed; implementation pending | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
-| R83 | P3 | Open — hosting assessment proposed | — | [Plan cost-effective hosting for the solution and supporting parts](#r83) | Deployment / operating cost |
-| R67 | P3 | Open — reporting integration proposed | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
+| R57 | P2 | Open — public advisory paths confirmed | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
+| R82 | P2 | Open — advisory targets visible, coverage gaps remain | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
+| R67 | P3 | Open — report index available, CI integration pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 
 
 </details>
@@ -61,10 +60,11 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>90 closed items</summary>
+<summary>91 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R83 | P3 | Assessment complete locally | `fix/address-review-ledger` (this change) | [Plan cost-effective hosting for the solution and supporting parts](#r83) | Deployment / operating cost |
 | R98 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard redesign lacked tests for its new summary and grouping](#r98) | Tests / quality dashboard |
 | R97 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard labels and counts can mislead after filtering](#r97) | Quality dashboard / usability |
 | R96 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Headline date compares raw timestamp strings](#r96) | Quality dashboard / correctness |
@@ -1784,6 +1784,16 @@ An attempted separate audit against the configured internal registry was rejecte
 Clean-install verification: `/private/tmp/todo-r57-clean-ci.log`; fresh Jest **188 passed / 1 skip**, `/private/tmp/todo-r57-jest-clean.log`; cold Vite dependency scan and all seven focused mutation/browser cases pass, `/private/tmp/todo-r57-cold-vite-browser.log`, with no JSX scanner errors. The later focused run replaces the default E2E JSON/HTML outputs; the earlier full-run result is retained in `/private/tmp/todo-r57-all-playwright-final.log`. The production probe and development browser contexts closed normally; the temporary production host was stopped. Development backend PID 49102 remains running and the frontend was restarted after installation. No push performed.
 
 
+### R57 follow-up · December 11, 2026
+
+Rechecked the locked frontend tree and installed package paths on `fix/address-review-ledger`. The browser ships Axios 1.22.0, React/React DOM 19.1.1 and React Router 7.18.7. The other packages named in the configured-registry security records (picomatch, css-color, tldts, parse5 and uri-js) are development dependencies. Installed paths put parse5, css-color and tldts under Jest/jsdom, uri-js under ESLint/Ajv 6, and picomatch in Jest/Vite tooling. The published C# host does not run these Node tooling paths.
+
+- [parse5 advisory](https://access.redhat.com/security/cve/cve-2026-133245) applies to locked 7.3.0. The [upstream fix](https://github.com/inikulin/parse5/releases/tag/v8.1.1) is on 8.1.1, outside the installed jsdom 26 requirement. A supported Jest DOM-environment migration needs an isolated install and full Jest and mutation compatibility checks.
+- [uri-js advisory](https://github.com/advisories/GHSA-ffpj-9hx9-929p) includes locked 4.4.1. Upstream [Ajv guidance](https://github.com/ajv-validator/ajv/issues/2486) separates the ESLint Ajv 6 dependency from newer Ajv releases. The development-tool exposure is configuration processing. Replacing the validator or URI implementation requires ESLint compatibility evidence.
+- The other configured-registry security records still need an approved advisory export with identifiers, affected ranges and fixed versions. This is especially relevant to Axios, React and React DOM because they ship in the browser. The earlier audit authorization rejection remains recorded above. No new internal query, dependencies or overrides were used in this pass.
+
+R57 remains open. This follow-up uses public evidence at the user's direction. The configured-registry discrepancy and compatible upgrades remain unresolved.
+
 ## Backend Hot Reload launcher review · December 10, 2026
 
 Scope: exact staged `sh-scripts/run_csharp_backend.sh`, backend README, getting-started instructions and this record on `feat/configured-admin-bootstrap`, based on `8bc4e6f`. Replace the shared launcher's `dotnet run` with `dotnet watch --project src/TodoBackend.Api -- run -- "$@"`. The normal and seeded wrappers inherit watching; preserve the backend working directory/SDK pin, default environment, explicit environment overrides, seed option and quoted application arguments. This is a local development change; the published Production DLL command remains unchanged.
@@ -1921,12 +1931,13 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 <a id="r67"></a>
 ### R67. Provide one entry point for all test reports
 
-- **Priority/status** — P3; open, requested December 10, 2026. QD01–QD05 coverage/mutation dashboard is implemented and verified, with durable history and downloadable delivery; Playwright API/UI results are now included; backend/Jest execution results and Allure integration remain open. Automatic default-branch collection activates after PR #50 merge.
+- **Priority/status** — P3; open, requested December 10, 2026. The dashboard publishes coverage, mutation, and Playwright API/UI results. The test report index is available. CI backend/Jest pass-rate cards and Allure integration remain open.
 - **Evidence/impact** — Native tests produce TRX, Jest produces JUnit XML, Playwright produces HTML/JSON/JUnit, coverage uses separate native/frontend outputs, and the mutation pilots produce Stryker HTML/JSON. Preflight and report-validator checks also need explicit result export. GitHub Actions groups artifacts by run, but there is no unified report landing page. The frontend script’s old Allure report cleanup does not establish an active integration.
 - **Proposed action** — Evaluate **Allure Report 3** as the execution-results view within one report hub, with separate coverage summaries/native reports and mutation metrics/Stryker reports. Include backend, Jest, API/UI and tooling checks. Pilot the official [Playwright](https://allurereport.org/docs/playwright/) and [Jest](https://allurereport.org/docs/jest/) integrations against our pinned versions and custom Jest environment. The [xUnit adapter documentation](https://allurereport.org/docs/xunit/) currently lists v2 support; verify a compatible xUnit v3 result-export/import route rather than assuming direct adapter support. Preserve existing frameworks and raw reports. Coverage and mutation metrics must remain distinct from execution pass/fail counts.
 - **CI/run ownership** — Add a final reporting job that collects uniquely named artifacts after the parallel jobs, including failed/partial runs. Identify commit, run ID, layer, scope, environment and retries; show missing/not-run results explicitly. Separate manual mutation runs from ordinary PR acceptance and prevent stale or duplicate results from inflating totals. Preserve test-job failures and current parallelism; measure report-generation cost. Provide a local generation/open command and a CI report bundle; decide separately whether an access-controlled hosted URL is needed.
 - **Quality dashboard requirement** — Added December 10, 2026: show separate backend/frontend mutation, line-coverage and branch-coverage metrics, each with its latest five runs and historical minimum/maximum across all eligible stored history. Include dates, sample counts, denominators, percentage-point changes and source-run links. Persist compact records beyond seven-day artifact expiry; isolate branch/scope/tool profiles, deduplicate reruns and show invalid/missing/skipped runs as gaps. Existing whole-source fingerprints remain provenance rather than series identities. [Phased dashboard plan](plans/archive/quality-dashboard/quality-dashboard-plan.md) covers QD01–QD05; downloadable artifact delivery and the `quality-history` data branch are implemented and verified on `feat/quality-dashboard` / PR #50. See [completion evidence](../quality-dashboard/VERIFICATION.md).
 - **Acceptance** — A single documented entry point exposes all relevant execution results, coverage and mutation reports with drill-down diagnostics. Compatibility pilots reconcile exported counts/statuses, including failures, skips and retries, with the original runners. Missing artifacts cannot look like a successful empty suite. Reports retain source-run provenance and suitable access/retention; external dashboard uploads or new hosting are separate implementation decisions. Historical trends require deliberate history storage and stable test identities. R62 mutation implementation and existing report artifacts remain intact.
+- **December 11 follow-up** — The [test report index](TEST_REPORTS.md) links the dashboard, Actions artifacts, and local diagnostics. Reconciled the original TRX and JUnit files for [regression run 48727059368](https://github.com/ravs788/todo-solution/actions/runs/48727059368): C# 140 passed, Jest 188 passed and one skipped. This is a reference case for a future importer. The selected xUnit version is v3 and the direct Allure adapter documents v2, so the pilot still needs a compatible TRX or JUnit route and explicit failure, skip, and retry verification.
 
 
 ## MT01–MT03 checkpoint commit review · December 10, 2026
@@ -2248,21 +2259,24 @@ Unstaged scope: local Jest/Playwright reporters and script overlays, native TRX 
 <a id="r82"></a>
 ### R82. Raise coverage above 80% and mutation scores above 90%
 
-- **Priority/status** — P2; open, requested December 10, 2026. Targets agreed; implementation and enforcement pending.
+- **Priority/status** — P2; open, requested December 10, 2026. Advisory dashboard thresholds implemented; behavior coverage and hosted targets pending.
 - **Evidence/impact** — Existing [dashboard verification](../quality-dashboard/VERIFICATION.md) records branch coverage below 80% and a bounded frontend mutation score of exactly 90%. These do not meet the requested strict thresholds. Coverage and mutation measure different aspects of test quality; an overall average can hide a weak layer or metric.
 - **Action** — Add meaningful behavior tests and review surviving mutants to achieve **every reported code-coverage metric >80%** (line, branch, statement and function coverage wherever available) and **each mutation score >90%**, assessed separately for backend/frontend and each declared scope. Retain honest scope boundaries and reviewed equivalent survivors; do not weaken assertions, suppress mutants or exclude code merely to raise scores. Revisit the earlier advisory-only mutation decision explicitly before introducing CI gates, then surface threshold status in the dashboard.
 - **Acceptance** — Fresh, complete and comparable CI reports demonstrate every applicable coverage metric strictly above 80% and mutation score strictly above 90%, using unrounded counts. Exactly 80% or 90% fails the respective target. Missing, invalid, zero-denominator or incomplete reports cannot satisfy a target; selected local runs and bounded mutation pilots cannot certify whole-application coverage. Verify threshold boundaries and failure/reporting behavior, document measured scopes/exceptions and preserve independent layer results without averaging.
-- **Scope of this update** — Review item only; no tests, thresholds, workflow gates, exclusions or dashboard behavior changed.
+- **December 11 follow-up** — The retained full CI run [48727059368](https://github.com/ravs788/todo-solution/actions/runs/48727059368) measured backend line 738/898 (82.18%), branch 270/438 (61.64%), frontend line 895/1062 (84.27%) and branch 581/821 (70.77%). At these denominators the branch gaps are at least 81 backend and 76 frontend covered branches. The bounded mutation history retains 52/52 backend and 18/20 frontend. Both surviving frontend mutations are recorded as equivalent in [MT04 triage](plans/archive/mutation-testing/mutation-testing-mt04.md). Keep them visible. A broader, explicitly named mutation scope can establish a new baseline without treating equivalent changes as testable misses.
+- **Artifact detail** — The full Jest attachment also reports 1,041/1,281 statements (81.26%) and 242/320 functions (75.63%). Functions need at least 15 more hits at this denominator. Largest uncovered branch counts include TodoList (54), useCommands (39), TodoUpdate (19), and AdminPanel (17). Add cases here for meaningful failure, cancellation and state handling. Backend Cobertura class-level conditions attribute 142 misses to generated OpenAPI types. Those class-level totals do not exactly reconcile to the top-level summary, but even covering all other top-level misses would fall short. Keep the existing scope intact pending a reviewed decision on how to report generated code alongside handwritten coverage.
+- **Implemented** — The dashboard shows advisory target status for recorded line/branch coverage and mutation scores using integer counts. Unavailable latest attempts cannot reuse a historical passing target. No suite selection, mutation suppressions, metric denominator, or CI pass criteria were changed. Jest statement/function counts remain available in the original source report.
+- **Local verification, December 11** — The full C# run passed 149 tests after adding push subscription endpoint and key validation cases. Line coverage increased from 738 to 739 of 898 (82.29%) and branch coverage from 270 to 281 of 438 (64.16%). Jest passed 191 with one skip after adding undo and session-change cases. Line coverage increased from 895 to 903 of 1,062 (85.03%), statements from 1,041 to 1,050 of 1,281 (81.97%), functions from 242 to 246 of 320 (76.88%), and branches from 581 to 588 of 821 (71.62%). Both bounded Stryker pilots reproduced the prior scores, at 52/52 backend and 18/20 frontend. A headed dashboard check verified the actual unmet results, equality at the threshold, a rounded score above the threshold, missing latest runs, and mobile layout. These are local results. Comparable hosted results still determine acceptance.
 
 
 <a id="r83"></a>
 ### R83. Plan cost-effective hosting for the solution and supporting parts
 
-- **Priority/status** — P3; open, requested December 10, 2026. Assessment only; no provider, budget or deployment approved.
+- **Priority/status** — P3; assessment complete locally December 11, 2026. Deployment and spending remain unapproved.
 - **Need/impact** — Local startup and downloadable reports do not establish an affordable hosted operating model. Assess the React SPA, C# API, current in-memory data lifetime, scheduled/background reminder work, quality dashboard, test-report artifacts and CI/mutation execution costs together; include future email recovery only as an optional deferred cost.
 - **Action** — Compare a small set of suitable hosting options, including serving the SPA/API together versus separately and retaining report artifacts versus hosting a static quality dashboard. Prefer the fewest services that meet actual usage, availability, access and data requirements. Use current provider pricing and limits when conducting the assessment; account for compute, storage, bandwidth, build/runner minutes, retention, domains/TLS, secrets, monitoring, backups where applicable and idle/sleep behavior. Separate free-tier assumptions from expected ongoing charges. Do not add persistence merely to fit a provider; explicitly assess whether ephemeral data, restarts, multiple instances and background work are acceptable.
 - **Acceptance** — A concise recommendation identifies component placement, deployment/update/rollback steps, access controls for the app and reports, operational responsibilities and an itemized monthly estimate under stated traffic/usage assumptions. Include pricing source/date, free-tier/overage risks, a budget-alert or spending-limit approach, and tradeoffs around cold starts, data loss and reliability. Obtain the user's budget and hosting preferences before provisioning paid resources or publishing private reports. No deployment or spend is authorized by this review item.
-- **Scope of this update** — Review item only; hosting, subscriptions, application behavior and CI configuration remain unchanged.
+- **Resolution** — The [hosting assessment](deployment/HOSTING_ASSESSMENT.md) covers placement, operating costs, deployment and rollback. Under the disposable-demo assumptions, the assessed always-on options are a $6/month VM and a $7/month managed service. Report access stays with GitHub Actions. Provisioning requires a confirmed budget, region, owner and tolerance for data loss.
 
 
 <a id="r84"></a>
@@ -2477,3 +2491,18 @@ Verification: 106 Python tooling tests pass (`python3 -B -m unittest discover -s
 - **Priority/status** — P3, fixed and verified locally December 11, 2026.
 - **Evidence and impact** — The first staged version had no tests for the summary, grouping, section links or card alerts; the browser check only adapted to collapsed sections.
 - **Resolution and acceptance** — Added `OverviewTests` and `CardLayoutTests` (106 Python tests pass) and a browser assertion for filtered section-link counts. The row-span recompute remains visually verified only.
+
+## Open review follow-up commit review · December 11, 2026
+
+Staged on `fix/address-review-ledger` from `d5e3dce`. Scope includes advisory dashboard targets, Python boundary assertions, C# push validation and Jest undo regressions, the test-report index, the hosting assessment, and R57/R67/R82/R83 ledger updates.
+
+| Skill | Outcome and verification |
+|---|---|
+| code-review | Traced the validated metric records to newest-attempt selection and card rendering. The strict comparison uses integer counts, handles failed or missing latest attempts before comparison, and only applies to coverage/mutation. Tests leave product code and existing runner selection intact. No additional correctness finding in scope. |
+| test-review | C# cases exercise the existing validator without network calls. Jest controls response delivery explicitly, checks state, requests and history, and resets its mocks. The dashboard regression asserts exact thresholds, rounding and retained scores. Reused 149 passing C# tests, 191 passing Jest tests with one skip, and headed dashboard checks on this code. The Python unit suite was statically reviewed. |
+| coverage-review | Reused the before/after Coverlet and Jest results and both bounded Stryker runs recorded under R82. Dashboard acceptance was checked against actual data and threshold fixtures. Generated coverage and uncovered Jest functions/branches remain visible. These local runs do not establish hosted target attainment or whole-application mutation coverage. |
+| documentation-review | Checked the local links and anchors, retention and names against the artifact workflows, escape rules for Git whitespace, and readiness/restart claims against application configuration. Hosting estimates use stated assumptions; no provider execution or smoke deployment was performed. |
+| test-modernization-skill | Checked current official [Jest 30 upgrade guidance](https://jestjs.io/docs/30.0/upgrading-to-jest30), [Playwright assertions](https://playwright.dev/docs/test-assertions), and [Coverlet collection guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-code-coverage). Retain the pinned Jest/Playwright, .NET 10 and Coverlet stack in this checkpoint. Continue the distinct DOM-environment compatibility work under R57. |
+| security-review | No dependencies, producer policies, permissions, report publication, credentials, or network calls added. Checked card output for source-data interpolation and kept test-report access subject to repository visibility. Public advisory evidence remains limited to the paths documented under R57. |
+
+R83 is complete as an assessment. R57, R67 and R82 remain open. No new hosted runs were used for this commit review.

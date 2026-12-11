@@ -262,6 +262,31 @@ describe('useCommands', () => {
     expect(mockHistoryPush).not.toHaveBeenCalled();
   });
 
+  test('a pending undo of a deletion leaves a newer session untouched', async () => {
+    let resolveRestore;
+    axiosModule.__mockPost.mockReturnValueOnce(new Promise(resolve => { resolveRestore = resolve; }));
+    axiosModule.__mockDelete.mockResolvedValueOnce({});
+    localStorage.setItem('jwtToken', 'first-session');
+    const command = createCommandsMain(setTodos, showToast).deleteTodoCommand(11, { title: 'Release checklist' });
+    await command.do();
+    showToast.mockClear();
+    mockHistoryPush.mockClear();
+
+    const pending = command.undo();
+    localStorage.setItem('jwtToken', 'second-session');
+    const otherTodo = { id: 24, title: 'New session task' };
+    state = [otherTodo];
+    const restored = { id: 36, title: 'Release checklist' };
+    resolveRestore({ data: restored });
+
+    expect(axiosModule.__mockPost).toHaveBeenCalledWith('/todos', expect.objectContaining({ title: restored.title }));
+    await expect(pending).resolves.toEqual(restored);
+    expect(state).toEqual([otherTodo]);
+    expect(command.meta.todoId).toBe(11);
+    expect(showToast).not.toHaveBeenCalled();
+    expect(mockHistoryPush).not.toHaveBeenCalled();
+  });
+
   describe('toggleCompleteCommand', () => {
     it('should toggle completion status', async () => {
       const todoId = 1;
@@ -285,6 +310,44 @@ describe('useCommands', () => {
       await command.undo();
 
       expect(axiosModule.__mockPatch).toHaveBeenCalledWith('/todos/1', { completed: false });
+    });
+
+    it('reopens a completed todo and restores it on undo without touching other items', async () => {
+      const completed = { id: 5, completed: true };
+      const reopened = { ...completed, completed: false };
+      const otherTodo = { id: 6, completed: false };
+      state = [completed, otherTodo];
+      axiosModule.__mockPatch
+        .mockResolvedValueOnce({ data: reopened })
+        .mockResolvedValueOnce({ data: completed });
+      const command = createCommandsMain(setTodos, showToast).toggleCompleteCommand(5, true);
+
+      await expect(command.do()).resolves.toEqual(reopened);
+      expect(axiosModule.__mockPatch).toHaveBeenNthCalledWith(1, '/todos/5', { completed: false });
+      expect(state).toEqual([reopened, otherTodo]);
+      expect(showToast).toHaveBeenCalledWith('Todo marked as incomplete', 'success');
+
+      await expect(command.undo()).resolves.toEqual(completed);
+      expect(axiosModule.__mockPatch).toHaveBeenNthCalledWith(2, '/todos/5', { completed: true });
+      expect(state).toEqual([completed, otherTodo]);
+      expect(mockHistoryPush).toHaveBeenCalledTimes(1);
+      expect(mockHistoryPush).toHaveBeenCalledWith(command);
+    });
+
+    it('keeps the current state when undoing a status change fails', async () => {
+      const completed = { id: 5, completed: true };
+      axiosModule.__mockPatch
+        .mockResolvedValueOnce({ data: completed })
+        .mockRejectedValueOnce(new Error('Undo toggle failed'));
+      const command = createCommandsMain(setTodos, showToast).toggleCompleteCommand(5, false);
+      state = [{ id: 5, completed: false }];
+      await command.do();
+      showToast.mockClear();
+
+      await expect(command.undo()).rejects.toThrow('Undo toggle failed');
+      expect(state).toEqual([completed]);
+      expect(showToast).toHaveBeenCalledWith('Failed to undo status change', 'error', { persistent: true });
+      expect(mockHistoryPush).toHaveBeenCalledTimes(1);
     });
 
     it('toggleCompleteCommand error path shows error toast', async () => {
