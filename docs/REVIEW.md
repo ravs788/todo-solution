@@ -14,6 +14,10 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Issue-first workflow review · December 11, 2026
+
+`documentation-review` checked the staged [repository workflow](../AGENTS.md#repository-workflow) and this review entry. The rule requires a new or existing GitHub issue with an outcome and acceptance criteria before implementing a feature or addressing an actionable review comment. The issue links complement the ledger's existing finding IDs and align with the contribution guide. No actionable findings. The Markdown-only exception applies. No application tests were run.
+
 ## Design-pattern branch pre-push review · December 11, 2026
 
 Reviewed the outgoing range on `fix/design-pattern-review` from GitHub tip `26efba6` through `bb3471a` and the documentation commit containing this entry. The scope includes push ownership and reminder behavior, Undo restore receipts, same-account last-save-wins verification, local coverage import, and the move from per-commit to pre-push reviews. All six skills apply. No new actionable finding was identified in this pass.

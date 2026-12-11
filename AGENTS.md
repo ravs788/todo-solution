@@ -27,6 +27,7 @@ Run the applicable review skills before pushing to any branch. A push request al
 
 ## Repository workflow
 
+- Before implementing a feature or addressing an actionable review comment, find or create a GitHub issue in this repository. Reuse an existing issue for the same work. Record the requested outcome and acceptance criteria in the issue, and link it from `docs/REVIEW.md` for review findings and from the implementation pull request.
 - Give each commit one clear purpose. Keep it to one feature, behavior change, bug fix, or logical step within a larger change.
 - Split larger changes at reviewable boundaries. Keep related implementation, tests, and documentation together where needed so each commit is coherent and verifiable. Prefer more focused commits to a single large commit.
 - Before committing, inspect the staged diff. Stage only the files or hunks that serve the commit's purpose, and leave unrelated work for its own commit.
