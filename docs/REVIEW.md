@@ -49,7 +49,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>15 open items</summary>
+<summary>14 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -65,7 +65,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R119 | P3 | Open | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
 | R120 | P3 | Open | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
 | R121 | P3 | Open | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
-| R122 | P3 | Open | — | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
 | R124 | P3 | Open | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
 | R125 | P3 | Open | — | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
 
@@ -164,9 +163,10 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r122"></a>
 #### R122. Todo list snapshots and optimistic mutations need a shared reconciliation rule
 
-- **Priority/status** — P3, open.
+- **Priority/status** — P3, closed locally.
 - **Evidence and impact** — Undo and Redo already use command objects and serialize history actions. Drag reordering applies an optimistic list snapshot and restores the previous snapshot on failure. Reads and other mutations can complete on different timelines, making the list's response and rollback rules important when actions overlap. [History manager](../todo-frontend/src/hooks/useHistory.js) · [Todo list](../todo-frontend/src/components/TodoList.js)
 - **Action and acceptance** — Evaluate a shared mutation reconciliation path with the existing state model or a server-state cache such as TanStack Query or SWR. Keep history and other UI state session-scoped. Verify that delayed reads and failed reorders cannot overwrite a newer successful mutation, that rapid Undo/Redo remains ordered, and that a sign-out discards pending updates. [Related ordering issue](#r117)
+- **Verification** — Three regression cases failed before the fix and passed afterward. The list now queues refreshes during inline writes, rejects list results superseded by a mutation, and avoids rolling back a newer history update. A session-switch check verifies an old reorder failure cannot update the new workspace. All 84 focused Jest tests passed. Headed Chrome held a reorder request, restored a task using Undo against the local API, and verified that the visible list matched server order after the forced failure. Same-account ordering across independent sessions remains tracked under R117.
 
 <a id="r123"></a>
 #### R123. Recover browser push registration after identity or subscription changes
@@ -215,12 +215,13 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Closed review items
 
 <details>
-<summary>106 closed items</summary>
+<summary>107 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
 | R123 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Recover browser push registration after identity or subscription changes](#r123) | Frontend / push lifecycle |
+| R122 | P3 | Closed locally | `docs/repository-improvement-review` (working tree) | [Todo list snapshots and optimistic mutations need a shared reconciliation rule](#r122) | Frontend / server state |
 | R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |
 | R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
 | R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |

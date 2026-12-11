@@ -37,6 +37,8 @@ Concurrent edits to the same task use last-save-wins for submitted fields. If tw
 
 Todo CRUD supports activity type, completion, priority, tags and reminders. Reordering submits the owner's full ID order and persists positions transactionally. The React command/history context coordinates delete undo/redo with API calls across routes; create/edit forms save directly. Full reload/logout clears executable history. History is client state rather than a durable backend audit log. Read [the undo/redo design](architecture/undo-redo-design.md) for the implementation approach and migration notes for historical changes.
 
+The Todo list queues refreshes during inline deletion or reorder saves. A list response cannot replace a newer command update, and a failed reorder only restores its old snapshot if no command has changed the list since the save started.
+
 ## Reminders and WebPush
 
 The hosted worker wakes every 30 seconds and resolves a scoped processor. It selects due Todos for ACTIVE owners with subscriptions, processes at most 100 per scan and serializes scans within a host. A send attempt visits the owner's subscriptions. An expired result removes a subscription only if its stored keys still match the keys used for that send. Re-registering the same endpoint for the same owner updates the stored keys in place. Retryable outcomes remain eligible with backoff, up to three attempts. Editing a reminder changes its version so stale send results cannot overwrite a newer reminder's state.
