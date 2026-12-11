@@ -19,7 +19,7 @@
     {
       "shell": "sh-scripts/run_all_tests.sh",
       "batch": "bat-scripts/run_all_tests.bat",
-      "purpose": "Run backend and frontend suites; add csharp --e2e for acceptance"
+      "purpose": "Run C# and Jest, or use --full for coverage, headed Playwright, tooling, and mutation"
     },
     {
       "shell": "sh-scripts/run_backend.sh",

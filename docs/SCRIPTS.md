@@ -9,7 +9,7 @@ Every Bash `.sh` launcher has a same-name Windows `.bat` counterpart. Run Bash w
 | [`check_script_mapping.sh`](../sh-scripts/check_script_mapping.sh) | [`check_script_mapping.bat`](../bat-scripts/check_script_mapping.bat) | Check the complete Bash/batch launcher inventory |
 | [`open_vscode.sh`](../sh-scripts/open_vscode.sh) | [`open_vscode.bat`](../bat-scripts/open_vscode.bat) | Open VS Code with the pinned Node runtime |
 | [`publish_spa.sh`](../sh-scripts/publish_spa.sh) | [`publish_spa.bat`](../bat-scripts/publish_spa.bat) | Build a new combined SPA/API deployment directory |
-| [`run_all_tests.sh`](../sh-scripts/run_all_tests.sh) | [`run_all_tests.bat`](../bat-scripts/run_all_tests.bat) | Run backend and frontend suites; add csharp --e2e for acceptance |
+| [`run_all_tests.sh`](../sh-scripts/run_all_tests.sh) | [`run_all_tests.bat`](../bat-scripts/run_all_tests.bat) | Run C# and Jest, or use `--full` for coverage, headed Playwright, tooling, and mutation |
 | [`run_backend.sh`](../sh-scripts/run_backend.sh) | [`run_backend.bat`](../bat-scripts/run_backend.bat) | Alias for C# backend startup with dotnet watch |
 | [`run_backend_mutation_tests.sh`](../sh-scripts/run_backend_mutation_tests.sh) | [`run_backend_mutation_tests.bat`](../bat-scripts/run_backend_mutation_tests.bat) | Run bounded native mutations and validate fresh reports |
 | [`run_backend_seeded.sh`](../sh-scripts/run_backend_seeded.sh) | [`run_backend_seeded.bat`](../bat-scripts/run_backend_seeded.bat) | Start watch backend with development fixture data |
@@ -23,6 +23,24 @@ Every Bash `.sh` launcher has a same-name Windows `.bat` counterpart. Run Bash w
 | [`run_quality_dashboard.sh`](../sh-scripts/run_quality_dashboard.sh) | [`run_quality_dashboard.bat`](../bat-scripts/run_quality_dashboard.bat) | Regenerate HTML and serve the local dashboard until Ctrl+C |
 | [`sync_quality_dashboard.sh`](../sh-scripts/sync_quality_dashboard.sh) | [`sync_quality_dashboard.bat`](../bat-scripts/sync_quality_dashboard.bat) | Download verified CI scores and durable history; generate the dashboard |
 | [`with_node.sh`](../sh-scripts/with_node.sh) | [`with_node.bat`](../bat-scripts/with_node.bat) | Run a command with the required Node major |
+
+## Full test run
+
+Use `--full` to run C# and Jest with coverage, Python tooling tests, Playwright preflight unit tests, all configured Playwright API and UI projects in headed mode, and the backend and frontend Stryker mutation suites. The mutation commands use the repository's bounded configurations. The intentionally flaky runner pilot remains a separate opt-in check.
+
+Start the seeded backend and frontend as described in [Getting started](GETTING_STARTED.md#start-the-application). The full runner uses these services and the existing report paths. It requires Python 3.10+, the standard test dependencies and Chromium, and the backend Stryker tool restored with `dotnet tool restore` from `todo-backend`.
+
+```bash
+bash sh-scripts/run_all_tests.sh --full
+bash sh-scripts/run_all_tests.sh --full --dry-run
+```
+
+```bat
+bat-scripts\run_all_tests.bat --full
+bat-scripts\run_all_tests.bat --full --dry-run
+```
+
+The runner continues through independent stages after a failure, prints a summary, and returns the first failure's exit code. The dry run prints commands without launching suites or modifying reports. Existing local reporters feed the quality dashboard.
 
 ## Dashboard
 
@@ -48,7 +66,7 @@ bat-scripts\run_quality_dashboard.bat
 bat-scripts\run_quality_dashboard.bat --port 8766
 ```
 
-Open the printed localhost URL. Both launchers prefer synced `artifacts/quality-dashboard/ci/history.json` (falling back to the earlier local `history.json`), then serve `artifacts/quality-dashboard/site/` on `127.0.0.1`. Keep the terminal open; Ctrl+C stops the owned server. `--port 0` selects an available port, and `--history "path with spaces/history.json"` chooses another existing history. Import results first; missing/invalid history fails rather than inventing scores. The served directory contains only the generated site bundle, not raw report/context/history files. Re-run after importing newer results.
+Open the printed localhost URL. Both launchers prefer synced `artifacts/quality-dashboard/ci/history.json` (falling back to the earlier local `history.json`), then serve `artifacts/quality-dashboard/site/` on `127.0.0.1`. Keep the terminal open; Ctrl+C stops the owned server. `--port 0` selects an available port, and `--history "path with spaces/history.json"` chooses another existing history. The viewer can start with an empty history. It serves generated HTML and refreshes visible tabs after completed local reports, updated CI history, or edits to the dashboard renderer and assets. See [automatic updates and limits](../quality-dashboard/README.md#automatic-updates-after-local-runs).
 
 ## Prerequisites and boundaries
 

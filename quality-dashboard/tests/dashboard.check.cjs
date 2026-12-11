@@ -15,7 +15,7 @@ async (page) => {
   check((await line.locator('.stat').nth(0).innerText()).includes('10.00%'), 'Historical minimum must include older runs');
   check((await line.locator('.stat').nth(1).innerText()).includes('100.00%'), 'Historical maximum must include older runs');
   check((await line.locator('.sample').innerText()).includes('6 eligible samples'), 'Reruns must not duplicate samples');
-  check((await line.locator('.delta').innerText()).includes('+10.00 pp'), 'Delta must use eligible runs');
+  check((await line.locator('.delta').innerText()).includes('Latest attempt has no eligible score'), 'Unavailable latest attempt must suppress the earlier delta');
   check((await line.locator('tbody').innerText()).includes('UTC'), 'Timestamp must retain UTC label');
   await page.getByRole('combobox', {name:'Metric', exact:true}).selectOption('line');
   check(await cards.count() === 1, 'Metric filter must hide other series');
@@ -66,8 +66,10 @@ async (page) => {
   check(await page.locator('a.artifact-link').count() === 0, 'Expired raw artifact must not be offered as available');
   await page.goto(base + 'execution.html');
   const api = page.locator('article[data-layer=api]');
-  check(await api.getByRole('heading', {name:'Playwright API pass rate', exact:true}).count() === 1, 'API result title missing');
-  check(await page.getByRole('heading', {name:'Playwright UI pass rate', exact:true}).count() === 1, 'UI result title missing');
+  const playwright = page.getByRole('region', {name:'Playwright', exact:true});
+  const primary = playwright.locator('.metric-row').filter({hasText:'Primary projects'});
+  check(await primary.getByRole('heading', {name:'API pass rate · CI', exact:true}).count() === 1, 'API CI result missing from the primary projects row');
+  check(await primary.getByRole('heading', {name:'UI pass rate · CI', exact:true}).count() === 1, 'UI CI result missing from the primary projects row');
   check(await api.locator('.score').innerText() === '66.67%', 'Pass rate must count the final flaky pass once');
   const summary = await api.locator('.execution-summary').innerText();
   check(/Passed\s+2/.test(summary) && /Failed\s+1/.test(summary) && /Skipped\s+1/.test(summary), 'Execution counts must remain separate');

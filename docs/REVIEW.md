@@ -59,10 +59,12 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>80 closed items</summary>
+<summary>82 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
+| R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
 | R85 | P2 | Closed locally | `feat/quality-dashboard-live` (this change) | [Local-reporter checks inherit CI suppression and an unpinned Node runtime](#r85) | Tests / CI environment |
 | R84 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [An old score change appears current after an unavailable run](#r84) | Reporting / metric comparison |
@@ -2298,3 +2300,33 @@ Actionlint, Bash/Node syntax, 17-pair launcher mapping and CRLF-aware exact-stag
 
 
 **Documentation-only commit review · December 10, 2026:** Exact staged scope is `docs/REVIEW.md` table formatting, R86 and its index/count. Documentation-review found no further issue; verified a continuous six-column table with four open items, 80 closed index rows and a unique R86 anchor/link. Markdown-only exception applies; no application tests or external-link revalidation needed. Other review statuses remain unchanged.
+
+
+<a id="r87"></a>
+### R87. Browser fixture expects a change for an unavailable attempt
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — In `quality-dashboard/tests/dashboard.check.cjs`, the synthetic newest attempt is unavailable but the check expected a +10.00 percentage-point change. The renderer intentionally suppresses that historical change under R84. The assertion prevented the check from reaching later filter, grouping, and security fixtures.
+- **Resolution and acceptance** — Assert the unavailable-attempt comparison text while separately checking that the prior 70% eligible score remains visible. The complete headed fixture check passes, including later checks.
+
+<a id="r88"></a>
+### R88. Dashboard launcher guide describes static refresh behavior
+
+- **Priority/status** — P3, fixed December 11, 2026.
+- **Evidence and impact** — `docs/SCRIPTS.md` instructed live viewers to rerun after importing results and discouraged starting with empty history. `LiveSnapshot` handles both starting empty and updating the current view. The root README also described the no-argument Windows launcher as including E2E even though the batch argument handler requires `csharp --e2e`.
+- **Resolution and acceptance** — Document empty live history, in-browser refresh, prerequisites and the matching Bash/batch entry points. Distinguish the offline export, live renderer trust boundary and server restart requirement. Every changed command target resolves in the checkout. Windows execution stays under R73.
+
+## Dashboard layout, renderer reload and full test launcher review · December 11, 2026
+
+Staged scope on `feat/quality-dashboard-full-tests` based on `4f5c78b`: dashboard groups, filters, renderer and live viewer, headed dashboard assertions, Bash/batch `--full` mode and Python orchestration, script mapping, user guides and this ledger. Review covered the exact staged implementation and the existing report, seed, coverage and mutation entry points.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Grouping preserves per-series identity and hides filtered rows. The viewer loads a fixed local renderer into a separate namespace and publishes only after successful rendering and atomic replacement. The full runner preserves the default and legacy `csharp --e2e` paths, attempts independent stages and returns the first nonzero exit. macOS dry-run and process stubs verified the seven invocations, continuation, failure status and child interrupt status. No additional finding. |
+| test-review | R87 corrected. Headed Playwright CLI passed the entire synthetic dashboard check for filters, themes, narrow layout, chart gaps, expiry, test outcomes, and escaped input. Reused headed checks from this implementation for the six desktop rows on saved real results, renderer and asset changes, a newly imported local report, and recovery after a syntax error. Test-owned browsers were closed. |
+| coverage-review | Headed checks cover grouping, responsive layout, filter reset, and hot-reload success and recovery. The dry-run and process stubs cover launcher routing and failure handling. Existing .NET and Jest coverage arguments were traced to their configured collectors and reports. No fresh measured coverage, application regression, mutation execution or Windows runtime verification in this review. |
+| documentation-review | R88 fixed. Checked changed links and anchors, full and dry-run invocations, service and tool prerequisites, bounded mutation scope, and where live versus offline refresh applies. The dashboard groups retain individual results and histories. |
+| test-modernization-skill | Checked official [Playwright CLI](https://playwright.dev/docs/test-cli) and [pinned 1.55.1 CLI source](https://raw.githubusercontent.com/microsoft/playwright/v1.55.1/packages/playwright/src/program.ts), [VSTest coverage](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-test-vstest), [Jest coverage](https://jestjs.io/docs/cli.html#coverageboolean), and bounded configuration for [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/configuration/) and [StrykerJS](https://stryker-mutator.io/docs/stryker-js/configuration/). Retain the existing .NET 10.0.404, Jest 30.5.2, Node 24 and mutation runners. This change adds orchestration without modifying versions, configs or CI. Windows and runtime cost of the full sequence remain unmeasured. |
+| security-review | Renderer reload is restricted to the fixed checkout source under the local viewer process. History, reports and HTTP requests supply data only. Verified the loopback binding, existing HTML escaping and CSP, and static command argument lists. Staged files contain no generated reports, credentials, dependency changes or CI permission changes. No new advisory scan or broader audit. |
+
+Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CRLF-aware staged whitespace verified. Existing R57, R60, R67, R73, R82 and R83 remain open or pending at their recorded scope.

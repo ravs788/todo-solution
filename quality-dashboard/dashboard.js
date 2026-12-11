@@ -2,11 +2,15 @@
   'use strict';
   const filters = [...document.querySelectorAll('[data-filter]')];
   const cards = [...document.querySelectorAll('.card')];
+  const groups = [...document.querySelectorAll('.metric-group, .metric-row')];
   function applyFilters() {
     let visible = 0;
     for (const card of cards) {
       card.hidden = filters.some(select => select.value && card.dataset[select.dataset.filter] !== select.value);
       if (!card.hidden) visible++;
+    }
+    for (const group of groups) {
+      group.hidden = !group.querySelector('.card:not([hidden])');
     }
     document.getElementById('result-count').textContent = `${visible} metric series shown`;
     document.getElementById('empty').hidden = visible !== 0;

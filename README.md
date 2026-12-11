@@ -90,6 +90,7 @@ From the repository root:
 
 ```sh
 bash sh-scripts/run_all_tests.sh       # .NET and Jest
+bash sh-scripts/run_all_tests.sh --full # Coverage, headed Playwright, tooling checks, and mutation
 bash sh-scripts/run_backend_tests.sh   # .NET only
 bash sh-scripts/run_frontend_tests.sh  # Jest only
 # Apps must already be running; use the lockfile-matched bundled Chromium:
@@ -102,8 +103,9 @@ bash sh-scripts/run_playwright_tests.sh csharp --workers=1 --retries=0 --project
 run headless by default; add `--headed` (or `--debug`) for local debugging. `E2E_API_BASE_URL` and `E2E_BASE_URL` override test URLs.
 `E2E_ACTIVE_ONLY=true` excludes deferred recovery cases instead of reporting them
 as fixme; neither mode establishes recovery support. Add `--e2e` after `csharp`
-to the all-tests Bash command to include browser checks. The Windows all-tests
-batch file includes E2E by default, preserving its original behavior.
+to the all-tests command to include browser checks. The full sequence expects
+the frontend and seeded backend to be running. See [full test run](docs/SCRIPTS.md#full-test-run)
+for prerequisites, Windows usage, and a dry run.
 
 Reports: native TRX in `todo-backend/test-results/`, Jest XML in
 `todo-frontend/test-results/`, Playwright XML/HTML in
