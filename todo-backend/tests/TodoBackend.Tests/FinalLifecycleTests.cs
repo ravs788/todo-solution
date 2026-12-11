@@ -120,6 +120,9 @@ public sealed class FinalLifecycleTests
 
             await using var reopened = new ApiFactory(databasePath);
             using var client = reopened.CreateClient();
+            await using var scope = reopened.Services.CreateAsyncScope();
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            Assert.NotEmpty(await database.Database.GetAppliedMigrationsAsync(Cancellation));
             using var login = await client.PostAsJsonAsync("/api/auth/login",
                 new { username, password = "synthetic-password" }, Cancellation);
             Assert.Equal(HttpStatusCode.OK, login.StatusCode);
@@ -134,6 +137,71 @@ public sealed class FinalLifecycleTests
             Assert.Equal(title, saved.Title);
             Assert.Equal("HIGH", saved.Priority);
             Assert.Equal(tagName, Assert.Single(saved.Tags).Name);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task FileStartupBaselinesOnlyCompatibleLegacySchemas(bool compatible)
+    {
+        var directory = Directory.CreateTempSubdirectory("todo-schema-");
+        var databasePath = Path.Combine(directory.FullName, "legacy.db");
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath, ForeignKeys = true, Pooling = false
+        }.ConnectionString;
+        var options = new DbContextOptionsBuilder<TodoDbContext>().UseSqlite(connectionString).Options;
+
+        try
+        {
+            await using (var legacy = new TodoDbContext(options))
+            {
+                if (compatible)
+                {
+                    // Freeze this fixture at the schema shipped before migration tracking.
+                    await legacy.Database.MigrateAsync("20261211132020_InitialSqlite", Cancellation);
+                    await legacy.Database.ExecuteSqlRawAsync(
+                        """DROP TABLE "__EFMigrationsHistory";""", Cancellation);
+                    legacy.Todos.Add(new TodoItem { Title = "Legacy Todo", Username = "existing-owner" });
+                    await legacy.SaveChangesAsync(Cancellation);
+                }
+                else
+                {
+                    await legacy.Database.ExecuteSqlRawAsync("CREATE TABLE unrelated (id INTEGER);", Cancellation);
+                }
+            }
+
+            await using (var factory = new ApiFactory(databasePath))
+            {
+                if (compatible)
+                {
+                    using var client = factory.CreateClient();
+                    using var ready = await client.GetAsync("/health/ready", Cancellation);
+                    Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+                }
+                else
+                {
+                    var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+                    Assert.Contains("unrecognized schema", error.Message);
+                }
+            }
+
+            await using var result = new TodoDbContext(options);
+            var migrations = await result.Database.GetAppliedMigrationsAsync(Cancellation);
+            if (compatible)
+            {
+                Assert.NotEmpty(migrations);
+                Assert.Equal("Legacy Todo", (await result.Todos.SingleAsync(Cancellation)).Title);
+            }
+            else
+            {
+                Assert.Empty(migrations);
+            }
         }
         finally
         {

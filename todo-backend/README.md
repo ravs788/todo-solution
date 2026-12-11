@@ -44,6 +44,18 @@ The API optionally serves a published React bundle from `wwwroot`. [Publish both
 
 Production requires `BootstrapAdmin__Username` and `BootstrapAdmin__Password` from backend secrets/environment; no public default account is created. [Configure the initial administrator](../docs/GETTING_STARTED.md#configure-the-initial-administrator) before starting the process. The configured admin is recreated on every fresh in-memory host. Existing ACTIVE ADMIN accounts are preserved; bootstrap does not overwrite passwords or promote/reactivate existing users. Development public fixtures and the older DevelopmentAdmin settings remain available only in Development.
 
+## SQLite migrations
+
+From `todo-backend/`, use the pinned EF Core tool to capture model changes for Development database files:
+
+```bash
+dotnet tool restore
+dotnet ef migrations add DescribeModelChange --project src/TodoBackend.Api --output-dir Data/Migrations
+dotnet ef migrations has-pending-model-changes --project src/TodoBackend.Api
+```
+
+Review the migration and its model snapshot with the model change. A Development host applies pending migrations when it opens a configured database file. [Development storage setup](../docs/GETTING_STARTED.md#keep-local-data-across-restarts)
+
 ## Mutation testing
 
 The optional [mutation plan and evidence](../docs/plans/archive/mutation-testing/mutation-testing-mt01.md) describe the bounded TodoService pilot. Install the pinned local tool from `todo-backend` with `dotnet tool restore`, then run from the repository root:

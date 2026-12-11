@@ -86,7 +86,14 @@ var app = builder.Build();
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
-    await database.Database.EnsureCreatedAsync();
+    if (scope.ServiceProvider.GetRequiredService<TodoDatabaseStorage>().IsFileBacked)
+    {
+        await TodoDatabaseSchema.MigrateFile(database);
+    }
+    else
+    {
+        await database.Database.EnsureCreatedAsync();
+    }
     await scope.ServiceProvider.GetRequiredService<BootstrapAdminSeeder>().Seed();
     if (app.Environment.IsDevelopment() && builder.Configuration.GetValue("DevelopmentData:Enabled", false))
     {

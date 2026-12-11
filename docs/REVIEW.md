@@ -54,7 +54,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R57 | P2 | Open — executable parse5 path fixed locally | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R111 | P2 | Open — Development file mode verified | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
+| R111 | P2 | Open — Development file mode and initial migration verified | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
 | R116 | P2 | Open | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 | R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
@@ -79,11 +79,12 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r111"></a>
 #### R111. Host restarts erase application data and signing identities
 
-- **Priority/status** — P2, open. Development file mode is verified. Schema migrations and signing-key continuity are pending.
+- **Priority/status** — P2, open. Development file mode, the initial migration, and restoring a database copy are verified. Signing-key continuity and production storage are pending.
 - **Evidence and impact** — The backend builds a process-local SQLite connection with `SqliteOpenMode.Memory` and generates JWT and VAPID identities at startup. Restarting erases users, Todos, tags, subscriptions, and reminder state. Previously issued sessions and browser push registrations also become unusable. This limits use beyond disposable environments. [Backend startup](../todo-backend/src/TodoBackend.Api/Program.cs) · [Data lifecycle](../README.md#data-and-supported-features) · [Earlier runtime decision](#c04-runtime-scope-adjustment--december-9-2026)
 - **Action and acceptance** — Evaluate opt-in file-backed SQLite for local and demo runs and an external EF Core provider such as PostgreSQL or SQL Server for shared deployments. Verify that users, Todos, and tags survive a restart and that tests still get isolated in-memory databases. Define secure storage and rotation for the actual JWT signing key and VAPID key pair. Where continuity is supported, verify that an unexpired token and existing push subscription still work after restart. Evaluate ASP.NET Core Data Protection for protecting stored key material and a secrets store for provisioning it.
-- **Development file verification** — Headed Playwright CLI created a Todo with a tag and priority, then reopened the same file in a separate .NET process with seeding disabled. The account could sign in and read the same Todo and tag. The old JWT was rejected and the VAPID key changed. A third process using default in-memory storage saw none of that Todo data. The browser and test hosts were closed. File mode stays Development-only while schema upgrades and production identity handling are pending. [Local storage setup](GETTING_STARTED.md#keep-local-data-across-restarts)
+- **Development file verification** — Headed Playwright CLI created a Todo with a tag and priority, then reopened the same file in a separate .NET process with seeding disabled. The account could sign in and read the same Todo and tag. The old JWT was rejected and the VAPID key changed. A third process using default in-memory storage saw none of that Todo data. The browser and test hosts were closed. File mode stays Development-only while production identity handling is pending. [Local storage setup](GETTING_STARTED.md#keep-local-data-across-restarts)
 - **CI regression** — The existing .NET suite now includes a restart case that writes to a temporary file, signs in again on a second host with seeding disabled, and checks the saved Todo and tag. Both hosts are disposed and the temporary directory is deleted after the case. Hosted verification awaits a branch push. [Lifecycle tests](../todo-backend/tests/TodoBackend.Tests/FinalLifecycleTests.cs)
+- **Migration and restore verification** — Ten focused xUnit lifecycle tests passed, including fresh file creation, adoption of the initial schema, rejection of an unrelated schema, and default memory isolation. Headed Playwright verified that a restored copy of the original Development file retained its account, Todo, tag, and priority after adoption. The original file remained without migration history. No hosted run occurred. [Migration startup](../todo-backend/src/TodoBackend.Api/Data/TodoDatabaseSchema.cs)
 
 <a id="r112"></a>
 #### R112. Platform launchers duplicate task orchestration
@@ -187,6 +188,13 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 - **Evidence and impact** — Startup already configures Problem Details and generates OpenAPI. Controller actions can return several status codes and body formats without corresponding response metadata, so generated contracts can omit responses the application returns. [OpenAPI configuration](../todo-backend/src/TodoBackend.Api/Program.cs) · [Representative Todo controller](../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs)
 - **Action and acceptance** — Pilot explicit response schemas and RFC 9457 error payloads on representative endpoints. Use controller response metadata or typed results if a Minimal API is justified. Add Playwright checks comparing observed status, media type, and body shape with the generated document, while retaining behavioral assertions and accounting for existing clients. [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)
 
+<a id="r126"></a>
+#### R126. Authentication dependencies resolve an affected cryptography package
+
+- **Priority/status** — P2, fixed locally December 11, 2026.
+- **Evidence and impact** — NuGet reported NU1903 for `Microsoft.Bcl.Cryptography` 10.0.2 during migration tooling setup. The existing JWT dependency chain already resolved this version, which falls in the advisory's denial-of-service range. [GitHub advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg)
+- **Action and acceptance** — Pin the package to the first patched 10.0.x version, retain the existing JWT API, and verify that the direct and transitive references resolve to the patched version. `dotnet nuget why` confirmed 10.0.16, the build completed without warnings, and the focused lifecycle tests passed, including login after restart. The CI report policy retains earlier fingerprints and adds the exact new package and tool manifest fingerprints. [Package versions](../todo-backend/Directory.Packages.props) · [Report policy](../quality-dashboard/ci-policy.json)
+
 ## Blocked or verification pending
 
 <details open>
@@ -205,10 +213,11 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Closed review items
 
 <details>
-<summary>104 closed items</summary>
+<summary>105 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
 | R113 | P3 | Closed locally | `da0b8b2` | [The root README buries setup in operational and historical detail](#r113) | Documentation / onboarding |
 | R110 | P3 | Fixed locally | `fix/design-pattern-review` (this change) | [Undo key generation depends on a secure browser context](#r110) | Frontend / compatibility |
 | R109 | P3 | Fixed locally | `fix/design-pattern-review` (working tree) | [The local dashboard misses VSTest coverage attachments](#r109) | Reporting / native coverage |

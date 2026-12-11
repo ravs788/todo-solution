@@ -115,7 +115,9 @@ Database__FilePath="$HOME/.local/share/todo-solution/todo.db" bash sh-scripts/ru
 
 On Windows, set `Database__FilePath` to an absolute path in an existing directory and use `bat-scripts\run_backend_seeded.bat`. Use the same path on restart. The seeder creates missing fixture accounts and preserves existing accounts. Use one backend process per file.
 
-The database keeps application records, including stored push subscriptions. JWT and VAPID keys are still process-local, so sign in and re-enable push after a restart. File mode is available only in Development. The first start initializes a fresh file. Schema upgrades and automatic backups are pending. Stop the host before copying its database, and keep copies outside source control.
+The database keeps application records, including stored push subscriptions. JWT and VAPID keys are still process-local, so sign in and re-enable push after a restart. File mode is available only in Development.
+
+Startup applies the checked-in EF Core migrations to the configured file. Files created by the original Development implementation are adopted only if their schema matches the initial migration. For an unrecognized schema, startup stops before seeding. Stop the host and make a private copy of the database before running a newer build. Keep database copies outside source control.
 
 ## Verify a change
 

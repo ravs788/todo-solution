@@ -50,6 +50,7 @@ internal sealed class TodoDatabaseStorage : IDisposable
     }
 
     public string ConnectionString { get; }
+    public bool IsFileBacked => memoryAnchor is null;
 
     public void Dispose() => memoryAnchor?.Dispose();
 }
