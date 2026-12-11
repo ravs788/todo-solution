@@ -8,15 +8,28 @@ The December 9, 2026 review identified three release blockers for shared deploym
 
 **Maintaining this ledger**
 
-- Record a dated summary for each commit or amendment review with the exact staged scope, outcomes by skill, and verification limits. Stage the summary and any finding updates with the reviewed changes. [Required reviews](../AGENTS.md#required-reviews-before-every-commit)
+- Record a dated summary for each pre-push review with the reviewed commit range, outcomes by skill, and verification limits. Include the summary and any finding updates in the outgoing commits. [Required reviews](../AGENTS.md#required-reviews-before-every-push)
 - Keep IDs stable and give new items the next available ID.
 - Sort open and pending items by priority, then ID. Use **P1** for urgent issues, **P2** for significant issues, and **P3** for minor issues or incremental improvements.
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Design-pattern branch pre-push review · December 11, 2026
+
+Reviewed the outgoing range on `fix/design-pattern-review` from GitHub tip `26efba6` through `bb3471a` and the documentation commit containing this entry. The scope includes push ownership and reminder behavior, Undo restore receipts, same-account last-save-wins verification, local coverage import, and the move from per-commit to pre-push reviews. All six skills apply. No new actionable finding was identified in this pass.
+
+| Skill | Outcome and verification |
+| --- | --- |
+| code-review | Traced deletion and restore replay through both React delete entry points and the owner-scoped SQLite transaction. Rechecked push transfer against the unique endpoint index, expiry cleanup against owner and keys, polling cancellation, and TRX attachment resolution. Startup creates the schema for a fresh process-local database. |
+| test-review | Rechecked the assertions for concurrent restore replay, owner isolation, the consumed-key response, stale saves from two sign-ins, rejected push transfers, late reminder responses, and competing TRX attachments. Reused the prior run evidence for unchanged code and assertions. The saved logs record 158 passing C# tests, 204 passing Playwright tests, 226 passing Jest tests with one skip after the final UUID edit, and 115 passing tooling tests after the importer edit. |
+| coverage-review | Mapped restore success and retry, browser ownership changes, fallback deduplication, stale field overwrites, and attachment precedence and containment to the existing regression evidence. The final UUID change has direct Jest assertions for format, reuse, and rotation. No fresh changed-line coverage, mutation run, or live push delivery verification was collected. |
+| documentation-review | Checked the pre-push scope, Markdown-only exception, outgoing ledger update, and local anchors. Rechecked last-save-wins for submitted fields, restore receipt lifetime and HTTP 410, generic push notifications, and account-scoped registration against the implementation. |
+| test-modernization-skill | The real SQLite provider and Playwright network interception exercise persistence and response-loss behavior. Route fetching predates the repository's Playwright 1.55.1 pin, and Testing Library's async queries fit the reminder assertions. No runner or version change is needed for this diff. [Playwright route fetching](https://playwright.dev/docs/api/class-route#route-fetch) · [Testing Library async queries](https://testing-library.com/docs/dom-testing-library/api-async/) · [EF Core transactions](https://learn.microsoft.com/en-us/ef/core/saving/transactions) |
+| security-review | Rechecked authenticated owner scope, parameterized SQLite updates and transfer conditions, generic notification payloads, and resolved path containment for local report imports. The outgoing commits contain no dependency, credential, CI permission, or artifact publication changes. No fresh advisory scan or hosted run was performed. [SQLite UPSERT](https://www.sqlite.org/lang_upsert.html) · [EF Core SQL guidance](https://learn.microsoft.com/en-us/ef/core/querying/sql-queries) |
+
 ## Small-commit workflow review · December 11, 2026
 
-Scope on `fix/design-pattern-review` at `a2439b2` covers the [repository commit rules](../AGENTS.md#repository-workflow) and this review record. The documentation review confirmed that the rule calls for one clear purpose per commit, reviewable steps for larger work, and staged changes limited to that purpose. It aligns with the existing [contribution guide](CONTRIBUTING.md#before-a-commit) and per-commit review requirements. No actionable findings. The Markdown-only exception applied. No runtime tests were needed for the workflow wording.
+Scope on `fix/design-pattern-review` at `a2439b2` covers the [repository commit rules](../AGENTS.md#repository-workflow) and this review record. The documentation review confirmed that the rule calls for one clear purpose per commit, reviewable steps for larger work, and staged changes limited to that purpose. It aligned with the [contribution guide](CONTRIBUTING.md) and the per-commit review requirements in effect at the time. No actionable findings. The Markdown-only exception applied. No runtime tests were needed for the workflow wording.
 
 ## Generated artifact ignore backport review · December 10, 2026
 
