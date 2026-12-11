@@ -7,5 +7,6 @@
   "dotnet.unitTests.runSettingsPath": "todo-backend/local.runsettings",
   "playwright.env": {
     "PW_TEST_REPORTER": "./quality-reporter.ts"
-  }
+  },
+  "salesforcedx-vscode-slds.enabled": false
 }
