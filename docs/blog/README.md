@@ -22,7 +22,9 @@ python3 docs/blog/tools/upload_wordpress.py
 ```
 
 - The build writes WordPress HTML to `wordpress/` (not tracked) and adds links between parts that already exist on the blog.
-- Rendering loads Mermaid 11 from the jsDelivr CDN in headless Chromium, so it needs network access.
+- Rendering downloads Mermaid 11.17.2 from the jsDelivr CDN, checks its SHA-256 against the value pinned in `tools/render_diagrams.cjs`, and runs it in headless Chromium, so it needs network access. Re-rendering an unchanged diagram can change a few antialiased pixels; restore such images with `git checkout` instead of uploading them again.
 - The upload signs in over XML-RPC with a WordPress.com application password read from `~/.config/todo-blog/wordpress.env` (`WP_SITE`, `WP_USER`, `WP_APP_PASSWORD`; mode 600). Never commit that file.
 - New posts are created as drafts. Updates keep each post's current status and overwrite edits made in the WordPress editor.
-- Every diagram needs alt text in the `ALT` table in `tools/build_wordpress.py`; the build stops if a count does not match.
+- Every Mermaid block needs exactly one alt-text comment line, for example `%% alt: Bar chart of commits per day`. Mermaid ignores it; the build uses it as the image's alt text and stops with the post and diagram number if it is missing.
+- The upload re-uploads an image only when its content hash differs from the one recorded in `wordpress/upload-state.json`.
+- Tests: `python3 -B -m unittest sh-scripts/tests/test_blog_tools.py`.
