@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useContext } from "react";
 import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import TodoList from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
@@ -12,24 +12,19 @@ import AdminPanel from "./components/AdminPanel";
 import RecoveryUnavailable from "./components/RecoveryUnavailable";
 import AppShell from "./components/AppShell";
 import ToastContainer from "./components/ToastContainer";
-import { AuthProvider } from "./context/AuthContext";
+import AuthContext, { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import { ToastProvider, useToast } from "./context/ToastContext";
-import { UndoRedoProvider, useUndoRedo } from "./context/UndoRedoContext";
-import AuthContext from "./context/AuthContext";
+import { ToastProvider } from "./context/ToastContext";
+import { UndoRedoProvider } from "./context/UndoRedoContext";
 
-function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLoginMessage }) {
-  const { user, logout } = useContext(AuthContext) || {};
+function AllRoutes() {
+  const { token, user, logout } = useContext(AuthContext);
+  const [loginMessage, setLoginMessage] = useState("");
   const navigate = useNavigate();
 
-  const { clear: clearHistory } = useUndoRedo();
-  const { clearToasts } = useToast();
   const isAdmin = user && (user.role === "ADMIN" || user.authorities?.includes("ROLE_ADMIN"));
   const logoutFromWorkspace = () => {
-    clearHistory();
-    clearToasts();
     logout();
-    handleLogout();
     navigate("/login", { replace: true });
   };
 
@@ -50,7 +45,7 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
           />
         }
       />
-      {authToken ? (
+      {token ? (
         <Route
           path="/*"
           element={
@@ -76,10 +71,7 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
           element={
             <Login
               message={loginMessage}
-              onLogin={token => {
-                handleLogin(token);
-                navigate("/", { replace: true });
-              }}
+              onLogin={() => navigate("/", { replace: true })}
               switchToRegister={() => navigate("/register", { replace: false })}
             />
           }
@@ -90,49 +82,25 @@ function AllRoutes({ authToken, handleLogin, handleLogout, loginMessage, setLogi
 }
 
 
-function App() {
-  const [authToken, setAuthToken] = useState(
-    () => localStorage.getItem("jwtToken") || ""
+function SessionWorkspace() {
+  const { sessionRevision } = useContext(AuthContext);
+  return (
+    <UndoRedoProvider key={sessionRevision}>
+      <ToastProvider>
+        <AllRoutes />
+        <ToastContainer />
+      </ToastProvider>
+    </UndoRedoProvider>
   );
+}
 
-  useEffect(() => {
-    // In case localStorage changes elsewhere (e.g. logout/login in another tab)
-    function syncAuth() {
-      setAuthToken(localStorage.getItem("jwtToken") || "");
-    }
-    window.addEventListener("storage", syncAuth);
-    return () => window.removeEventListener("storage", syncAuth);
-  }, []);
-
-  const handleLogin = (token) => {
-    setAuthToken(token);
-    setLoginMessage("");
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("jwtToken");
-    setAuthToken("");
-  };
-
-  const [loginMessage, setLoginMessage] = useState("");
-
+function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <UndoRedoProvider>
-          <ToastProvider>
-            <Router>
-              <AllRoutes
-                authToken={authToken}
-                handleLogin={handleLogin}
-                handleLogout={handleLogout}
-                loginMessage={loginMessage}
-                setLoginMessage={setLoginMessage}
-              />
-              <ToastContainer />
-            </Router>
-          </ToastProvider>
-        </UndoRedoProvider>
+        <Router>
+          <SessionWorkspace />
+        </Router>
       </AuthProvider>
     </ThemeProvider>
   );

@@ -53,7 +53,6 @@ describe("TodoList - filters and drag-and-drop branches", () => {
   afterEach(() => {
     delete window.__undo_toast_id;
     delete window.__undo_toast_for_id;
-    delete window.__toastContext;
   });
 
   function renderListWith(todos) {

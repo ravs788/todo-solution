@@ -112,4 +112,24 @@ describe('application routing', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome Back!' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Admin Panel/ })).not.toBeInTheDocument();
   });
+
+  test('a cross-tab account change removes the old workspace before its request completes', async () => {
+    const admin = session('ADMIN');
+    const member = session('USER');
+    let completeAdminRequest;
+    fetch.mockImplementationOnce(() => new Promise(resolve => { completeAdminRequest = resolve; }));
+    localStorage.setItem('jwtToken', admin);
+    window.history.replaceState(null, '', '/admin');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: /Admin Panel/ })).toBeInTheDocument();
+
+    await act(async () => {
+      localStorage.setItem('jwtToken', member);
+      window.dispatchEvent(new StorageEvent('storage', { key: 'jwtToken', oldValue: admin, newValue: member }));
+    });
+    expect(await screen.findByRole('heading', { name: 'Page unavailable' })).toBeInTheDocument();
+    await act(async () => completeAdminRequest({ ok: true, json: async () => [] }));
+    expect(screen.queryByRole('link', { name: 'Admin Panel' })).not.toBeInTheDocument();
+    expect(screen.queryByText('No active users.')).not.toBeInTheDocument();
+  });
 });

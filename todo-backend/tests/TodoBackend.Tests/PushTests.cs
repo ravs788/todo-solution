@@ -28,6 +28,16 @@ public sealed class PushTests
         using var repeated = await owner.PostAsJsonAsync("/api/push/subscribe", request, Cancellation);
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         Assert.Equal(HttpStatusCode.OK, repeated.StatusCode);
+        var rotated = ValidRequest();
+        using var updated = await owner.PostAsJsonAsync("/api/push/subscribe", rotated, Cancellation);
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var database = scope.ServiceProvider.GetRequiredService<TodoDbContext>();
+            var stored = await database.PushSubscriptions.SingleAsync(Cancellation);
+            Assert.Equal(rotated.Keys!.P256dh, stored.P256dhKey);
+            Assert.Equal(rotated.Keys.Auth, stored.AuthKey);
+        }
         using var list = await owner.GetAsync("/api/push/subscriptions", Cancellation);
         var json = await list.Content.ReadAsStringAsync(Cancellation);
         using var document = JsonDocument.Parse(json);
@@ -81,7 +91,7 @@ public sealed class PushTests
     [InlineData("https://fcm.googleapis.com:8443/push")]
     public void UnsafeDeliveryTargetsAreRejected(string? endpoint)
     {
-        Assert.False(SubscriptionService.IsValid(ValidRequest() with { Endpoint = endpoint }));
+        Assert.False(SubscriptionValidation.IsValid(ValidRequest() with { Endpoint = endpoint }));
     }
 
     [Theory]
@@ -91,7 +101,7 @@ public sealed class PushTests
     [InlineData("https://delivery.push.apple.com:443/push")]
     public void SupportedDeliveryTargetsAreAccepted(string endpoint)
     {
-        Assert.True(SubscriptionService.IsValid(ValidRequest() with { Endpoint = endpoint }));
+        Assert.True(SubscriptionValidation.IsValid(ValidRequest() with { Endpoint = endpoint }));
     }
 
     [Fact]
@@ -99,9 +109,9 @@ public sealed class PushTests
     {
         var request = ValidRequest();
         var keys = request.Keys!;
-        Assert.False(SubscriptionService.IsValid(request with { Keys = null }));
-        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = null } }));
-        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { Auth = null } }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = null }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = keys with { P256dh = null } }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = keys with { Auth = null } }));
     }
 
     [Fact]
@@ -112,9 +122,9 @@ public sealed class PushTests
         var shortPoint = Base64UrlEncoder.Encode(new byte[64]);
         var invalidPointFormat = Base64UrlEncoder.Encode(new byte[65]);
         var shortAuthSecret = Base64UrlEncoder.Encode(new byte[15]);
-        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = shortPoint } }));
-        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { P256dh = invalidPointFormat } }));
-        Assert.False(SubscriptionService.IsValid(request with { Keys = keys with { Auth = shortAuthSecret } }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = keys with { P256dh = shortPoint } }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = keys with { P256dh = invalidPointFormat } }));
+        Assert.False(SubscriptionValidation.IsValid(request with { Keys = keys with { Auth = shortAuthSecret } }));
     }
 
     [Fact]

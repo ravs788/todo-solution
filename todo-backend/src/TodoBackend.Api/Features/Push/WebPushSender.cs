@@ -18,7 +18,7 @@ public sealed class WebPushSender(HttpClient client, VapidDetails identity) : IP
     {
         var requestData = new SubscriptionRequest(subscription.Endpoint,
             new SubscriptionKeys(subscription.P256dhKey, subscription.AuthKey));
-        if (!SubscriptionService.IsValid(requestData))
+        if (!SubscriptionValidation.IsValid(requestData))
         {
             return PushOutcome.Expired;
         }

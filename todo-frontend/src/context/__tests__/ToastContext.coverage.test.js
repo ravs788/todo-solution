@@ -13,7 +13,7 @@ function Providers({ children }) {
 }
 
 function Controls() {
-  const { showToast } = useToast();
+  const { showToast, removeToast } = useToast();
   const idRef = React.useRef(null);
 
   return (
@@ -47,23 +47,19 @@ function Controls() {
       </button>
 
       <button
-        data-testid="show-for-global-remove"
+        data-testid="show-removable-toast"
         onClick={() => {
-          idRef.current = showToast('Global Remove');
+          idRef.current = showToast('Removable Toast');
         }}
       >
-        show-for-global-remove
+        show-removable-toast
       </button>
 
       <button
-        data-testid="call-global-remove"
-        onClick={() => {
-          if (window.__toastContext && idRef.current) {
-            window.__toastContext.removeToast(idRef.current);
-          }
-        }}
+        data-testid="remove-toast"
+        onClick={() => removeToast(idRef.current)}
       >
-        call-global-remove
+        remove-toast
       </button>
     </div>
   );
@@ -160,7 +156,7 @@ describe('ToastContext additional branch coverage', () => {
     });
   });
 
-  test('window.__toastContext.removeToast(id) removes toast by id (global removal branch)', async () => {
+  test('removeToast dismisses a toast by its ID', async () => {
     render(
       <Providers>
         <Controls />
@@ -169,14 +165,14 @@ describe('ToastContext additional branch coverage', () => {
     );
 
     // Create a toast and record its id
-    fireEvent.click(screen.getByTestId('show-for-global-remove'));
-    await screen.findByText('Global Remove');
+    fireEvent.click(screen.getByTestId('show-removable-toast'));
+    await screen.findByText('Removable Toast');
 
-    // Use the globally exposed remover
-    fireEvent.click(screen.getByTestId('call-global-remove'));
+    // Dismiss the toast by its saved ID
+    fireEvent.click(screen.getByTestId('remove-toast'));
 
     await waitFor(() => {
-      expect(screen.queryByText('Global Remove')).not.toBeInTheDocument();
+      expect(screen.queryByText('Removable Toast')).not.toBeInTheDocument();
     });
   });
 

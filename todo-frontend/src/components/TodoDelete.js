@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import { createCommands } from '../hooks/useCommands';
+import { useUndoRedo } from '../context/UndoRedoContext';
 import { useToast } from '../context/ToastContext';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
@@ -14,6 +15,7 @@ export default function TodoDelete() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const { showToast } = useToast();
+  const { undo } = useUndoRedo();
   const location = useLocation();
   const todoData = location.state?.todoData;
   const commands = createCommands(() => {}, showToast);
@@ -31,8 +33,8 @@ export default function TodoDelete() {
         await command.do();
         if (!isCurrent()) return;
         showToast('Todo deleted successfully', 'success', { action: 'Undo', onAction: async () => {
-          try { await command.undo(); window.dispatchEvent(new Event('refresh-todos')); navigate('/'); }
-          catch { showToast('Unable to restore todo. Check the task list before trying again.', 'error'); }
+          if (!await undo(command.id)) throw new Error('This deletion is no longer the next action to undo.');
+          window.dispatchEvent(new CustomEvent('refresh-todos', { detail: { source: 'history' } }));
         }, duration: 8000 });
       } else {
         const token = localStorage.getItem('jwtToken');

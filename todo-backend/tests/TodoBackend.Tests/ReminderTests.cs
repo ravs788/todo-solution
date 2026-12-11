@@ -106,6 +106,33 @@ public sealed class ReminderTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExpiryFromAnInFlightSendDoesNotRemoveRotatedKeys()
+    {
+        await Seed();
+        var original = await database.PushSubscriptions.AsNoTracking().SingleAsync(Cancellation);
+        var keys = new SubscriptionKeys("replacement-public-key", "replacement-auth-key");
+        sender.Outcome = PushOutcome.Expired;
+        sender.OnSend = async () =>
+        {
+            await using var rotationScope = factory.Services.CreateAsyncScope();
+            var subscriptions = rotationScope.ServiceProvider.GetRequiredService<SubscriptionService>();
+            await subscriptions.Save(original.UserId, new SubscriptionRequest(original.Endpoint, keys), Cancellation);
+        };
+
+        await processor.Process(Cancellation);
+
+        var replacement = await database.PushSubscriptions.AsNoTracking().SingleAsync(Cancellation);
+        Assert.Equal(original.Id, replacement.Id);
+        Assert.Equal(keys, new SubscriptionKeys(replacement.P256dhKey, replacement.AuthKey));
+
+        sender.OnSend = null;
+        sender.Outcome = PushOutcome.Sent;
+        clock.Advance();
+        await processor.Process(Cancellation);
+        Assert.Equal(keys, sender.LastKeys);
+    }
+
+    [Fact]
     public async Task ConcurrentScansDoNotDuplicateDelivery()
     {
         await Seed();
@@ -184,12 +211,14 @@ public sealed class ReminderTests : IAsyncLifetime
         public PushOutcome Outcome { get; set; } = PushOutcome.Sent;
         public int Calls { get; private set; }
         public string LastPayload { get; private set; } = "";
+        public SubscriptionKeys? LastKeys { get; private set; }
         public Func<Task>? OnSend { get; set; }
 
         public async Task<PushOutcome> Send(PushSubscription subscription, string payload, CancellationToken cancellationToken)
         {
             Calls++;
             LastPayload = payload;
+            LastKeys = new SubscriptionKeys(subscription.P256dhKey, subscription.AuthKey);
             if (OnSend is not null)
             {
                 await OnSend();

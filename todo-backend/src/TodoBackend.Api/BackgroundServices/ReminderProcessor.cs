@@ -77,7 +77,8 @@ public sealed class ReminderProcessor(
             }
             if (outcome == PushOutcome.Expired)
             {
-                await database.PushSubscriptions.Where(item => item.Id == subscription.Id)
+                await database.PushSubscriptions.Where(item => item.Id == subscription.Id &&
+                    item.P256dhKey == subscription.P256dhKey && item.AuthKey == subscription.AuthKey)
                     .ExecuteDeleteAsync(cancellationToken);
             }
             sent |= outcome == PushOutcome.Sent;
