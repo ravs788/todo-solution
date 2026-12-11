@@ -138,3 +138,7 @@ the review ledger; no arbitrary coverage threshold is imposed.
 - [Troubleshooting](docs/GETTING_STARTED.md#troubleshooting)
 - [Focused Playwright checks](tests-e2e/README.md#focused-checks) and [flaky-gate pilot](tests-e2e/README.md#flaky-gate-pilot)
 - [Migration history and Java archive](docs/architecture/csharp-migration-plan.md#c18-repository-retirement-result)
+
+## License
+
+[ISC License](LICENSE)

@@ -49,7 +49,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Open review items
 
 <details open>
-<summary>13 open items</summary>
+<summary>12 open items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -59,7 +59,6 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 | R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
 | R114 | P3 | Open — managed CI trial awaiting hosted verification | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
-| R115 | P3 | Open — license selection pending | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
 | R117 | P3 | Open | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
 | R118 | P3 | Open — C11 remains deferred | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
 | R119 | P3 | Open | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
@@ -113,9 +112,10 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r115"></a>
 #### R115. GitHub description, topics, and license
 
-- **Priority/status** — P3, open for owner license selection. Description and topics verified on GitHub.
-- **Evidence and impact** — The initial review found an empty description, no topics, and no detected license. GitHub now shows the description and all four topics (`dotnet`, `react`, `playwright`, and `qa-automation`). The checkout still has no tracked license file. [GitHub repository](https://github.com/ravs788/todo-solution)
-- **Action and acceptance** — Add a short GitHub description and relevant topics such as `dotnet`, `react`, `playwright`, and `qa-automation`. Ask the repository owner to select a license before adding its text. Verify the metadata on GitHub and confirm the owner-approved license is visible from the repository root.
+- **Priority/status** — P3, implemented locally. GitHub license detection is pending.
+- **Evidence and impact** — The initial review found an empty description, no topics, and no detected license. GitHub now shows the description and all four topics (`dotnet`, `react`, `playwright`, and `qa-automation`). [GitHub repository](https://github.com/ravs788/todo-solution)
+- **Action and acceptance** — Add a short description and relevant topics. Place the approved license at the repository root and confirm GitHub detects it after publication.
+- **Verification** — The local root license uses ISC, matching the private frontend package's existing declaration. The root README links to it, and the notice uses Ravi Shankar, the repository's configured Git author name. GitHub description and topics were previously verified. License detection awaits publication. [Root license](../LICENSE)
 
 <a id="r116"></a>
 #### R116. Reminder delivery can repeat after an interrupted send
@@ -200,7 +200,7 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 ## Blocked or verification pending
 
 <details open>
-<summary>5 items pending verification</summary>
+<summary>6 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
@@ -209,6 +209,7 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 | R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
 | R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
 | R91 | P3 | Implemented (hosted verification pending) | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
+| R115 | P3 | Implemented (GitHub license detection pending) | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
 
 </details>
 
