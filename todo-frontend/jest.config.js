@@ -8,5 +8,10 @@ module.exports = {
   resetMocks: true,
   collectCoverageFrom: ['src/**/*.{js,jsx}', '!src/test/**', '!src/setupTests.js'],
   coverageReporters: ['text', 'lcov', 'cobertura', 'json-summary'],
-  reporters: ['default', ['jest-junit', { outputDirectory: './test-results', outputName: 'junit.xml' }]]
+  reporters: ['default', ['jest-junit', {
+    outputDirectory: './test-results',
+    outputName: 'junit.xml',
+    addFileAttribute: 'true',
+    reportTestSuiteErrors: 'true'
+  }]]
 };

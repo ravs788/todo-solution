@@ -19,6 +19,8 @@ MAX_BYTES = 20 * 1024 * 1024
 STATES = {'valid', 'invalid', 'unavailable', 'failed', 'cancelled', 'skipped'}
 CONCLUSIONS = {'success', 'failure', 'cancelled', 'skipped', 'timed_out', 'neutral', 'action_required'}
 MUTANTS = {'Killed', 'Timeout', 'Survived', 'NoCoverage', 'Ignored', 'CompileError', 'RuntimeError'}
+EXECUTION_KINDS = {'playwright', 'trx', 'junit'}
+FRONTEND_COVERAGE_MEASURES = [('line', 'lines'), ('branch', 'branches'), ('statement', 'statements'), ('function', 'functions')]
 
 
 def require(condition, message):
@@ -112,18 +114,31 @@ def ratio(covered, total):
     return 100 * covered / total if total else None
 
 
-def parse_coverage(path, kind):
+def read_xml(path):
+    digest(path)
+    data = Path(path).read_bytes().decode('utf-8-sig')
+    require('\0' not in data and '<!DOCTYPE' not in data.upper() and '<!ENTITY' not in data.upper(), 'XML must be UTF-8 without DTD/entities')
+    return ET.fromstring(data)
+
+
+def coverage_measures(profile_id):
+    return FRONTEND_COVERAGE_MEASURES if profile_id == 'frontend-coverage-v2' else FRONTEND_COVERAGE_MEASURES[:2]
+
+
+def parse_coverage(path, kind, profile_id=None):
     if kind == 'cobertura':
-        digest(path)
-        data = Path(path).read_bytes().decode('utf-8-sig')
-        require('\0' not in data and '<!DOCTYPE' not in data.upper() and '<!ENTITY' not in data.upper(), 'XML must be UTF-8 without DTD/entities')
-        root = ET.fromstring(data)
+        root = read_xml(path)
         require(root.tag == 'coverage', 'Expected Cobertura coverage root')
+        if profile_id == 'backend-coverage-hand-authored-v1':
+            files = [entry.attrib['filename'].replace('\\', '/') for entry in root.findall('.//class')]
+            require(files and not any(name.endswith('/OpenApiXmlCommentSupport.generated.cs') or
+                                      name == 'OpenApiXmlCommentSupport.generated.cs' for name in files),
+                    'Hand-authored coverage must list source files and omit the generated OpenAPI file')
         return {metric: {'covered': int(root.attrib[f'{plural}-covered']), 'total': int(root.attrib[f'{plural}-valid'])}
                 for metric, plural in [('line', 'lines'), ('branch', 'branches')]}
     totals = load(path)['total']
     return {metric: {'covered': integer(totals[plural]['covered'], 'covered'), 'total': integer(totals[plural]['total'], 'total')}
-            for metric, plural in [('line', 'lines'), ('branch', 'branches')]}
+            for metric, plural in coverage_measures(profile_id)}
 
 
 def parse_mutation(path, summary_path, ctx, selected):
@@ -137,6 +152,8 @@ def parse_mutation(path, summary_path, ctx, selected):
     require(selected['tool'].endswith('@' + summary['toolVersion']), 'Mutation tool version differs from profile')
     counts = Counter()
     require(isinstance(report['files'], dict), 'Invalid mutation files')
+    if 'mutatedFiles' in selected:
+        require(set(report['files']) == set(selected['mutatedFiles']), 'Mutation report files differ from the reviewed scope')
     for source in report['files'].values():
         require(isinstance(source['mutants'], list), 'Invalid mutant collection')
         for mutant in source['mutants']:
@@ -220,31 +237,105 @@ def parse_playwright(path, selected):
     return {'passRate': {'covered': details['passed'], 'total': details['passed'] + details['failed'], 'details': details}}
 
 
+def execution_counts(outcomes, duration_ms, not_run=0):
+    details = dict.fromkeys(['flaky', 'expectedFailed', 'timedOut', 'interrupted', 'unexpectedPassed', 'retryAttempts'], 0)
+    passed, failed, skipped = (outcomes[key] for key in ('passed', 'failed', 'skipped'))
+    executed = passed + failed
+    details.update(passed=passed, failed=failed, skipped=skipped, notRun=not_run,
+                   attempts=executed, totalCases=executed + skipped + not_run, durationMs=duration_ms)
+    return {'passRate': {'covered': passed, 'total': executed, 'details': details}}
+
+
+def parse_trx(path):
+    root = read_xml(path)
+    ns = '{http://microsoft.com/schemas/VisualStudio/TeamTest/2010}'
+    require(root.tag == ns + 'TestRun', 'Expected VSTest TRX root')
+    summary = root.find(ns + 'ResultSummary')
+    times = root.find(ns + 'Times')
+    require(summary is not None and times is not None, 'Incomplete TRX summary')
+    counters = summary.find(ns + 'Counters')
+    require(counters is not None, 'Missing TRX counters')
+    duration = (datetime.fromisoformat(timestamp(times.get('finish'))) -
+                datetime.fromisoformat(timestamp(times.get('start')))).total_seconds() * 1000
+    cases = root.findall(f'{ns}Results/{ns}UnitTestResult')
+    identities = {text(case.get('testId'), 'TRX test identity') for case in cases}
+    require(len(identities) == len(cases), 'Duplicate TRX test identity')
+    counts = Counter(case.get('outcome') for case in cases)
+    outcomes = Counter(passed=counts['Passed'], failed=counts['Failed'], skipped=counts['NotExecuted'])
+    total = integer(int(counters.attrib['total']), 'TRX total')
+    require(len(cases) <= total and int(counters.attrib['passed']) == outcomes['passed']
+            and int(counters.attrib['failed']) == outcomes['failed'], 'TRX counters disagree with outcomes')
+    incomplete = total - sum(outcomes.values())
+    if (summary.get('outcome') not in {'Completed', 'Failed'} or
+            summary.find(f'{ns}RunInfos/{ns}RunInfo') is not None or
+            int(counters.attrib['executed']) != outcomes['passed'] + outcomes['failed'] or
+            (summary.get('outcome') == 'Failed') != bool(outcomes['failed']) or
+            any(int(counters.get(key, '0')) for key in ('error', 'aborted', 'timeout', 'notRunnable'))):
+        incomplete = max(1, incomplete)
+    return execution_counts(outcomes, duration, incomplete)
+
+
+def parse_junit(path):
+    root = read_xml(path)
+    require(root.tag == 'testsuites', 'Expected Jest JUnit root')
+    duration = float(root.attrib['time']) * 1000
+    if int(root.attrib['errors']):
+        return execution_counts(Counter(), duration, not_run=1)
+    counts, identities = Counter(), set()
+    for suite in root.findall('testsuite'):
+        outcomes = Counter()
+        if int(suite.attrib['errors']):
+            return execution_counts(Counter(), duration, not_run=1)
+        for case in suite.findall('testcase'):
+            identity = tuple(text(case.get(key), f'JUnit case {key}', 4000) for key in ('file', 'classname', 'name'))
+            require(identity not in identities, 'Duplicate JUnit test identity')
+            identities.add(identity)
+            markers = [child.tag for child in case if child.tag not in {'system-out', 'system-err'}]
+            require(markers in ([], ['failure'], ['skipped']), 'Unknown JUnit outcome or retry representation')
+            outcome = 'passed' if not markers else 'failed' if markers == ['failure'] else 'skipped'
+            outcomes[outcome] += 1
+        require(int(suite.attrib['tests']) == sum(outcomes.values()) and
+                int(suite.attrib['failures']) == outcomes['failed'] and
+                int(suite.attrib['skipped']) == outcomes['skipped'], 'JUnit suite counters disagree with outcomes')
+        counts.update(outcomes)
+    require(int(root.attrib['tests']) == len(identities) and
+            int(root.attrib['failures']) == counts['failed'], 'JUnit totals disagree with suite outcomes')
+    return execution_counts(counts, duration)
+
+
 def collect(path, selected, ctx, summary_path=None, status='valid', reason=None):
     ctx = context(ctx)
+    kind = selected['kind']
+    execution = kind in EXECUTION_KINDS
     require(status in STATES, 'Invalid metric status')
     provenance = {}
     if status != 'valid':
         require(path is None and summary_path is None, 'Unavailable records cannot include a report')
         text(reason, 'reason', 500)
-        results = {metric: None for metric in (['mutation'] if selected['kind'] == 'mutation' else ['passRate'] if selected['kind'] == 'playwright' else ['line', 'branch'])}
+        results = {metric: None for metric in (['mutation'] if kind == 'mutation' else ['passRate'] if execution
+                                              else [metric for metric, _ in coverage_measures(selected['id'])])}
     else:
         require(path is not None, 'A valid record requires a report')
         provenance['reportSha256'] = digest(path)
-        if selected['kind'] == 'mutation':
+        if kind == 'mutation':
             require(summary_path is not None, 'Mutation import requires summary.json provenance')
             results, provenance['sourceFingerprint'] = parse_mutation(path, summary_path, ctx, selected)
         else:
-            require(summary_path is None, 'Coverage import does not accept mutation provenance')
-            results = parse_playwright(path, selected) if selected['kind'] == 'playwright' else parse_coverage(path, selected['kind'])
+            require(summary_path is None, 'Only mutation imports accept mutation provenance')
+            if kind == 'playwright':
+                results = parse_playwright(path, selected)
+            elif kind in {'trx', 'junit'}:
+                results = (parse_trx if kind == 'trx' else parse_junit)(path)
+            else:
+                results = parse_coverage(path, kind, selected['id'])
     records = []
     for metric, counts in results.items():
         value = ratio(counts['covered'], counts['total']) if counts is not None else None
-        interrupted = selected['kind'] == 'playwright' and counts is not None and (counts['details']['interrupted'] or counts['details']['notRun'])
+        interrupted = execution and counts is not None and (counts['details']['interrupted'] or counts['details']['notRun'])
         if interrupted: value = None
         state = 'unavailable' if status == 'valid' and value is None else status
         record = {'schemaVersion': 1, 'series': {key: ctx[key] for key in ['repository', 'ref', 'environment']},
-                  'run': ctx['run'], 'status': state, 'reason': ('Playwright execution incomplete: interrupted or unexecuted cases' if interrupted else 'No passed or failed tests; skipped and expected failures are reported separately' if status == 'valid' and value is None and selected['kind'] == 'playwright' else 'Zero denominator' if status == 'valid' and value is None else reason),
+                  'run': ctx['run'], 'status': state, 'reason': ('Execution incomplete: setup error, interrupted or unexecuted cases' if interrupted else 'No passed or failed tests; skipped and expected failures are reported separately' if status == 'valid' and value is None and execution else 'Zero denominator' if status == 'valid' and value is None else reason),
                   'counts': counts, 'value': value, 'provenance': provenance.copy()}
         record['series'].update({key: selected[key] for key in ['layer', 'suite', 'tool', 'scope']})
         record['series'].update({'profile': selected['id'], 'metric': metric})
@@ -261,8 +352,10 @@ def validate(record):
     for key, value in series.items():
         text(value, key, 1000)
     context({**{key: series[key] for key in ['repository', 'ref', 'environment']}, 'run': record['run']})
-    require(series['layer'] in {'backend', 'frontend', 'api', 'ui'} and series['metric'] in {'line', 'branch', 'mutation', 'passRate'}, 'Invalid metric/layer')
+    require(series['layer'] in {'backend', 'frontend', 'api', 'ui'} and
+            series['metric'] in {'line', 'branch', 'statement', 'function', 'mutation', 'passRate'}, 'Invalid metric/layer')
     require(series['metric'] == 'passRate' or series['layer'] in {'backend', 'frontend'}, 'Execution metric/layer mismatch')
+    require(series['metric'] not in {'statement', 'function'} or series['layer'] == 'frontend', 'Invalid coverage layer')
     require(record['status'] in STATES, 'Invalid metric status')
     if record['reason'] is not None:
         text(record['reason'], 'reason', 500)

@@ -24,13 +24,35 @@ HISTORY_BRANCH = 'quality-history'
 WORKFLOWS = {'merge-tests.yml': 'Merge Regression Suite', 'mutation-tests.yml': 'Optional Mutation Tests'}
 EMPTY = {'schemaVersion': 1, 'records': []}
 LIMIT = 32 * 1024 * 1024
+FRONTEND_MANIFEST = 'todo-frontend/package.json'
+FRONTEND_DOM_FILES = [FRONTEND_MANIFEST, 'todo-frontend/package-lock.json',
+                      'todo-frontend/src/test/BrowserEnvironment.cjs', '.nvmrc']
+REGRESSION_WORKFLOWS = ['.github/workflows/merge-tests.yml', '.github/workflows/reusable-test-template.yml']
 POLICY_FILES = {
     'playwright-api-regression-v1': ['tests-e2e/playwright.config.ts', 'tests-e2e/package.json', 'tests-e2e/backend-config.ts', '.github/workflows/merge-tests.yml', '.github/workflows/reusable-test-template.yml'],
     'playwright-ui-regression-v1': ['tests-e2e/playwright.config.ts', 'tests-e2e/package.json', 'tests-e2e/backend-config.ts', '.github/workflows/merge-tests.yml', '.github/workflows/reusable-test-template.yml'],
     'backend-coverage-v1': ['todo-backend/coverage.runsettings', 'todo-backend/Directory.Packages.props'],
-    'frontend-coverage-v1': ['todo-frontend/jest.config.js', 'todo-frontend/package.json'],
+    'backend-coverage-hand-authored-v1': ['.github/workflows/mutation-tests.yml', 'todo-backend/global.json',
+                                         'todo-backend/coverage.hand-authored.runsettings',
+                                         'todo-backend/Directory.Packages.props',
+                                         'todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj'],
+    'frontend-coverage-v1': ['todo-frontend/jest.config.js', FRONTEND_MANIFEST],
+    'frontend-coverage-v2': [*REGRESSION_WORKFLOWS, 'sh-scripts/run_frontend_tests.sh', 'sh-scripts/with_node.sh',
+                             'todo-frontend/jest.config.js', *FRONTEND_DOM_FILES],
     'backend-mutation-v1': ['todo-backend/tests/TodoBackend.Tests/stryker-config.json', 'todo-backend/.config/dotnet-tools.json'],
-    'frontend-mutation-v1': ['todo-frontend/stryker.config.mjs', 'todo-frontend/jest.mutation.config.cjs', 'todo-frontend/package.json'],
+    'frontend-mutation-v1': ['todo-frontend/stryker.config.mjs', 'todo-frontend/jest.mutation.config.cjs', FRONTEND_MANIFEST],
+    'frontend-mutation-v2': ['todo-frontend/stryker.config.mjs', 'todo-frontend/jest.mutation.config.cjs',
+                             'todo-frontend/src/test/MutationEnvironment.cjs', *FRONTEND_DOM_FILES],
+    'frontend-history-mutation-v1': ['.github/workflows/mutation-tests.yml', 'sh-scripts/with_node.sh',
+                                     'sh-scripts/check_mutation_report.py', 'todo-frontend/stryker.history.config.mjs',
+                                     'todo-frontend/stryker.config.mjs', 'todo-frontend/jest.history-mutation.config.cjs',
+                                     'todo-frontend/jest.mutation.config.cjs', 'todo-frontend/jest.config.js',
+                                     'todo-frontend/src/test/MutationEnvironment.cjs', *FRONTEND_DOM_FILES],
+    'backend-execution-v1': [*REGRESSION_WORKFLOWS, 'sh-scripts/run_csharp_tests.sh',
+                             'todo-backend/global.json', 'todo-backend/Directory.Packages.props',
+                             'todo-backend/tests/TodoBackend.Tests/TodoBackend.Tests.csproj'],
+    'frontend-execution-v1': [*REGRESSION_WORKFLOWS, 'sh-scripts/run_frontend_tests.sh',
+                              'sh-scripts/with_node.sh', 'todo-frontend/jest.config.js', *FRONTEND_DOM_FILES],
 }
 
 
@@ -117,6 +139,13 @@ def member(archive, basename):
     return copies[0]
 
 
+def trx_member(archive):
+    reports = [item for item in archive.infolist() if not item.is_dir() and PurePosixPath(item.filename).suffix == '.trx']
+    metrics.require(len(reports) == 1, 'Expected exactly one TRX report')
+    metrics.require(reports[0].file_size <= metrics.MAX_BYTES, 'TRX report exceeds size limit')
+    return archive.read(reports[0])
+
+
 def policy(api, commit, profile_id):
     expected = metrics.load(metrics.ROOT / 'quality-dashboard/ci-policy.json')['profiles'][profile_id]
     result = hashlib.sha256()
@@ -141,12 +170,37 @@ def collection_specs(workflow, attempt):
             ('frontend', 'coverage', 'frontend-coverage-v1', 'code-coverage-frontend', 'frontend-build', 'coverage-summary.json'),
             ('api', 'playwright', 'playwright-api-regression-v1', 'csharp-preview-results-api', 'Acceptance (api)', 'results.json'),
             ('ui', 'playwright', 'playwright-ui-regression-v1', 'csharp-preview-results-ui', 'Acceptance (ui)', 'results.json'),
+            ('backend', 'trx', 'backend-execution-v1', 'csharp-test-results', 'backend-tests', 'results.trx'),
+            ('frontend', 'junit', 'frontend-execution-v1', 'frontend-test-results', 'frontend-build', 'junit.xml'),
         ]
-    return [(layer, 'mutation', f'{layer}-mutation-v1', f'mutation-{layer}-{attempt}', layer.title() + ' mutation tests (advisory score)', 'mutation-report.json') for layer in ['backend', 'frontend']]
+    return [
+        ('backend', 'mutation', 'backend-mutation-v1', f'mutation-backend-{attempt}', 'Backend mutation tests (advisory score)', 'mutation-report.json'),
+        ('frontend', 'mutation', 'frontend-mutation-v1', f'mutation-frontend-{attempt}', 'Frontend mutation tests (advisory score)', 'mutation-report.json'),
+        ('backend', 'coverage', 'backend-coverage-hand-authored-v1', f'coverage-backend-hand-authored-{attempt}', 'Backend hand-authored coverage', 'coverage.cobertura.xml'),
+        ('frontend', 'mutation', 'frontend-history-mutation-v1', f'mutation-frontend-history-{attempt}', 'Frontend history mutation tests', 'mutation-report.json'),
+    ]
 
 
-def metric_names(kind):
-    return ['mutation'] if kind == 'mutation' else ['passRate'] if kind == 'playwright' else ['line', 'branch']
+def metric_names(kind, profile_id):
+    if kind == 'mutation':
+        return ['mutation']
+    if kind in metrics.EXECUTION_KINDS:
+        return ['passRate']
+    return [metric for metric, _ in metrics.coverage_measures(profile_id)]
+
+
+def profile_family(profile_id):
+    return {'frontend-coverage-v2': 'frontend-coverage-v1',
+            'frontend-mutation-v2': 'frontend-mutation-v1'}.get(profile_id, profile_id)
+
+
+def frontend_profile(api, commit, kind):
+    # Preserve the old profile only for its reviewed manifest. The current
+    # profile still checks its full policy before any score is accepted.
+    legacy = f'frontend-{kind}-v1'
+    expected = metrics.load(metrics.ROOT / 'quality-dashboard/ci-policy.json')['profiles'][legacy][FRONTEND_MANIFEST]
+    actual = hashlib.sha256(api.source(commit, FRONTEND_MANIFEST)).hexdigest()
+    return legacy if actual == expected else f'frontend-{kind}-v2'
 
 
 def documentation_only_run(jobs):
@@ -170,10 +224,15 @@ def collect_run(api, run, workflow, repository, retained=None):
                         'commit': run['head_sha'], 'conclusion': run['conclusion']}}
     metrics.context(contexts)
     records, issues = [], []
+    frontend_coverage = frontend_profile(api, run['head_sha'], 'coverage') if workflow == 'merge-tests.yml' else None
     for layer, kind, profile_id, name, job_name, filename in collection_specs(workflow, attempt):
+        if layer == 'frontend' and kind == 'coverage':
+            profile_id = frontend_coverage
+        elif profile_id == 'frontend-mutation-v1':
+            profile_id = frontend_profile(api, run['head_sha'], 'mutation')
         selected = metrics.profile(profile_id)
         existing = [r for r in (retained or []) if r['series']['layer'] == layer and r['series']['profile'] == profile_id]
-        if set(metric_names(kind)) <= {r['series']['metric'] for r in existing}:
+        if set(metric_names(kind, profile_id)) <= {r['series']['metric'] for r in existing}:
             metrics.require(all(r['run'] == metrics.context(contexts)['run'] for r in existing), 'Retained source identity mismatch')
             records.extend(existing)
             if any(r['status'] == 'invalid' for r in existing): issues.append(f'{profile_id}: retained invalid report')
@@ -186,10 +245,17 @@ def collect_run(api, run, workflow, repository, retained=None):
             records.extend(result['records'])
             continue
         job_state = matching_jobs[0]['conclusion']
-        if not candidates or all(a['expired'] for a in candidates):
+        requires_completed_job = kind in {'trx', 'junit'} or profile_id == 'frontend-coverage-v2'
+        if kind == 'junit' and frontend_coverage == 'frontend-coverage-v1':
+            result = metrics.collect(None, selected, contexts, status='unavailable', reason='Legacy Jest producer lacks file-keyed test results')
+        elif not candidates or all(a['expired'] for a in candidates) or (requires_completed_job and job_state in {'skipped', 'cancelled'}):
             state = 'skipped' if job_state == 'skipped' else ('cancelled' if job_state == 'cancelled' else 'unavailable')
-            reason = 'Source layer skipped' if state == 'skipped' else 'Source artifact unavailable or expired'
+            reason = {'skipped': 'Source layer skipped', 'cancelled': 'Source layer cancelled'}.get(state, 'Source artifact unavailable or expired')
             result = metrics.collect(None, selected, contexts, status=state, reason=reason)
+        elif profile_id == 'frontend-coverage-v2' and not any(
+                step['name'] == 'Frontend tests' and step['conclusion'] == 'success' for step in matching_jobs[0].get('steps', [])):
+            result = metrics.collect(None, selected, contexts, status='unavailable',
+                                     reason='Full Jest test step did not succeed; coverage is ineligible')
         else:
             try:
                 metrics.require(len(candidates) == 1, f'Ambiguous artifact {name}')
@@ -205,7 +271,7 @@ def collect_run(api, run, workflow, repository, retained=None):
                     metrics.require(artifact['digest'] == 'sha256:' + archive_hash, 'Artifact archive digest mismatch')
                 with read_zip(raw) as archive, tempfile.TemporaryDirectory() as directory:
                     path = Path(directory) / filename
-                    path.write_bytes(member(archive, path.name))
+                    path.write_bytes(trx_member(archive) if kind == 'trx' else member(archive, path.name))
                     summary = None
                     runtime = 'Not exported by historical coverage workflow'
                     if kind == 'mutation':
@@ -213,6 +279,7 @@ def collect_run(api, run, workflow, repository, retained=None):
                         summary.write_bytes(member(archive, 'summary.json'))
                         runtime = metrics.load(summary)['runtimeVersion']
                     if kind == 'playwright': runtime = 'Node patch version not exported by Playwright report'
+                    if kind in {'trx', 'junit'}: runtime = 'Runtime patch version not exported by execution report'
                     result = metrics.collect(path, selected, contexts, summary)
                 for record in result['records']:
                     record['provenance'].update({'policyFingerprint': policy_hash, 'archiveSha256': archive_hash,
@@ -311,8 +378,10 @@ def synchronize(api, run_ids, output, persist=False):
     for run_id in dict.fromkeys(ids):
         run, workflow = verify_run(api, run_id, repository)
         retained = [r for r in previous['records'] if r['run']['id'] == str(run['id']) and r['run']['attempt'] == run['run_attempt'] and r['run']['workflow'] == workflow]
-        expected = {(layer, metric) for layer, kind, *_ in collection_specs(workflow, run['run_attempt']) for metric in metric_names(kind)}
-        present = {(r['series']['layer'], r['series']['metric']) for r in retained}
+        retained_profiles = {profile_family(r['series']['profile']): r['series']['profile'] for r in retained}
+        expected = {(profile, metric) for _, kind, profile, *_ in collection_specs(workflow, run['run_attempt'])
+                    for metric in metric_names(kind, retained_profiles.get(profile, profile))}
+        present = {(profile_family(r['series']['profile']), r['series']['metric']) for r in retained}
         if expected <= present:
             metrics.require(all(r['run']['commit'] == run['head_sha'] and r['run']['conclusion'] == run['conclusion'] for r in retained), 'Retained source identity differs from completed run')
             snapshot = {'schemaVersion': 1, 'records': retained}

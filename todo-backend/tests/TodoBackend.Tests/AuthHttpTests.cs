@@ -75,6 +75,20 @@ public sealed class AuthHttpTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData(null, "synthetic-password")]
+    [InlineData(" ", "synthetic-password")]
+    [InlineData("active", null)]
+    [InlineData("active", "")]
+    public async Task LoginRejectsBlankCredentials(string? username, string? password)
+    {
+        await using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new { username, password }, Cancellation);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Invalid username or password", await response.Content.ReadAsStringAsync(Cancellation));
+    }
+
     [Fact]
     public async Task RegistrationRejectsOverlongPasswordWithoutCreatingAccount()
     {

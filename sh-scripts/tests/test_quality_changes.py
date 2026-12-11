@@ -38,6 +38,15 @@ class CardLayoutTests(unittest.TestCase):
 
 
 class MetricChangeTests(unittest.TestCase):
+    def test_reference_scope_does_not_carry_the_r82_target(self):
+        full = coverage(1, 64, profile='backend-coverage-v1')
+        hand_authored = coverage(1, 94, profile='backend-coverage-hand-authored-v1')
+        for record in (full, hand_authored):
+            record['series'].update(layer='backend', metric='branch')
+        self.assertIn('Reference scope', dashboard.target_indicator(full))
+        self.assertNotIn('Target unmet', dashboard.target_indicator(full))
+        self.assertIn('data-target="met"', dashboard.target_indicator(hand_authored))
+
     def test_strict_targets_use_unrounded_counts_and_protect_against_stale_scores(self):
         self.assertIn('data-target="unmet"', dashboard.target_indicator(coverage(1, 80)))
         self.assertIn('data-target="met"', dashboard.target_indicator(coverage(1, 800001, 1000000)))

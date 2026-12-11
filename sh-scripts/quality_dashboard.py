@@ -18,12 +18,14 @@ METRIC_GROUPS = {
               {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
     'playwright': ('Playwright', 'End-to-end API and browser projects.',
                    {'primary': 'Primary projects', 'ui-projects': 'Device projects'}),
-    'coverage': ('Code coverage', 'Line and branch coverage of the application code.',
+    'coverage': ('Code coverage', 'Line, branch, statement and function coverage, where reported.',
                  {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
     'mutation': ('Mutation testing', 'Share of injected faults the tests detect, within the bounded mutation scope.',
                  {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
 }
-METRIC_ORDER = {'line': 0, 'branch': 1, 'passRate': 2, 'mutation': 3}
+METRIC_ORDER = {'line': 0, 'branch': 1, 'statement': 2, 'function': 3, 'passRate': 4, 'mutation': 5}
+REFERENCE_PROFILES = {'backend-coverage-v1', 'frontend-mutation-v1', 'frontend-mutation-v2'}
+R82_PREFERRED_PROFILES = {'backend-coverage-hand-authored-v1', 'frontend-history-mutation-v1'}
 PLAYWRIGHT_ORDER = {'api': 0, 'ui': 1, 'ui-mobile': 2, 'ui-tablet': 3, 'ui-desktop': 4}
 PLAYWRIGHT_PROJECT_LABELS = {
     'ui': 'UI pass rate',
@@ -155,6 +157,14 @@ def card_title(identity):
     local = identity['repository'].startswith('local/')
     source = 'Local' if local else 'CI'
     if metric != 'passRate':
+        if identity['profile'] == 'backend-coverage-hand-authored-v1':
+            return f'Hand-authored {metric} coverage · {source}'
+        if identity['profile'] == 'backend-coverage-v1':
+            return f'Assembly-wide {metric} coverage · {source}'
+        if identity['profile'] == 'frontend-history-mutation-v1':
+            return f'History mutation score · {source}'
+        if identity['profile'] in {'frontend-mutation-v1', 'frontend-mutation-v2'}:
+            return f'Completion guard mutation score · {source}'
         measure = 'mutation score' if metric == 'mutation' else f'{metric} coverage'
         return f'{measure.capitalize()} · {source}'
 
@@ -174,7 +184,9 @@ def card_title(identity):
 
 
 def target_indicator(record):
-    threshold = {'line': 80, 'branch': 80, 'mutation': 90}.get(record['series']['metric'])
+    if record['series']['profile'] in REFERENCE_PROFILES:
+        return '<p class="metric-target">Reference scope</p>'
+    threshold = {'line': 80, 'branch': 80, 'statement': 80, 'function': 80, 'mutation': 90}.get(record['series']['metric'])
     if threshold is None:
         return ''
     counts = record['counts']
@@ -325,7 +337,9 @@ def headline_sources(summaries, matches):
         return datetime.fromisoformat(metrics.timestamp(s['latest']['run']['startedAt']))
     chosen = {}
     candidates = [s for s in summaries if s['latest'] and matches(s['series'])]
-    for s in sorted(candidates, key=lambda s: (s['series']['repository'].startswith('local/'), -started(s).timestamp())):
+    for s in sorted(candidates, key=lambda s: (s['series']['repository'].startswith('local/'),
+                                                s['series']['profile'] not in R82_PREFERRED_PROFILES,
+                                                -started(s).timestamp())):
         chosen.setdefault(measure_key(s['series']), s)
     return [chosen[key] for key in sorted(chosen)]
 

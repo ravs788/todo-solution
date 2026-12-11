@@ -212,6 +212,27 @@ describe("TodoForm", () => {
     axiosPostSpy.mockRestore();
   });
 
+  it("keeps an unsaved draft when the server denies creation", async () => {
+    axios.post.mockRejectedValueOnce({ response: { status: 403 } });
+    render(
+      <AuthContext.Provider value={{ user: { status: "ACTIVE" } }}>
+        <MemoryRouter>
+          <TodoForm />
+        </MemoryRouter>
+      </AuthContext.Provider>
+    );
+
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Prepare release draft" } });
+    fireEvent.change(screen.getByLabelText("Priority"), { target: { value: "HIGH" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create Todo" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Your session cannot save this todo");
+    expect(screen.getByLabelText("Title")).toHaveValue("Prepare release draft");
+    expect(screen.getByLabelText("Priority")).toHaveValue("HIGH");
+    expect(screen.getByRole("button", { name: "Create Todo" })).toBeEnabled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
   it("does not include reminderAt in payload when not set", async () => {
     const axiosPostSpy = jest.spyOn(axios, "post").mockResolvedValue({ data: {} });
 

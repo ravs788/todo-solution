@@ -8,12 +8,26 @@
       "tool": "coverlet.collector@10.1.1",
       "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage"
     },
+    "backend-coverage-hand-authored-v1": {
+      "kind": "cobertura",
+      "layer": "backend",
+      "suite": "native-full",
+      "tool": "coverlet.collector@10.1.1",
+      "scope": "Full C# suite and TodoBackend.Api assembly with only the ASP.NET Core generated OpenAPI XML comment file excluded"
+    },
     "frontend-coverage-v1": {
       "kind": "jest",
       "layer": "frontend",
       "suite": "jest-full",
       "tool": "jest@30.5.2",
       "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests"
+    },
+    "frontend-coverage-v2": {
+      "kind": "jest",
+      "layer": "frontend",
+      "suite": "jest-full",
+      "tool": "jest@30.5.2",
+      "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests; jsdom 27.4.0 via Jest abstract environment"
     },
     "backend-mutation-v1": {
       "kind": "mutation",
@@ -29,6 +43,21 @@
       "tool": "stryker-js@10.1.1",
       "scope": "useCompletionGuard.js; three hook cases; perTest coverage"
     },
+    "frontend-mutation-v2": {
+      "kind": "mutation",
+      "layer": "frontend",
+      "suite": "completion-guard-3-cases",
+      "tool": "stryker-js@10.1.1",
+      "scope": "useCompletionGuard.js; three hook cases; perTest coverage; jsdom 27.4.0 via Jest abstract environment"
+    },
+    "frontend-history-mutation-v1": {
+      "kind": "mutation",
+      "layer": "frontend",
+      "suite": "history-hooks",
+      "tool": "stryker-js@10.1.1",
+      "mutatedFiles": ["src/hooks/useCompletionGuard.js", "src/hooks/useKeyboardShortcuts.js"],
+      "scope": "useCompletionGuard.js and useKeyboardShortcuts.js; both hook test files; perTest coverage"
+    },
     "playwright-api-regression-v1": {
       "kind": "playwright",
       "layer": "api",
@@ -42,6 +71,20 @@
       "suite": "playwright-ui-primary-regression",
       "tool": "@playwright/test@1.55.1",
       "scope": "Primary UI project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator"
+    },
+    "backend-execution-v1": {
+      "kind": "trx",
+      "layer": "backend",
+      "suite": "native-full",
+      "tool": "vstest-trx",
+      "scope": "Full native regression; final case outcomes from one TRX report"
+    },
+    "frontend-execution-v1": {
+      "kind": "junit",
+      "layer": "frontend",
+      "suite": "jest-full",
+      "tool": "jest-junit@17.0.0",
+      "scope": "Full Jest regression; file-keyed outcomes from one JUnit report"
     }
   }
 }
