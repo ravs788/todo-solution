@@ -239,6 +239,26 @@
    "id": 156,
    "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part8-figure-03.png",
    "sha256": "6c294bd9ac9990e6cca5b9abdb99abd3bb38054400c78b0263f01c04133a3b65"
+  },
+  "images/05/screenshot-task-list-desktop.png": {
+   "id": 167,
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part5-screenshot-task-list-desktop.png",
+   "sha256": "c272f7cf6f027a6e3f1edb9ec480c3f6519c4fc0f1d7f991a3fec889d7d4c7f6"
+  },
+  "images/05/screenshot-task-list-phone.png": {
+   "id": 168,
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part5-screenshot-task-list-phone.png",
+   "sha256": "212ddeb2bbd8bf365912700663b94b3c1d8670e6d6fabe36dc59f85eb420fd4b"
+  },
+  "images/06/screenshot-dashboard-summary.png": {
+   "id": 170,
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part6-screenshot-dashboard-summary.png",
+   "sha256": "5f3a3e3142f2fe4449c998ab116cc252d848dc21eb7b05b9364fc4f03c41b7a5"
+  },
+  "images/06/screenshot-allure-report.png": {
+   "id": 171,
+   "url": "https://trystwithmydestinyblog.files.wordpress.com/2026/12/todo-blog-part6-screenshot-allure-report.png",
+   "sha256": "0320569f79318427936faeebb5f3a98267d531f22ff99e82ed964c0fee53fa14"
   }
  },
  "posts": {
