@@ -29,6 +29,23 @@ Reviewed `24d5276..6d7ccc1` on `fix/quality-dashboard-css-diagnostics` (two comm
 | test-modernization-skill (manual) | No tools, dependencies or versions changed. Limit: upstream documentation was not fetched. |
 | security-review | Skill run: no findings. The CSP style hash is recomputed from the stylesheet at render time and still excludes `unsafe-inline`; the edits add no `url()`, imports or dynamic content. The SLDS extension is a design-system linter, not security tooling. |
 
+## Blog series retroactive review · December 11, 2026
+
+Pull request #79 (commits `36b3410` and `5320691`) merged the blog series, its images and the WordPress tools in `docs/blog/` without the pre-push reviews this file requires. This review covers that merge and the follow-up fixes on `docs/blog-series-review`, `eec707e..HEAD`, tracked in [#81](https://github.com/ravs788/todo-solution/issues/81). Findings R129–R145 were all fixed on this branch.
+
+`test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` are not installed in this session; following the user's earlier choice for this situation, they were done as manual reviews against the AGENTS.md descriptions. `code-review` and `security-review` ran as skills.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run at medium effort on pull request #79: R129–R137. After the fixes, run again on `main...docs/blog-series-review`: R140–R145, plus a reminder to record this review. All fixed. |
+| test-review (manual) | New tests assert exact HTML, saved state and WordPress calls with a fake client, and fail against the merged tools (two by timeout). Found R139 (SIGALRM on Windows). |
+| coverage-review (manual) | No tests existed (R138); 17 focused tests now cover the converter, series links, build failure and upload decisions. Not automated: `render_diagrams.cjs` (needs network and Chromium; run manually, 25 of 25 rendered) and the live XML-RPC client (`--check` sign-in run earlier the same day). Full Python suite: 132 tests pass. |
+| documentation-review (manual) | `docs/blog/README.md` updated for alt comments, the pinned Mermaid build, hash-based re-upload and the tests; its links resolve. Posts contain no AI tool names or commit hashes, as the author requested. No email addresses in the blog files. |
+| test-modernization-skill (manual) | Standard-library `unittest` and the repository's pinned Playwright only. Mermaid moved from a floating major to an exact pinned release with hash verification (R134). Limit: upstream documentation was not fetched. |
+| security-review | Skill run over all of `docs/blog/` and the new test: no findings. Credentials stay in `~/.config/todo-blog/wordpress.env` (mode 600 enforced) and are never logged or committed; TLS verification is on; image paths come only from the builder's own output; the Mermaid download is hash-verified; uploads are limited to the configured blog. Low-confidence notes, not exploitable while only the owner writes posts: Markdown link URLs and stored series links are not scheme-filtered or quote-escaped, and the credentials permission check follows symlinks. |
+
+Verification: generated post HTML for parts 1–3 is byte-identical to the published build, and all 25 committed image hashes match `upload-state.json`. Nothing was uploaded to WordPress.
+
 ## Issue-first workflow review · December 11, 2026
 
 `documentation-review` checked the staged [repository workflow](../AGENTS.md#repository-workflow) and this review entry. The rule requires a new or existing GitHub issue with an outcome and acceptance criteria before implementing a feature or addressing an actionable review comment. The issue links complement the ledger's existing finding IDs and align with the contribution guide. No actionable findings. The Markdown-only exception applies. No application tests were run.
@@ -266,10 +283,27 @@ Actionlint and the CRLF-aware diff check passed. The managed backend isolation c
 ## Closed review items
 
 <details>
-<summary>110 closed items</summary>
+<summary>127 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R145 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog tool tests leaked state and checked text](#r145) | Tests / blog tools |
+| R144 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Upload stopped when an uploaded image was missing locally](#r144) | Blog tools / upload |
+| R143 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Re-uploaded images left old media unreferenced](#r143) | Blog tools / upload |
+| R142 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Indented alt comments were rejected](#r142) | Blog tools / build |
+| R141 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [A failed build left a mix of new and stale output](#r141) | Blog tools / build |
+| R140 | P2 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Next-part link could be inserted inside code](#r140) | Blog tools / build |
+| R139 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog tool timeout guard needed SIGALRM](#r139) | Tests / blog tools |
+| R138 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog publishing tools had no tests](#r138) | Tests / blog tools |
+| R137 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Series-link docstring did not match its behaviour](#r137) | Blog tools / build |
+| R136 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Uploader contained an unused helper](#r136) | Blog tools / upload |
+| R135 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog image URLs were stored as http](#r135) | Blog tools / upload |
+| R134 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Diagram rendering ran an unpinned CDN script](#r134) | Blog tools / render |
+| R133 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Next-part link could be inserted inside attributes](#r133) | Blog tools / build |
+| R132 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [An interrupted upload could duplicate a post](#r132) | Blog tools / upload |
+| R131 | P2 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Alt text was hard-coded for parts 1–3](#r131) | Blog tools / build |
+| R130 | P2 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog converter looped forever on some Markdown](#r130) | Blog tools / build |
+| R129 | P2 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Edited blog diagrams were never re-uploaded](#r129) | Blog tools / upload |
 | R128 | P3 | Fixed | `fix/quality-dashboard-css-diagnostics` ([#80](https://github.com/ravs788/todo-solution/issues/80)) | [Quality dashboard used 10–11px text](#r128) | Quality dashboard / CSS |
 | R126 | P2 | Fixed locally | `docs/repository-improvement-review` (working tree) | [Authentication dependencies resolve an affected cryptography package](#r126) | Backend / dependencies |
 | R125 | P3 | Pilot complete locally | `docs/repository-improvement-review` (working tree) | [OpenAPI does not cover all response contracts](#r125) | API / contract testing |
@@ -2748,6 +2782,125 @@ Verification: 106 Python tooling tests pass (`python3 -B -m unittest discover -s
 - **Priority/status** — P3, fixed December 11, 2026 on `fix/quality-dashboard-css-diagnostics`. Issue [#80](https://github.com/ravs788/todo-solution/issues/80).
 - **Evidence and impact** — Eleven rules in `quality-dashboard/dashboard.css` set 10px or 11px text: table headings and cells, chart labels, badges, section-link counts, execution and history labels, the eyebrow and the footer. Small text is hard to read, especially on phones. Found while triaging SLDS editor diagnostics; the other SLDS suggestions do not apply to this repository.
 - **Resolution and acceptance** — All eleven now use 12px, and no smaller size remains. Python tests and the dashboard browser check pass; desktop and phone screenshots show no horizontal overflow.
+
+<a id="r129"></a>
+### R129. Edited blog diagrams were never re-uploaded
+
+- **Priority/status** — P2, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — The uploader skipped any image path already in `upload-state.json`, so a re-rendered diagram kept showing the old image.
+- **Resolution and acceptance** — Each image's SHA-256 is recorded and a changed file is uploaded again; existing entries were backfilled from the committed images, which are the uploaded ones. Tested.
+
+<a id="r130"></a>
+### R130. Blog converter looped forever on some Markdown
+
+- **Priority/status** — P2, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — A non-Mermaid code fence, a `#####` heading or a line such as `#tag` made the paragraph loop append empty paragraphs without advancing.
+- **Resolution and acceptance** — Code fences become escaped `<pre><code>` blocks, headings h2–h6 are supported, paragraphs always consume their first line, and unclosed fences are reported. Tests time out against the merged converter and pass now.
+
+<a id="r131"></a>
+### R131. Alt text was hard-coded for parts 1–3
+
+- **Priority/status** — P2, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — Alt text lived in a per-part table in `build_wordpress.py`; part 4 or an extra diagram raised `KeyError`/`IndexError`, and the count check was a bare `assert`.
+- **Resolution and acceptance** — Each Mermaid block carries a `%% alt:` comment; a missing one stops the build naming the post and diagram. The rebuilt posts are byte-identical to the published build.
+
+<a id="r132"></a>
+### R132. An interrupted upload could duplicate a post
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — A new post ID was saved only after a follow-up `getPost` call, so a failure in between lost the ID and the next run created a second post.
+- **Resolution and acceptance** — The ID is saved immediately after `newPost`; a test fails `getPost` and confirms the retry updates the same post.
+
+<a id="r133"></a>
+### R133. Next-part link could be inserted inside attributes
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — The "In part N" substitution ran over the whole HTML, including alt attributes, links, headings and captions.
+- **Resolution and acceptance** — Links are added only in text content outside those elements (extended for code by R140); tested.
+
+<a id="r134"></a>
+### R134. Diagram rendering ran an unpinned CDN script
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — `render_diagrams.cjs` loaded `mermaid@11` from jsDelivr without an integrity check, so any 11.x change would run and alter published images.
+- **Resolution and acceptance** — Mermaid 11.17.2 is pinned and its SHA-256 is verified before it runs. All 25 diagrams re-render; differences from the published images were antialiasing only (under 0.03% of pixels), so the published images were kept.
+
+<a id="r135"></a>
+### R135. Blog image URLs were stored as http
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — XML-RPC returns `http://` media URLs, which were stored and placed in posts served over https. WordPress already serves these images over https on the live pages.
+- **Resolution and acceptance** — URLs are stored and emitted as https, and the existing upload state was converted; tested.
+
+<a id="r136"></a>
+### R136. Uploader contained an unused helper
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — `alt_plain()` in `upload_wordpress.py` was never called.
+- **Resolution and acceptance** — Removed.
+
+<a id="r137"></a>
+### R137. Series-link docstring did not match its behaviour
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review.
+- **Evidence and impact** — The `post_links` docstring promised a stable `?p=` link while the code prefers stored permalinks.
+- **Resolution and acceptance** — The docstring describes the permalink preference, the `?p=` fallback, and the need to re-run the upload after changing a slug or date.
+
+<a id="r138"></a>
+### R138. Blog publishing tools had no tests
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by coverage-review (manual).
+- **Evidence and impact** — Pull request #79 added the converter and uploader without any automated test.
+- **Resolution and acceptance** — `sh-scripts/tests/test_blog_tools.py` covers conversion, alt text, series links, build failure, and upload decisions with a fake WordPress client (17 tests). The tests were shown to fail against the merged tools.
+
+<a id="r139"></a>
+### R139. Blog tool timeout guard needed SIGALRM
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by test-review (manual).
+- **Evidence and impact** — The new converter tests used `signal.SIGALRM`, which Windows lacks; the repository supports Windows scripts.
+- **Resolution and acceptance** — The guard is skipped where SIGALRM does not exist, as documented in the test.
+
+<a id="r140"></a>
+### R140. Next-part link could be inserted inside code
+
+- **Priority/status** — P2, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
+- **Evidence and impact** — After R133 the link substitution skipped attributes, links, headings and captions but not `<pre>`/`<code>`, which R130 started emitting.
+- **Resolution and acceptance** — `pre` and `code` are skipped too; tested with a code block and inline code.
+
+<a id="r141"></a>
+### R141. A failed build left a mix of new and stale output
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass); pre-existing.
+- **Evidence and impact** — `main()` wrote each post as it converted and the JSON indexes only at the end, so an error in a later post left new HTML beside an old `diagrams.json`.
+- **Resolution and acceptance** — All posts are converted first and nothing is written unless every post succeeds; tested.
+
+<a id="r142"></a>
+### R142. Indented alt comments were rejected
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
+- **Evidence and impact** — The build matched `%% alt:` only at column 0, while Mermaid accepts indented comments, for example inside mindmaps.
+- **Resolution and acceptance** — Alt comments are matched and removed after stripping indentation; tested.
+
+<a id="r143"></a>
+### R143. Re-uploaded images left old media unreferenced
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
+- **Evidence and impact** — Re-uploading a changed image creates a new attachment and leaves the previous one in the Media Library with no reference.
+- **Resolution and acceptance** — The upload logs the replaced media ID so it can be deleted in the Media Library. Automatic deletion was not added, to avoid removing media from published posts by mistake.
+
+<a id="r144"></a>
+### R144. Upload stopped when an uploaded image was missing locally
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
+- **Evidence and impact** — After R129, `publish()` hashed every image before checking saved state, so a deleted local copy of an uploaded image raised `FileNotFoundError` mid-run.
+- **Resolution and acceptance** — An uploaded image with no local copy is reused with a warning; an image never uploaded stops the run with a clear message. Both cases are tested.
+
+<a id="r145"></a>
+### R145. Blog tool tests leaked state and checked text
+
+- **Priority/status** — P3, fixed December 11, 2026 on `docs/blog-series-review`. Issue [#81](https://github.com/ravs788/todo-solution/issues/81). Found by code-review (second pass).
+- **Evidence and impact** — The timeout guard did not restore the previous SIGALRM handler, publish tests left temporary directories behind, and one assertion compared the `repr()` of saved state.
+- **Resolution and acceptance** — The guard restores the previous handler, tests use `TemporaryDirectory` with cleanup, and saved state is deep-copied and compared as data.
 
 ## Open review follow-up commit review · December 11, 2026
 
