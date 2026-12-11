@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       port: Number(process.env.PORT || 3000),
       strictPort: true,
       allowedHosts: ['localhost', '127.0.0.1'],
-      proxy: { '/api': { target: apiBase || 'http://localhost:8082', changeOrigin: true } }
+      proxy: { '/api': { target: process.env.TODO_DEV_PROXY_TARGET || apiBase || 'http://localhost:8082', changeOrigin: true } }
     },
     build: {
       outDir: process.env.BUILD_PATH || 'build',

@@ -58,7 +58,7 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 | R116 | P2 | Open | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
 | R67 | P3 | Open — C# and Jest collector implemented, hosted verification and Allure pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
 | R112 | P3 | Open | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
-| R114 | P3 | Open — managed local API verified | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
+| R114 | P3 | Open — managed CI trial awaiting hosted verification | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
 | R115 | P3 | Open — license selection pending | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
 | R117 | P3 | Open | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
 | R118 | P3 | Open — C11 remains deferred | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
@@ -101,10 +101,12 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <a id="r114"></a>
 #### R114. Playwright relies on separately managed app processes
 
-- **Priority/status** — P3, open. The managed local API slice is implemented and verified. Frontend lifecycle and CI adoption are pending.
+- **Priority/status** — P3, open. Managed local API and desktop UI runs are implemented and verified. The CI smoke trial is configured and awaits a hosted run.
 - **Evidence and impact** — The local launcher expects an already running frontend and seeded backend, and Playwright's global setup checks fixture login. CI already starts and stops its own preview apps in separate workflow steps. Local contributors must coordinate startup, and the two environments maintain different lifecycle paths. [Local test instructions](../README.md#tests) · [Playwright config](../tests-e2e/playwright.config.ts) · [CI workflow](../.github/workflows/reusable-test-template.yml)
 - **Action and acceptance** — Evaluate Playwright's `webServer` configuration for a managed local and CI mode. Consider .NET Aspire or Docker Compose if the same orchestration also needs to serve day-to-day development or additional dependencies. Verify that one command from a clean checkout with dependencies installed starts the required services, waits for readiness and seeded login, and tears down only its own processes after success or failure. Preserve explicit URL overrides for externally managed environments and verify that API-only runs do not need the frontend. [Playwright web server guidance](https://playwright.dev/docs/test-webserver)
 - **Local API verification** — With the headed Playwright Test runner, one existing Todo API case passed using the managed seeded host. The launcher released its port after success and after an intentional assertion failure. A separate occupied-port check refused to start and preserved the existing listener. The same API case passed with an explicit URL to an independently started seeded host, which remained healthy after Playwright exited. The checks ran on macOS without a frontend. [Managed API command](../tests-e2e/README.md#api-tests-with-a-managed-backend)
+- **Local UI verification** — The headed desktop login test passed with the managed React frontend and seeded backend. Both ports were released after the run. With the frontend port occupied, Playwright stopped the backend it had started and preserved the existing frontend-port listener. [Managed UI command](../tests-e2e/README.md#ui-tests-with-managed-services)
+- **CI trial** — The separate trial selects the existing `@smoke` cases, enables service output, and uploads reports under its own artifact names. Actionlint passed. Local headed runs with `CI=true` discovered the same cases as the standard launcher and passed one API and one UI case. Both produced JSON, JUnit, HTML, and startup output, and released their ports. Compare the workflows on the same pull request before switching the existing acceptance jobs. [Trial workflow](../.github/workflows/managed-playwright-trial.yml)
 
 <a id="r115"></a>
 #### R115. GitHub description, topics, and license

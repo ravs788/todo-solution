@@ -36,6 +36,20 @@ The managed backend uses `127.0.0.1:18082` and an isolated in-memory database. P
 
 Managed API reports are under `tests-e2e/test-results/managed-api/` and `tests-e2e/pw-html-report/managed-api/`.
 
+## UI tests with managed services
+
+With the frontend dependencies and Playwright Chromium installed, run this from the repository root:
+
+```bash
+bash sh-scripts/run_playwright_tests.sh csharp --managed-ui --headed --retries=0
+```
+
+This runs the desktop `ui` project. Playwright starts the seeded backend on `127.0.0.1:18082` and the frontend on `127.0.0.1:13000`. The frontend proxies `/api` requests to the backend, and Playwright stops the processes it started when the run ends. Leave both ports free for a fully managed run.
+
+Set `E2E_API_BASE_URL` to reuse an existing seeded API while Playwright manages the frontend. Set both `E2E_BASE_URL` and `E2E_API_BASE_URL` to use an already running frontend and its backend. UI reports are under `tests-e2e/test-results/managed-ui/` and `tests-e2e/pw-html-report/managed-ui/`. Use the standard launcher for the full viewport matrix.
+
+The [Managed Playwright Smoke Trial](../.github/workflows/managed-playwright-trial.yml) runs the existing `@smoke` cases in separate API and UI jobs on pull requests that change the managed launcher, configuration, or frontend proxy. It uploads its own JSON, JUnit, HTML, and service logs for comparison with the existing PR smoke jobs.
+
 ## Layout and data
 
 `api-tests` covers HTTP behavior; `ui-tests` uses page objects under `pages`. Shared development accounts come from [the root JSON](../test-data/development-accounts.json) through [fixtures/accounts.ts](fixtures/accounts.ts). Scenario JSON under `test-data` and `api-test-data` selects role keys resolved by `withAccount`. Dynamic applicants/ordering owners use purpose prefixes and unique suffixes. Tests clean up owned records where supported; accounts remain until the in-memory host stops. Do not reset or delete unrelated data.

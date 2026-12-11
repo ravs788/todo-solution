@@ -1,0 +1,72 @@
+name: Managed Playwright Smoke Trial
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/managed-playwright-trial.yml'
+      - 'tests-e2e/playwright.managed.config.ts'
+      - 'tests-e2e/run-playwright.mjs'
+      - 'todo-frontend/vite.config.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Managed smoke (${{ matrix.project }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: api
+            cache_paths: tests-e2e/package-lock.json
+          - project: ui
+            cache_paths: |
+              tests-e2e/package-lock.json
+              todo-frontend/package-lock.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: todo-backend/global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+          cache-dependency-path: ${{ matrix.cache_paths }}
+      - name: Install E2E dependencies
+        run: npm ci --prefix tests-e2e
+      - name: Install frontend dependencies
+        if: matrix.project == 'ui'
+        run: npm ci --prefix todo-frontend
+      - name: Install Chromium and OS dependencies
+        if: matrix.project == 'ui'
+        working-directory: tests-e2e
+        run: npx playwright install --with-deps chromium
+      - name: Run managed smoke
+        shell: bash
+        env:
+          E2E_PROJECT: ${{ matrix.project }}
+          Reminders__Enabled: 'false'
+        run: |
+          bash sh-scripts/run_playwright_tests.sh csharp "--managed-$E2E_PROJECT" \
+            --workers=1 --retries=0 --grep @smoke 2>&1 | tee "$RUNNER_TEMP/managed-playwright.log"
+      - name: Publish managed smoke results and service logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: managed-playwright-trial-${{ matrix.project }}
+          path: |
+            tests-e2e/test-results/managed-${{ matrix.project }}/
+            tests-e2e/pw-html-report/managed-${{ matrix.project }}/
+            ${{ runner.temp }}/managed-playwright.log
+          retention-days: 7
