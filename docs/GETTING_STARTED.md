@@ -54,7 +54,7 @@ In a second terminal, from the repository root:
 bash sh-scripts/run_frontend.sh
 ```
 
-Open http://localhost:3000. The backend listens on http://localhost:8082. Check http://localhost:8082/health/live and http://localhost:8082/api/db-health; the latter tests database access. Development OpenAPI is at http://localhost:8082/openapi/v1.json.
+Open http://localhost:3000. The backend listens on http://localhost:8082. Check `/health/live` for process liveness or `/health/ready` for database-backed readiness. The legacy `/api/db-health` route retains its compatibility response. Development OpenAPI is at http://localhost:8082/openapi/v1.json.
 
 The explicit seed flag creates the public local accounts listed in the [root README](../README.md#start-locally). Their single definition is [development-accounts.json](../test-data/development-accounts.json). Log in as the task owner to manage Todos. Registration creates a pending USER; sign in as the administrator and approve the exact account in the Admin Panel before attempting its login. Existing accounts are preserved by repeated seeding. Editing the fixture affects a rebuilt, newly started host; it does not rename accounts in a running process.
 
@@ -70,7 +70,7 @@ ASPNETCORE_ENVIRONMENT=Production dotnet TodoBackend.Api.dll --urls http://local
 
 Use a free port, or intentionally stop the existing backend before using 8082; stopping it discards its in-memory data. Open the host URL directly (8082 in this example), rather than the development frontend on 3000. The publish command builds both components; the running artifact needs the matching .NET runtime. You can copy the entire output directory to another host with that runtime. TLS, reverse-proxy configuration and cloud provisioning depend on the chosen deployment environment and are not performed by this script.
 
-The default output is ignored `artifacts/spa`; pass a new directory as the first argument for another build. The script refuses an existing destination to avoid mixing old and new assets. It stages its work in a temporary directory and only places the completed deployment in the destination after both builds succeed.
+The default output is ignored `artifacts/spa`. Pass a new directory as the first argument for another build. The script checks that the destination is available, stages both builds beside it, then renames the completed artifact into place on the same filesystem.
 
 The frontend is built for the origin root, with an explicitly empty `REACT_APP_API_BASE_URL` so its API calls use the same host; the saved development `.env` does not bake `localhost:8082` into this bundle. The existing two-server development setup remains available. Changing an API address after a frontend build requires rebuilding it.
 

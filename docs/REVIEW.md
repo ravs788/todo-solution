@@ -47,22 +47,24 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Blocked or verification pending
 
 <details open>
-<summary>2 items pending verification</summary>
+<summary>3 items pending verification</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R60 | P3 | Implemented (hosted verification pending) | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
 | R73 | P3 | Implemented (Windows runtime verification pending) | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
+| R89 | P3 | Implemented (failure-path verification pending) | — | [Expose database-backed readiness separately from liveness](#r89) | Deployment / health probes |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>82 closed items</summary>
+<summary>83 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
 | R88 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Dashboard launcher guide describes static refresh behavior](#r88) | Documentation / local viewer |
 | R87 | P3 | Closed locally | `feat/quality-dashboard-full-tests` (this change) | [Browser fixture expects a change for an unavailable attempt](#r87) | Tests / dashboard fixture |
 | R86 | P3 | Closed locally | `feat/quality-dashboard-live` (this change) | [Open review table is split by a blank line](#r86) | Documentation / Markdown |
@@ -2330,3 +2332,33 @@ Staged scope on `feat/quality-dashboard-full-tests` based on `4f5c78b`: dashboar
 | security-review | Renderer reload is restricted to the fixed checkout source under the local viewer process. History, reports and HTTP requests supply data only. Verified the loopback binding, existing HTML escaping and CSP, and static command argument lists. Staged files contain no generated reports, credentials, dependency changes or CI permission changes. No new advisory scan or broader audit. |
 
 Bash syntax, dry-run from outside the checkout, all 17 launcher mappings, and CRLF-aware staged whitespace verified. Existing R57, R60, R67, R73, R82 and R83 remain open or pending at their recorded scope.
+
+
+<a id="r89"></a>
+### R89. Expose database-backed readiness separately from liveness
+
+- **Priority/status** — P3, implemented December 11, 2026. Failure-path execution pending.
+- **Evidence and impact** — The API had process liveness and a legacy database connection response. The legacy query can succeed against an empty SQLite database because it does not access an application table.
+- **Resolution and acceptance** — Use a tagged application-table check for `/health/ready` and keep `/health/live` independent of database availability. Retain the existing `/api/db-health` contract. A healthy packaged Production host returned the expected three responses in headed Playwright. Build compiled the focused integration assertion for readiness HTTP 503 with a generic body and liveness HTTP 200 after an injected database failure. The native assertion was not executed.
+
+<a id="r90"></a>
+### R90. Publish staging can cross volumes or nest into an occupied destination
+
+- **Priority/status** — P3, fixed and verified locally on macOS December 11, 2026. Windows runtime evidence remains part of R73.
+- **Evidence and impact** — Bash and PowerShell previously staged the artifact under the system temporary directory. Moving to another filesystem can expose a partial copy. Bash's final directory move could also place the artifact inside a destination created after the initial existence check.
+- **Resolution and acceptance** — Stage next to the target and use an explicit directory rename. On macOS the packaged app built under a path containing spaces and served the bundled SPA. A pre-existing target and a target created during the build were preserved, the collision returned exit 2, and staging was cleaned.
+
+## Deployment documentation, readiness and publishing review · December 11, 2026
+
+Staged scope on `docs/organize-deployment-guides` based on `a736130`: move eight historical root files and index their new locations, consolidate Playwright URL defaults, add the database readiness probe and its focused integration assertions, stage SPA publishing beside its destination on Bash and Windows, and update the relevant guides and this ledger.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Traced the scoped EF query, readiness registration and endpoint predicates. Liveness excludes dependency checks and the legacy endpoint is untouched. Playwright defaults and environment overrides keep their prior values. Same-volume publication uses a direct rename and aborts if a target is already occupied at the final check. R90 verified on macOS. |
+| test-review | The integration assertions isolate the failed database connection within their factory and check both the generic 503 readiness body and independent liveness. Solution and test assembly built with no warnings or errors. Reused headed Playwright CLI evidence from the same implementation for healthy Production liveness/readiness, legacy response, reserved routes and SPA fallback. The browser and temporary host were closed. The native failure assertion was compiled but not run. |
+| coverage-review | Playwright discovery collected 212 cases across the five configured projects after the config move. The headed check covers the healthy published host, and Bash checks cover a successful publish with spaces plus destination collisions before and during the build. No fresh measured coverage, full application run, native failure-path execution or Windows publishing execution. R89 and R73 track the outstanding verification. |
+| documentation-review | Verified the archive moves, related links and anchors, combined artifact instructions, and local vs deployed limitations. Azure templates are byte-identical and their Java-era label stays visible. The deployment index identifies ephemeral data and key lifetime. |
+| test-modernization-skill | Checked current [ASP.NET Core 10 health probes](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0), [Node 24 rename](https://nodejs.org/docs/latest-v24.x/api/fs.html#fsrenamesyncoldpath-newpath), [Directory.Move](https://learn.microsoft.com/en-us/dotnet/api/system.io.directory.move?view=net-10.0), and the [pinned Playwright 1.55.1 discovery option](https://raw.githubusercontent.com/microsoft/playwright/v1.55.1/packages/playwright/src/program.ts). Kept the existing framework and versions. The Windows launcher behavior was reviewed statically. |
+| security-review | The read-only probe returns health status without query results, user data or connection details. The publish subprocess receives destination paths as arguments. Staged changes include no new credentials, published artifacts, dependency changes or CI permission changes. No new advisory or deployed-environment scan. |
+
+CRLF-aware staged whitespace, Bash syntax, all 17 launcher pairs, archive contents and 30 local references checked. The frontend publish succeeded with the existing lint warnings. Durable storage, managed signing keys and hosted rollout verification remain separate work.

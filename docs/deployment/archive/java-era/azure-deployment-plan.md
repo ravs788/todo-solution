@@ -1,4 +1,4 @@
-> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](README.md) for the active C# application. No Azure deployment has been performed.
+> Historical Java-era design, retained for reference. Java and its deployment template were retired in C18. These commands and runtime assumptions are not current setup instructions. See [README](../../../../README.md) for the active C# application. No Azure deployment has been performed.
 
 # Azure Deployment Plan for Todo Solution
 
@@ -89,4 +89,4 @@ flowchart TD
 
 ---
 
-**Follow this customized setup for smooth Azure deployment. For comparisons with other cloud providers, see `deployment-options-comparison.md`.**
+**Follow this customized setup for smooth Azure deployment. For comparisons with other cloud providers, see the [hosting options comparison](deployment-options-comparison.md).**
