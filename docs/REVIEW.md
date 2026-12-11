@@ -48,23 +48,25 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 
 ## Open review items
 
+**Issue tracking documentation review · December 11, 2026** — `documentation-review` checked the staged issue links and R57/R67 evidence updates. All 17 issue links match the open and pending finding IDs, and the report and advisory notes retain their verification limits. The Markdown-only exception applies to this commit. No application tests were rerun.
+
 <details open>
 <summary>12 open items (4 with follow-up work, 8 deferred)</summary>
 
-| ID | Priority | Status | Closed in | Item | Area |
-|---|---|---|---|---|---|
-| R57 | P2 | Open — executable parse5 path fixed; configured-registry findings need approved advisory evidence | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance |
-| R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence |
-| R116 | P2 | Deferred — revisit for stronger delivery guarantees or multiple workers | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees |
-| R67 | P3 | Open — hosted Allure verification needs the workflow on `main`; importer verification needs actual failed and retried reports | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting |
-| R112 | P3 | Deferred — revisit when a substantial change spans both platforms or parity regresses | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability |
-| R114 | P3 | Blocked — managed trial and baseline need a published PR revision | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle |
-| R117 | P3 | Deferred — revisit if users lose ordering changes across sessions | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering |
-| R118 | P3 | Deferred — revisit when a channel is approved and self-service recovery is required | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery |
-| R119 | P3 | Deferred — revisit on provider throttling or repeated transient failures | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience |
-| R120 | P3 | Deferred — revisit if a new endpoint duplicates a rule or exposes inconsistent enforcement | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization |
-| R121 | P3 | Deferred — revisit if repeated fixture setup drifts or obscures assertions | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders |
-| R124 | P3 | Deferred — keep serial CI through the lifecycle trial, then measure duration before a parallel pilot | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution |
+| ID | Priority | Status | Closed in | Item | Area | GitHub |
+|---|---|---|---|---|---| --- |
+| R57 | P2 | Open — executable parse5 path fixed; configured-registry findings need approved advisory evidence | — | [Broader frontend dependency advisories](#r57) | Frontend / dependency maintenance | [#60](https://github.com/ravs788/todo-solution/issues/60) |
+| R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
+| R116 | P2 | Deferred — revisit for stronger delivery guarantees or multiple workers | — | [Reminder delivery can repeat after an interrupted send](#r116) | Backend / delivery guarantees | [#70](https://github.com/ravs788/todo-solution/issues/70) |
+| R67 | P3 | Open — local Playwright failure and retry verified; hosted Allure and failure/retry evidence for the CI profiles pending | — | [Provide one entry point for all test reports](#r67) | Tests / unified reporting | [#62](https://github.com/ravs788/todo-solution/issues/62) |
+| R112 | P3 | Deferred — revisit when a substantial change spans both platforms or parity regresses | — | [Platform launchers duplicate task orchestration](#r112) | Tooling / maintainability | [#67](https://github.com/ravs788/todo-solution/issues/67) |
+| R114 | P3 | Blocked — managed trial and baseline need a published PR revision | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle | [#68](https://github.com/ravs788/todo-solution/issues/68) |
+| R117 | P3 | Deferred — revisit if users lose ordering changes across sessions | — | [Reordering sends the full list and can overwrite another session’s order](#r117) | Todos / ordering | [#71](https://github.com/ravs788/todo-solution/issues/71) |
+| R118 | P3 | Deferred — revisit when a channel is approved and self-service recovery is required | — | [Define a safe feature boundary for password recovery](#r118) | Backend and frontend / recovery | [#72](https://github.com/ravs788/todo-solution/issues/72) |
+| R119 | P3 | Deferred — revisit on provider throttling or repeated transient failures | — | [Review Web Push retry policy and transient failure handling](#r119) | Backend / resilience | [#73](https://github.com/ravs788/todo-solution/issues/73) |
+| R120 | P3 | Deferred — revisit if a new endpoint duplicates a rule or exposes inconsistent enforcement | — | [Review reusable authorization policies across feature routes](#r120) | Backend / authorization | [#74](https://github.com/ravs788/todo-solution/issues/74) |
+| R121 | P3 | Deferred — revisit if repeated fixture setup drifts or obscures assertions | — | [Dynamic test scenarios repeat fixture setup](#r121) | Tests / fixture builders | [#75](https://github.com/ravs788/todo-solution/issues/75) |
+| R124 | P3 | Deferred — keep serial CI through the lifecycle trial, then measure duration before a parallel pilot | — | [Playwright parallelism depends on account isolation](#r124) | Tests / execution | [#76](https://github.com/ravs788/todo-solution/issues/76) |
 
 </details>
 
@@ -208,13 +210,13 @@ See the [repository improvement plan](plans/repository-improvement-plan.md) for 
 <details open>
 <summary>5 implemented items pending verification</summary>
 
-| ID | Priority | Status | Closed in | Item | Area |
-|---|---|---|---|---|---|
-| R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets |
-| R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching |
-| R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity |
-| R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling |
-| R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata |
+| ID | Priority | Status | Closed in | Item | Area | GitHub |
+|---|---|---|---|---|---| --- |
+| R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets | [#64](https://github.com/ravs788/todo-solution/issues/64) |
+| R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching | [#61](https://github.com/ravs788/todo-solution/issues/61) |
+| R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity | [#63](https://github.com/ravs788/todo-solution/issues/63) |
+| R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling | [#65](https://github.com/ravs788/todo-solution/issues/65) |
+| R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata | [#69](https://github.com/ravs788/todo-solution/issues/69) |
 
 </details>
 
@@ -1979,6 +1981,8 @@ R57 remains open. This follow-up uses public evidence at the user's direction. T
 
 **Local implementation after `c1ea1e0`.** Node 24 and Jest 30.5.2 use `@jest/environment-jsdom-abstract@30.5.2` and `jsdom@27.4.0`. The executable jsdom path resolves `parse5@8.1.1`. `@types/jsdom` still lists parse5 7.3.0 as a type dependency. The first pilot exposed 11 push-service tests replacing read-only browser globals. Stubbing the relevant APIs on the real window and navigator preserved the scenarios. A clean locked install passed 29 Jest suites (191 tests and one existing skip), preserved the measured coverage counts and built production assets. The bounded Stryker report validated at 18 kills and two survivors in the isolated checkout. New frontend v2 profiles pin the Jest environment and dependency lockfile. All 100 focused Python dashboard tests passed, including v1/v2 profile selection and rejection of a changed environment. A read-only replay retained the historical v1 records without publishing any history. Hosted verification for v2 remains pending. `uri-js` has no verified compatible patch in the current ESLint/Ajv chain, and the configured-registry discrepancy remains open. [Jest adapter source](https://github.com/jestjs/jest/blob/v30.5.2/packages/jest-environment-jsdom-abstract/src/index.ts) · [jsdom release](https://github.com/jsdom/jsdom/releases/tag/27.4.0) · [parse5 fix](https://github.com/inikulin/parse5/releases/tag/v8.1.1) · [uri-js advisory](https://github.com/advisories/GHSA-ffpj-9hx9-929p)
 
+**Public `uri-js` release check, December 11, 2026.** The public registry's latest ESLint release is 10.16.0 and requires Ajv `^6.14.0`. Ajv 6.15.0 is the newest 6.x release and still requires `uri-js` `^4.2.2`. The newest `uri-js` is 4.4.1, which remains affected. Those versions match the frontend lockfile's development-only lint chain. Ajv 8.20.0 uses `fast-uri`, but the installed ESLint code imports a draft-04 schema from Ajv 6, so overriding to Ajv 8 would bypass ESLint's declared compatibility. Revisit when a compatible upstream release removes or fixes the dependency. The public check queried only package metadata. No audit, lockfile change, or upgrade was attempted. [ESLint package metadata](https://registry.npmjs.org/eslint/10.16.0) · [Ajv package metadata](https://registry.npmjs.org/ajv/6.15.0) · [Ajv 8 release notes](https://github.com/ajv-validator/ajv/releases/tag/v8.17.0) · [uri-js advisory](https://github.com/advisories/GHSA-ffpj-9hx9-929p)
+
 ## Backend Hot Reload launcher review · December 10, 2026
 
 Scope: exact staged `sh-scripts/run_csharp_backend.sh`, backend README, getting-started instructions and this record on `feat/configured-admin-bootstrap`, based on `8bc4e6f`. Replace the shared launcher's `dotnet run` with `dotnet watch --project src/TodoBackend.Api -- run -- "$@"`. The normal and seeded wrappers inherit watching; preserve the backend working directory/SDK pin, default environment, explicit environment overrides, seed option and quoted application arguments. This is a local development change; the published Production DLL command remains unchanged.
@@ -2127,6 +2131,7 @@ Evidence and remaining acceptance: [MT01 report](plans/archive/mutation-testing/
 - **Collector follow-up** — The C# and Jest execution profiles read the existing TRX and JUnit artifacts under the same source run, attempt, artifact and policy checks as the other CI metrics. Only counts enter history. Explicit skips are outside the denominator. Missing or incomplete reports have no score. A read-only replay of run 48727059368 imported 140 C# passes and showed an unavailable legacy Jest result. A headed check verified those two cards and a local file-keyed Jest import of 191 passes and one skip. The focused Python fixtures cover a test failure, setup errors, unsupported retries, duplicate file-keyed identities and an aborted TRX. Hosted imports from the new producers, real failed/retried report verification, and Allure remain pending.
 - **Allure follow-up** — Allure 3.34.1 renders normalized results from the existing TRX, file-keyed Jest JUnit, and primary Playwright JSON artifacts. The read-only GitHub import confines selection to one completed default-branch regression attempt and verifies report origin and available archive digest. A real [hosted source run](https://github.com/ravs788/todo-solution/actions/runs/48756341176) reconciled to 444 cases, with 439 passed and five skipped across all four layers. A derived fixture showed one native failure, one broken Jest setup import, four Playwright skips, and one Playwright retry grouped with its final result. The new workflow is available for manual dispatch on the default branch after merge. Actual failed and retried source runs, tooling-only execution results, and hosted Allure publication are separate verification work.
 - **Local regeneration** — [The local command](TEST_REPORTS.md#retained-local-runs) builds a fresh standalone Allure report from retained TRX, Jest JUnit and Playwright JSON files. The report gives each source run its own identities and lists excluded inputs in `source.json`. No source files or test-runner configuration are changed by regeneration.
+- **Retained Playwright report verification (December 11, 2026)** — Replayed two unmodified, retained runner reports through the local Allure collector in an isolated workspace. The UI run had 178 passes, five skips, and one final failure. The deliberate flaky-gate control had a failed first attempt and passed on retry. The generated Allure report showed 185 cases, 179 passes, five skips, one final failure, and one retry whose final result was counted once as a pass. The input hashes matched the originals. The strict CI importer rejected both historical reports because the reporter version differs from the pinned profile. This verifies the local Playwright path. The hosted workflow and failure/retry evidence for its pinned source profiles remain pending.
 - **Automatic CI follow-up** — The report workflow listens for completed default-branch regression attempts, imports the triggering attempt and skips documentation-only runs. Manual backfill remains available. Source jobs and required check names are unchanged. Hosted triggering and artifact publication still need verification on `main`.
 
 
