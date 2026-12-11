@@ -61,10 +61,15 @@ CRLF-aware staged whitespace checks pass. Commit locally; no push.
 ## Closed review items
 
 <details>
-<summary>85 closed items</summary>
+<summary>90 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R98 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard redesign lacked tests for its new summary and grouping](#r98) | Tests / quality dashboard |
+| R97 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Dashboard labels and counts can mislead after filtering](#r97) | Quality dashboard / usability |
+| R96 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Headline date compares raw timestamp strings](#r96) | Quality dashboard / correctness |
+| R95 | P3 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Collapsed cards hide expired source artifacts](#r95) | Quality dashboard / provenance |
+| R94 | P2 | Closed locally | `feat/quality-dashboard-executive-layout` (this change) | [Executive summary mixes branches and old local selections](#r94) | Quality dashboard / correctness |
 | R93 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this merge) | [Consolidated Playwright defaults invalidate a reviewed file hash](#r93) | CI / source report compatibility |
 | R92 | P3 | Closed locally | `ci/skip-tests-for-docs-only` (this change) | [CI classifier can load imports from the checkout](#r92) | CI / change classification |
 | R90 | P3 | Closed locally | `docs/organize-deployment-guides` (this change) | [Publish staging can cross volumes or nest into an occupied destination](#r90) | Deployment / packaging |
@@ -2419,3 +2424,56 @@ Exact staged scope relative to `eff334c`: merge `main` at `01112b0` to bring in 
 | security-review | The only new trust-policy entry is a hash of the staged config from `main`. Default endpoints remain loopback; no changed deployment credentials, workflow permissions, dependencies or artifact upload rules from resolving the merge. Existing source-origin checks remain in force. |
 
 Staged whitespace and the merged policy checks passed. Existing hosted CI, Windows and readiness failure-path limits remain independently tracked.
+
+
+## Quality dashboard executive layout review · December 11, 2026
+
+Staged scope on `feat/quality-dashboard-executive-layout` based on `01112b0`: the dashboard renderer (`sh-scripts/quality_dashboard.py`), template, CSS and browser script, the dashboard README, the headed browser check, and focused Python tests. The change adds an **At a glance** executive summary and groups detailed results by kind of measurement, with run history and provenance collapsed on each card. `todo-frontend/package-lock.json` has an unrelated local change and is not staged. Findings R94–R98 were found by the two code-review passes and fixed before commit.
+
+The `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` skills are not installed in this session. With the user's explicit approval, those four were done as manual reviews against the AGENTS.md descriptions. `code-review` and `security-review` ran as skills.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run twice at high effort on the staged diff. The first pass raised R94 (branch mixing), R95, R96 and R97/R98 items; the second pass, on the fixed diff, raised the old-local-selection part of R94 plus the remaining R97/R98 items. All were fixed and the fixes re-verified by the tests below. |
+| test-review (manual) | New tests assert exact outputs: health states, CI-over-local selection, branch scoping, verdict wording, HTML escaping of a poisoned layer, card alerts, section links and row spans. Dates are fixed or set far in the past/future, so results do not depend on the run date. The timestamp test was shown to fail against the previous string comparison and pass with the fix. The browser check now expands collapsed sections before reading them, because Chromium reports no rendered text for closed `<details>` content. |
+| coverage-review (manual) | Every new Python function has a focused test. The browser check covers filtering, section-link counts, themes, mobile overflow, escaping and the empty state. Not covered by an automated test: the row-span recompute in `dashboard.js` (checked visually at 1440, 1100 and 390 px). No measured coverage was collected for the Python tooling. |
+| documentation-review (manual) | `quality-dashboard/README.md` was rewritten for the new layout and re-read against the code: summary scope rules, local-selection fallback, skipped handling, grouping order, collapsed sections, visible stale/expired flags and filter-driven counts. No other document describes the dashboard layout. |
+| test-modernization-skill (manual) | No new tools, dependencies or versions. Uses the pinned Playwright from `tests-e2e` and Python standard library only. The layout uses CSS subgrid, supported by current Chrome, Safari and Firefox. Limit: upstream documentation was not fetched for this review. |
+| security-review | Skill run on the staged diff: no high-confidence vulnerabilities. Every new record-derived string is passed through `esc()`; the remaining interpolations are fixed text, fixed keys or validated numbers. The single-pass template substitution and the hash-based content security policy (no `unsafe-inline`) are unchanged. The script changes only set class names, `hidden` and `textContent`. No dependency, credential, permission or publication change. |
+
+Verification: 106 Python tooling tests pass (`python3 -B -m unittest discover -s sh-scripts/tests -p 'test_*.py'`). The headed browser check passes on rebuilt synthetic fixtures served on a temporary loopback port. The live local dashboard was checked in light and dark themes. No application, Playwright application or mutation suite was rerun; the dashboard reads existing results.
+
+<a id="r94"></a>
+### R94. Executive summary mixes branches and old local selections
+
+- **Priority/status** — P2, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — The first summary version picked the newest result for each measure from any branch, PR or local selection, and judged every series in the verdict. A failing PR branch or an abandoned local experiment could change the headline figures or keep the verdict amber, while the detailed view showed `main`.
+- **Resolution and acceptance** — The summary uses CI series from one branch (selected, else `main`, else the most recently run CI branch). It adds the newest local selection only for measures with no CI result there, labelled "local selection". Tests show another branch and an old failing local run leave the figures and verdict unchanged.
+
+<a id="r95"></a>
+### R95. Collapsed cards hide expired source artifacts
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — Moving provenance into a collapsed section hid the "Source artifact expired" notice. The visible alert looked for the word "stale" in provenance text, which also includes imported runtime names.
+- **Resolution and acceptance** — `source_state()` computes stale and expired flags directly, and each shows its own alert on the card. Tests cover stale only, expired only, and a runtime name containing "stale".
+
+<a id="r96"></a>
+### R96. Headline date compares raw timestamp strings
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — The "latest" date on a headline figure took the maximum of raw timestamp strings. Timestamps with different time-zone offsets could name an older run, or the wrong day.
+- **Resolution and acceptance** — Parsed instants are compared. A test with `23:00Z` and `20:00-05:00` expects 11 December; it fails on the old comparison.
+
+<a id="r97"></a>
+### R97. Dashboard labels and counts can mislead after filtering
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — Cards with the same title from different branches looked identical; the verdict could repeat a name; a skipped series with no earlier result claimed "the previous result is shown"; section-link counts and row widths did not follow filters.
+- **Resolution and acceptance** — Cards show branch and environment under the title. Repeated names are counted (`×2`). Skipped series without an earlier result are reported as missing. Filters update section-link counts and row spans. Unit and browser checks cover the labels, counting, skipped handling and link counts.
+
+<a id="r98"></a>
+### R98. Dashboard redesign lacked tests for its new summary and grouping
+
+- **Priority/status** — P3, fixed and verified locally December 11, 2026.
+- **Evidence and impact** — The first staged version had no tests for the summary, grouping, section links or card alerts; the browser check only adapted to collapsed sections.
+- **Resolution and acceptance** — Added `OverviewTests` and `CardLayoutTests` (106 Python tests pass) and a browser assertion for filtered section-link counts. The row-span recompute remains visually verified only.
