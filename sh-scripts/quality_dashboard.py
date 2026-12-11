@@ -12,11 +12,19 @@ import re
 import quality_metrics as metrics
 
 ASSETS = metrics.ROOT / 'quality-dashboard'
+# Sections group similar measurements; rows inside a section separate layers or project sets.
 METRIC_GROUPS = {
-    'playwright': ('Playwright', {'ui-projects': 'Local UI projects', 'primary': 'Primary projects'}),
-    'backend': ('Backend · C#', {'local': '', 'ci': ''}),
-    'frontend': ('Frontend · Jest', {'local': '', 'ci': ''}),
+    'tests': ('Unit and integration tests', 'Pass rates from the native .NET and Jest suites.',
+              {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
+    'playwright': ('Playwright', 'End-to-end API and browser projects.',
+                   {'primary': 'Primary projects', 'ui-projects': 'Device projects'}),
+    'coverage': ('Code coverage', 'Line and branch coverage of the application code.',
+                 {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
+    'mutation': ('Mutation testing', 'Share of injected faults the tests detect, within the bounded mutation scope.',
+                 {'backend': 'Backend · C#', 'frontend': 'Frontend · Jest'}),
 }
+METRIC_ORDER = {'line': 0, 'branch': 1, 'passRate': 2, 'mutation': 3}
+PLAYWRIGHT_ORDER = {'api': 0, 'ui': 1, 'ui-mobile': 2, 'ui-tablet': 3, 'ui-desktop': 4}
 PLAYWRIGHT_PROJECT_LABELS = {
     'ui': 'UI pass rate',
     'api': 'API pass rate',
@@ -64,16 +72,27 @@ def trend(recent, index):
 
 
 
-def source_details(record, now=None):
+STALE_DAYS = 8
+
+
+def source_state(record, now=None):
+    """Return (age in days, stale, artifact expired) for a record's source snapshot."""
     now = now or datetime.now(timezone.utc)
     started = datetime.fromisoformat(metrics.timestamp(record['run']['startedAt']))
     days = max(0, (now - started).total_seconds() / 86400)
-    age = f'Source snapshot is stale ({days:.1f} days old)' if days > 8 else f'Source snapshot age: {days:.1f} days'
+    expires_at = record['provenance'].get('artifactExpiresAt')
+    expired = bool(expires_at) and datetime.fromisoformat(metrics.timestamp(expires_at)) <= now
+    return days, days > STALE_DAYS, expired
+
+
+def source_details(record, now=None):
+    now = now or datetime.now(timezone.utc)
+    days, stale, expired = source_state(record, now)
+    age = f'Source snapshot is stale ({days:.1f} days old)' if stale else f'Source snapshot age: {days:.1f} days'
     text = esc(age) + ' · as of report generation.'
     provenance = record['provenance']
     if provenance.get('artifactExpiresAt'):
-        expires = datetime.fromisoformat(metrics.timestamp(provenance['artifactExpiresAt']))
-        if expires <= now:
+        if expired:
             text += '<br>Source artifact expired ' + esc(date(provenance['artifactExpiresAt'])) + '; historical metrics retained.'
         else:
             text += '<br>Source artifact expires ' + esc(date(provenance['artifactExpiresAt'])) + '.'
@@ -193,42 +212,187 @@ def card(series, index):
         if record['counts'] and 'details' in record['counts']:
             details += ('<br>Execution summary: ' if execution else '<br>Mutant statuses: ') + esc(json.dumps(record['counts']['details'], sort_keys=True))
         details += '</p>'
+    sources = source_details(latest or newest)
+    # Keep age/expiry warnings visible; routine provenance stays in the collapsed details.
+    _, stale, expired = source_state(latest or newest)
+    alert = ''.join(f'<p class="alert">{text}; see scope and provenance.</p>' for flag, text in
+                    [(stale, 'Source snapshot is stale'), (expired, 'Source artifact expired; historical score retained')] if flag)
     return f'''<article class="card" data-change="{change}" {attributes} aria-labelledby="card-{index}">
-<div class="card-heading"><h3 id="card-{index}">{esc(title)}</h3><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
-<p class="score">{score(latest)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}<p class="delta change-{change}">{esc(delta)}</p><p class="subtle">Latest eligible score · {latest_text}</p>
-<p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{source_details(latest or newest)}</p><dl class="stats">{''.join(extrema)}</dl>
-{trend(recent, index)}<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
-<p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p>
-<details class="details"><summary>Scope and provenance</summary>{details}</details></article>'''
+<div class="card-heading"><h4 id="card-{index}">{esc(title)}</h4><span class="badge {'gap' if warning else ''}">{esc(status)}</span></div>
+<p class="subtle card-source">{esc(ref_label(identity['ref']))} · {esc(identity['environment'])}</p>
+<p class="score">{score(latest)}</p><p class="delta change-{change}">{esc(delta)}</p>{execution_summary(newest, series.get('previous')) if execution else ''}
+{trend(recent, index)}<p class="subtle latest">Latest eligible score · {latest_text}</p>{alert}
+<div class="card-more"><details class="details history"><summary>Run history · {len(recent)} of {series['runCount']}</summary><dl class="stats">{''.join(extrema)}</dl>
+<div class="table-wrap"><table><caption>Last {len(recent)} of {series['runCount']} runs · newest first</caption><thead><tr><th scope="col">Run</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Started (UTC)</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<p class="sample subtle">{series['validCount']} eligible samples · History since {esc(date(series['historySince']))}</p></details>
+<details class="details"><summary>Scope and provenance</summary><p class="scope subtle">{esc(identity['scope'])}</p><p class="subtle source-details">{sources}</p>{details}</details></div></article>'''
+
+
+def ref_label(ref):
+    if ref.startswith('refs/local/') and ref.endswith('-source-unknown'):
+        return 'local run, branch unknown'  # Local adapters that cannot record the tested branch.
+    for prefix, label in [('refs/heads/', ''), ('refs/local/', 'local branch '), ('refs/pull/', 'PR ')]:
+        if ref.startswith(prefix):
+            return label + ref[len(prefix):].removesuffix('/merge')
+    return ref
+
+
+def placement(identity):
+    """Return the (section, row) a series belongs to."""
+    layer, metric = identity['layer'], identity['metric']
+    if layer in {'api', 'ui'}:
+        local_ui = layer == 'ui' and identity['repository'].startswith('local/') and not identity['scope'].startswith('Playwright ui;')
+        return 'playwright', 'ui-projects' if local_ui else 'primary'
+    if metric == 'passRate':
+        return 'tests', layer
+    return ('mutation' if metric == 'mutation' else 'coverage'), layer
+
+
+def card_order(identity):
+    """Similar cards sit together: metric, then Playwright project, then CI before local."""
+    project = re.match(r'Playwright ([\w.-]+);', identity['scope'])
+    name = project[1] if project else identity['layer']
+    return (METRIC_ORDER.get(identity['metric'], 9), PLAYWRIGHT_ORDER.get(name, 9),
+            identity['repository'].startswith('local/'), identity['profile'], identity['ref'], identity['environment'])
 
 
 def grouped_cards(summaries):
-    groups = {key: {row: [] for row in rows} for key, (_, rows) in METRIC_GROUPS.items()}
+    groups = {key: {row: [] for row in rows} for key, (_, _, rows) in METRIC_GROUPS.items()}
     for index, series in enumerate(summaries):
-        identity = series['series']
-        layer = identity['layer']
-        local = identity['repository'].startswith('local/')
-        if layer in {'api', 'ui'}:
-            group = 'playwright'
-            local_ui = layer == 'ui' and local and not identity['scope'].startswith('Playwright ui;')
-            row = 'ui-projects' if local_ui else 'primary'
-        else:
-            group = layer
-            row = 'local' if local else 'ci'
-        groups[group][row].append(card(series, index))
+        group, row = placement(series['series'])
+        groups[group].setdefault(row, []).append((card_order(series['series']), index, series))
 
-    sections = []
+    sections, links = [], []
     for key, rows in groups.items():
-        title, row_titles = METRIC_GROUPS[key]
-        rendered_rows = []
-        for row, cards in rows.items():
-            if cards:
-                row_title = f'<p class="row-title">{row_titles[row]}</p>' if row_titles[row] else ''
-                rendered_rows.append(f'<div class="metric-row">{row_title}<div class="cards">{"".join(cards)}</div></div>')
+        title, description, row_titles = METRIC_GROUPS[key]
+        rendered_rows, count = [], 0
+        for row, entries in rows.items():
+            if entries:
+                count += len(entries)
+                cards = ''.join(card(series, index) for _, index, series in sorted(entries, key=lambda e: (e[0], e[1])))
+                label = row_titles.get(row, row.title())
+                # Short rows share a line on the section grid; the span class caps how many columns a row takes.
+                span = min(len(entries), 4)
+                rendered_rows.append(f'<div class="metric-row span-{span}"><h3 class="row-title">{esc(label)}</h3><div class="cards">{cards}</div></div>')
         if rendered_rows:
+            links.append(f'<a href="#group-{key}">{esc(title)} <span>{count}</span></a>')
             sections.append(f'<section class="metric-group" aria-labelledby="group-{key}">'
-                            f'<h2 id="group-{key}">{title}</h2>{"".join(rendered_rows)}</section>')
-    return ''.join(sections)
+                            f'<div class="group-heading"><h2 id="group-{key}">{esc(title)}</h2><p>{esc(description)}</p></div>'
+                            f'<div class="group-rows">{"".join(rendered_rows)}</div></section>')
+    nav = f'<nav class="jump" aria-label="Dashboard sections">{"".join(links)}</nav>' if links else ''
+    return nav + ''.join(sections)
+
+
+LAYER_NAMES = {'backend': 'Backend', 'frontend': 'Frontend', 'api': 'API', 'ui': 'UI'}
+HEADLINES = [
+    ('Unit and integration tests', 'passing', lambda s: s['metric'] == 'passRate' and s['layer'] in {'backend', 'frontend'}),
+    ('End-to-end tests', 'passing', lambda s: placement(s) == ('playwright', 'primary')),
+    ('Line coverage', 'of code lines tested', lambda s: s['metric'] == 'line'),
+    ('Mutation score', 'of injected faults caught', lambda s: s['metric'] == 'mutation'),
+]
+
+
+def health(series):
+    """Classify a series for the summary: ok, skipped, failing, missing (no recent score) or declined."""
+    newest = series['recent'][0]
+    if newest['status'] == 'skipped' and series['latest']:
+        return 'skipped'  # Deliberately not run (for example a single-layer selection); not a quality problem.
+    if newest['status'] != 'valid':
+        return 'missing'
+    details = (newest['counts'] or {}).get('details') or {}
+    if series['series']['metric'] == 'passRate' and (details.get('failed') or details.get('flaky')):
+        return 'failing'
+    return 'declined' if metric_change(series)[0] == 'decreased' else 'ok'
+
+
+def headline_sources(summaries, matches):
+    """One series per layer/project: prefer CI over local, then the most recent eligible score."""
+    def started(s):
+        return datetime.fromisoformat(metrics.timestamp(s['latest']['run']['startedAt']))
+    chosen = {}
+    candidates = [s for s in summaries if s['latest'] and matches(s['series'])]
+    for s in sorted(candidates, key=lambda s: (s['series']['repository'].startswith('local/'), -started(s).timestamp())):
+        chosen.setdefault(measure_key(s['series']), s)
+    return [chosen[key] for key in sorted(chosen)]
+
+
+def measure_key(identity):
+    """What a series measures, ignoring where it ran: metric, Playwright project and layer."""
+    return card_order(identity)[:2] + (identity['layer'],)
+
+
+def last_run(series):
+    return datetime.fromisoformat(metrics.timestamp(series['recent'][0]['run']['startedAt']))
+
+
+def overview_scope(summaries, selected_ref=''):
+    """CI series from one branch (the selected ref, else main, else the most recently run CI ref), plus the newest
+    local series only for measures that branch has no CI series for. Older local selections and other branches
+    never affect the summary."""
+    ci = [s for s in summaries if not s['series']['repository'].startswith('local/')]
+    refs = {s['series']['ref'] for s in ci}
+    ref = selected_ref if selected_ref in refs else 'refs/heads/main' if 'refs/heads/main' in refs else None
+    if ref is None and ci:
+        ref = max(ci, key=last_run)['series']['ref']
+    scoped = [s for s in ci if s['series']['ref'] == ref]
+    covered = {measure_key(s['series']) for s in scoped}
+    fallback = {}
+    for s in sorted((s for s in summaries if s['series']['repository'].startswith('local/')), key=last_run, reverse=True):
+        key = measure_key(s['series'])
+        if key not in covered:
+            fallback.setdefault(key, s)
+    return ref, scoped + list(fallback.values())
+
+
+def series_name(series):
+    identity = series['series']
+    name = f"{card_title(identity)} ({LAYER_NAMES.get(identity['layer'], identity['layer'])})"
+    return name + (f", {ref_label(identity['ref'])}" if identity['repository'].startswith('local/') else '')
+
+
+def overview(summaries, selected_ref=''):
+    """Plain-language summary for readers who do not need per-run detail."""
+    ci_ref, summaries = overview_scope(summaries, selected_ref)
+    if not summaries:
+        return ''
+    states = [(health(s), s) for s in summaries]
+    healthy = sum(state in {'ok', 'skipped'} for state, _ in states)
+    problems = {'failing': 'with failing or flaky tests', 'declined': 'with a lower score than the previous run',
+                'missing': 'without a result in the latest run', 'skipped': 'not run in the latest run; the previous result is shown'}
+    notes = []
+    for state, text in problems.items():
+        names = [series_name(s) for st, s in states if st == state]
+        if names:
+            listed = [name + (f' ×{names.count(name)}' if names.count(name) > 1 else '') for name in dict.fromkeys(names)]
+            notes.append(f'<li><strong>{len(names)} {"measure" if len(names) == 1 else "measures"} {text}:</strong> {esc("; ".join(listed))}</li>')
+    good = healthy == len(states)
+    total = len(states)
+    verdict = ('The only quality measure is healthy.' if good and total == 1 else f'All {total} quality measures are healthy.' if good
+               else f'{healthy} of {total} quality measures are healthy.')
+    branch = f'CI results from {ref_label(ci_ref)}' if ci_ref else 'CI results'
+    scope_note = (f'Headline figures and the verdict combine backend and frontend, using {branch} where available and otherwise '
+                  'the most recent local selection, which may cover only part of a suite. '
+                  'Each figure is the latest eligible result; details and history follow below.')
+    tiles = []
+    for title, unit, matches in HEADLINES:
+        sources = headline_sources(summaries, matches)
+        if not sources:
+            continue
+        covered = sum(s['latest']['counts']['covered'] for s in sources)
+        total = sum(s['latest']['counts']['total'] for s in sources)
+        value = f'{covered / total * 100:.1f}%' if total else 'n/a'
+        parts = [f"{LAYER_NAMES.get(s['series']['layer'], s['series']['layer'])} {s['latest']['value']:.1f}%" for s in sources]
+        origin = {('local selection' if s['series']['repository'].startswith('local/') else 'CI') for s in sources}
+        newest = max(datetime.fromisoformat(metrics.timestamp(s['latest']['run']['startedAt'])) for s in sources)
+        when = newest.astimezone(timezone.utc).strftime('%d %b %Y')
+        tiles.append(f'<div class="kpi"><dt>{esc(title)}</dt><dd><span class="kpi-value">{value}</span><span class="kpi-unit">{esc(unit)}</span>'
+                     f'<span class="kpi-detail">{esc(" · ".join(parts))}</span>'
+                     f'<span class="kpi-detail">{covered:,} of {total:,} · {esc(" and ".join(sorted(origin)))} · latest {esc(when)}</span></dd></div>')
+    return (f'<section class="overview" aria-labelledby="overview-title"><h2 id="overview-title">At a glance</h2>'
+            f'<div class="verdict {"good" if good else "attention"}"><p class="verdict-text">{esc(verdict)}</p>'
+            f'{"<ul>" + "".join(notes) + "</ul>" if notes else ""}</div>'
+            f'<dl class="kpis">{"".join(tiles)}</dl>'
+            f'<p class="subtle">{esc(scope_note)}</p></section>')
 
 
 def read_assets():
@@ -257,6 +421,7 @@ def render(history, default_ref='refs/heads/main', live=False, *, assets=None):
     replacements = {
         'CSP': ("connect-src 'self'; " if live else '') + f"default-src 'none'; style-src 'sha256-{hashes['style']}'; script-src 'sha256-{hashes['script']}'; base-uri 'none'; form-action 'none'",
         'LIVE': 'true' if live else 'false', 'STYLE': css, 'SCRIPT': js, 'CARDS': grouped_cards(summaries), 'FILTERS': ''.join(filters),
+        'OVERVIEW': overview(summaries, selected_ref),
         'SUMMARY': f'{len(summaries)} metric series · {len(history["records"])} retained metric records',
         'REF_NOTICE': esc(notice), 'GENERATED': esc(date(datetime.now(timezone.utc).isoformat()))}
     # One substitution pass prevents record content from being interpreted as another template token.

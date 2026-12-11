@@ -20,6 +20,23 @@ def coverage(run_id, covered, total=100, profile='change-fixture', status='valid
 def summary(*records):return metrics.summarize({'schemaVersion':1,'records':list(records)})[0]
 
 
+class CardLayoutTests(unittest.TestCase):
+    def test_card_alerts_and_grouped_sections(self):
+        fresh=coverage(1,80);fresh['run']['startedAt']='2999-01-01T00:00:00Z'
+        html=dashboard.card(summary(fresh),0)
+        self.assertNotIn('class="alert"',html);self.assertIn('local branch change-fixture · synthetic',html)
+        old=coverage(1,80);old['run']['startedAt']='2020-01-01T00:00:00Z'
+        self.assertIn('Source snapshot is stale;',dashboard.card(summary(old),0))
+        expired=copy.deepcopy(fresh);expired['provenance']['artifactExpiresAt']='2020-01-02T00:00:00Z'
+        html=dashboard.card(summary(expired),0)
+        self.assertIn('Source artifact expired; historical score retained',html);self.assertNotIn('snapshot is stale',html)
+        branch=coverage(2,70);branch['series']['metric']='branch'
+        grouped=dashboard.grouped_cards([summary(fresh),summary(branch)])
+        self.assertIn('<a href="#group-coverage">Code coverage <span>2</span></a>',grouped)
+        self.assertIn('class="metric-row span-2"',grouped);self.assertNotIn('group-mutation',grouped)
+        self.assertLess(grouped.index('data-metric="line"'),grouped.index('data-metric="branch"'),'Line precedes branch coverage')
+
+
 class MetricChangeTests(unittest.TestCase):
     def test_increase_and_decrease_have_text_direction_and_before_after_scores(self):
         for start,end,direction,label in [(80,85,'increased','↑ Increased'),(85,80,'decreased','↓ Decreased')]:

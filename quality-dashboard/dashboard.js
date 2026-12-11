@@ -12,6 +12,18 @@
     for (const group of groups) {
       group.hidden = !group.querySelector('.card:not([hidden])');
     }
+    // A row spans one grid column per visible card (max 4), so filtered rows do not leave empty columns.
+    for (const row of document.querySelectorAll('.metric-row')) {
+      const shown = Math.min(Math.max(row.querySelectorAll('.card:not([hidden])').length, 1), 4);
+      row.classList.remove('span-1', 'span-2', 'span-3', 'span-4');
+      row.classList.add(`span-${shown}`);
+    }
+    for (const link of document.querySelectorAll('.jump a')) {
+      const section = document.getElementById(link.hash.slice(1))?.closest('.metric-group');
+      link.hidden = !section || section.hidden;
+      const count = link.querySelector('span');
+      if (section && count) count.textContent = String(section.querySelectorAll('.card:not([hidden])').length);
+    }
     document.getElementById('result-count').textContent = `${visible} metric series shown`;
     document.getElementById('empty').hidden = visible !== 0;
   }

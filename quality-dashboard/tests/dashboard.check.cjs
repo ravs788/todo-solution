@@ -8,6 +8,8 @@ async (page) => {
   const cards = page.locator('article.card:visible');
   check(await cards.count() === 2, 'Expected two synthetic metric series');
   const line = page.locator('article[data-metric="line"]');
+  // Run history and provenance are collapsed by default; expand them as a reader would.
+  for (const summary of await line.locator('details > summary').all()) await summary.click();
   check(await line.locator('.score').innerText() === '70.00%', 'Latest eligible score must exclude the failed rerun');
   check((await line.locator('.badge').innerText()).includes('unavailable'), 'Latest missing run must remain visible');
   check(await line.locator('tbody tr').count() === 5, 'Five-run window must include a gap');
@@ -19,6 +21,7 @@ async (page) => {
   check((await line.locator('tbody').innerText()).includes('UTC'), 'Timestamp must retain UTC label');
   await page.getByRole('combobox', {name:'Metric', exact:true}).selectOption('line');
   check(await cards.count() === 1, 'Metric filter must hide other series');
+  check((await page.locator('.jump a[href="#group-coverage"] span').innerText()) === '1', 'Section link count must follow filters');
   const header = line.locator('th').first();
   const before = await header.evaluate(el => {const s=getComputedStyle(el); return {font:s.font, padding:s.padding, background:s.backgroundColor};});
   const toggle = page.getByRole('button', {name:'Dark theme',exact:true});
@@ -61,6 +64,7 @@ async (page) => {
   check(await cards.count() === 2, 'CSP and escaped input must preserve dashboard controls');
   await page.goto(base + 'expired.html');
   const expiredCard = page.locator('article[data-metric=line]');
+  await expiredCard.getByText('Scope and provenance', {exact:true}).click();
   check(await expiredCard.locator('.score').innerText() === '10.00%', 'Expired raw report must retain historical score');
   check((await expiredCard.locator('.source-details').innerText()).includes('Source artifact expired'), 'Expired artifact must be explicit');
   check(await page.locator('a.artifact-link').count() === 0, 'Expired raw artifact must not be offered as available');

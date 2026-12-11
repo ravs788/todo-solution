@@ -10,11 +10,15 @@
 <body>
 <a class="skip" href="#metrics">Skip to metrics</a>
 <main>
-<header><div><p class="eyebrow">TODO SOLUTION · ENGINEERING QUALITY</p><h1>Quality dashboard</h1><p class="intro">Five recent runs. Your full recorded history. Every score in context.</p></div><button id="theme" type="button" aria-pressed="false">Dark theme</button></header>
-<section class="notice" aria-label="About this report"><strong>@@SUMMARY@@</strong><p>History starts with the records you import. Metrics have independent run times and scopes. Missing runs stay visible; scores are advisory.</p><p>@@REF_NOTICE@@</p></section>
-<section class="filters" aria-label="Filter metrics">
+<header><div><p class="eyebrow">TODO SOLUTION · ENGINEERING QUALITY</p><h1>Quality dashboard</h1><p class="intro">How well the Todo solution is tested: test results, code coverage and mutation scores from CI and local runs.</p></div><button id="theme" type="button" aria-pressed="false">Dark theme</button></header>
+@@OVERVIEW@@
+<section class="detail-intro" aria-labelledby="details-title">
+<h2 id="details-title">Detailed results</h2>
+<div class="notice"><strong>@@SUMMARY@@</strong><p>History starts with the records you import. Metrics have independent run times and scopes. Missing runs stay visible; scores are advisory.</p><p>@@REF_NOTICE@@</p></div>
+<div class="filters" role="group" aria-label="Filter metrics">
 @@FILTERS@@
 <button type="button" id="reset">Clear filters</button>
+</div>
 </section>
 <p id="live-status" role="status"></p>
 <p role="status" id="result-count"></p>
