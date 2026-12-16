@@ -18,12 +18,13 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Blocked or verification pending
 
 <details open>
-<summary>7 items (1 blocked, 6 implemented pending verification)</summary>
+<summary>8 items (1 blocked, 7 implemented pending verification)</summary>
 
 | ID | Priority | Status | Closed in | Item | Area | GitHub |
 |---|---|---|---|---|---| --- |
 | R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets | [#64](https://github.com/ravs788/todo-solution/issues/64) |
 | R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
+| R150 | P2 | Implemented — local checks pass and the Merge Regression Suite on `main` is pending | — | [Settings notification guidance breaks the merge regression suite](#r150) | Tests / CI | [#87](https://github.com/ravs788/todo-solution/issues/87) |
 | R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching | [#61](https://github.com/ravs788/todo-solution/issues/61) |
 | R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity | [#63](https://github.com/ravs788/todo-solution/issues/63) |
 | R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling | [#65](https://github.com/ravs788/todo-solution/issues/65) |
@@ -194,11 +195,31 @@ Reviewed `3fadad9..c51c037` on `docs/todo-feature-plan` and the ledger entry in 
 
 GitHub Issues became the tracker for active and deferred review work. The ledger retains blocked, pending-verification, and closed records and the earlier review evidence.
 
-<a id="r150"></a>
 <a id="r151"></a>
 <a id="r152"></a>
 
 The Settings regression (R150), native drag timeout (R151), and native drag cleanup (R152) were recorded in [#87](https://github.com/ravs788/todo-solution/issues/87), [#89](https://github.com/ravs788/todo-solution/issues/89), and [#90](https://github.com/ravs788/todo-solution/issues/90), respectively.
+
+<a id="r150"></a>
+
+### R150. Settings notification guidance breaks the merge regression suite
+
+- **Priority and status** — P2, implemented locally on `fix/settings-notification-regression`. [GitHub issue #87](https://github.com/ravs788/todo-solution/issues/87)
+- **Evidence and action** — Both Settings scenarios failed on the old assertion after the guidance changed. The corrected assertion checks both restart and expired subscriptions, signing in if prompted, and reconnecting in the current browser. [Settings guidance](../todo-frontend/src/components/Settings.js#L57) · [Regression spec](../tests-e2e/ui-tests/admin-settings-feedback.spec.ts#L76)
+- **Verification** — Both Settings cases failed before the change. After the change, all three Admin and Settings cases passed in headed Chromium with the managed C# backend, one worker, and zero retries. Close after the Merge Regression Suite passes on `main` with the fix merged.
+
+## Settings notification regression pre-push review · December 16, 2026
+
+Reviewed `6f656cf` through this commit on `fix/settings-notification-regression` for [#87](https://github.com/ravs788/todo-solution/issues/87). All six skills apply. The review reused the headed run on the exact test assertions and application code in this commit. No additional actionable findings were identified.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Traced the assertion to the Settings guidance paragraph. It checks for both recovery triggers and the sign-in and reconnect instructions on the same visible element. The application and CI workflow are unchanged. |
+| test-review | Both scenarios independently log in and set up their own notification state. The unsupported and denied feedback, disabled action for denied permission, and absence of a success message still have assertions. Both cases failed at the stale text before the fix and passed afterward. |
+| coverage-review | The headed `ui` run covered both notification scenarios and the adjacent admin scenario, with three passes and zero skips or retries. The report does not measure changed-line or branch coverage. The full suite on `main` is pending. |
+| documentation-review | Verified the issue, both source links, the unique R150 anchor, and the pending-table count. The ledger distinguishes local verification from the hosted acceptance criterion. |
+| test-modernization-skill | Checked the pinned Playwright 1.55.1 and Node 24 setup against current guidance for user-facing locators and auto-retrying assertions. The APIs used are available in the pinned runner, as the headed run confirms. [Locators](https://playwright.dev/docs/locators) · [Assertions](https://playwright.dev/docs/test-assertions#auto-retrying-assertions) |
+| security-review | The change checks rendered text using the existing seeded account and browser fixture. Dependencies, permissions, network calls, and artifact paths are unchanged. Generated local reports are ignored and excluded from the commit. No fresh advisory scan was run. |
 
 ## Todo list filtering pre-push review · December 16, 2026
 
