@@ -319,6 +319,21 @@ Reviewed `b667508..HEAD` on `docs/blog-series-parts-4-8` for [#84](https://githu
 
 Verification: all 48 committed image hashes match `upload-state.json`. All eight posts were published on WordPress at the author's request before this review (the uploader creates drafts; parts 4–8 were switched to published with a one-off XML-RPC call), then re-uploaded with the full series links. Each live post returns 200, every image loads, and each links to the other seven parts.
 
+## Blog screenshots pre-push review · December 16, 2026
+
+Reviewed `main...HEAD` on `docs/blog-screenshots` (three commits, rebased onto `25f64ed`) for [#86](https://github.com/ravs788/todo-solution/issues/86): standalone screenshot support in `build_wordpress.py` with three tests, four screenshots in parts 5 and 6, and their WordPress media IDs. The branch was uploaded to WordPress on December 11 but not pushed, so the live parts 5 and 6 were ahead of `main`. The change is not Markdown-only, so all six reviews applied. `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were done manually against the AGENTS.md descriptions, as before.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run at low effort on `main...HEAD`: no findings. |
+| test-review (manual) | No findings. The new tests check the exact figure markup, escaped alt text and caption, the post and line in the missing-alt error, and five rejected paths as subtests. They use only in-memory strings. 20 blog tool tests and all 135 tooling tests pass (`python3 -B -m unittest discover -s sh-scripts/tests -p 'test_*.py'`). |
+| coverage-review (manual) | No findings. Tests exercise the new image branch, its two errors and the paragraph break before an image. The shared `caption()` helper is covered by the existing diagram caption test. The real posts build: 8 posts, 48 diagrams. No measured coverage is claimed. |
+| documentation-review (manual) | No findings. The alt text and captions match what each screenshot shows. The part 6 wording no longer claims 13 measures and four tiles, which the screenshot contradicted. The builder's docstring documents the syntax, and `docs/blog/README.md` now explains how to add a screenshot. |
+| test-modernization-skill (manual) | No tools, dependencies or versions changed; tests stay on the standard library `unittest` with `subTest`. Limit: upstream documentation was not fetched. |
+| security-review | Skill run: no findings. Alt text is escaped and `src` must match `images/<post>/screenshot-<name>.png`, so it cannot carry quotes, a scheme or a host, and the uploader reads only those paths. Each screenshot was inspected: demo account and synthetic tasks only, with no personal details, credentials, commit hashes, run IDs or PR numbers. |
+
+Verification: all 52 committed image hashes match `upload-state.json`. The rebuilt HTML for all eight posts matches the live posts' text, apart from WordPress's curly quotes. Parts 5 and 6 are published and all four screenshots load from WordPress.
+
 ## Quality dashboard CSS readability review · December 11, 2026
 
 Reviewed `24d5276..6d7ccc1` on `fix/quality-dashboard-css-diagnostics` (two commits) for [#80](https://github.com/ravs788/todo-solution/issues/80). The editor reported 174 problems in `quality-dashboard/dashboard.css`, all from the Salesforce SLDS extension, which this repository does not use. The commits disable that checker for this workspace and raise the dashboard's 10–11px text to 12px (R128).

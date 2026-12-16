@@ -27,6 +27,7 @@ python3 docs/blog/tools/upload_wordpress.py
 - New posts are created as drafts. Updates keep each post's current status and overwrite edits made in the WordPress editor.
 - To publish a new part, publish its draft in the WordPress editor, add its link to the series section of every post, then build and upload again.
 - Every Mermaid block needs exactly one alt-text comment line, for example `%% alt: Bar chart of commits per day`. Mermaid ignores it; the build uses it as the image's alt text and stops with the post and diagram number if it is missing.
+- To add a screenshot, put it at `images/<part>/screenshot-<name>.png` and reference it on a line of its own as `![<alt text>](images/<part>/screenshot-<name>.png)`, optionally followed by an italic caption line. The build stops with the post and line if the alt text is missing or the path is anything else.
 - Mermaid cuts text off at `#`, so write it as `#35;` in diagram labels and messages, for example `C#35;`.
 - The upload re-uploads an image only when its content hash differs from the one recorded in `wordpress/upload-state.json`.
 - Tests: `python3 -B -m unittest sh-scripts/tests/test_blog_tools.py`.
