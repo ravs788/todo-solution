@@ -1,6 +1,6 @@
 # Deliver Todo templates and address related open issues
 
-[Plans](README.md) · [Feature backlog](https://github.com/ravs788/todo-solution/blob/5827c58/docs/plans/feature-backlog.md) · [GitHub Issues](https://github.com/ravs788/todo-solution/issues)
+[Plans](README.md) · [Feature backlog](feature-backlog.md) · [GitHub Issues](https://github.com/ravs788/todo-solution/issues)
 
 ## Recommended next feature
 
@@ -41,7 +41,7 @@ Implementation starting points are the [Create Todo form](../../todo-frontend/sr
 | A request has an invalid title or priority, or comes from an anonymous or pending account | It attempts to create a template | Existing validation and authorization conventions apply, and no template is created. |
 | An existing file-backed installation has Todos, tags, and users | The application starts with the new schema, creates a template, and restarts | Existing data is readable, and the owner can still use the template after restart. |
 
-Write the smallest failing acceptance check before each new behavior. Use focused API checks for validation and access, a file-backed lifecycle check for schema upgrade and restart, and headed Playwright CLI for the draft flow and affected regressions. Capture focused results in each issue and PR. Use the repository review process before pushing and record hosted results before closing issues that require them. [Acceptance workflow](https://github.com/ravs788/todo-solution/blob/5827c58/docs/CONTRIBUTING.md#acceptance-driven-development) · [Focused Playwright checks](../../tests-e2e/README.md#focused-checks)
+Write the smallest failing acceptance check before each new behavior. Use focused API checks for validation and access, a file-backed lifecycle check for schema upgrade and restart, and headed Playwright CLI for the draft flow and affected regressions. Capture focused results in each issue and PR. Use the repository review process before pushing and record hosted results before closing issues that require them. [Acceptance workflow](../CONTRIBUTING.md#acceptance-driven-development) · [Focused Playwright checks](../../tests-e2e/README.md#focused-checks)
 
 ## Work that can run alongside the feature
 
@@ -51,4 +51,4 @@ Write the smallest failing acceptance check before each new behavior. Use focuse
 | Finish the managed smoke comparison | Open the HTML reports for the two same-revision runs whose JSON and JUnit results already match. Keep any decision to switch CI jobs in its own change. [#68](https://github.com/ravs788/todo-solution/issues/68) · [Managed trial](https://github.com/ravs788/todo-solution/actions/runs/48803579567) · [PR Smoke Suite](https://github.com/ravs788/todo-solution/actions/runs/48803579406) |
 | Clear deployment prerequisites | Carry the runtime update, frontend advisory work, and live Web Push restart check on the release track. Their acceptance depends on deployment or provider evidence. [#77](https://github.com/ravs788/todo-solution/issues/77) · [#60](https://github.com/ravs788/todo-solution/issues/60) · [#66](https://github.com/ravs788/todo-solution/issues/66) |
 
-Import/export is the next fit for owner-scoped validation and test fixtures. Recurring Todos are a better point to verify that completing one occurrence creates exactly one successor. Revisit the reminder-delivery and provider-retry findings if the recurring feature introduces stronger delivery requirements or evidence of throttling. Task activity can follow once its event and privacy rules are agreed. [Feature backlog](https://github.com/ravs788/todo-solution/blob/5827c58/docs/plans/feature-backlog.md#product-features) · [#70](https://github.com/ravs788/todo-solution/issues/70) · [#73](https://github.com/ravs788/todo-solution/issues/73)
+Import/export is the next fit for owner-scoped validation and test fixtures. Recurring Todos are a better point to verify that completing one occurrence creates exactly one successor. Revisit the reminder-delivery and provider-retry findings if the recurring feature introduces stronger delivery requirements or evidence of throttling. Task activity can follow once its event and privacy rules are agreed. [Feature backlog](feature-backlog.md#product-features) · [#70](https://github.com/ravs788/todo-solution/issues/70) · [#73](https://github.com/ravs788/todo-solution/issues/73)
