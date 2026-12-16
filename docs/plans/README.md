@@ -5,6 +5,7 @@
 ## Active plans
 
 - [Feature backlog](feature-backlog.md) covers proposed product work and release follow-ups for the current application.
+- [Todo templates and related issues](feature-issue-delivery-plan.md) sequences the next feature with the Settings regression, filtering delivery, and Playwright fixture and cleanup work.
 - [Repository improvement plan](repository-improvement-plan.md) covers proposed work, completion criteria, and accepted trade-offs for R111–R125.
 
 ## Deferred work

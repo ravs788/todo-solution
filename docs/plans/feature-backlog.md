@@ -2,7 +2,7 @@
 
 [Plans](README.md) · [GitHub issues](https://github.com/ravs788/todo-solution/issues)
 
-The current React and ASP.NET Core application already supports registration and approval, owner-scoped Todo CRUD, tags and priorities, title and completion filters, reordering, undo/redo, and reminders. SQLite supports an opt-in single-host Production configuration. The backlog below proposes an order for extending that application. [Supported features](../../README.md#data-and-supported-features) · [Production storage](../GETTING_STARTED.md#configure-single-host-production-storage)
+The React and ASP.NET Core application on the default branch supports registration and approval, owner-scoped Todo CRUD, tags and priorities, title and completion filters, reordering, undo/redo, and reminders. SQLite supports an opt-in single-host Production configuration. The backlog below proposes an order for extending that application. [Supported features](../../README.md#data-and-supported-features) · [Production storage](../GETTING_STARTED.md#configure-single-host-production-storage)
 
 ## Before shared use
 
@@ -34,7 +34,7 @@ The release rehearsal uses the existing single-host deployment. The list and rem
 | 4 | Schedule recurring Todos | A user can set a daily or weekly schedule and edit or end the series. Completing a repeating task creates the next occurrence once, with the expected dates and optional reminder. |
 | 5 | View task activity | A user can see when their tasks were created, edited, and completed across sessions. Entries stay private to the owner. Existing undo/redo remains available. |
 
-Tag and priority filtering was the first feature delivered from this backlog. It builds on the existing task data, title filter, and completion filter.
+Tag and priority filtering is implemented and verified locally on the filter branch. It builds on the existing task data, title filter, and completion filter. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88)
 
 ### Task-list performance baseline
 
@@ -69,4 +69,4 @@ Issue #88 tracks the examples below. The headed check first failed on the missin
 | Self-service password recovery | Revisit once a recovery channel is approved and self-service recovery is needed for release. [#72](https://github.com/ravs788/todo-solution/issues/72) |
 | Concurrent reordering and stronger reminder guarantees | Revisit ordering if users lose changes across sessions. Revisit reminder delivery if it must recover after an interrupted send or run with multiple workers. [#71](https://github.com/ravs788/todo-solution/issues/71) · [#70](https://github.com/ravs788/todo-solution/issues/70) |
 
-The [archived advanced features roadmap](archive/early-design/advanced-features.md) captures earlier ideas. The [review ledger](../REVIEW.md#open-review-items) tracks engineering follow-ups and their verification. When a feature is selected, reuse or create its GitHub issue and link it here.
+The [archived advanced features roadmap](archive/early-design/advanced-features.md) captures earlier ideas. [GitHub Issues](https://github.com/ravs788/todo-solution/issues) tracks engineering follow-ups. The [review ledger](../REVIEW.md) retains review and verification history. When a feature is selected, reuse or create its GitHub issue and link it here.

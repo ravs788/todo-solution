@@ -31,7 +31,7 @@ Name created records by purpose/state, for example `pending-approval-applicant-<
 
 Review all outgoing commits together before pushing. Apply all six review skills when the push includes a non-Markdown change. For Markdown-only pushes, apply `documentation-review` alone. The repository instructions define the review scope and skills. [Required reviews before every push](../AGENTS.md#required-reviews-before-every-push)
 
-Record the review date, reviewed commit range, outcomes, evidence, and limits in the ledger, and include the update in one of the outgoing commits. Log actionable findings even when fixed before the push, preserve stable IDs, and label local closure separately from hosted verification. [Review ledger](REVIEW.md)
+Record the review date, reviewed commit range, outcomes, evidence, and limits in the ledger, and include the update in one of the outgoing commits. Track actionable findings in GitHub Issues. Preserve finding IDs in the ledger's blocked, pending-verification, and closed records, and label local closure separately from hosted verification. [Review ledger](REVIEW.md) · [GitHub Issues](https://github.com/ravs788/todo-solution/issues)
 
 Keep setup/configuration/report documentation consistent with scripts and workflows. Report executed tests separately from static inspection and historical evidence. Close any test-owned windows/tabs after local debugging while preserving unrelated user browser sessions. Native scripts/Jest do not require browser windows.
 
