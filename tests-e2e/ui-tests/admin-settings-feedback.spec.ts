@@ -73,7 +73,9 @@ for (const capability of ['unsupported', 'denied']) {
       await expect(page.getByText('Permission Denied:', { exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Enable Notifications', exact: true })).toBeDisabled();
     }
-    await expect(page.getByText(/After a backend restart, sign in again and reconnect notifications/)).toBeVisible();
+    const reconnectGuidance = page.getByText(/after a backend restart or an expired subscription/i);
+    await expect(reconnectGuidance).toBeVisible();
+    await expect(reconnectGuidance).toContainText('sign in if prompted and reconnect notifications in this browser');
     await expect(page.getByText('Push notifications enabled successfully!', { exact: true })).toHaveCount(0);
   });
 }
