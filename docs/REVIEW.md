@@ -24,22 +24,23 @@ The December 9, 2026 review identified three release blockers for shared deploym
 |---|---|---|---|---|---| --- |
 | R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets | [#64](https://github.com/ravs788/todo-solution/issues/64) |
 | R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
-| R154 | P2 | Implemented — focused checks pass and the Merge Regression Suite on `main` is pending | — | [Tag-update assertions also match filter options](#r154) | Tests / CI | [#88](https://github.com/ravs788/todo-solution/issues/88) |
 | R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching | [#61](https://github.com/ravs788/todo-solution/issues/61) |
 | R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity | [#63](https://github.com/ravs788/todo-solution/issues/63) |
 | R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling | [#65](https://github.com/ravs788/todo-solution/issues/65) |
 | R114 | P3 | Implemented — hosted smoke results match; HTML check pending | — | [Playwright relies on separately managed app processes](#r114) | Tests / service lifecycle | [#68](https://github.com/ravs788/todo-solution/issues/68) |
 | R115 | P3 | Implemented — verify GitHub license detection after `LICENSE` reaches `main` | — | [GitHub description, topics, and license](#r115) | Repository / metadata | [#69](https://github.com/ravs788/todo-solution/issues/69) |
+| R152 | P3 | Implemented — focused cleanup checks pass and the Merge Regression Suite on `main` is pending | — | [Drag test stops cleanup after a failed deletion](#r152) | Tests / cleanup | [#90](https://github.com/ravs788/todo-solution/issues/90) |
 
 </details>
 
 ## Closed review items
 
 <details>
-<summary>133 closed items</summary>
+<summary>134 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R154 | P2 | Closed | [PR #94](https://github.com/ravs788/todo-solution/pull/94) | [Tag-update assertions also match filter options](#r154) | Tests / CI |
 | R153 | P3 | Fixed | `c51c037` | [Plan links depended on the unmerged filtering branch](#r153) | Documentation / links |
 | R150 | P2 | Closed | [PR #92](https://github.com/ravs788/todo-solution/pull/92) | [Settings notification guidance breaks the merge regression suite](#r150) | Tests / CI |
 | R149 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Backlog described implemented filters as proposed](#r149) | Documentation |
@@ -197,9 +198,29 @@ Reviewed `3fadad9..c51c037` on `docs/todo-feature-plan` and the ledger entry in 
 GitHub Issues became the tracker for active and deferred review work. The ledger retains blocked, pending-verification, and closed records and the earlier review evidence.
 
 <a id="r151"></a>
-<a id="r152"></a>
 
 The Settings regression (R150), native drag timeout (R151), and native drag cleanup (R152) were recorded in [#87](https://github.com/ravs788/todo-solution/issues/87), [#89](https://github.com/ravs788/todo-solution/issues/89), and [#90](https://github.com/ravs788/todo-solution/issues/90), respectively.
+
+<a id="r152"></a>
+
+### R152. Drag test stops cleanup after a failed deletion
+
+- **Priority and status** — P3, implemented on `fix/drag-test-cleanup`. [GitHub issue #90](https://github.com/ravs788/todo-solution/issues/90)
+- **Evidence and action** — The teardown stopped on a thrown request or a non-204 response, leaving later Todos undeleted. The teardown hook now drains the recorded IDs, starts all deletes with the creating account and a five-second request timeout, and reports each unsuccessful deletion through a soft assertion. [Drag test](../tests-e2e/ui-tests/todo-drag-drop.spec.ts)
+- **Verification** — The unmodified drag scenario passed in headed Chromium using the revised teardown. A temporary variant deliberately failed the test body, returned HTTP 404 for one deletion, and rejected another request. The report preserved all three errors. The hook attempted all 12 IDs and deleted the other ten. The failure-injection variant was removed after the run.
+
+## Drag-test cleanup pre-push review · December 16, 2026
+
+Reviewed `403f8fa` through this commit on `fix/drag-test-cleanup`. All six reviews apply. No additional findings were identified.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Traced cleanup to the stored Todo IDs and the creating account. Draining the IDs before starting requests prevents stale teardown state. Each request is bounded and both failures are reported without interrupting the remaining calls. |
+| test-review | Retains the existing drag, reorder payload, page-retention, reload, and persisted-order assertions. The deliberate test-body failure remained visible alongside cleanup errors. The temporary injected test is outside the outgoing commits. |
+| coverage-review | Headed Chromium verified the normal drag and cleanup flow and the injected HTTP and request failures. The hosted merge regression is pending. No instrumented code-coverage measurement was collected. |
+| documentation-review | Checked the local test link and finding anchors, both ledger counts, and the successful hosted run used to close #88. R152 remains pending hosted verification. |
+| test-modernization-skill | Verified the five-second request timeout, soft assertions and separate teardown timeout against upstream Playwright guidance and the pinned 1.55.1 runner. [Request timeout](https://playwright.dev/docs/api/class-apirequestcontext#api-request-context-delete) · [Soft assertions](https://playwright.dev/docs/test-assertions#soft-assertions) · [Teardown timeout](https://playwright.dev/docs/test-timeouts#test-timeout) |
+| security-review | The cleanup targets exact test-owned IDs using existing owner-scoped authorization. The patch adds no credentials, dependencies, CI permissions, or published reports. The test used local, disposable fixtures. No fresh advisory scan was run. |
 
 <a id="r150"></a>
 
@@ -213,7 +234,7 @@ The Settings regression (R150), native drag timeout (R151), and native drag clea
 
 ### R154. Tag-update assertions also match filter options
 
-- **Priority and status** — P2, implemented on `fix/tag-update-regression`. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88)
+- **Priority and status** — P2, closed December 16, 2026 after PR #94 merged and the full Merge Regression Suite passed on `main`. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88) · [Passing run](https://github.com/ravs788/todo-solution/actions/runs/49834631259)
 - **Evidence and impact** — Once the filters merged, `urgent` appeared in the updated Todo row and as an option in the tag filter. The page-wide locator then failed Playwright’s strictness check and failed the hosted UI job. [Failed merge run](https://github.com/ravs788/todo-solution/actions/runs/49829523563)
 - **Action and acceptance** — Locate the edited Todo by its exact title cell. Verify the added tags, replacement tag, and removed tags within that row. Verify the tag-update and filtering specs together locally, then confirm the full Merge Regression Suite passes on `main`.
 - **Verification** — Reproduced the duplicate match locally before the fix. Afterward, the tag-update and filtering cases both passed in headed Chromium against the managed C# backend, with one worker and zero retries. [Tag-update spec](../tests-e2e/ui-tests/todo-update-tags.spec.ts)

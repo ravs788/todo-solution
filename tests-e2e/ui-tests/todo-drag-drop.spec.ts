@@ -4,14 +4,15 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { apiConfig, uiConfig } from '../backend-config';
 
-let cleanupIds: number[] = [];
+const cleanupIds: number[] = [];
 let cleanupHeaders: { Authorization: string };
 test.afterEach(async ({ request }) => {
-  for (const id of cleanupIds) {
-    const removed = await request.delete(`${apiConfig.apiBaseUrl}/todos/${id}`, { headers: cleanupHeaders });
-    expect(removed.status()).toBe(204);
-  }
-  cleanupIds = [];
+  const ids = cleanupIds.splice(0);
+  await Promise.all(ids.map(async id => {
+    const status = await request.delete(`${apiConfig.apiBaseUrl}/todos/${id}`, { headers: cleanupHeaders, timeout: 5_000 })
+      .then(response => response.status(), () => undefined);
+    expect.soft(status, `Clean up Todo ${id}`).toBe(204);
+  }));
 });
 
 test('dragging on page two persists order without changing pages', { tag: '@regression' }, async ({ page, request, isMobile }) => {
@@ -36,7 +37,6 @@ test('dragging on page two persists order without changing pages', { tag: '@regr
   expect(loginResponse.ok()).toBeTruthy();
   const headers = { Authorization: `Bearer ${await loginResponse.text()}` };
   const created: { id: number; title: string }[] = [];
-  cleanupIds = [];
   cleanupHeaders = headers;
     for (let index = 1; index <= 12; index++) {
       const response = await request.post(`${apiConfig.apiBaseUrl}/todos`, {
