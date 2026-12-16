@@ -8,6 +8,15 @@ Keep behavior changes focused and preserve unrelated local edits. Use [getting s
 
 Choose the smallest meaningful verification: native feature/HTTP tests for backend behavior, Jest for React behavior, and a focused Playwright API/UI scenario for integration. Run UI tests headless by default; use `--headed` or `--debug` when investigating locally. A path or prose change does not automatically justify repeating every viewport. Test execution preferences and explicit native-runner exceptions must follow the current user instructions.
 
+## Acceptance-driven development
+
+1. Before implementation, agree on the outcome and record concrete acceptance examples in the feature's GitHub issue. For each example, describe the starting state, the user or operator action, and the observable result. Include an important failure or boundary case. For performance and recovery work, agree on the workload, environment, and pass threshold up front.
+2. Turn the examples into focused checks at the closest observable boundary. Use headed Playwright CLI for browser acceptance and a repeatable measurement or rehearsal for operational outcomes. For new behavior, confirm that the check fails for the expected reason before implementation. For behavior the app already provides, record the passing baseline.
+3. Implement the smallest change that meets the examples. Rerun the same checks and the affected regression checks. Use independent fixtures and check outcomes visible to the user or operator.
+4. Link the evidence from the issue and PR. Record the environment and results, including anything that still needs hosted or external verification. Treat pending checks as pending acceptance.
+
+See the [first worked example](plans/feature-backlog.md#acceptance-examples-for-tag-and-priority-filters) and [Playwright focused checks](../tests-e2e/README.md#focused-checks).
+
 ## Theme consistency
 
 Light and dark modes share typography, spacing, dimensions and responsive layout. Change semantic color tokens in `todo-frontend/src/css/ui.css` for each palette; keep component structure in shared rules. Avoid theme-specific font, casing or size overrides. Theme toggle icons/labels and native control color schemes still reflect the selected mode. The accessibility/layout Playwright cases compare computed typography and geometry across public and workspace screens in both modes.

@@ -4,6 +4,7 @@
 
 ## Active plans
 
+- [Feature backlog](feature-backlog.md) covers proposed product work and release follow-ups for the current application.
 - [Repository improvement plan](repository-improvement-plan.md) covers proposed work, completion criteria, and accepted trade-offs for R111–R125.
 
 ## Deferred work

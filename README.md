@@ -8,6 +8,8 @@ Java/Maven were retired from the active tree in C18.
 
 Start with [getting started](docs/GETTING_STARTED.md) or browse the [documentation index](docs/README.md) for architecture, configuration/test reference, contribution and security/data-lifetime guidance.
 
+See the [feature backlog](docs/plans/feature-backlog.md) for proposed product work and release follow-ups.
+
 Component guides: [Backend](todo-backend/README.md) · [Frontend](todo-frontend/README.md) · [Playwright tests](tests-e2e/README.md). Migration records below retain historical compatibility decisions.
 
 For a combined production SPA/API artifact with direct-route refresh support, see [publishing instructions](docs/GETTING_STARTED.md#publish-the-spa-and-api-together). The [deployment index](docs/deployment/README.md) also links to the archived hosting plans and templates.
