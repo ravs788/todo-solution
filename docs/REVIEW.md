@@ -312,6 +312,21 @@ Headed Playwright with retries disabled passed filtering on `ui`, `ui-mobile`, `
 - **Evidence and impact** — The product table and surrounding text presented filtering as future work even though the branch implemented it and recorded the completed local acceptance checks.
 - **Action and acceptance** — Mark filtering as implemented locally and retain the baseline and acceptance evidence. [Feature backlog](plans/feature-backlog.md)
 
+## Blog screenshot follow-up pre-push review · December 16, 2026
+
+Reviewed `25f64ed` through this commit on `fix/blog-screenshots-followup` for [#86](https://github.com/ravs788/todo-solution/issues/86). The scope covers standalone screenshot Markdown, its tests, and six screenshots for parts 5 and 6. The captures use the actual baseline and current task-list builds at 1280px and 375px, plus the dashboard and Allure renderers. All capture data was synthetic. No additional actionable findings were identified.
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Verified that standalone screenshots render in the existing figure format with escaped alt text and optional captions. The WordPress uploader can reuse the existing image path and media handling. The build validates all posts before writing output. |
+| test-review | The user-authorized Python run passed all 20 focused tests. New cases cover alt-text escaping, optional captions, missing alt text, and rejection of paths outside the current part. |
+| coverage-review | Headed Chrome rendered all six screenshots in the two generated posts and verified that every image loaded with alt text and a caption. The build still outputs eight posts. The six unrelated HTML files and all 48 diagram definitions match the base build. No instrumented coverage was collected. |
+| documentation-review | Checked the documented screenshot syntax against the converter and inspected each capture for visual content. The task screenshots compare the same demo tasks. The report captions identify synthetic results. Publication remains pending because the local WordPress credential file is missing. |
+| test-modernization-skill | Verified that standard-library full-pattern matching and HTML attribute escaping fit the existing Python converter. The focused tests use the existing `unittest` suite. Browser verification used headed Playwright CLI. [Python regex API](https://docs.python.org/3/library/re.html#re.fullmatch) · [Python HTML escaping](https://docs.python.org/3/library/html.html#html.escape) |
+| security-review | Screenshot media paths are restricted to the current part and a PNG filename. The captures show demo content and no credentials, personal data, commit hashes, or pull request numbers. Generated HTML remains ignored. Credential state and the live blog were not modified. |
+
+[Issue #80](https://github.com/ravs788/todo-solution/issues/80) closed with the merged 12px typography change. The Salesforce extension diagnostics were excluded at the user’s direction. [Issue #84](https://github.com/ravs788/todo-solution/issues/84) closed after rechecking the published series. All eight posts and 48 embedded diagrams returned HTTP 200, and every post linked to the other seven.
+
 ## Blog series parts 4–8 pre-push review · December 11, 2026
 
 Reviewed `b667508..HEAD` on `docs/blog-series-parts-4-8` for [#84](https://github.com/ravs788/todo-solution/issues/84): blog parts 4–8 with 23 diagram images, series links in all eight posts, the WordPress upload state, and two notes in `docs/blog/README.md`. No code, tests or tools changed. The images and `upload-state.json` are not Markdown, so all six reviews applied. `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were done manually against the AGENTS.md descriptions, as before.

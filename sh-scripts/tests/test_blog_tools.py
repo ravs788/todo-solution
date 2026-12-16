@@ -71,24 +71,6 @@ class ConvertTests(unittest.TestCase):
         self.assertIn('alt="A &quot;quoted&quot; &lt;step&gt;"', body)
         self.assertIn('<figcaption>Caption</figcaption>', body)
 
-    def test_screenshot_becomes_a_figure_with_escaped_alt_text_and_caption(self):
-        _, body, diagrams = convert('Before.\n![The "new" <list>](images/09/screenshot-task-list.png)\n\n*After the redesign*\n\nAfter.')
-        self.assertEqual(diagrams, [])
-        self.assertIn('<p>Before.</p>', body)
-        self.assertIn('<figure class="wp-block-image size-large"><img src="images/09/screenshot-task-list.png" '
-                      'alt="The &quot;new&quot; &lt;list&gt;"/><figcaption>After the redesign</figcaption></figure>', body)
-        self.assertIn('<p>After.</p>', body)
-
-    def test_screenshot_without_alt_text_names_the_post_and_line(self):
-        with self.assertRaisesRegex(build.BuildError, r'post 09: image at line 3 needs alt text'):
-            convert('Text\n\n![ ](images/09/screenshot-a.png)')
-
-    def test_screenshot_outside_the_post_folder_is_rejected(self):
-        for src in ('images/08/screenshot-a.png', '../secret.png', 'images/09/figure-01.png',
-                    'images/09/screenshot-a.jpg', 'https://example.com/a.png'):
-            with self.subTest(src=src), self.assertRaisesRegex(build.BuildError, r'post 09: image at line 1 must be images/09/screenshot-'):
-                convert(f'![Alt]({src})')
-
     def test_diagram_without_alt_text_names_the_post_and_diagram(self):
         with self.assertRaisesRegex(build.BuildError, r'post 09: diagram 1 \(line 3\) needs exactly one'):
             convert('Intro\n\n```mermaid\nflowchart LR\n  A --> B\n```\n')
@@ -97,6 +79,30 @@ class ConvertTests(unittest.TestCase):
         _, body, diagrams = convert('```mermaid\nmindmap\n  root((App))\n  %% alt: Indented alt\n```\n')
         self.assertIn('alt="Indented alt"', body)
         self.assertNotIn('alt:', diagrams[0]['code'])
+
+    def test_screenshot_renders_escaped_alt_and_optional_caption(self):
+        _, body, diagrams = convert(
+            'Intro\n![A "quoted" <view>](images/09/screenshot-demo.png)\n\n'
+            '*A `demo` caption*\n\n![Second](images/09/screenshot-other.png)\n\nNext paragraph.'
+        )
+        self.assertEqual(diagrams, [])
+        self.assertIn('<p>Intro</p>', body)
+        self.assertIn('<img src="images/09/screenshot-demo.png" alt="A &quot;quoted&quot; &lt;view&gt;"/>', body)
+        self.assertIn('<figcaption>A <code>demo</code> caption</figcaption>', body)
+        self.assertIn('alt="Second"/></figure>', body)
+        self.assertIn('<p>Next paragraph.</p>', body)
+
+    def test_screenshot_without_alt_text_names_the_post_and_line(self):
+        with self.assertRaisesRegex(build.BuildError, r'post 09: screenshot at line 2 needs alt text'):
+            convert('Intro\n![  ](images/09/screenshot-demo.png)')
+
+    def test_screenshot_paths_must_be_pngs_in_the_current_part(self):
+        for path in ('images/08/screenshot-demo.png', 'images/09/../screenshot-demo.png',
+                     'images/09/figure-01.png', 'images/09/screenshot-demo.jpg',
+                     'https://example.com/images/09/screenshot-demo.png'):
+            with self.subTest(path=path):
+                with self.assertRaisesRegex(build.BuildError, r'post 09: screenshot at line 2 must use images/09/'):
+                    convert(f'Intro\n![Demo]({path})')
 
     def test_title_comes_from_the_first_level_heading(self):
         title, body, _ = convert('# The title\n\nText')

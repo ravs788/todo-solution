@@ -3,12 +3,10 @@
 Usage: python3 docs/blog/tools/build_wordpress.py
 Writes docs/blog/wordpress/<post>.html and docs/blog/wordpress/diagrams.json.
 Images are expected at docs/blog/images/<post>/figure-NN.png (rendered by render_diagrams.cjs).
+Standalone screenshot images use images/<post>/screenshot-<name>.png.
 
 Each Mermaid block must contain one comment line `%% alt: <description>`; it becomes the
 image's alt text and is removed from the code sent to the renderer.
-
-A screenshot is a line of its own, `![<alt text>](images/<post>/screenshot-<name>.png)`. Like a
-diagram, it can be followed by an italic caption line.
 """
 import html, json, re
 from pathlib import Path
@@ -18,6 +16,7 @@ POSTS = sorted((ROOT / 'posts').glob('0*.md'))
 OUT = ROOT / 'wordpress'
 
 ALT_PREFIX = '%% alt: '
+SCREENSHOT_NAME = r'screenshot-[A-Za-z0-9][A-Za-z0-9._-]*\.png'
 
 
 class BuildError(Exception):
@@ -31,13 +30,16 @@ def inline(t):
     t = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', t)
     return t
 
-def caption(lines, i):
-    """Skip blank lines after a figure; return (figcaption HTML or '', next line index)."""
-    while i < len(lines) and not lines[i].strip():
-        i += 1
-    if i < len(lines) and re.fullmatch(r'\*[^*].*\*', lines[i].strip()):
-        return f'<figcaption>{inline(lines[i].strip()[1:-1])}</figcaption>', i + 1
-    return '', i
+
+def image_figure(lines, next_line, path, alt):
+    while next_line < len(lines) and not lines[next_line].strip():
+        next_line += 1
+    caption = ''
+    if next_line < len(lines) and re.fullmatch(r'\*[^*].*\*', lines[next_line].strip()):
+        caption = f'<figcaption>{inline(lines[next_line].strip()[1:-1])}</figcaption>'
+        next_line += 1
+    return f'<figure class="wp-block-image size-large"><img src="{path}" alt="{html.escape(alt)}"/>{caption}</figure>', next_line
+
 
 def convert(md, key, diagrams):
     lines = md.split('\n')
@@ -59,19 +61,18 @@ def convert(md, key, diagrams):
                 raise BuildError(f'post {key}: diagram {fig} (line {i + 1}) needs exactly one "{ALT_PREFIX}<description>" line')
             code = [x for x in block if not x.strip().startswith(ALT_PREFIX)]
             diagrams.append({'post': key, 'file': name, 'code': '\n'.join(code) + '\n'})
-            cap, i = caption(lines, j + 1)
-            alt = html.escape(alts[0])
-            out.append(f'<figure class="wp-block-image size-large"><img src="images/{key}/{name}" alt="{alt}"/>{cap}</figure>')
+            figure, i = image_figure(lines, j + 1, f'images/{key}/{name}', alts[0])
+            out.append(figure)
             continue
-        m = re.fullmatch(r'!\[([^\]]*)\]\(([^)]*)\)', ln.strip())
-        if m:
-            alt, src = m.group(1).strip(), m.group(2).strip()
-            if not alt:
-                raise BuildError(f'post {key}: image at line {i + 1} needs alt text')
-            if not re.fullmatch(rf'images/{key}/screenshot-[a-z0-9-]+\.png', src):
-                raise BuildError(f'post {key}: image at line {i + 1} must be images/{key}/screenshot-<name>.png')
-            cap, i = caption(lines, i + 1)
-            out.append(f'<figure class="wp-block-image size-large"><img src="{src}" alt="{html.escape(alt)}"/>{cap}</figure>')
+        if ln.lstrip().startswith('!['):
+            image = re.fullmatch(r'!\[([^\]]*)\]\(([^)]+)\)', ln.strip())
+            if not image or not image[1].strip():
+                raise BuildError(f'post {key}: screenshot at line {i + 1} needs alt text and a standalone image link')
+            path = image[2]
+            if not re.fullmatch(rf'images/{re.escape(key)}/{SCREENSHOT_NAME}', path):
+                raise BuildError(f'post {key}: screenshot at line {i + 1} must use images/{key}/screenshot-<name>.png')
+            figure, i = image_figure(lines, i + 1, path, image[1].strip())
+            out.append(figure)
             continue
         if ln.startswith('```'):
             j = i + 1
@@ -108,7 +109,7 @@ def convert(md, key, diagrams):
             out.append(f'<blockquote class="wp-block-quote"><p>{inline(ln[2:])}</p></blockquote>'); i += 1; continue
         if ln.strip():
             para = []
-            while i < len(lines) and lines[i].strip() and (not para or not re.match(r'(#{1,6} |```|\||- |\d+\. |> |---$|!\[)', lines[i])):
+            while i < len(lines) and lines[i].strip() and (not para or not re.match(r'(#{1,6} |```|\||- |\d+\. |> |---$|\s*!\[)', lines[i])):
                 para.append(lines[i].strip()); i += 1
             out.append(f'<p>{inline(" ".join(para))}</p>'); continue
         i += 1
