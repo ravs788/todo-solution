@@ -2,6 +2,7 @@ import React, { useState, useContext, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
+import { Priority } from '../priority';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
 import TodoFields from './TodoFields';
@@ -12,7 +13,7 @@ export default function TodoUpdate() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { user } = useContext(AuthContext);
-  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: '', reminderAt: '', tags: [], priority: 'MEDIUM' });
+  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: '', reminderAt: '', tags: [], priority: Priority.Medium });
   const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -30,7 +31,7 @@ export default function TodoUpdate() {
     setLoadError('');
     axios.get(`${apiBase}/api/todos/${id}`, { headers: headers() }).then(({ data }) => {
       if (!active) return;
-      setValues({ title: data.title || '', activityType: data.activityType || 'definite', completed: !!data.completed, startDate: data.startDate?.slice(0, 16) || '', reminderAt: data.reminderAt?.slice(0, 16) || '', tags: (data.tags || []).map(tag => typeof tag === 'string' ? tag : tag.name), priority: data.priority || 'MEDIUM' });
+      setValues({ title: data.title || '', activityType: data.activityType || 'definite', completed: !!data.completed, startDate: data.startDate?.slice(0, 16) || '', reminderAt: data.reminderAt?.slice(0, 16) || '', tags: (data.tags || []).map(tag => typeof tag === 'string' ? tag : tag.name), priority: data.priority || Priority.Medium });
     }).catch(() => { if (active) setLoadError('Unable to load this todo. It may have been removed, or your session may have expired.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };

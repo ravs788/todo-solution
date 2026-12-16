@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useContext, useRef } from "react";
+import React, { useState, useEffect, useContext, useMemo, useRef } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
 import AuthContext from "../context/AuthContext";
+import { priorityOptions } from "../priority";
 import Button from "./ui/Button";
 import Feedback from "./ui/Feedback";
 import "../css/ui.css";
@@ -27,6 +28,10 @@ api.interceptors.request.use(
   }
 );
 
+const filterPriorityOptions = [...priorityOptions].reverse();
+
+const tagName = tag => typeof tag === "string" ? tag : tag.name;
+
 const TodoList = () => {
   const [todos, setTodos] = useState([]);
   const mounted = useRef(true);
@@ -50,6 +55,9 @@ const TodoList = () => {
   const [dragId, setDragId] = useState(null);
   const [titleFilter, setTitleFilter] = useState("");
   const [completedFilter, setCompletedFilter] = useState("");
+  const [tagFilter, setTagFilter] = useState("");
+  const [priorityFilter, setPriorityFilter] = useState("");
+  const hasFilters = Boolean(titleFilter || completedFilter || tagFilter || priorityFilter);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -67,7 +75,7 @@ const TodoList = () => {
   };
 
   const moveTodo = async (fromId, targetId) => {
-    if (historyBusy || writePending.current || readPending.current || loading || loadError || titleFilter || completedFilter || fromId === targetId) return;
+    if (historyBusy || writePending.current || readPending.current || loading || loadError || hasFilters || fromId === targetId) return;
     const from = todos.findIndex(t => t.id === fromId);
     const to = todos.findIndex(t => t.id === targetId);
     if (from < 0 || to < 0) return;
@@ -161,11 +169,21 @@ const TodoList = () => {
     return () => { active = false; window.removeEventListener("refresh-todos", refresh); };
   }, [user, reload]);
 
-  const filteredTodos = todos.filter(todo => (!titleFilter || todo.title.toLowerCase().includes(titleFilter.toLowerCase())) &&
-    (completedFilter === "" || todo.completed === (completedFilter === "true")));
+  const tagOptions = useMemo(() => {
+    const names = new Set(todos.flatMap(todo => (todo.tags ?? []).map(tagName)));
+    if (tagFilter) names.add(tagFilter);
+    return [...names].sort((first, second) => first.localeCompare(second));
+  }, [todos, tagFilter]);
+  const titleQuery = titleFilter.toLowerCase();
+  const filteredTodos = todos.filter(todo =>
+    (!titleQuery || todo.title.toLowerCase().includes(titleQuery)) &&
+    (!completedFilter || todo.completed === (completedFilter === "true")) &&
+    (!tagFilter || todo.tags?.some(tag => tagName(tag) === tagFilter)) &&
+    (!priorityFilter || todo.priority === priorityFilter)
+  );
   const totalPages = Math.max(1, Math.ceil(filteredTodos.length / pageSize));
   const pagedTodos = filteredTodos.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  useEffect(() => { setCurrentPage(1); }, [titleFilter, completedFilter]);
+  useEffect(() => { setCurrentPage(1); }, [titleFilter, completedFilter, tagFilter, priorityFilter]);
   useEffect(() => { setCurrentPage(page => Math.min(page, totalPages)); }, [totalPages]);
 
   if (user?.status === "PENDING") return <section className="ui-panel"><h2>Account Pending Approval</h2><Feedback>Your registration is successful but your account is pending approval by an admin.</Feedback></section>;
@@ -179,7 +197,27 @@ const TodoList = () => {
       <section className="ui-panel ui-filters" aria-label="Filter and Search Options">
         <div><label htmlFor="title-filter">Filter by Title</label><input id="title-filter" className="ui-input" placeholder="Filter by Title" value={titleFilter} onChange={e => setTitleFilter(e.target.value)} /></div>
         <div><label htmlFor="status-filter">Filter by Completion Status</label><select id="status-filter" className="ui-input" value={completedFilter} onChange={e => setCompletedFilter(e.target.value)}><option value="">All</option><option value="true">Completed</option><option value="false">Not Completed</option></select></div>
-        <Button variant="secondary" onClick={() => { setTitleFilter(""); setCompletedFilter(""); }}>Clear filters</Button>
+        <div>
+          <label htmlFor="tag-filter">Filter by Tag</label>
+          <select id="tag-filter" className="ui-input" value={tagFilter} onChange={e => setTagFilter(e.target.value)}>
+            <option value="">All tags</option>
+            {tagOptions.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="priority-filter">Filter by Priority</label>
+          <select id="priority-filter" className="ui-input" value={priorityFilter} onChange={e => setPriorityFilter(e.target.value)}>
+            <option value="">All priorities</option>
+            {filterPriorityOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <Button variant="secondary" onClick={() => {
+          setTitleFilter("");
+          setCompletedFilter("");
+          setTagFilter("");
+          setPriorityFilter("");
+          setCurrentPage(1);
+        }}>Clear filters</Button>
       </section>
       {loading && <Feedback>Loading todos…</Feedback>}
       {loadError && <Feedback tone="danger">{loadError} <Button variant="secondary" onClick={() => setReload(n => n + 1)}>Retry loading todos</Button></Feedback>}
@@ -188,7 +226,7 @@ const TodoList = () => {
       {reordering && <Feedback>Saving task order…</Feedback>}
       <p className="ui-muted ui-reorder-note">Drag tasks or use Move up / Move down to arrange them. Clear filters to reorder the full list.</p>
       {!loading && !loadError && <>
-        <p role="status" className="ui-muted">{filteredTodos.length} {filteredTodos.length === 1 ? "todo" : "todos"}{titleFilter || completedFilter ? " match your filters" : " in your workspace"}</p>
+        <p role="status" className="ui-muted">{filteredTodos.length} {filteredTodos.length === 1 ? "todo" : "todos"}{hasFilters ? " match your filters" : " in your workspace"}</p>
         <section aria-label="Todo Items Table" className="ui-task-table-wrap">
           <table className="custom-table ui-task-table" role="table" aria-label={`Todo items table showing ${pagedTodos.length} of ${filteredTodos.length} filtered todos`}>
             <thead><tr>{["Title", "Completed", "Start Date", "End Date", "Priority", "Tags", "Actions"].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
@@ -196,7 +234,7 @@ const TodoList = () => {
               const index = todos.findIndex(item => item.id === todo.id);
               const diff = todo.reminderAt ? new Date(todo.reminderAt) - new Date() : null;
               const reminder = diff === null ? "none" : diff < 0 ? "overdue" : diff <= 86400000 ? "due soon" : diff <= 604800000 ? "due this week" : "upcoming";
-              const canMove = !historyBusy && !reordering && deletingId === null && !titleFilter && !completedFilter;
+              const canMove = !historyBusy && !reordering && deletingId === null && !hasFilters;
               return <tr key={todo.id} role="row" aria-label={`Todo: ${todo.title}, ${todo.completed ? "completed" : "not completed"}, reminder ${reminder}`}
                 draggable={canMove} onDragStart={() => setDragId(todo.id)} onDragEnd={() => setDragId(null)} onDragOver={e => e.preventDefault()}
                 onDrop={() => { moveTodo(dragId, todo.id); setDragId(null); }}>
@@ -205,7 +243,7 @@ const TodoList = () => {
                 <td data-label="Start Date">{todo.startDate ? new Date(todo.startDate).toLocaleString() : "—"}</td>
                 <td data-label="End Date">{todo.endDate ? new Date(todo.endDate).toLocaleString() : "—"}</td>
                 <td data-label="Priority"><span className={`ui-chip ui-priority--${todo.priority || "NONE"}`}>{todo.priority || "No priority"}</span></td>
-                <td data-label="Tags"><div className="ui-tags">{todo.tags?.length ? todo.tags.map((tag, i) => <span className="ui-chip" key={tag.id ?? i}>{typeof tag === "string" ? tag : tag.name}</span>) : <span className="ui-muted">No tags</span>}</div></td>
+                <td data-label="Tags"><div className="ui-tags">{todo.tags?.length ? todo.tags.map((tag, i) => <span className="ui-chip" key={tag.id ?? i}>{tagName(tag)}</span>) : <span className="ui-muted">No tags</span>}</div></td>
                 <td data-label="Actions"><div className="ui-row-actions">
                   <Link to={`/todo/${todo.id}`} className="ui-button ui-button--secondary">Details</Link>
                   {user && <>

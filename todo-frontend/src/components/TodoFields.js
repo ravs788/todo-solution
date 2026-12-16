@@ -1,12 +1,13 @@
 import React from 'react';
 import TagInput from './TagInput';
+import { priorityOptions } from '../priority';
 
 export default function TodoFields({ values, set, editing = false, busy = false }) {
   return <fieldset className="ui-form-fields" disabled={busy}>
     <div className="ui-auth-field"><label htmlFor="task-title">Title</label><input id="task-title" className="ui-input" value={values.title} onChange={e => set('title', e.target.value)} required placeholder="Enter todo title" /></div>
     <div className="ui-form-grid">
       <div className="ui-auth-field"><label htmlFor="task-type">Activity Type</label><select id="task-type" className="ui-input" value={values.activityType} onChange={e => set('activityType', e.target.value)}><option value="definite">Definite End</option><option value="regular">Regular Activity</option></select></div>
-      <div className="ui-auth-field"><label htmlFor="task-priority">Priority</label><select id="task-priority" className="ui-input" value={values.priority} onChange={e => set('priority', e.target.value)}><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option></select></div>
+      <div className="ui-auth-field"><label htmlFor="task-priority">Priority</label><select id="task-priority" className="ui-input" value={values.priority} onChange={e => set('priority', e.target.value)}>{priorityOptions.map(({ label, value }) => <option key={value} value={value}>{label}</option>)}</select></div>
     </div>
     {values.activityType === 'definite' && <label className="ui-checkbox"><input type="checkbox" id={editing ? 'completedUpdateInput' : 'completedInput'} checked={values.completed} onChange={e => set('completed', e.target.checked)} />Completed</label>}
     <div className="ui-form-grid">
