@@ -2,6 +2,7 @@ import React, { useState, useContext, useRef } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
+import { Priority } from '../priority';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
 import TodoFields from './TodoFields';
@@ -11,7 +12,7 @@ import '../css/ui.css';
 export default function TodoForm() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
-  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), reminderAt: '', tags: [], priority: 'MEDIUM' });
+  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), reminderAt: '', tags: [], priority: Priority.Medium });
   const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);

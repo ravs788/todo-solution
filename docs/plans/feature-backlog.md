@@ -50,7 +50,7 @@ The 1,000-task result met the provisional local target of p95 at or below 150 ms
 
 ### Acceptance examples for tag and priority filters
 
-Issue #88 tracks the examples below. The headed check first failed on the missing tag filter and passed after implementation. The regression spec covers the same outcomes. [Issue #88](https://github.com/ravs788/todo-solution/issues/88) · [Playwright regression](https://github.com/ravs788/todo-solution/blob/07fdc06/tests-e2e/ui-tests/todo-filtering.spec.ts) · [Acceptance-driven development workflow](../CONTRIBUTING.md#acceptance-driven-development)
+Issue #88 tracks the examples below. The headed check first failed on the missing tag filter and passed after implementation. The regression spec covers the same outcomes. [Issue #88](https://github.com/ravs788/todo-solution/issues/88) · [Playwright regression](../../tests-e2e/ui-tests/todo-filtering.spec.ts) · [Acceptance-driven development workflow](../CONTRIBUTING.md#acceptance-driven-development)
 
 | Given | When | Then |
 | --- | --- | --- |
