@@ -6,7 +6,7 @@ A series about how this repository was built, published at <https://trystwithmyd
 | --- | --- |
 | [blog-plan.md](blog-plan.md) | Series outline and editorial decisions |
 | [posts/](posts/) | Source of each post in Markdown, with Mermaid diagrams |
-| [images/](images/) | Diagram images as uploaded to WordPress, one folder per part |
+| [images/](images/) | Diagram images and screenshots as uploaded to WordPress, one folder per part |
 | [tools/](tools/) | Scripts that convert, render and upload the posts |
 | `wordpress/upload-state.json` | WordPress post and image IDs, so updates reuse them |
 
@@ -27,6 +27,7 @@ python3 docs/blog/tools/upload_wordpress.py
 - New posts are created as drafts. Updates keep each post's current status and overwrite edits made in the WordPress editor.
 - To publish a new part, publish its draft in the WordPress editor, add its link to the series section of every post, then build and upload again.
 - Every Mermaid block needs exactly one alt-text comment line, for example `%% alt: Bar chart of commits per day`. Mermaid ignores it; the build uses it as the image's alt text and stops with the post and diagram number if it is missing.
+- Add a screenshot on its own line, for example `![Todo list with sample tasks](images/05/screenshot-task-list.png)`. Use the post's two-digit part folder and a `screenshot-<name>.png` filename. Add an optional italic caption below it. The build reports the post and line for missing alt text or an invalid path.
 - Mermaid cuts text off at `#`, so write it as `#35;` in diagram labels and messages, for example `C#35;`.
 - The upload re-uploads an image only when its content hash differs from the one recorded in `wordpress/upload-state.json`.
 - Tests: `python3 -B -m unittest sh-scripts/tests/test_blog_tools.py`.

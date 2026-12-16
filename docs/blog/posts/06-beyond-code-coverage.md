@@ -103,9 +103,17 @@ flowchart LR
 
 Later the dashboard gained an executive summary: one verdict at the top ("All 13 quality measures are healthy"), four headline tiles, and the details grouped below by kind of measure. Advisory targets are shown next to each score: above 80% for coverage and above 90% for the bounded mutation scopes.
 
+![Quality dashboard summary with a health verdict and separate tiles for unit tests, end-to-end tests, line coverage, and mutation score.](images/06/screenshot-dashboard-summary.png)
+
+*The executive summary with synthetic results for illustration.*
+
 ## One report for every test
 
 Each test layer produced its own report format: TRX for C#, JUnit XML for Jest, JSON and JUnit for Playwright. After every regression run on main, a separate workflow now collects those artifacts and builds one **Allure** report across all of them. The same report can be generated locally.
+
+![Allure Results page showing sample Todo cases grouped by suite, with passed, failed, and skipped outcomes.](images/06/screenshot-allure-report.png)
+
+*An Allure report generated from synthetic Todo test results.*
 
 ## A faster, quieter pipeline
 
