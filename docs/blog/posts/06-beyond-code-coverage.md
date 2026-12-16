@@ -101,19 +101,19 @@ flowchart LR
 - **Every number shows its source**: which run, which commit, which environment, and how fresh it is. Data older than a week is flagged as stale, and data whose source artifacts have expired is flagged too.
 - **Small and offline.** The collector uses only the Python standard library, history is stored as compact numbers rather than raw reports, and the dashboard is a single static HTML page with a strict content security policy.
 
-Later the dashboard gained an executive summary: one verdict at the top ("All 13 quality measures are healthy"), four headline tiles, and the details grouped below by kind of measure. Advisory targets are shown next to each score: above 80% for coverage and above 90% for the bounded mutation scopes.
+Later the dashboard gained an executive summary: one verdict at the top, headline figures for end-to-end tests, coverage and mutation score, and the details grouped below by kind of measure. Advisory targets are shown next to each score: above 80% for coverage and above 90% for the bounded mutation scopes.
 
-![Quality dashboard summary with a health verdict and separate tiles for unit tests, end-to-end tests, line coverage, and mutation score.](images/06/screenshot-dashboard-summary.png)
+![The quality dashboard's summary, titled At a glance. A green banner says all 8 quality measures are healthy, noting that one measure was not run in the latest run so its previous result is shown. Three tiles follow: end-to-end tests 100% passing, line coverage 83.3%, and mutation score 97.2%, each split by backend and frontend with its counts, source and date.](images/06/screenshot-dashboard-summary.png)
 
-*The executive summary with synthetic results for illustration.*
+*The summary built from the CI history on main. Each tile says where its number came from and how recent it is.*
 
 ## One report for every test
 
 Each test layer produced its own report format: TRX for C#, JUnit XML for Jest, JSON and JUnit for Playwright. After every regression run on main, a separate workflow now collects those artifacts and builds one **Allure** report across all of them. The same report can be generated locally.
 
-![Allure Results page showing sample Todo cases grouped by suite, with passed, failed, and skipped outcomes.](images/06/screenshot-allure-report.png)
+![An Allure report combining the retained local test runs: 682 tests, 673 passed and 9 skipped, grouped into Playwright with 205 passed and 8 skipped, C# with 280 passed, and Jest with 188 passed and 1 skipped.](images/06/screenshot-allure-report.png)
 
-*An Allure report generated from synthetic Todo test results.*
+*One Allure report across all three test layers, generated locally from the latest retained runs.*
 
 ## A faster, quieter pipeline
 

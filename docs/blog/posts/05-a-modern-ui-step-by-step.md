@@ -20,24 +20,6 @@ That baseline found real bugs, not just style issues:
 
 The last two are the kind of thing a visual redesign usually misses: they're about *state*, not appearance.
 
-Here is the same set of demo tasks in the baseline and the redesigned workspace, at desktop and phone widths.
-
-![Before the redesign, the desktop task list uses a narrow table with repeated action buttons.](images/05/screenshot-before-desktop.png)
-
-*Before, at a 1,280px desktop width. The task list takes up only part of the available space.*
-
-![After the redesign, the desktop workspace shows the same tasks in a wider table with grouped filter controls.](images/05/screenshot-after-desktop.png)
-
-*After, at the same desktop width. The task table makes use of the wider workspace.*
-
-![The original task table extends beyond the right edge at a 375-pixel phone width.](images/05/screenshot-before-phone.png)
-
-*Before, at a 375px phone width. Part of the original table extends past the viewport.*
-
-![The redesigned task list stacks the details beneath each task title at a 375-pixel phone width.](images/05/screenshot-after-phone.png)
-
-*After, at the same phone width. Task details and actions stack within each row.*
-
 ## Ten steps, U01 to U10
 
 Like the backend rewrite, the redesign was split into numbered steps, each finished and verified before the next.
@@ -138,6 +120,18 @@ These were targeted checks, not a formal accessibility audit or a test on physic
 ## Cleaning up as you go
 
 The last step removed components and styles that were no longer used anywhere. The frontend test count actually went *down* in that step, because tests for deleted components went with them. That's a healthy sign: tests should describe the product you have, not the one you used to have.
+
+## Before and after
+
+Here is the same task list, with the same demo tasks and the same backend: as recorded in the baseline in step U01, and after step U10.
+
+![The task list before and after the redesign on a desktop screen. Before: a bright blue header, and a table squeezed into a narrow centre column with headings broken one letter per line. After: a calm header with the app name, Undo, Redo, theme and Logout, a filter panel, and a full-width table with readable dates, priority and tag labels, and action buttons.](images/05/screenshot-task-list-desktop.png)
+
+*Desktop, 1280px wide. The old list was capped at 540px, so even short headings wrapped one letter per line.*
+
+![The task list before and after the redesign on a 390px phone. Before: the navigation and table run off the right edge of the screen and the action buttons are cut off. After: the header, navigation, filters and the first task, shown as a card, all fit the screen.](images/05/screenshot-task-list-phone.png)
+
+*Phone, 390px wide. Before, the page was wider than the screen; after, each task becomes a card that fits.*
 
 ## Leaving Create React App
 

@@ -239,6 +239,14 @@ Reviewed `403f8fa` through this commit on `fix/drag-test-cleanup`. All six revie
 - **Action and acceptance** — Locate the edited Todo by its exact title cell. Verify the added tags, replacement tag, and removed tags within that row. Verify the tag-update and filtering specs together locally, then confirm the full Merge Regression Suite passes on `main`.
 - **Verification** — Reproduced the duplicate match locally before the fix. Afterward, the tag-update and filtering cases both passed in headed Chromium against the managed C# backend, with one worker and zero retries. [Tag-update spec](../tests-e2e/ui-tests/todo-update-tags.spec.ts)
 
+<a id="r155"></a>
+### R155. The blog README did not explain how to add a screenshot
+
+- **Priority and status** — P3, closed before push. PR #96 fixed it independently on `main`, and the merge kept `main`'s README wording. [#86](https://github.com/ravs788/todo-solution/issues/86) · [Pull request #97](https://github.com/ravs788/todo-solution/pull/97)
+- **Evidence and impact** — Found by `documentation-review`. `build_wordpress.py` accepts standalone screenshot lines and rejects missing alt text and other paths. Only its docstring described the syntax, so an author following [docs/blog/README.md](blog/README.md) would find out the rules from build errors.
+- **Action and acceptance** — Document the screenshot path, the line syntax, the optional caption and the build errors in the README's update notes, next to the diagram rules.
+- **Verification** — The README note on `main` matches its builder's path pattern, caption handling and error messages.
+
 ## Tag-update regression pre-push review · December 16, 2026
 
 Reviewed `047d91d` through this commit on `fix/tag-update-regression`. The six required reviews identified no additional findings beyond [R154](#r154).
@@ -333,6 +341,21 @@ Reviewed `b667508..HEAD` on `docs/blog-series-parts-4-8` for [#84](https://githu
 | security-review | Skill run: no findings. No credentials, app passwords or email addresses in the change; Mermaid source never reaches the published HTML (images only, alt text escaped); every link is a fixed blog permalink or repository path; `upload-state.json` holds only public post and media IDs, URLs and hashes, and the uploader takes file paths from the generated HTML, not from it. |
 
 Verification: all 48 committed image hashes match `upload-state.json`. All eight posts were published on WordPress at the author's request before this review (the uploader creates drafts; parts 4–8 were switched to published with a one-off XML-RPC call), then re-uploaded with the full series links. Each live post returns 200, every image loads, and each links to the other seven parts.
+
+## Blog screenshots pre-push review · December 16, 2026
+
+Reviewed `origin/main...HEAD` on `docs/blog-screenshots` for [#86](https://github.com/ravs788/todo-solution/issues/86) and [PR #97](https://github.com/ravs788/todo-solution/pull/97). On December 11 this branch's screenshots for parts 5 and 6 were uploaded to WordPress, but the branch was not pushed. On December 16, PR #96 added a different set of screenshots to `main`, using synthetic data, and it was not uploaded. The merge `566504d` keeps `main`'s builder, tests and README, which support the same screenshot syntax. It also keeps this branch's posts, images and upload state, so `main` matches the published posts. #96's four part 5 images are removed because no post references them. Against `main`, the outgoing change covers parts 5 and 6, their screenshots, `upload-state.json` and this ledger. It includes non-Markdown files, so all six reviews applied. `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were done manually against the AGENTS.md descriptions, as before.
+
+| Required skill | Outcome |
+| --- | --- |
+| code-review | Skill run at low effort on `main...HEAD` before the merge, then again on `origin/main...HEAD` after it: no findings. The builder is `main`'s, reviewed in the follow-up entry above. |
+| test-review (manual) | No findings. Tests are `main`'s, unchanged. All blog tool tests and all tooling tests pass (`python3 -B -m unittest discover -s sh-scripts/tests -p 'test_*.py'`). |
+| coverage-review (manual) | No findings. `main`'s builder converts the kept posts: 8 posts, 48 diagrams, 4 screenshots. Every image the HTML references is in `upload-state.json`, and every recorded image is referenced. No measured coverage is claimed. |
+| documentation-review (manual) | [R155](#r155) found and closed (already fixed on `main`). The alt text and captions match each screenshot. The part 6 summary no longer claims 13 measures and four tiles, which the screenshot contradicts. Both screenshots and text show real CI and local results, as the posts describe. |
+| test-modernization-skill (manual) | No tools, dependencies or versions changed in the outgoing diff. Limit: upstream documentation was not fetched. |
+| security-review | Skill run on the pre-merge diff: no findings. The merge removes this branch's builder change in favour of `main`'s, which escapes alt text and restricts paths to `images/<part>/screenshot-<name>.png`. Each kept screenshot was inspected: demo account and synthetic tasks, CI totals and test counts only. They contain no personal details, credentials, commit hashes, run IDs or PR numbers. |
+
+Verification: all 52 committed image hashes match `upload-state.json`. The HTML built from this merge matches the text of all eight live posts, apart from WordPress's curly quotes. Parts 5 and 6 are published and all four screenshots load from WordPress, so no upload was needed.
 
 ## Quality dashboard CSS readability review · December 11, 2026
 
