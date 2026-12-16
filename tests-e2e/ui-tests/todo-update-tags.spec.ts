@@ -36,21 +36,19 @@ test.describe('Todo – update tags flow', () => {
     await updatePage.goto();
     await updatePage.editTodoFromModel({ id: -1, title: baseTitle, _uiOldTitle: baseTitle, tags: ['urgent', 'critical'] });
 
-    // Assert both chips visible in list row
-    await expect(page.getByText(baseTitle)).toBeVisible();
-    await expect(page.getByText('urgent')).toBeVisible();
-    await expect(page.getByText('critical')).toBeVisible();
+    const todoRow = page.getByRole('row').filter({
+      has: page.getByRole('cell', { name: baseTitle, exact: true }),
+    });
+    await expect(todoRow).toBeVisible();
+    await expect(todoRow.getByText('urgent', { exact: true })).toBeVisible();
+    await expect(todoRow.getByText('critical', { exact: true })).toBeVisible();
 
     /* 4) Replace with single tag ["home"] */
     await updatePage.goto();
     await updatePage.editTodoFromModel({ id: -1, title: baseTitle, _uiOldTitle: baseTitle, tags: ['home'] });
 
-    // Assert only "home" tag remains
-    await expect(page.getByText(baseTitle)).toBeVisible();
-    // Only assert 'home' tag is visible in the row for this todo (avoid nav link conflict)
-    const todoRow = page.locator('table tr').filter({ hasText: baseTitle });
     await expect(todoRow.getByText('home', { exact: true })).toBeVisible();
-    await expect(page.locator('text=urgent')).toHaveCount(0);
-    await expect(page.locator('text=critical')).toHaveCount(0);
+    await expect(todoRow.getByText('urgent', { exact: true })).toHaveCount(0);
+    await expect(todoRow.getByText('critical', { exact: true })).toHaveCount(0);
   });
 });
