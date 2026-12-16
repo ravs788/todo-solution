@@ -938,6 +938,58 @@
     },
     {
       "counts": {
+        "covered": 19,
+        "details": {
+          "attempts": 22,
+          "durationMs": 3557.1090000000004,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 19,
+          "retryAttempts": 0,
+          "skipped": 3,
+          "timedOut": 0,
+          "totalCases": 22,
+          "unexpectedPassed": 0
+        },
+        "total": 19
+      },
+      "provenance": {
+        "archiveSha256": "9c960346333fd5d30cf61d8d1a27e47d5e6c6ce5d760a7dddadd48c39bd19d05",
+        "artifactExpiresAt": "2026-12-23T15:49:52Z",
+        "artifactId": "17019251964",
+        "policyFingerprint": "323b6fefb403f409f50640488ce5d390ea3aea8fed0842f3e5656cc672510233",
+        "reportSha256": "eff2d948802625eb63aeada639b0e2225257fb3a3987f18c11763dff45303adf",
+        "runtimeVersion": "Node patch version not exported by Playwright report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "api",
+        "metric": "passRate",
+        "profile": "playwright-api-regression-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Primary API project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator",
+        "suite": "playwright-api-primary-regression",
+        "tool": "@playwright/test@1.55.1"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
         "covered": 219,
         "total": 232
       },
@@ -1678,6 +1730,43 @@
     },
     {
       "counts": {
+        "covered": 386,
+        "total": 562
+      },
+      "provenance": {
+        "archiveSha256": "9a137af5815edaead38276585d792cc6aa5abf5bea73c58164263f34d263be8e",
+        "artifactExpiresAt": "2026-12-23T15:50:05Z",
+        "artifactId": "17018941152",
+        "policyFingerprint": "61ed72b066e8cad1e3473635017273c36ac26f57ddf65e9700c2393e2b612854",
+        "reportSha256": "57db9335dc047c455a92c970ce2c007098c51dffb2e5b37979a42081f440a2d3",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "branch",
+        "profile": "backend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 68.68327402135232
+    },
+    {
+      "counts": {
         "covered": 654,
         "total": 680
       },
@@ -2399,6 +2488,43 @@
         "conclusion": "success",
         "id": "49834631259",
         "startedAt": "2026-12-16T15:35:21+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "line",
+        "profile": "backend-coverage-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoBackend.Api assembly; coverage.runsettings Include; line and branch coverage",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 88.81292728402735
+    },
+    {
+      "counts": {
+        "covered": 1429,
+        "total": 1609
+      },
+      "provenance": {
+        "archiveSha256": "9a137af5815edaead38276585d792cc6aa5abf5bea73c58164263f34d263be8e",
+        "artifactExpiresAt": "2026-12-23T15:50:05Z",
+        "artifactId": "17018941152",
+        "policyFingerprint": "61ed72b066e8cad1e3473635017273c36ac26f57ddf65e9700c2393e2b612854",
+        "reportSha256": "57db9335dc047c455a92c970ce2c007098c51dffb2e5b37979a42081f440a2d3",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
         "workflow": "merge-tests.yml"
       },
       "schemaVersion": 1,
@@ -3265,6 +3391,58 @@
     },
     {
       "counts": {
+        "covered": 176,
+        "details": {
+          "attempts": 176,
+          "durationMs": 27993.604000000003,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 176,
+          "retryAttempts": 0,
+          "skipped": 0,
+          "timedOut": 0,
+          "totalCases": 176,
+          "unexpectedPassed": 0
+        },
+        "total": 176
+      },
+      "provenance": {
+        "archiveSha256": "e3e3da8f0f5f3024ec2f8ea6de307105a46c98c105c3ae92dbecf96d54473b9d",
+        "artifactExpiresAt": "2026-12-23T15:50:03Z",
+        "artifactId": "17018801403",
+        "policyFingerprint": "b8757e115abfb22056612d7fdb643dfc9d8b7337559b16895d6d654af9e439ad",
+        "reportSha256": "d68e32c75506de0955bea19bae976842f2285a5021603bcf134b6e168c0a3472",
+        "runtimeVersion": "Runtime patch version not exported by execution report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "passRate",
+        "profile": "backend-execution-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full native regression; final case outcomes from one TRX report",
+        "suite": "native-full",
+        "tool": "vstest-trx"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
         "covered": 581,
         "total": 821
       },
@@ -3931,6 +4109,43 @@
     },
     {
       "counts": {
+        "covered": 734,
+        "total": 920
+      },
+      "provenance": {
+        "archiveSha256": "b45bad583d0bc1dfa69e514c85231db53c1d562de840358836c68fd7858eab45",
+        "artifactExpiresAt": "2026-12-23T15:50:02Z",
+        "artifactId": "17017239366",
+        "policyFingerprint": "30fc939c030aa89afde40273663a812ae50c31e89a27f8e29b602ab2ce8cd941",
+        "reportSha256": "9c5896eef038bd1e71e03ffce2fb2b5b5d93308b38663c18fcaa69bdb9101e11",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "branch",
+        "profile": "frontend-coverage-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests; jsdom 27.4.0 via Jest abstract environment",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 79.78260869565217
+    },
+    {
+      "counts": {
         "covered": 284,
         "total": 320
       },
@@ -4356,6 +4571,43 @@
         "conclusion": "success",
         "id": "49834631259",
         "startedAt": "2026-12-16T15:35:21+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "function",
+        "profile": "frontend-coverage-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests; jsdom 27.4.0 via Jest abstract environment",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 89.45868945868946
+    },
+    {
+      "counts": {
+        "covered": 314,
+        "total": 351
+      },
+      "provenance": {
+        "archiveSha256": "b45bad583d0bc1dfa69e514c85231db53c1d562de840358836c68fd7858eab45",
+        "artifactExpiresAt": "2026-12-23T15:50:02Z",
+        "artifactId": "17017239366",
+        "policyFingerprint": "30fc939c030aa89afde40273663a812ae50c31e89a27f8e29b602ab2ce8cd941",
+        "reportSha256": "9c5896eef038bd1e71e03ffce2fb2b5b5d93308b38663c18fcaa69bdb9101e11",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
         "workflow": "merge-tests.yml"
       },
       "schemaVersion": 1,
@@ -5022,6 +5274,43 @@
         "conclusion": "success",
         "id": "49834631259",
         "startedAt": "2026-12-16T15:35:21+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "line",
+        "profile": "frontend-coverage-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests; jsdom 27.4.0 via Jest abstract environment",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 93.43832020997375
+    },
+    {
+      "counts": {
+        "covered": 1068,
+        "total": 1143
+      },
+      "provenance": {
+        "archiveSha256": "b45bad583d0bc1dfa69e514c85231db53c1d562de840358836c68fd7858eab45",
+        "artifactExpiresAt": "2026-12-23T15:50:02Z",
+        "artifactId": "17017239366",
+        "policyFingerprint": "30fc939c030aa89afde40273663a812ae50c31e89a27f8e29b602ab2ce8cd941",
+        "reportSha256": "9c5896eef038bd1e71e03ffce2fb2b5b5d93308b38663c18fcaa69bdb9101e11",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
         "workflow": "merge-tests.yml"
       },
       "schemaVersion": 1,
@@ -5986,6 +6275,58 @@
     },
     {
       "counts": {
+        "covered": 238,
+        "details": {
+          "attempts": 238,
+          "durationMs": 4906.0,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 238,
+          "retryAttempts": 0,
+          "skipped": 1,
+          "timedOut": 0,
+          "totalCases": 239,
+          "unexpectedPassed": 0
+        },
+        "total": 238
+      },
+      "provenance": {
+        "archiveSha256": "f01aa72f275db159c00922f53c6ab04e2efb58fdff0602a48f327c787f11d6b9",
+        "artifactExpiresAt": "2026-12-23T15:50:00Z",
+        "artifactId": "17019051222",
+        "policyFingerprint": "30fc939c030aa89afde40273663a812ae50c31e89a27f8e29b602ab2ce8cd941",
+        "reportSha256": "c077014585e0bffff25f4feb4ab9f465764071db3808970f47ae2a346eaa926d",
+        "runtimeVersion": "Runtime patch version not exported by execution report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "passRate",
+        "profile": "frontend-execution-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full Jest regression; file-keyed outcomes from one JUnit report",
+        "suite": "jest-full",
+        "tool": "jest-junit@17.0.0"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
         "covered": 1145,
         "total": 1281
       },
@@ -6411,6 +6752,43 @@
         "conclusion": "success",
         "id": "49834631259",
         "startedAt": "2026-12-16T15:35:21+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "statement",
+        "profile": "frontend-coverage-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "jest.config.js collectCoverageFrom; src except test helpers and setupTests; jsdom 27.4.0 via Jest abstract environment",
+        "suite": "jest-full",
+        "tool": "jest@30.5.2"
+      },
+      "status": "valid",
+      "value": 89.8932384341637
+    },
+    {
+      "counts": {
+        "covered": 1263,
+        "total": 1405
+      },
+      "provenance": {
+        "archiveSha256": "b45bad583d0bc1dfa69e514c85231db53c1d562de840358836c68fd7858eab45",
+        "artifactExpiresAt": "2026-12-23T15:50:02Z",
+        "artifactId": "17017239366",
+        "policyFingerprint": "30fc939c030aa89afde40273663a812ae50c31e89a27f8e29b602ab2ce8cd941",
+        "reportSha256": "9c5896eef038bd1e71e03ffce2fb2b5b5d93308b38663c18fcaa69bdb9101e11",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
         "workflow": "merge-tests.yml"
       },
       "schemaVersion": 1,
@@ -7347,6 +7725,58 @@
         "conclusion": "success",
         "id": "49834631259",
         "startedAt": "2026-12-16T15:35:21+00:00",
+        "workflow": "merge-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "ui",
+        "metric": "passRate",
+        "profile": "playwright-ui-regression-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Primary UI project; full default-branch acceptance; final outcome per test; skipped/expected failures excluded from pass-rate denominator",
+        "suite": "playwright-ui-primary-regression",
+        "tool": "@playwright/test@1.55.1"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
+        "covered": 48,
+        "details": {
+          "attempts": 49,
+          "durationMs": 128286.871,
+          "expectedFailed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "interrupted": 0,
+          "notRun": 0,
+          "passed": 48,
+          "retryAttempts": 0,
+          "skipped": 1,
+          "timedOut": 0,
+          "totalCases": 49,
+          "unexpectedPassed": 0
+        },
+        "total": 48
+      },
+      "provenance": {
+        "archiveSha256": "b32972272d3177b44548b61100a2f4f465378c8472019fc7d7ed440cc7d6186d",
+        "artifactExpiresAt": "2026-12-23T15:52:21Z",
+        "artifactId": "17018357136",
+        "policyFingerprint": "323b6fefb403f409f50640488ce5d390ea3aea8fed0842f3e5656cc672510233",
+        "reportSha256": "d55b4d9dc525179330d45c56c0a47bc7989cdde37616c52020f9532f4ad2c5fe",
+        "runtimeVersion": "Node patch version not exported by Playwright report"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "25f64ed3ee4f53deee78dd8a3b6fb301eaa88c04",
+        "conclusion": "success",
+        "id": "49837629554",
+        "startedAt": "2026-12-16T15:48:56+00:00",
         "workflow": "merge-tests.yml"
       },
       "schemaVersion": 1,
