@@ -97,6 +97,18 @@ Scope: `.gitignore` and this review record on `main` at `2b4150b`. Switching fro
 
 CRLF-aware staged whitespace checks pass. Commit locally; no push.
 
+## Todo templates plan pre-push review · December 16, 2026
+
+Reviewed `3fadad9..c51c037` on `docs/todo-feature-plan` and the ledger entry in the follow-up commit. The Markdown-only exception applies. Documentation review checked the plan against the Todo form and API, SQLite migration path, Playwright fixtures, and Markdown-only CI workflow. Verified the local links and anchors, the pinned source links, the 13 GitHub issues, and the hosted run references. Fixed [R153](#r153). No application tests ran or hosted CI behavior was verified for this documentation push.
+
+<a id="r153"></a>
+
+### R153. Plan links depended on the unmerged filtering branch
+
+- **Priority and status** — P3, fixed in `c51c037`.
+- **Evidence and impact** — When the plan moved to a branch based on `main`, relative links to the feature backlog, acceptance workflow, and filtering spec pointed at files or sections available only on the filter branch. The managed smoke evidence also depended on a local ledger edit.
+- **Action and acceptance** — Link directly to the published source revisions and the two hosted smoke runs. Verify all remaining relative links and anchors against the exact outgoing tree.
+
 ## Open review items
 
 **Issue tracking documentation review · December 11, 2026** — `documentation-review` checked the staged issue links and R57/R67 evidence updates. All 17 issue links match the open and pending finding IDs, and the report and advisory notes retain their verification limits. The Markdown-only exception applies to this commit. No application tests were rerun.
@@ -298,10 +310,11 @@ Actionlint and the CRLF-aware diff check passed. The managed backend isolation c
 ## Closed review items
 
 <details>
-<summary>128 closed items</summary>
+<summary>129 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R153 | P3 | Fixed | `c51c037` | [Plan links depended on the unmerged filtering branch](#r153) | Documentation / links |
 | R146 | P3 | Fixed | `docs/blog-series-parts-4-8` ([#84](https://github.com/ravs788/todo-solution/issues/84)) | [Mermaid cut diagram text off at `#`](#r146) | Blog / diagrams |
 | R145 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog tool tests leaked state and checked text](#r145) | Tests / blog tools |
 | R144 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Upload stopped when an uploaded image was missing locally](#r144) | Blog tools / upload |
