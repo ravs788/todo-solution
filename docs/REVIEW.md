@@ -24,7 +24,7 @@ The December 9, 2026 review identified three release blockers for shared deploym
 |---|---|---|---|---|---| --- |
 | R82 | P2 | Implemented — verification needs default-branch regression and mutation runs for the updated profiles | — | [Raise coverage above 80% and mutation scores above 90%](#r82) | Tests / quality targets | [#64](https://github.com/ravs788/todo-solution/issues/64) |
 | R111 | P2 | Blocked — restart delivery check needs a browser that can enroll with a live push provider | — | [Host restarts erase application data and signing identities](#r111) | Backend / persistence | [#66](https://github.com/ravs788/todo-solution/issues/66) |
-| R150 | P2 | Implemented — local checks pass and the Merge Regression Suite on `main` is pending | — | [Settings notification guidance breaks the merge regression suite](#r150) | Tests / CI | [#87](https://github.com/ravs788/todo-solution/issues/87) |
+| R154 | P2 | Implemented — focused checks pass and the Merge Regression Suite on `main` is pending | — | [Tag-update assertions also match filter options](#r154) | Tests / CI | [#88](https://github.com/ravs788/todo-solution/issues/88) |
 | R60 | P3 | Implemented — verification needs hosted runs of the revised CI jobs and their reports | — | [Independent CI layers are serialized](#r60) | CI / parallelism and caching | [#61](https://github.com/ravs788/todo-solution/issues/61) |
 | R73 | P3 | Implemented — verification needs native execution of the batch launchers on Windows | `feat/quality-dashboard` (this change) | [Bash and batch entry points are incomplete and drifted](#r73) | Tooling / platform parity | [#63](https://github.com/ravs788/todo-solution/issues/63) |
 | R91 | P3 | Implemented — verification needs a hosted docs-only run with the required check and no quality history entry | — | [Markdown-only changes run application CI and can create false test history](#r91) | CI / test scheduling | [#65](https://github.com/ravs788/todo-solution/issues/65) |
@@ -36,11 +36,12 @@ The December 9, 2026 review identified three release blockers for shared deploym
 ## Closed review items
 
 <details>
-<summary>132 closed items</summary>
+<summary>133 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
 | R153 | P3 | Fixed | `c51c037` | [Plan links depended on the unmerged filtering branch](#r153) | Documentation / links |
+| R150 | P2 | Closed | [PR #92](https://github.com/ravs788/todo-solution/pull/92) | [Settings notification guidance breaks the merge regression suite](#r150) | Tests / CI |
 | R149 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Backlog described implemented filters as proposed](#r149) | Documentation |
 | R148 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Cleanup failure skipped later Todo deletions](#r148) | Tests / cleanup |
 | R147 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Reorder assertions relied on existing filters](#r147) | Tests / Todo list |
@@ -204,9 +205,31 @@ The Settings regression (R150), native drag timeout (R151), and native drag clea
 
 ### R150. Settings notification guidance breaks the merge regression suite
 
-- **Priority and status** — P2, implemented locally on `fix/settings-notification-regression`. [GitHub issue #87](https://github.com/ravs788/todo-solution/issues/87)
+- **Priority and status** — P2, closed December 16, 2026 after the full Merge Regression Suite passed on `main`. [GitHub issue #87](https://github.com/ravs788/todo-solution/issues/87) · [Passing run](https://github.com/ravs788/todo-solution/actions/runs/49827117707)
 - **Evidence and action** — Both Settings scenarios failed on the old assertion after the guidance changed. The corrected assertion checks both restart and expired subscriptions, signing in if prompted, and reconnecting in the current browser. [Settings guidance](../todo-frontend/src/components/Settings.js#L57) · [Regression spec](../tests-e2e/ui-tests/admin-settings-feedback.spec.ts#L76)
-- **Verification** — Both Settings cases failed before the change. After the change, all three Admin and Settings cases passed in headed Chromium with the managed C# backend, one worker, and zero retries. Close after the Merge Regression Suite passes on `main` with the fix merged.
+- **Verification** — Both Settings cases failed before the change. After the change, all three Admin and Settings cases passed in headed Chromium with the managed C# backend, one worker, and zero retries. The full hosted suite passed after PR #92 merged, and both Settings cases passed again in the filter merge run. [Filter merge run](https://github.com/ravs788/todo-solution/actions/runs/49829523563)
+
+<a id="r154"></a>
+
+### R154. Tag-update assertions also match filter options
+
+- **Priority and status** — P2, implemented on `fix/tag-update-regression`. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88)
+- **Evidence and impact** — Once the filters merged, `urgent` appeared in the updated Todo row and as an option in the tag filter. The page-wide locator then failed Playwright’s strictness check and failed the hosted UI job. [Failed merge run](https://github.com/ravs788/todo-solution/actions/runs/49829523563)
+- **Action and acceptance** — Locate the edited Todo by its exact title cell. Verify the added tags, replacement tag, and removed tags within that row. Verify the tag-update and filtering specs together locally, then confirm the full Merge Regression Suite passes on `main`.
+- **Verification** — Reproduced the duplicate match locally before the fix. Afterward, the tag-update and filtering cases both passed in headed Chromium against the managed C# backend, with one worker and zero retries. [Tag-update spec](../tests-e2e/ui-tests/todo-update-tags.spec.ts)
+
+## Tag-update regression pre-push review · December 16, 2026
+
+Reviewed `047d91d` through this commit on `fix/tag-update-regression`. The six required reviews identified no additional findings beyond [R154](#r154).
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Both assertions now refer to the same row identified by its exact title cell when the list returns after each edit. The application, selectors exposed by the UI, and CI config are unchanged. |
+| test-review | Confirmed the original strictness failure locally and that the new assertions still check adding both tags, showing the replacement, and removing both old tags. Test setup and retries are unchanged. |
+| coverage-review | Two headed cases passed on the managed `ui` project. They cover tag replacement on a single Todo and combined filtering, pagination, clearing, and owner isolation. No new instrumented coverage was collected. Hosted regression is pending. |
+| documentation-review | Verified the source link, R150 and R154 anchors, ledger counts, closed issue #87, and its successful hosted run. The ledger records #88 as pending hosted verification. |
+| test-modernization-skill | Checked user-facing role locators, locator chaining, and auto-retrying assertions against upstream guidance and the pinned Playwright 1.55.1 runner. [Locators](https://playwright.dev/docs/locators#filtering-locators) · [Assertions](https://playwright.dev/docs/test-assertions#auto-retrying-assertions) |
+| security-review | Reviewed the staged scope, existing seeded fixture, and local report path. The change adds no dependencies, credentials, network requests, CI permissions, or published artifacts. No fresh dependency scan was run. |
 
 ## Settings notification regression pre-push review · December 16, 2026
 
