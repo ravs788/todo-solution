@@ -14,6 +14,45 @@ The December 9, 2026 review identified three release blockers for shared deploym
 - Use **Blocked** when work depends on an external decision or prerequisite. Use **Implemented (verification pending)** when a fix is ready for validation.
 - Move verified fixes to the closed table and record the date and commit or PR. For a locally verified fix awaiting a commit, record the branch and uncommitted status. Keep the original evidence, acceptance criteria, and detail anchor. Sort closed items by descending ID.
 
+## Todo list filtering pre-push review · December 16, 2026
+
+Reviewed `3fadad9..5827c58` on `feat/todo-list-filters` and the test and documentation corrections in the commit containing this record. The branch adds owner-scoped tag and priority filtering in the browser, shares priority values between forms and filters, and records the local list baseline. All six review skills apply. [Issue #88](https://github.com/ravs788/todo-solution/issues/88)
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Traced filter combinations, page reset and clamping, empty results, and the shared reorder guard through keyboard controls and drag-and-drop. Legacy string and current object tags still render, and priority strings and the Medium form default match the existing API. No implementation correction was needed. |
+| test-review | Independent accounts and explicit owned IDs make list assertions and cleanup deterministic. Tightened the reorder assertion to check each new filter alone and made fixture cleanup continue after individual request and status failures. [R147](#r147) · [R148](#r148) |
+| coverage-review | The focused acceptance case checks combined filters, stable cross-page results, no matches, clearing, owner isolation, and the individual reorder guards. The existing reorder case covers save and reload with an unfiltered list. A prior headed workflow on the same application code verified create and edit priorities. The local instrumented reports predate these commits. |
+| documentation-review | Verified 16 changed local links and anchors, confirmed the feature issue, and checked the baseline method and acceptance claims against the recorded run and current behavior. Updated the backlog to show filtering was implemented locally. [R149](#r149) |
+| test-modernization-skill | Reviewed the Node 24 and Playwright 1.55.1 pins and the GitHub Actions runner. Keep label and role locators, auto-retrying assertions, explicit test data, and the existing runner. The checked APIs are available in the pinned runner. [Playwright 1.55 release notes](https://playwright.dev/docs/release-notes#version-155) · [Playwright best practices](https://playwright.dev/docs/best-practices) · [Soft assertions](https://playwright.dev/docs/test-assertions#soft-assertions) |
+| security-review | Confirmed that the filters use the existing authenticated owner-scoped response, labels render as text, fixtures use opt-in development identities, and cleanup requests use the creating account. No dependency, credential, CI permission, or artifact changes in the outgoing commits. This review did not include a fresh dependency advisory scan. |
+
+Headed Playwright with retries disabled passed filtering on `ui`, `ui-mobile`, `ui-tablet`, and `ui-desktop`. The same run passed the native drag case on tablet and desktop, skipped mobile drag as designed, and recorded one `ui` timeout waiting for the reorder response. That drag case then passed twice on the branch and twice against the base frontend with the same temporary SQLite API. The timeout did not reproduce in those repeats, and its cause remains unconfirmed. The Move down control assertions passed. Test browsers and loopback services were closed. No full suite, current instrumented coverage, or hosted validation was collected.
+
+<a id="r147"></a>
+
+### R147. Reorder assertions relied on existing filters
+
+- **Priority and status** — P3, fixed on `feat/todo-list-filters`. [#88](https://github.com/ravs788/todo-solution/issues/88)
+- **Evidence and impact** — The first regression asserted that Move down was disabled with title and completion filters already active. A regression in either new reorder guard could pass that assertion.
+- **Action and acceptance** — Verify that selecting just a tag disables Move down, clearing it restores the action, and selecting just a priority disables the action again. [Filtering regression](../tests-e2e/ui-tests/todo-filtering.spec.ts)
+
+<a id="r148"></a>
+
+### R148. A failed cleanup could skip later Todo deletions
+
+- **Priority and status** — P3, fixed on `feat/todo-list-filters`. [#88](https://github.com/ravs788/todo-solution/issues/88)
+- **Evidence and impact** — A thrown request or failed status assertion in the cleanup loop stopped deletion of subsequent owned IDs and could replace the original failure.
+- **Action and acceptance** — Bound each delete and report an unsuccessful cleanup through a soft assertion so the loop can attempt every known ID. Normal cleanup passed in the focused run. Failure injection was outside this run. [Filtering regression](../tests-e2e/ui-tests/todo-filtering.spec.ts)
+
+<a id="r149"></a>
+
+### R149. The backlog still presented completed filtering as proposed
+
+- **Priority and status** — P3, fixed on `feat/todo-list-filters`. [#88](https://github.com/ravs788/todo-solution/issues/88)
+- **Evidence and impact** — The product table and surrounding text presented filtering as future work even though the branch implemented it and recorded the completed local acceptance checks.
+- **Action and acceptance** — Mark filtering as implemented locally and retain the baseline and acceptance evidence. [Feature backlog](plans/feature-backlog.md)
+
 ## Blog series parts 4–8 pre-push review · December 11, 2026
 
 Reviewed `b667508..HEAD` on `docs/blog-series-parts-4-8` for [#84](https://github.com/ravs788/todo-solution/issues/84): blog parts 4–8 with 23 diagram images, series links in all eight posts, the WordPress upload state, and two notes in `docs/blog/README.md`. No code, tests or tools changed. The images and `upload-state.json` are not Markdown, so all six reviews applied. `test-review`, `coverage-review`, `documentation-review` and `test-modernization-skill` were done manually against the AGENTS.md descriptions, as before.
@@ -298,10 +337,13 @@ Actionlint and the CRLF-aware diff check passed. The managed backend isolation c
 ## Closed review items
 
 <details>
-<summary>128 closed items</summary>
+<summary>131 closed items</summary>
 
 | ID | Priority | Status | Closed in | Item | Area |
 |---|---|---|---|---|---|
+| R149 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Backlog described implemented filters as proposed](#r149) | Documentation |
+| R148 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Cleanup failure skipped later Todo deletions](#r148) | Tests / cleanup |
+| R147 | P3 | Fixed locally | `feat/todo-list-filters` ([#88](https://github.com/ravs788/todo-solution/issues/88)) | [Reorder assertions relied on existing filters](#r147) | Tests / Todo list |
 | R146 | P3 | Fixed | `docs/blog-series-parts-4-8` ([#84](https://github.com/ravs788/todo-solution/issues/84)) | [Mermaid cut diagram text off at `#`](#r146) | Blog / diagrams |
 | R145 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Blog tool tests leaked state and checked text](#r145) | Tests / blog tools |
 | R144 | P3 | Fixed | `docs/blog-series-review` ([#81](https://github.com/ravs788/todo-solution/issues/81)) | [Upload stopped when an uploaded image was missing locally](#r144) | Blog tools / upload |

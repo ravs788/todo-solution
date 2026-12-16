@@ -58,15 +58,21 @@ test('combines filters across pages and clears them for the signed-in owner', { 
     const priority = page.getByLabel('Filter by Priority', { exact: true });
     const title = page.getByLabel('Filter by Title', { exact: true });
     const completion = page.getByLabel('Filter by Completion Status', { exact: true });
+    const moveDown = page.getByRole('button', { name: 'Move down: Prepare notes 1', exact: true });
     await tag.selectOption(work);
+    await expect(page.getByText('Page 1 of 2', { exact: true })).toBeVisible();
+    await expect(moveDown).toBeDisabled();
+    await tag.selectOption('');
+    await expect(moveDown).toBeEnabled();
     await priority.selectOption('HIGH');
+    await expect(moveDown).toBeDisabled();
+    await tag.selectOption(work);
     await title.fill('notes');
     await completion.selectOption('false');
     await expect(page.getByText('7 todos match your filters', { exact: true })).toBeVisible();
     await expect(page.getByText('Page 1 of 2', { exact: true })).toBeVisible();
     const titles = page.getByRole('table').locator('tbody td:first-child');
     await expect(titles).toHaveText(matches.slice(0, 5));
-    await expect(page.getByRole('button', { name: 'Move down: Prepare notes 1' })).toBeDisabled();
 
     await next.click();
     await expect(page.getByText('Page 2 of 2', { exact: true })).toBeVisible();
@@ -82,8 +88,9 @@ test('combines filters across pages and clears them for the signed-in owner', { 
     }
   } finally {
     for (const { id, headers } of created) {
-      const response = await request.delete(`${api}/todos/${id}`, { headers });
-      expect(response.status()).toBe(204);
+      const status = await request.delete(`${api}/todos/${id}`, { headers, timeout: 5_000 })
+        .then(response => response.status(), () => undefined);
+      expect.soft(status, `Clean up Todo ${id}`).toBe(204);
     }
   }
 });

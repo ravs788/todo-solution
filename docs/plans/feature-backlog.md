@@ -24,17 +24,17 @@ The current React and ASP.NET Core application already supports registration and
 
 The release rehearsal uses the existing single-host deployment. The list and reminder measurements guide any change to storage or processing. [Architecture](../ARCHITECTURE.md) · [Production storage](../GETTING_STARTED.md#configure-single-host-production-storage)
 
-## Next product features
+## Product features
 
 | Proposed order | Feature | Done when |
 | --- | --- | --- |
-| 1 | Filter by tag and priority | A user can combine tag and priority filters with the existing title and completion filters, see matching tasks across pages, and clear all filters together. |
+| 1 | Filter by tag and priority (implemented locally) | A user can combine tag and priority filters with the existing title and completion filters, see matching tasks across pages, and clear all filters together. |
 | 2 | Create reusable Todo templates | A user can save a task's reusable fields as a private template, create a new task from it, and edit the draft before saving. Template changes leave previously created tasks intact. |
 | 3 | Export and import personal Todos | A user can export their own tasks, tags, priorities, and dates in a documented JSON format and preview valid items and errors before importing. An import creates tasks for the signed-in account. |
 | 4 | Schedule recurring Todos | A user can set a daily or weekly schedule and edit or end the series. Completing a repeating task creates the next occurrence once, with the expected dates and optional reminder. |
 | 5 | View task activity | A user can see when their tasks were created, edited, and completed across sessions. Entries stay private to the owner. Existing undo/redo remains available. |
 
-Tag and priority filters are the proposed first feature because they build on data the app already stores and the filters users already have.
+Tag and priority filtering was the first feature delivered from this backlog. It builds on the existing task data, title filter, and completion filter.
 
 ### Task-list performance baseline
 
