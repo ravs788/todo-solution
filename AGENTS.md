@@ -19,15 +19,15 @@ Run the applicable review skills before pushing to any branch. A push request al
 
 ## Required review records
 
-- Log every actionable review finding in `docs/REVIEW.md` when it is identified, including findings discovered during implementation or fixed before a push. Keep its evidence, action, status, and acceptance criteria so the resolution can be verified. Reuse an existing finding ID when the issue is already tracked.
+- Record actionable review findings in GitHub Issues when identified, including findings discovered during implementation. Reuse an existing issue and finding ID when the work is already tracked. Record the priority, evidence, impact, requested outcome, and acceptance criteria in the issue.
 
 - Record each applicable skill’s outcome in [docs/REVIEW.md](docs/REVIEW.md) and include the ledger update in one of the outgoing commits. Include the review date, reviewed commit range, verification performed, and any limits. For a skill with no findings or no applicable changes, record the outcome and reason.
-- Reuse existing finding IDs for tracked items and assign the next available ID to new findings. Record the priority, evidence, impact, action, status, and acceptance criteria. Attribute overlapping findings to the relevant skills and redact sensitive evidence.
+- Use `docs/REVIEW.md` for dated review outcomes, blocked and pending-verification records, and closed findings, including fixes made before a push. Link their issues and retain the evidence and acceptance criteria needed to verify the outcome. Assign the next available finding ID to each new finding, attribute overlapping findings to the relevant skills, and redact sensitive evidence.
 - Summarize the review outcomes and any remaining findings in the push handoff. For Markdown-only pushes, state that the documentation-only exception applied.
 
 ## Repository workflow
 
-- Before implementing a feature or addressing an actionable review comment, find or create a GitHub issue in this repository. Reuse an existing issue for the same work. Record the requested outcome and acceptance criteria in the issue, and link it from `docs/REVIEW.md` for review findings and from the implementation pull request.
+- Before implementing a feature or addressing an actionable review comment, find or create a GitHub issue in this repository. Reuse an existing issue for the same work. Record the requested outcome and acceptance criteria in the issue. Link the issue from the implementation pull request and any corresponding historical record in `docs/REVIEW.md`.
 - Give each commit one clear purpose. Keep it to one feature, behavior change, bug fix, or logical step within a larger change.
 - Split larger changes at reviewable boundaries. Keep related implementation, tests, and documentation together where needed so each commit is coherent and verifiable. Prefer more focused commits to a single large commit.
 - Before committing, inspect the staged diff. Stage only the files or hunks that serve the commit's purpose, and leave unrelated work for its own commit.
