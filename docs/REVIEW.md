@@ -239,6 +239,14 @@ Reviewed `403f8fa` through this commit on `fix/drag-test-cleanup`. All six revie
 - **Action and acceptance** — Locate the edited Todo by its exact title cell. Verify the added tags, replacement tag, and removed tags within that row. Verify the tag-update and filtering specs together locally, then confirm the full Merge Regression Suite passes on `main`.
 - **Verification** — Reproduced the duplicate match locally before the fix. Afterward, the tag-update and filtering cases both passed in headed Chromium against the managed C# backend, with one worker and zero retries. [Tag-update spec](../tests-e2e/ui-tests/todo-update-tags.spec.ts)
 
+<a id="r155"></a>
+### R155. The blog README did not explain how to add a screenshot
+
+- **Priority and status** — P3, fixed on `docs/blog-screenshots` before push. [#86](https://github.com/ravs788/todo-solution/issues/86) · [Pull request #97](https://github.com/ravs788/todo-solution/pull/97)
+- **Evidence and impact** — Found by `documentation-review`. `build_wordpress.py` accepts standalone screenshot lines and rejects missing alt text and other paths. Only its docstring described the syntax, so an author following [docs/blog/README.md](blog/README.md) would find out the rules from build errors.
+- **Action and acceptance** — Document the screenshot path, the line syntax, the optional caption and the build errors in the README's update notes, next to the diagram rules.
+- **Verification** — The README note matches the builder's path pattern, caption handling and error messages.
+
 ## Tag-update regression pre-push review · December 16, 2026
 
 Reviewed `047d91d` through this commit on `fix/tag-update-regression`. The six required reviews identified no additional findings beyond [R154](#r154).
@@ -328,7 +336,7 @@ Reviewed `main...HEAD` on `docs/blog-screenshots` (three commits, rebased onto `
 | code-review | Skill run at low effort on `main...HEAD`: no findings. |
 | test-review (manual) | No findings. The new tests check the exact figure markup, escaped alt text and caption, the post and line in the missing-alt error, and five rejected paths as subtests. They use only in-memory strings. 20 blog tool tests and all 135 tooling tests pass (`python3 -B -m unittest discover -s sh-scripts/tests -p 'test_*.py'`). |
 | coverage-review (manual) | No findings. Tests exercise the new image branch, its two errors and the paragraph break before an image. The shared `caption()` helper is covered by the existing diagram caption test. The real posts build: 8 posts, 48 diagrams. No measured coverage is claimed. |
-| documentation-review (manual) | No findings. The alt text and captions match what each screenshot shows. The part 6 wording no longer claims 13 measures and four tiles, which the screenshot contradicted. The builder's docstring documents the syntax, and `docs/blog/README.md` now explains how to add a screenshot. |
+| documentation-review (manual) | One finding, fixed. The alt text and captions match what each screenshot shows. The part 6 wording no longer claims 13 measures and four tiles, which the screenshot contradicted. The builder's docstring documented the syntax, but the README did not: found and fixed [R155](#r155). |
 | test-modernization-skill (manual) | No tools, dependencies or versions changed; tests stay on the standard library `unittest` with `subTest`. Limit: upstream documentation was not fetched. |
 | security-review | Skill run: no findings. Alt text is escaped and `src` must match `images/<post>/screenshot-<name>.png`, so it cannot carry quotes, a scheme or a host, and the uploader reads only those paths. Each screenshot was inspected: demo account and synthetic tasks only, with no personal details, credentials, commit hashes, run IDs or PR numbers. |
 
