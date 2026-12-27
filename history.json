@@ -1205,6 +1205,43 @@
     },
     {
       "counts": {
+        "covered": 322,
+        "total": 356
+      },
+      "provenance": {
+        "archiveSha256": "d4f80acb35a5d9f36bc94857c486ff51f1e0bf1d49512e160e6a222663410fbe",
+        "artifactExpiresAt": "2027-01-03T09:25:27Z",
+        "artifactId": "17966633533",
+        "policyFingerprint": "c10f4685c87c851a54f2e5f33b82a4d74543aaf964459af67ab502faca78ff4d",
+        "reportSha256": "f8adfd7ef1c7a155e4a054945a2738f120f88da7d617b2545c93d6a7c9adca93",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "1e33e8b5265dfa83cd842da342c8b0bacea08fbe",
+        "conclusion": "success",
+        "id": "52087766437",
+        "startedAt": "2026-12-27T09:24:51+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "branch",
+        "profile": "backend-coverage-hand-authored-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full C# suite and TodoBackend.Api assembly with only the ASP.NET Core generated OpenAPI XML comment file excluded",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 90.4494382022472
+    },
+    {
+      "counts": {
         "covered": 270,
         "total": 438
       },
@@ -2074,6 +2111,43 @@
         "conclusion": "success",
         "id": "50603371944",
         "startedAt": "2026-12-20T08:43:36+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "line",
+        "profile": "backend-coverage-hand-authored-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "Full C# suite and TodoBackend.Api assembly with only the ASP.NET Core generated OpenAPI XML comment file excluded",
+        "suite": "native-full",
+        "tool": "coverlet.collector@10.1.1"
+      },
+      "status": "valid",
+      "value": 96.54924514737598
+    },
+    {
+      "counts": {
+        "covered": 1343,
+        "total": 1391
+      },
+      "provenance": {
+        "archiveSha256": "d4f80acb35a5d9f36bc94857c486ff51f1e0bf1d49512e160e6a222663410fbe",
+        "artifactExpiresAt": "2027-01-03T09:25:27Z",
+        "artifactId": "17966633533",
+        "policyFingerprint": "c10f4685c87c851a54f2e5f33b82a4d74543aaf964459af67ab502faca78ff4d",
+        "reportSha256": "f8adfd7ef1c7a155e4a054945a2738f120f88da7d617b2545c93d6a7c9adca93",
+        "runtimeVersion": "Not exported by historical coverage workflow"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "1e33e8b5265dfa83cd842da342c8b0bacea08fbe",
+        "conclusion": "success",
+        "id": "52087766437",
+        "startedAt": "2026-12-27T09:24:51+00:00",
         "workflow": "mutation-tests.yml"
       },
       "schemaVersion": 1,
@@ -3117,6 +3191,49 @@
         "conclusion": "success",
         "id": "50603371944",
         "startedAt": "2026-12-20T08:43:36+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "backend",
+        "metric": "mutation",
+        "profile": "backend-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "TodoService.cs Basic; 21 selected service/HTTP/reorder/tag cases; preview MTP; coverage off",
+        "suite": "todo-service-21-cases",
+        "tool": "stryker-net@5.2.0"
+      },
+      "status": "valid",
+      "value": 100.0
+    },
+    {
+      "counts": {
+        "covered": 55,
+        "details": {
+          "CompileError": 1,
+          "Ignored": 50,
+          "Killed": 55
+        },
+        "total": 55
+      },
+      "provenance": {
+        "archiveSha256": "dae11198499ef772801160e3e3a95a1685e5667764b7258048aa2f1e79ffdd50",
+        "artifactExpiresAt": "2027-01-03T09:28:11Z",
+        "artifactId": "17966663731",
+        "policyFingerprint": "fd9567ab0c473f264f007bb9a5274edeb3967c9c607275c1ad64c740b44d7c15",
+        "reportSha256": "e710c430943021dd238f8ba6a82668ca306e3f0626145b7444c7866ac5cc9932",
+        "runtimeVersion": "10.0.404",
+        "sourceFingerprint": "0743c935294c4afbcdfc61c861e8a4551fb2fd168a30825a683d5eb4dabd8fdb"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "1e33e8b5265dfa83cd842da342c8b0bacea08fbe",
+        "conclusion": "success",
+        "id": "52087766437",
+        "startedAt": "2026-12-27T09:24:51+00:00",
         "workflow": "mutation-tests.yml"
       },
       "schemaVersion": 1,
@@ -6151,6 +6268,48 @@
     },
     {
       "counts": {
+        "covered": 95,
+        "details": {
+          "Killed": 95,
+          "Survived": 5
+        },
+        "total": 100
+      },
+      "provenance": {
+        "archiveSha256": "6b1e49471be5c6fe4f297e4cbcbd6d6eea5fad0575deb4c2f598874f680b7fc6",
+        "artifactExpiresAt": "2027-01-03T09:25:14Z",
+        "artifactId": "17967596506",
+        "policyFingerprint": "a80170010091c551385ec13d9336606b3abcc43dd4b7da067d931031b1426bd6",
+        "reportSha256": "7c6a8ac35792669da7ca38ce8740192e66bc54f3f39bc4bfcb5f1e165651a81e",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "1bc0f0e5253efc330f6f7d0e30e38dc3cc52d0ebdda1ac4a9234ed3084f69a98"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "1e33e8b5265dfa83cd842da342c8b0bacea08fbe",
+        "conclusion": "success",
+        "id": "52087766437",
+        "startedAt": "2026-12-27T09:24:51+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-history-mutation-v1",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js and useKeyboardShortcuts.js; both hook test files; perTest coverage",
+        "suite": "history-hooks",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 95.0
+    },
+    {
+      "counts": {
         "covered": 18,
         "details": {
           "Killed": 18,
@@ -6411,6 +6570,48 @@
         "conclusion": "success",
         "id": "50603371944",
         "startedAt": "2026-12-20T08:43:36+00:00",
+        "workflow": "mutation-tests.yml"
+      },
+      "schemaVersion": 1,
+      "series": {
+        "environment": "ubuntu-24.04",
+        "layer": "frontend",
+        "metric": "mutation",
+        "profile": "frontend-mutation-v2",
+        "ref": "refs/heads/main",
+        "repository": "ravs788/todo-solution",
+        "scope": "useCompletionGuard.js; three hook cases; perTest coverage; jsdom 27.4.0 via Jest abstract environment",
+        "suite": "completion-guard-3-cases",
+        "tool": "stryker-js@10.1.1"
+      },
+      "status": "valid",
+      "value": 90.0
+    },
+    {
+      "counts": {
+        "covered": 18,
+        "details": {
+          "Killed": 18,
+          "Survived": 2
+        },
+        "total": 20
+      },
+      "provenance": {
+        "archiveSha256": "97a7ec9606539ebb2a31683190e52573d6bae3ee3bf03a377714bb192b31ffd1",
+        "artifactExpiresAt": "2027-01-03T09:25:12Z",
+        "artifactId": "17967666123",
+        "policyFingerprint": "e302db930811350a92c211d189703a5a578d555b6a9ef232cb2615df554b0344",
+        "reportSha256": "795d60c2c0a7bf316dbb3400f2f8d5b324f345f338b70d5fedfd3e1805027a26",
+        "runtimeVersion": "v24.22.3",
+        "sourceFingerprint": "f3969e9385a11a4610bf8487dbc91e6ab173c64e8ce23b452a1a34bd6bcc2e7d"
+      },
+      "reason": null,
+      "run": {
+        "attempt": 1,
+        "commit": "1e33e8b5265dfa83cd842da342c8b0bacea08fbe",
+        "conclusion": "success",
+        "id": "52087766437",
+        "startedAt": "2026-12-27T09:24:51+00:00",
         "workflow": "mutation-tests.yml"
       },
       "schemaVersion": 1,
