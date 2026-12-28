@@ -28,13 +28,13 @@ The release rehearsal uses the existing single-host deployment. The list and rem
 
 | Proposed order | Feature | Done when |
 | --- | --- | --- |
-| 1 | Filter by tag and priority (implemented locally) | A user can combine tag and priority filters with the existing title and completion filters, see matching tasks across pages, and clear all filters together. |
-| 2 | Create reusable Todo templates | A user can save a task's reusable fields as a private template, create a new task from it, and edit the draft before saving. Template changes leave previously created tasks intact. |
+| 1 | Filter by tag and priority (merged) | A user can combine tag and priority filters with the existing title and completion filters, see matching tasks across pages, and clear all filters together. |
+| 2 | [Create reusable Todo templates](https://github.com/ravs788/todo-solution/issues/98) | A user can save a task's reusable fields as a private template, create a new task from it, and edit the draft before saving. Template changes leave previously created tasks intact. |
 | 3 | Export and import personal Todos | A user can export their own tasks, tags, priorities, and dates in a documented JSON format and preview valid items and errors before importing. An import creates tasks for the signed-in account. |
 | 4 | Schedule recurring Todos | A user can set a daily or weekly schedule and edit or end the series. Completing a repeating task creates the next occurrence once, with the expected dates and optional reminder. |
 | 5 | View task activity | A user can see when their tasks were created, edited, and completed across sessions. Entries stay private to the owner. Existing undo/redo remains available. |
 
-Tag and priority filtering is implemented and verified locally on the filter branch. It builds on the existing task data, title filter, and completion filter. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88)
+Tag and priority filtering is merged and verified on the default branch. It builds on the existing task data, title filter, and completion filter. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88)
 
 ### Task-list performance baseline
 

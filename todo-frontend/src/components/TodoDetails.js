@@ -4,6 +4,7 @@ import axios from 'axios';
 import AuthContext from '../context/AuthContext';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
+import { SaveTodoTemplate } from './TodoTemplates';
 import '../css/ui.css';
 const api = axios.create({ baseURL: `${process.env.REACT_APP_API_BASE_URL}/api` });
 api.interceptors.request.use(config => {
@@ -45,6 +46,7 @@ export default function TodoDetails() {
       <div className="ui-row-actions ui-form-actions"><Button variant="secondary" onClick={() => navigate(-1)}>Back</Button>
         {user && <><Link className="ui-button ui-button--secondary" to={`/update/${todo.id}`}>Update</Link><Link className="ui-button ui-button--danger" to={`/delete/${todo.id}`} state={{ todoData: todo }}>Delete</Link></>}
       </div>
+      {user && <SaveTodoTemplate key={todo.id} todoId={todo.id} />}
     </>}
     {(loading || error) && <Link className="ui-nav-link" to="/">Back to Todos</Link>}
   </section>;

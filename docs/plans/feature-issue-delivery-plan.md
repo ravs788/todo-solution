@@ -2,11 +2,11 @@
 
 [Plans](README.md) · [Feature backlog](feature-backlog.md) · [GitHub Issues](https://github.com/ravs788/todo-solution/issues)
 
-## Recommended next feature
+## Private Todo templates
 
-Build **private reusable Todo templates**, the next product feature after tag and priority filters. Templates reuse the current Todo form and give us a concrete reason to improve Playwright account setup and cleanup across the template, filtering, and reorder scenarios. Fix the Settings acceptance regression in a separate PR first so the feature has a green merge baseline.
+Private reusable Todo templates build on tag and priority filters. The template flow reuses the Create Todo form and existing account authorization. [Template issue #98](https://github.com/ravs788/todo-solution/issues/98)
 
-As of December 16, 2026, the filters and their local acceptance evidence are on the feature branch. GitHub `main` is at `3fadad9`, and its latest Merge Regression Suite failed. There is no open implementation PR for filtering or templates. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88) · [Latest merge regression](https://github.com/ravs788/todo-solution/actions/runs/48841612655)
+The Settings fix, filters, and drag cleanup landed on `main`. The Merge Regression Suite passed on `1e33e8b`. [Filter issue #88](https://github.com/ravs788/todo-solution/issues/88) · [Passing merge regression](https://github.com/ravs788/todo-solution/actions/runs/49847393953)
 
 ## Delivery order
 
@@ -15,7 +15,7 @@ As of December 16, 2026, the filters and their local acceptance evidence are on 
 | 1. Restore a trusted baseline | Fix the stale reminder-guidance assertion in the unsupported and denied Settings scenarios. Give this fix its own PR. | Both focused scenarios pass against the C# backend. The Merge Regression Suite passes on `main` after merge. [#87](https://github.com/ravs788/todo-solution/issues/87) |
 | 2. Finish filtering | Review and land the existing tag and priority filter branch. Verify the recorded baseline and the focused cases for combined filters, owner isolation, paging, clearing, and the reorder guard. | The filter PR merges with acceptance evidence linked from the issue. [#88](https://github.com/ravs788/todo-solution/issues/88) |
 | 3. Fix drag cleanup and try a small shared fixture | Use the filtering spec’s bounded cleanup behavior as the starting point for the native drag spec. Verify that a deliberately failed deletion is reported and later known IDs are still attempted using the creating account. When adding the template isolation case, extract just the repeated account registration, approval, and sign-in setup if both existing specs can share it while keeping their assertions and fixture data explicit. | The drag test retains its save, reload, and page checks. The cleanup failure case demonstrates continuation. Close #75 only if the shared fixture preserves per-test ownership, explicit overrides, and retry-safe cleanup in its callers. [#90](https://github.com/ravs788/todo-solution/issues/90) · [#75](https://github.com/ravs788/todo-solution/issues/75) |
-| 4. Deliver private Todo templates | Create a feature issue with the acceptance examples below before implementation. Ship the additive persistence and owner-scoped API, then the template UI and its focused browser coverage. | Users can save, list, edit, and remove their own templates, and start an editable Todo draft from one. The template acceptance checks and the affected Todo regressions pass. |
+| 4. Deliver private Todo templates | Ship the additive persistence and owner-scoped API, then the template UI and its focused browser coverage. [#98](https://github.com/ravs788/todo-solution/issues/98) | Users can save, list, edit, and remove their own templates, and start an editable Todo draft from one. The template acceptance checks and the affected Todo regressions pass. |
 
 If native drag times out again, capture a trace and determine whether the reorder request was sent before changing the gesture or its wait. Preserve persisted-order and page-retention assertions in any fix. [#89](https://github.com/ravs788/todo-solution/issues/89)
 
@@ -28,7 +28,7 @@ Exercise the existing account authorization boundary on the template endpoints. 
 - Store templates under the authenticated owner. Scope lookups and writes to that owner and return the existing missing-resource response for a foreign template ID. Use an additive SQLite migration and verify that it preserves data in existing app-owned databases.
 - Let the owner edit or remove a template independently of the source Todo and any Todos already created from it. Apply the existing Todo validation rules to the reusable fields.
 
-Implementation starting points are the [Create Todo form](../../todo-frontend/src/components/TodoForm.js), [Todo API](../../todo-backend/src/TodoBackend.Api/Features/Todos/TodoController.cs), and [SQLite migration path](../../todo-backend/src/TodoBackend.Api/Data/TodoDatabaseSchema.cs). The fixture comparison starts with the [filtering spec](https://github.com/ravs788/todo-solution/blob/07fdc06/tests-e2e/ui-tests/todo-filtering.spec.ts) and the [native drag spec](../../tests-e2e/ui-tests/todo-drag-drop.spec.ts).
+The [template API](../../todo-backend/src/TodoBackend.Api/Features/Todos/TodoTemplateController.cs) stores templates separately from Todos and scopes them to the signed-in account ID. [Create Todo](../../todo-frontend/src/components/TodoForm.js) applies the saved fields to a draft. The fixture comparison starts with the [filtering spec](../../tests-e2e/ui-tests/todo-filtering.spec.ts) and the [native drag spec](../../tests-e2e/ui-tests/todo-drag-drop.spec.ts).
 
 ## Acceptance examples
 
@@ -42,6 +42,8 @@ Implementation starting points are the [Create Todo form](../../todo-frontend/sr
 | An existing file-backed installation has Todos, tags, and users | The application starts with the new schema, creates a template, and restarts | Existing data is readable, and the owner can still use the template after restart. |
 
 Write the smallest failing acceptance check before each new behavior. Use focused API checks for validation and access, a file-backed lifecycle check for schema upgrade and restart, and headed Playwright CLI for the draft flow and affected regressions. Capture focused results in each issue and PR. Use the repository review process before pushing and record hosted results before closing issues that require them. [Acceptance workflow](../CONTRIBUTING.md#acceptance-driven-development) · [Focused Playwright checks](../../tests-e2e/README.md#focused-checks)
+
+On December 28, 2026, the focused Playwright API checks and headed Chromium checks for templates, filtering, tag updates, and drag reorder passed. A file-backed check started with the backend from `1e33e8b`, verified the existing user, Todo and tags after startup on the feature branch, then saved a template and verified it after another restart. Hosted verification is pending. [Template API spec](../../tests-e2e/api-tests/api-todo-templates.spec.ts) · [Template browser spec](../../tests-e2e/ui-tests/todo-templates.spec.ts)
 
 ## Work that can run alongside the feature
 
