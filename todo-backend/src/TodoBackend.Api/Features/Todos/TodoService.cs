@@ -159,11 +159,14 @@ public sealed class TodoService(TodoDbContext database, TimeProvider clock)
         return Enum.Parse<Priority>(value, true);
     }
 
+    internal static IEnumerable<string> NormalizeTagNames(IEnumerable<string?> names) =>
+        names.Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!.Trim().ToLowerInvariant()).Distinct();
+
     private async Task<List<Tag>> ResolveTags(IEnumerable<string?> names, CancellationToken cancellationToken)
     {
         var tags = new List<Tag>();
-        foreach (var name in names.Where(name => !string.IsNullOrWhiteSpace(name))
-            .Select(name => name!.Trim().ToLowerInvariant()).Distinct())
+        foreach (var name in NormalizeTagNames(names))
         {
             var tag = await database.Tags.SingleOrDefaultAsync(tag => tag.Name == name, cancellationToken);
             if (tag is null)
