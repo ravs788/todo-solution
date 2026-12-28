@@ -1,18 +1,31 @@
 import React, { useState, useContext, useRef } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AuthContext from '../context/AuthContext';
 import { Priority } from '../priority';
 import Button from './ui/Button';
 import Feedback from './ui/Feedback';
 import TodoFields from './TodoFields';
+import { TodoTemplatePicker } from './TodoTemplates';
 import useCompletionGuard from '../hooks/useCompletionGuard';
 import '../css/ui.css';
+
+const newTodoValues = () => ({
+  title: '', activityType: 'definite', completed: false,
+  startDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16),
+  reminderAt: '', tags: [], priority: Priority.Medium
+});
 
 export default function TodoForm() {
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
-  const [values, setValues] = useState({ title: '', activityType: 'definite', completed: false, startDate: new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), reminderAt: '', tags: [], priority: Priority.Medium });
+  const [defaults] = useState(newTodoValues);
+  const [values, setValues] = useState(defaults);
+  const [showTemplates, setShowTemplates] = useState(false);
+  const applyTemplate = ({ title, activityType, priority, tags }) => {
+    setValues({ ...defaults, title, activityType: activityType ?? '', priority: priority ?? '', tags });
+    setShowTemplates(false);
+  };
   const set = (key, value) => setValues(previous => ({ ...previous, [key]: value }));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -30,7 +43,7 @@ export default function TodoForm() {
     setBusy(true);
     setError('');
     const completed = values.activityType === 'definite' && values.completed;
-    const payload = { title: values.title, activityType: values.activityType, completed, startDate: values.startDate, endDate: completed ? new Date().toISOString() : null, tags: values.tags, priority: values.priority };
+    const payload = { title: values.title, activityType: values.activityType || null, completed, startDate: values.startDate, endDate: completed ? new Date().toISOString() : null, tags: values.tags, priority: values.priority || null };
     if (values.reminderAt) payload.reminderAt = values.reminderAt;
 
     try {
@@ -46,6 +59,11 @@ export default function TodoForm() {
   return <section className="ui-panel ui-editor" aria-labelledby="task-form-heading">
     <h2 id="task-form-heading">Create Todo</h2>
     <p className="ui-muted">Give this task a clear name, then add the details that help you follow through.</p>
+    <div className="ui-row-actions ui-form-actions">
+      <Button variant="secondary" disabled={busy} aria-expanded={showTemplates} onClick={() => setShowTemplates(shown => !shown)}>Use a template</Button>
+      <Link className="ui-nav-link" to="/templates">Manage templates</Link>
+    </div>
+    {showTemplates && <TodoTemplatePicker disabled={busy} onApply={applyTemplate} />}
     <form onSubmit={handleSubmit} aria-busy={busy} aria-describedby={error ? 'todo-save-error' : undefined}>
       <TodoFields values={values} set={set} editing={false} busy={busy} />
       {error && <Feedback id="todo-save-error" tone="danger">{error}</Feedback>}

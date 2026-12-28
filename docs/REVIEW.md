@@ -177,6 +177,27 @@ The December 9, 2026 review identified three release blockers for shared deploym
 
 </details>
 
+## Private Todo templates pre-push review · December 28, 2026
+
+Reviewed `1e33e8b..62edecc` on `feat/private-todo-templates` and the ledger entry in its follow-up commit. The destination was a new branch from `main`. All six skills apply. [Template issue #98](https://github.com/ravs788/todo-solution/issues/98)
+
+| Skill | Outcome |
+| --- | --- |
+| code-review | Traced save from an owned Todo, template lookup and mutation, and applying the saved fields through the existing Todo creation path. Verified that the generated migration adds the template table and owner index, and leaves the existing schema intact on upgrade. Concurrent update after a deletion returns 404. No application findings. |
+| test-review | Found and fixed [R156](#r156). Checked owner-scoped fixture cleanup, response assertions, and role and label locators. The API checks compare stored responses to detect changes independently of serialization differences between creation and retrieval. |
+| coverage-review | Three focused API cases and four headed Chromium cases passed on macOS with one worker and zero retries. They cover unauthorized and foreign access, validation, snapshot fields, template editing and deletion, persisted draft independence, and adjacent Todo regressions. Reused the passing file upgrade and restart check from the unchanged application and migration. Existing Cobertura and LCOV artifacts predate the feature. Changed-line coverage, native xUnit/Jest execution, and hosted CI remain unverified. |
+| documentation-review | Checked changed local links, the issue and passing baseline run, and the README workflow against the browser labels and implementation. Verified the plan distinguishes the local file upgrade and browser evidence from pending hosted verification. No documentation findings. |
+| test-modernization-skill | Checked the pinned Playwright 1.55.1 and the current upstream guidance on auto-retrying locator assertions, API fixtures, request timeouts, and soft assertions. Retained the existing runner, reports, and CI filters. [Playwright 1.55 release notes](https://playwright.dev/docs/release-notes#version-155) · [APIRequestContext](https://playwright.dev/docs/api/class-apirequestcontext) · [Assertions](https://playwright.dev/docs/test-assertions) |
+| security-review | Verified authenticated, active account checks at the bearer handler and owner scoping for template queries, updates and deletes. Template tag names remain private in the template snapshot. No dependency, credential, CI permission, or artifact publication changes. Test credentials come from existing development fixtures and traces remained local. No fresh repository-wide advisory scan. [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) |
+
+<a id="r156"></a>
+
+### R156. Template fixture cleanup could mask the primary failure
+
+- **Priority and status** — P3, fixed in `ca90fc2` and `62edecc` before push. Attributed to test-review and coverage-review. [Issue #98 review finding](https://github.com/ravs788/todo-solution/issues/98#issuecomment-8144690726)
+- **Evidence and impact** — The initial headed baseline reached the test timeout and a cleanup request failed after its context closed. The original cleanup used sequential requests in the test body, so a rejected request could hide the original failure and prevent later fixture deletions on a reused backend.
+- **Acceptance and verification** — Separate teardown hooks use the creating identity, five-second request timeouts, and soft assertions for failed requests or unexpected status codes. Known deletions and scoped fixture lookups proceed independently. The API and headed browser flows passed after the change. A separate cleanup fault injection was not run.
+
 ## Review backlog migration pre-push review · December 16, 2026
 
 Reviewed `d36839d` through the Markdown changes in this commit on `docs/todo-feature-plan`. The Markdown-only exception applies. Documentation review checked the GitHub-first tracking rules across the repository instructions and contributor guide, verified the active and deferred issue links, and checked ledger counts, finding IDs and anchors. The backlog and plan links resolve on this branch. The filter regression evidence uses the published feature revision because the implementation is still awaiting merge. Rechecked [R153](#r153) for the added backlog links. No application tests ran.

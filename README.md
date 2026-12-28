@@ -60,7 +60,7 @@ through environment variables or .NET User Secrets for a local admin.
 
 ## Data and supported features
 
-SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, tags, subscriptions, and reminder state. For persistence, configure a [local Development file](docs/GETTING_STARTED.md#keep-local-data-across-restarts) or [single-host Production storage](docs/GETTING_STARTED.md#configure-single-host-production-storage).
+SQLite is **in memory by default**. A backend restart clears in-memory users, Todos, templates, tags, subscriptions, and reminder state. For persistence, configure a [local Development file](docs/GETTING_STARTED.md#keep-local-data-across-restarts) or [single-host Production storage](docs/GETTING_STARTED.md#configure-single-host-production-storage).
 
 The backend supports registration/login, admin approval, owner-scoped Todo CRUD,
 priority/tags/ordering, frontend undo/redo, WebPush subscriptions and reminders.
@@ -68,6 +68,8 @@ The reminder worker polls every 30 seconds; set `Reminders__Enabled=false` befor
 startup to disable it. It retries eligible failures up to three attempts. Browser
 push requires permission and a valid subscription. External delivery can duplicate
 at a crash boundary; the service worker uses notification tags for replacement.
+
+To reuse a Todo, open its details and choose **Save as template**. In **Create Todo**, choose **Use a template** and apply it to an editable draft. Templates are private and copy the title, activity type, priority, and tags. The draft starts with the normal date, completion, and reminder defaults. Use **Manage templates** to edit or delete saved templates.
 
 **Email/password recovery (C11) remains deferred.** The login recovery button is
 disabled and direct recovery URLs show an unavailable page. No Gmail credentials

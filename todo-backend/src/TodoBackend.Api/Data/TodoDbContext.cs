@@ -7,6 +7,7 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
 {
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<TodoItem> Todos => Set<TodoItem>();
+    public DbSet<TodoTemplate> TodoTemplates => Set<TodoTemplate>();
     public DbSet<TodoRestore> TodoRestores => Set<TodoRestore>();
     public DbSet<Tag> Tags => Set<Tag>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
@@ -46,6 +47,17 @@ public sealed class TodoDbContext(DbContextOptions<TodoDbContext> options) : DbC
             .HasConversion(
                 value => value!.Value.ToString().ToUpperInvariant(),
                 value => Enum.Parse<ReminderStatus>(value, true));
+
+        var template = modelBuilder.Entity<TodoTemplate>();
+        template.ToTable("todo_template");
+        template.Property(entity => entity.Id).HasColumnName("id");
+        template.Property(entity => entity.OwnerId).HasColumnName("owner_id");
+        template.Property(entity => entity.Name).HasColumnName("name");
+        template.Property(entity => entity.Title).HasColumnName("title");
+        template.Property(entity => entity.ActivityType).HasColumnName("activity_type");
+        template.Property(entity => entity.Priority).HasColumnName("priority");
+        template.Property(entity => entity.TagsJson).HasColumnName("tags_json");
+        template.HasOne<AppUser>().WithMany().HasForeignKey(entity => entity.OwnerId);
 
         var restore = modelBuilder.Entity<TodoRestore>();
         restore.ToTable("todo_restore");

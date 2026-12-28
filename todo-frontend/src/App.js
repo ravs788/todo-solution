@@ -2,6 +2,7 @@ import React, { useState, useContext } from "react";
 import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import TodoList from "./components/TodoList";
 import TodoForm from "./components/TodoForm";
+import { TodoTemplateEditor, TodoTemplateList } from "./components/TodoTemplates";
 import TodoUpdate from "./components/TodoUpdate";
 import TodoDelete from "./components/TodoDelete";
 import TodoDetails from "./components/TodoDetails";
@@ -53,6 +54,8 @@ function AllRoutes() {
               <Routes>
                 <Route path="/" element={<TodoList />} />
                 <Route path="/create" element={<TodoForm />} />
+                <Route path="/templates" element={<TodoTemplateList />} />
+                <Route path="/templates/:id/edit" element={<TodoTemplateEditor />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/update/:id" element={<TodoUpdate />} />
                 <Route path="/delete/:id" element={<TodoDelete />} />
